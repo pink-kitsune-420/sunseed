@@ -288,6 +288,13 @@
       isReducedMotion: function () { return engine.getState().settings.reducedMotion; },
       onClickSound: function () { Sunseed.audio.playScrub(); },
       onShowInlineIdentity: function () {
+        var st = engine.getState();
+        inDraftGender = st.profile.gender || 'nonbinary';
+        inDraftPronoun = st.profile.pronounKey || 'they';
+        el.inName.value = st.profile.name || '';
+        fillSubPronouns(inFields, inDraftPronoun, st.profile.customPronouns);
+        el.inCustomFields.hidden = false;
+        syncInlinePills();
         updateInlinePreview();
         el.inName.focus();
       },
@@ -364,34 +371,63 @@
       syncDeckMode();
     }
 
-    // Inline identity wiring
-    var inDraftGender = 'nonbinary';
-    var inDraftPronoun = 'they';
-    function updateInlinePreview() {
-      var mock = {
-        name: el.inName.value,
-        gender: inDraftGender,
-        pronounKey: inDraftPronoun,
-        customPronouns: {
-          subj: el.inCpSubj.value || 'ze',
-          obj: el.inCpObj.value || 'hir',
-          poss: el.inCpPoss.value || 'hir',
-          possInd: el.inCpPossInd.value || 'hirs',
-          refl: el.inCpRefl.value || 'hirself',
-          plural: el.inCpPlural.checked
-        }
+    // Live-syncing Identity & Sub-Pronoun controller (shared by Prologue inline form & Edit modal)
+    function fillSubPronouns(fields, presetKey, profileCustom) {
+      var preset = presetKey === 'custom'
+        ? (profileCustom || { subj: 'ze', obj: 'hir', poss: 'hir', possInd: 'hirs', refl: 'hirself', plural: false })
+        : (Sunseed.PRONOUN_PRESETS[presetKey] || Sunseed.PRONOUN_PRESETS.they);
+      fields.subj.value = preset.subj;
+      fields.obj.value = preset.obj;
+      fields.poss.value = preset.poss;
+      fields.possInd.value = preset.possInd;
+      fields.refl.value = preset.refl;
+      fields.plural.checked = Boolean(preset.plural);
+    }
+
+    function readSubPronouns(fields) {
+      return {
+        subj: fields.subj.value.trim() || 'they',
+        obj: fields.obj.value.trim() || 'them',
+        poss: fields.poss.value.trim() || 'their',
+        possInd: fields.possInd.value.trim() || 'theirs',
+        refl: fields.refl.value.trim() || 'themselves',
+        plural: Boolean(fields.plural.checked)
       };
-      el.inPronounPreview.textContent = Sunseed.formatText(
-        '“{name}? {They} look{s} tired—{they} {is} welcome by the sunlit bench.”',
+    }
+
+    function buildPreview(name, gender, pronounKey, fields) {
+      var mock = {
+        name: name,
+        gender: gender,
+        pronounKey: pronounKey,
+        customPronouns: readSubPronouns(fields)
+      };
+      return Sunseed.formatText(
+        'Lumen: “{name}? {They} {is} the friend Elena trusted—I saved {their} note and kept the bench warm for {them}.”',
         mock
       );
+    }
+
+    // Inline identity wiring (Prologue Beat 4)
+    var inDraftGender = 'nonbinary';
+    var inDraftPronoun = 'they';
+    var inFields = {
+      subj: el.inCpSubj, obj: el.inCpObj, poss: el.inCpPoss,
+      possInd: el.inCpPossInd, refl: el.inCpRefl, plural: el.inCpPlural
+    };
+    function updateInlinePreview() {
+      el.inPronounPreview.textContent = buildPreview(el.inName.value, inDraftGender, inDraftPronoun, inFields);
+    }
+    function syncInlinePills() {
+      el.inGenderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.gender === inDraftGender); });
+      el.inPronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.pronoun === inDraftPronoun); });
     }
     el.inGenderChoices.addEventListener('click', function (ev) {
       var btn = ev.target.closest('.choice-pill');
       if (!btn) return;
       ev.stopPropagation();
       inDraftGender = btn.dataset.gender;
-      el.inGenderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      syncInlinePills();
       updateInlinePreview();
     });
     el.inPronounChoices.addEventListener('click', function (ev) {
@@ -399,13 +435,20 @@
       if (!btn) return;
       ev.stopPropagation();
       inDraftPronoun = btn.dataset.pronoun;
-      el.inPronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
-      el.inCustomFields.hidden = inDraftPronoun !== 'custom';
+      fillSubPronouns(inFields, inDraftPronoun, engine.getState().profile.customPronouns);
+      el.inCustomFields.hidden = false;
+      syncInlinePills();
       updateInlinePreview();
     });
-    [el.inName, el.inCpSubj, el.inCpObj, el.inCpPoss, el.inCpPossInd, el.inCpRefl, el.inCpPlural].forEach(function (inp) {
-      inp.addEventListener('input', updateInlinePreview);
-      inp.addEventListener('change', updateInlinePreview);
+    el.inName.addEventListener('input', updateInlinePreview);
+    el.inName.addEventListener('click', function (e) { e.stopPropagation(); });
+    [el.inCpSubj, el.inCpObj, el.inCpPoss, el.inCpPossInd, el.inCpRefl, el.inCpPlural].forEach(function (inp) {
+      var evtName = inp.type === 'checkbox' ? 'change' : 'input';
+      inp.addEventListener(evtName, function () {
+        inDraftPronoun = 'custom';
+        syncInlinePills();
+        updateInlinePreview();
+      });
       inp.addEventListener('click', function (e) { e.stopPropagation(); });
     });
     el.dlgInlineIdentity.addEventListener('submit', function (ev) {
@@ -416,14 +459,7 @@
         name: el.inName.value,
         gender: inDraftGender,
         pronounKey: inDraftPronoun,
-        customPronouns: {
-          subj: el.inCpSubj.value,
-          obj: el.inCpObj.value,
-          poss: el.inCpPoss.value,
-          possInd: el.inCpPossInd.value,
-          refl: el.inCpRefl.value,
-          plural: el.inCpPlural.checked
-        }
+        customPronouns: readSubPronouns(inFields)
       });
       updateNumbers();
       dialogue.advance();
@@ -877,43 +913,28 @@
       updateNumbers();
     });
 
-    // Edit Identity Modal
+    // Edit Identity Modal (uses exact same live sub-pronoun syncing!)
     var draftGender = 'nonbinary';
     var draftPronoun = 'they';
+    var modalFields = {
+      subj: el.cpSubj, obj: el.cpObj, poss: el.cpPoss,
+      possInd: el.cpPossInd, refl: el.cpRefl, plural: el.cpPlural
+    };
     function updateIdentityPreview() {
-      var mockProfile = {
-        name: el.inputName.value,
-        gender: draftGender,
-        pronounKey: draftPronoun,
-        customPronouns: {
-          subj: el.cpSubj.value || 'ze',
-          obj: el.cpObj.value || 'hir',
-          poss: el.cpPoss.value || 'hir',
-          possInd: el.cpPossInd.value || 'hirs',
-          refl: el.cpRefl.value || 'hirself',
-          plural: el.cpPlural.checked
-        }
-      };
-      el.pronounPreview.textContent = Sunseed.formatText(
-        'Lumen tilts its wings: “{name}? {They} {is} welcome by the sunlit bench.”',
-        mockProfile
-      );
+      el.pronounPreview.textContent = buildPreview(el.inputName.value, draftGender, draftPronoun, modalFields);
+    }
+    function syncModalPills() {
+      el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.gender === draftGender); });
+      el.pronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.pronoun === draftPronoun); });
     }
     function openIdentityModal() {
       var st = engine.getState();
       el.inputName.value = st.profile.name || '';
       draftGender = st.profile.gender || 'nonbinary';
       draftPronoun = st.profile.pronounKey || 'they';
-      var cp = st.profile.customPronouns || {};
-      el.cpSubj.value = cp.subj || 'ze';
-      el.cpObj.value = cp.obj || 'hir';
-      el.cpPoss.value = cp.poss || 'hir';
-      el.cpPossInd.value = cp.possInd || 'hirs';
-      el.cpRefl.value = cp.refl || 'hirself';
-      el.cpPlural.checked = Boolean(cp.plural);
-      el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.gender === draftGender); });
-      el.pronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.pronoun === draftPronoun); });
-      el.customPronounFields.hidden = draftPronoun !== 'custom';
+      fillSubPronouns(modalFields, draftPronoun, st.profile.customPronouns);
+      el.customPronounFields.hidden = false;
+      syncModalPills();
       updateIdentityPreview();
       el.modalIdentity.hidden = false;
     }
@@ -921,20 +942,26 @@
       var btn = ev.target.closest('.choice-pill');
       if (!btn) return;
       draftGender = btn.dataset.gender;
-      el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      syncModalPills();
       updateIdentityPreview();
     });
     el.pronounChoices.addEventListener('click', function (ev) {
       var btn = ev.target.closest('.choice-pill');
       if (!btn) return;
       draftPronoun = btn.dataset.pronoun;
-      el.pronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
-      el.customPronounFields.hidden = draftPronoun !== 'custom';
+      fillSubPronouns(modalFields, draftPronoun, engine.getState().profile.customPronouns);
+      el.customPronounFields.hidden = false;
+      syncModalPills();
       updateIdentityPreview();
     });
-    [el.inputName, el.cpSubj, el.cpObj, el.cpPoss, el.cpPossInd, el.cpRefl, el.cpPlural].forEach(function (inp) {
-      inp.addEventListener('input', updateIdentityPreview);
-      inp.addEventListener('change', updateIdentityPreview);
+    el.inputName.addEventListener('input', updateIdentityPreview);
+    [el.cpSubj, el.cpObj, el.cpPoss, el.cpPossInd, el.cpRefl, el.cpPlural].forEach(function (inp) {
+      var evtName = inp.type === 'checkbox' ? 'change' : 'input';
+      inp.addEventListener(evtName, function () {
+        draftPronoun = 'custom';
+        syncModalPills();
+        updateIdentityPreview();
+      });
     });
     el.identityForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -943,14 +970,7 @@
         name: el.inputName.value,
         gender: draftGender,
         pronounKey: draftPronoun,
-        customPronouns: {
-          subj: el.cpSubj.value,
-          obj: el.cpObj.value,
-          poss: el.cpPoss.value,
-          possInd: el.cpPossInd.value,
-          refl: el.cpRefl.value,
-          plural: el.cpPlural.checked
-        }
+        customPronouns: readSubPronouns(modalFields)
       });
       el.modalIdentity.hidden = true;
       renderJournal();

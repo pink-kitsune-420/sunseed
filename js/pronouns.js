@@ -27,7 +27,7 @@
       obj: 'them',
       poss: 'their',
       possInd: 'theirs',
-      refl: 'themself',
+      refl: 'themselves',
       plural: true,
       label: 'they / them'
     }

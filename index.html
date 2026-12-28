@@ -102,18 +102,17 @@
 
           <!-- Inline Identity Form (inside Prologue Step 4) -->
           <form id="dlg-inline-identity" class="inline-identity-form" hidden>
-            <div class="inline-id-row">
-              <div class="field-group">
-                <label for="in-name">Your name (optional)</label>
-                <input type="text" id="in-name" maxlength="24" placeholder="Rowan" autocomplete="off">
-              </div>
-              <div class="field-group">
-                <span class="field-label">Gender</span>
-                <div class="pill-choice-row" id="in-gender-choices">
-                  <button type="button" class="choice-pill" data-gender="female">Female</button>
-                  <button type="button" class="choice-pill" data-gender="male">Male</button>
-                  <button type="button" class="choice-pill active" data-gender="nonbinary">Non-Binary</button>
-                </div>
+            <div class="field-group">
+              <label for="in-name">Your name (optional)</label>
+              <input type="text" id="in-name" maxlength="24" placeholder="Rowan" autocomplete="off">
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Gender</span>
+              <div class="pill-choice-row" id="in-gender-choices">
+                <button type="button" class="choice-pill" data-gender="female">Female</button>
+                <button type="button" class="choice-pill" data-gender="male">Male</button>
+                <button type="button" class="choice-pill active" data-gender="nonbinary">Non-Binary</button>
               </div>
             </div>
 
@@ -127,16 +126,16 @@
               </div>
             </div>
 
-            <div id="in-custom-fields" class="custom-pronoun-box" hidden>
-              <div class="custom-grid">
-                <div class="field-group"><label for="in-cp-subj">Subject</label><input type="text" id="in-cp-subj" maxlength="16" placeholder="ze"></div>
-                <div class="field-group"><label for="in-cp-obj">Object</label><input type="text" id="in-cp-obj" maxlength="16" placeholder="hir"></div>
-                <div class="field-group"><label for="in-cp-poss">Possessive</label><input type="text" id="in-cp-poss" maxlength="16" placeholder="hir"></div>
-                <div class="field-group"><label for="in-cp-poss-ind">Theirs</label><input type="text" id="in-cp-poss-ind" maxlength="16" placeholder="hirs"></div>
-                <div class="field-group"><label for="in-cp-refl">Reflexive</label><input type="text" id="in-cp-refl" maxlength="20" placeholder="hirself"></div>
+            <div id="in-custom-fields" class="custom-pronoun-box">
+              <div class="sub-pronoun-grid">
+                <div class="field-group"><label for="in-cp-subj">Subject</label><input type="text" id="in-cp-subj" maxlength="16" value="they" placeholder="they"></div>
+                <div class="field-group"><label for="in-cp-obj">Object</label><input type="text" id="in-cp-obj" maxlength="16" value="them" placeholder="them"></div>
+                <div class="field-group"><label for="in-cp-poss">Possessive</label><input type="text" id="in-cp-poss" maxlength="16" value="their" placeholder="their"></div>
+                <div class="field-group"><label for="in-cp-poss-ind">Theirs</label><input type="text" id="in-cp-poss-ind" maxlength="16" value="theirs" placeholder="theirs"></div>
+                <div class="field-group"><label for="in-cp-refl">Reflexive</label><input type="text" id="in-cp-refl" maxlength="20" value="themselves" placeholder="themselves"></div>
               </div>
               <label class="inline-check">
-                <input type="checkbox" id="in-cp-plural"> Plural verbs (e.g. “ze are”)
+                <input type="checkbox" id="in-cp-plural" checked> Use plural verbs (e.g. “they are” vs “she is”)
               </label>
             </div>
 
@@ -302,15 +301,15 @@
             <button type="button" class="choice-pill" data-pronoun="custom">Custom</button>
           </div>
         </div>
-        <div id="custom-pronoun-fields" class="custom-pronoun-box" hidden>
-          <div class="custom-grid">
-            <div class="field-group"><label for="cp-subj">Subject</label><input type="text" id="cp-subj" maxlength="16" placeholder="ze"></div>
-            <div class="field-group"><label for="cp-obj">Object</label><input type="text" id="cp-obj" maxlength="16" placeholder="hir"></div>
-            <div class="field-group"><label for="cp-poss">Possessive</label><input type="text" id="cp-poss" maxlength="16" placeholder="hir"></div>
-            <div class="field-group"><label for="cp-poss-ind">Theirs</label><input type="text" id="cp-poss-ind" maxlength="16" placeholder="hirs"></div>
-            <div class="field-group"><label for="cp-refl">Reflexive</label><input type="text" id="cp-refl" maxlength="20" placeholder="hirself"></div>
+        <div id="custom-pronoun-fields" class="custom-pronoun-box">
+          <div class="sub-pronoun-grid">
+            <div class="field-group"><label for="cp-subj">Subject</label><input type="text" id="cp-subj" maxlength="16" value="they" placeholder="they"></div>
+            <div class="field-group"><label for="cp-obj">Object</label><input type="text" id="cp-obj" maxlength="16" value="them" placeholder="them"></div>
+            <div class="field-group"><label for="cp-poss">Possessive</label><input type="text" id="cp-poss" maxlength="16" value="their" placeholder="their"></div>
+            <div class="field-group"><label for="cp-poss-ind">Theirs</label><input type="text" id="cp-poss-ind" maxlength="16" value="theirs" placeholder="theirs"></div>
+            <div class="field-group"><label for="cp-refl">Reflexive</label><input type="text" id="cp-refl" maxlength="20" value="themselves" placeholder="themselves"></div>
           </div>
-          <label class="inline-check"><input type="checkbox" id="cp-plural"> Plural verbs (e.g. “ze are”)</label>
+          <label class="inline-check"><input type="checkbox" id="cp-plural" checked> Use plural verbs (e.g. “they are” vs “she is”)</label>
         </div>
         <div class="pronoun-preview" id="pronoun-preview"></div>
         <div class="modal-actions">

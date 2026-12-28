@@ -127,27 +127,27 @@
       });
     }
 
-    // Crisp pixel-art Folding Solar-Wing Rover (NO plant on head, horizontal articulated solar wings!)
+    // Crisp pixel-art compact non-humanoid Tabletop Solar Rover (matches native 64x64 portrait!)
     function drawSolarWingRover(x, y, t, p, state, reduced) {
       var isSleeping = introStage === 'sleeping' || !(state && (state.introComplete || introStage === 'waking' || introStage === 'awake'));
       var isWaking = introStage === 'waking' && !(state && state.introComplete);
       var mode = (state && state.lumenMode) || 'soil_model';
-      var bob = (!reduced && !isSleeping) ? Math.round(Math.sin(t * 2.2) * 1.1) : 0;
+      var bob = (!reduced && !isSleeping) ? Math.round(Math.sin(t * 2.2) * 0.9) : 0;
       var blink = !isSleeping && !isWaking && !reduced && (t % 4.8) > 4.64;
       var happy = !isSleeping && (p >= 0.72 || hoverTarget === 'lumen');
 
-      // Horizontal solar wing tilt driven by state/mode
-      var wingAngle = 0.0;
+      // Realistic top solar-deck lift height based on state & active AI Focus Mode
+      var deckLift = 0;
       if (isSleeping) {
-        wingAngle = 1.12; // neatly folded down against flanks
+        deckLift = 0; // lowered flat against chassis roof
       } else if (isWaking) {
-        wingAngle = 0.32 + Math.sin(t * 1.2) * 0.06;
+        deckLift = 4 + Math.round(Math.sin(t * 1.4) * 1.0);
       } else if (mode === 'sun_track') {
-        wingAngle = -0.22 + (reduced ? 0 : Math.sin(t * 1.1) * 0.05); // tilted upward toward sunlit arch
+        deckLift = 8 + (reduced ? 0 : Math.round(Math.sin(t * 1.2) * 0.8)); // raised high toward sun
       } else if (mode === 'telemetry') {
-        wingAngle = -0.05; // balanced horizontal level
+        deckLift = 5;
       } else {
-        wingAngle = 0.14; // relaxed soil-scanning angle
+        deckLift = 6;
       }
 
       var px = Math.round(x);
@@ -155,157 +155,199 @@
 
       // Workbench contact shadow
       ctx.fillStyle = 'rgba(28, 22, 18, 0.40)';
-      ctx.fillRect(px - 34, Math.round(y) + 24, 68, 7);
-      ctx.fillRect(px - 30, Math.round(y) + 31, 60, 3);
+      ctx.fillRect(px - 32, Math.round(y) + 24, 64, 6);
+      ctx.fillRect(px - 28, Math.round(y) + 30, 56, 3);
 
       ctx.save();
       ctx.translate(px, py);
 
       var outline = '#2d2621';
-      var cream = '#f5ecd9';
-      var creamShade = '#d9cbb0';
-      var brass = '#c99446';
-      var brassDark = '#875c26';
-      var tealWing = '#296c7a';
-      var tealLight = '#89dfd8';
-      var visor = '#182f33';
-      var eyeColor = isSleeping ? '#9b8859' : '#ffe384';
-
-      // Horizontal articulated solar-panel wings behind shoulders (left & right)
-      function drawWing(side) {
-        ctx.save();
-        ctx.translate(side * 22, 2);
-        ctx.rotate(side * wingAngle);
-        // Brass hinge arm
-        ctx.fillStyle = brassDark;
-        ctx.fillRect(side > 0 ? 0 : -10, -3, 10, 6);
-        ctx.fillStyle = brass;
-        ctx.fillRect(side > 0 ? 1 : -9, -2, 8, 4);
-        // Horizontal wing frame
-        var wx = side > 0 ? 8 : -44;
-        ctx.fillStyle = outline;
-        ctx.fillRect(wx - 2, -10, 38, 16);
-        ctx.fillStyle = '#c8bdab';
-        ctx.fillRect(wx, -8, 34, 12);
-        ctx.fillStyle = tealWing;
-        ctx.fillRect(wx + 2, -6, 30, 8);
-        // Photovoltaic cell grid lines
-        ctx.fillStyle = tealLight;
-        ctx.fillRect(wx + 11, -6, 1, 8);
-        ctx.fillRect(wx + 22, -6, 1, 8);
-        ctx.fillRect(wx + 2, -2, 30, 1);
-        // Sun-track glint pulse
-        if (!isSleeping && mode === 'sun_track' && !reduced) {
-          var glintX = wx + 4 + (Math.floor(t * 22) % 24);
-          ctx.fillStyle = 'rgba(255, 250, 210, 0.72)';
-          ctx.fillRect(glintX, -6, 3, 8);
-        }
-        ctx.restore();
-      }
-      drawWing(-1);
-      drawWing(1);
+      var creamHi = '#fcf6e4';
+      var cream = '#f2e8ce';
+      var creamShade = '#d4c6a8';
+      var brassHi = '#e8c26c';
+      var brass = '#c49442';
+      var brassDark = '#845c26';
+      var tealDeck = '#2c7080';
+      var tealHi = '#54a4ae';
+      var tealDk = '#1c4a58';
+      var grid = '#9ce8e0';
+      var visor = '#1a3438';
+      var eyeColor = isSleeping ? '#c49e54' : '#ffe384';
 
       // Compact dark rubber rover treads
       ctx.fillStyle = outline;
-      ctx.fillRect(-26, 14, 16, 14);
-      ctx.fillRect(10, 14, 16, 14);
-      ctx.fillStyle = '#474542';
-      ctx.fillRect(-24, 16, 12, 10);
-      ctx.fillRect(12, 16, 12, 10);
-      ctx.fillStyle = '#6b6762';
-      ctx.fillRect(-23, 18, 10, 2);
-      ctx.fillRect(13, 18, 10, 2);
-      ctx.fillRect(-23, 22, 10, 2);
-      ctx.fillRect(13, 22, 10, 2);
+      ctx.fillRect(-26, 14, 15, 13);
+      ctx.fillRect(11, 14, 15, 13);
+      ctx.fillStyle = '#44403a';
+      ctx.fillRect(-24, 16, 11, 9);
+      ctx.fillRect(13, 16, 11, 9);
+      ctx.fillStyle = '#625e56';
+      ctx.fillRect(-23, 18, 9, 2);
+      ctx.fillRect(14, 18, 9, 2);
+      ctx.fillRect(-23, 22, 9, 2);
+      ctx.fillRect(14, 22, 9, 2);
 
-      // Lower chassis torso & emerald chest heart LED
+      // Boxy-cute solid cream-and-brass tabletop rover body (NO humanoid neck/arms/plant!)
       ctx.fillStyle = outline;
-      ctx.fillRect(-16, 8, 32, 16);
+      ctx.fillRect(-25, -18, 50, 38);
+      ctx.fillRect(-27, -14, 54, 30);
       ctx.fillStyle = cream;
-      ctx.fillRect(-14, 10, 28, 12);
-      ctx.fillStyle = brass;
-      ctx.fillRect(-11, 8, 22, 3);
-      var heartGlow = isSleeping ? 0.35 : (0.7 + 0.3 * Math.sin(t * 3.0));
-      ctx.fillStyle = isSleeping ? '#54826f' : 'rgba(92, 238, 174, ' + heartGlow.toFixed(2) + ')';
-      ctx.fillRect(-3, 13, 6, 4);
-      ctx.fillRect(-1, 17, 2, 2);
-
-      // Rounded head chassis (NO plant on top!)
-      ctx.fillStyle = outline;
-      ctx.fillRect(-22, -23, 44, 34);
-      ctx.fillRect(-25, -19, 50, 26);
-      ctx.fillStyle = cream;
-      ctx.fillRect(-20, -21, 40, 30);
-      ctx.fillRect(-23, -17, 46, 22);
+      ctx.fillRect(-23, -16, 46, 34);
+      ctx.fillRect(-25, -12, 50, 26);
+      ctx.fillStyle = creamHi;
+      ctx.fillRect(-21, -16, 42, 3);
       ctx.fillStyle = creamShade;
-      ctx.fillRect(-20, 4, 40, 5);
+      ctx.fillRect(-23, 14, 46, 4);
 
-      // Small upper-brow brass environmental sensor lens
-      ctx.fillStyle = outline;
-      ctx.fillRect(-5, -24, 10, 8);
-      ctx.fillStyle = brass;
-      ctx.fillRect(-4, -23, 8, 6);
-      ctx.fillStyle = '#1b474d';
-      ctx.fillRect(-2, -21, 4, 3);
-      ctx.fillStyle = '#92ede6';
-      ctx.fillRect(-1, -21, 2, 1);
-
-      // Dark glass visor face screen
+      // Corner brass rivets
       ctx.fillStyle = brassDark;
-      ctx.fillRect(-17, -14, 34, 19);
+      ctx.fillRect(-21, -12, 2, 2);
+      ctx.fillRect(19, -12, 2, 2);
+      ctx.fillRect(-21, 9, 2, 2);
+      ctx.fillRect(19, 9, 2, 2);
+
+      // Lower front brass bumper strip & glowing emerald heart LED
+      ctx.fillStyle = brassDark;
+      ctx.fillRect(-19, 10, 38, 6);
+      ctx.fillStyle = brass;
+      ctx.fillRect(-17, 11, 34, 4);
+      ctx.fillStyle = brassHi;
+      ctx.fillRect(-17, 11, 34, 1);
       ctx.fillStyle = visor;
-      ctx.fillRect(-15, -12, 30, 15);
+      ctx.fillRect(-4, 11, 8, 4);
+      var heartGlow = isSleeping ? 0.35 : (0.72 + 0.28 * Math.sin(t * 3.0));
+      ctx.fillStyle = isSleeping ? '#54826f' : 'rgba(112, 244, 186, ' + heartGlow.toFixed(2) + ')';
+      ctx.fillRect(-3, 12, 2, 2);
+      ctx.fillRect(1, 12, 2, 2);
+      ctx.fillRect(-1, 13, 2, 2);
+
+      // Twin articulated brass tilt struts holding top solar-panel deck
+      var deckY = -22 - deckLift;
+      ctx.fillStyle = outline;
+      ctx.fillRect(-14, deckY + 4, 4, -deckY - 16);
+      ctx.fillRect(10, deckY + 4, 4, -deckY - 16);
+      ctx.fillStyle = brass;
+      ctx.fillRect(-13, deckY + 5, 2, -deckY - 18);
+      ctx.fillRect(11, deckY + 5, 2, -deckY - 18);
+      ctx.fillStyle = brassDark;
+      ctx.fillRect(-15, -18, 6, 3);
+      ctx.fillRect(9, -18, 6, 3);
+
+      // Realistic angled top deep-teal solar-panel deck/canopy
+      var topW = 28;
+      var botW = 34;
+      var topY = deckY - 6;
+      var botY = deckY + 4;
+      ctx.fillStyle = outline;
+      ctx.beginPath();
+      ctx.moveTo(-botW, botY + 1);
+      ctx.lineTo(botW, botY + 1);
+      ctx.lineTo(topW + 1, topY - 1);
+      ctx.lineTo(-topW - 1, topY - 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = brass;
+      ctx.beginPath();
+      ctx.moveTo(-botW + 2, botY);
+      ctx.lineTo(botW - 2, botY);
+      ctx.lineTo(topW, topY);
+      ctx.lineTo(-topW, topY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = tealDeck;
+      ctx.beginPath();
+      ctx.moveTo(-botW + 5, botY - 1);
+      ctx.lineTo(botW - 5, botY - 1);
+      ctx.lineTo(topW - 2, topY + 2);
+      ctx.lineTo(-topW + 2, topY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sunlit upper highlight & cell grid
+      ctx.fillStyle = tealHi;
+      ctx.fillRect(-topW + 3, topY + 2, (topW - 3) * 2, 2);
+      ctx.fillStyle = tealDk;
+      ctx.fillRect(-botW + 6, botY - 3, (botW - 6) * 2, 2);
+      ctx.fillStyle = grid;
+      ctx.fillRect(-botW + 6, topY + 5, (botW - 6) * 2, 1);
+      for (var gx = -16; gx <= 16; gx += 11) {
+        ctx.fillRect(gx, topY + 2, 1, 7);
+      }
+      if (!isSleeping && mode === 'sun_track' && !reduced) {
+        var glintX = -20 + (Math.floor(t * 24) % 36);
+        ctx.fillStyle = 'rgba(255, 250, 210, 0.78)';
+        ctx.fillRect(glintX, topY + 2, 4, 7);
+      }
+
+      // Small upper-right brass optical/environmental sensor lens
+      ctx.fillStyle = outline;
+      ctx.fillRect(12, -18, 9, 6);
+      ctx.fillStyle = brass;
+      ctx.fillRect(13, -17, 7, 4);
+      ctx.fillStyle = visor;
+      ctx.fillRect(15, -17, 4, 4);
+      ctx.fillStyle = '#92ede6';
+      ctx.fillRect(16, -16, 2, 2);
+
+      // Large curved dark-teal pixel LED face screen
+      ctx.fillStyle = brassDark;
+      ctx.fillRect(-18, -11, 36, 20);
+      ctx.fillStyle = visor;
+      ctx.fillRect(-16, -9, 32, 16);
+      ctx.fillStyle = '#2e565c';
+      ctx.fillRect(-14, -7, 8, 2);
 
       // Eyes
       ctx.fillStyle = eyeColor;
       if (isSleeping || blink) {
-        ctx.fillRect(-11, -5, 7, 2);
-        ctx.fillRect(4, -5, 7, 2);
+        ctx.fillRect(-11, 0, 7, 2);
+        ctx.fillRect(4, 0, 7, 2);
       } else if (happy) {
-        ctx.fillRect(-10, -5, 2, 2);
-        ctx.fillRect(-8, -7, 3, 2);
-        ctx.fillRect(-5, -5, 2, 2);
-        ctx.fillRect(5, -5, 2, 2);
-        ctx.fillRect(7, -7, 3, 2);
-        ctx.fillRect(10, -5, 2, 2);
+        ctx.fillRect(-11, 0, 2, 2);
+        ctx.fillRect(-9, -2, 3, 2);
+        ctx.fillRect(-6, 0, 2, 2);
+        ctx.fillRect(4, 0, 2, 2);
+        ctx.fillRect(6, -2, 3, 2);
+        ctx.fillRect(9, 0, 2, 2);
       } else {
-        ctx.fillRect(-10, -9, 5, 7);
-        ctx.fillRect(5, -9, 5, 7);
+        ctx.fillRect(-10, -4, 5, 7);
+        ctx.fillRect(5, -4, 5, 7);
         ctx.fillStyle = '#fffdf0';
-        ctx.fillRect(-9, -8, 2, 2);
-        ctx.fillRect(6, -8, 2, 2);
+        ctx.fillRect(-9, -3, 2, 2);
+        ctx.fillRect(6, -3, 2, 2);
       }
 
       if (!isSleeping) {
-        ctx.fillStyle = '#e58d7d';
-        ctx.fillRect(-13, -1, 4, 2);
-        ctx.fillRect(9, -1, 4, 2);
+        ctx.fillStyle = '#e88e7e';
+        ctx.fillRect(-14, 3, 4, 2);
+        ctx.fillRect(10, 3, 4, 2);
       }
 
-      // Live visual indicator matching active AI Focus Mode!
+      // Active AI Focus Mode visual cue
       if (!isSleeping && !isWaking && !reduced) {
         if (mode === 'soil_model') {
-          // Tiny sample dish + gentle emerald optical scan cone
           ctx.fillStyle = '#8b6a4b';
-          ctx.fillRect(30, 20, 16, 5);
+          ctx.fillRect(32, 20, 16, 5);
           ctx.fillStyle = '#5c4b39';
-          ctx.fillRect(32, 18, 12, 3);
+          ctx.fillRect(34, 18, 12, 3);
           var scanAlpha = 0.16 + 0.12 * Math.sin(t * 4.2);
           ctx.fillStyle = 'rgba(116, 232, 168, ' + scanAlpha.toFixed(2) + ')';
           ctx.beginPath();
-          ctx.moveTo(0, -19);
-          ctx.lineTo(31, 18);
-          ctx.lineTo(45, 18);
+          ctx.moveTo(17, -15);
+          ctx.lineTo(33, 18);
+          ctx.lineTo(47, 18);
           ctx.closePath();
           ctx.fill();
         } else if (mode === 'telemetry') {
-          // Soft concentric teal/amber radio-free chalkboard pulse rings toward window
           var ring = (t * 0.7) % 1;
           var rR = 12 + ring * 26;
           ctx.strokeStyle = 'rgba(255, 226, 138, ' + ((1 - ring) * 0.55).toFixed(2) + ')';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(0, -22, rR, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.arc(0, topY - 4, rR, Math.PI * 1.15, Math.PI * 1.85);
           ctx.stroke();
         }
       }
@@ -313,8 +355,8 @@
       // Floating pixel chat cue when hovered or unread chat waiting
       var hasUnread = Boolean(opts.hasUnreadChat && opts.hasUnreadChat());
       if (!isSleeping && !isWaking && (hoverTarget === 'lumen' || hasUnread)) {
-        var bx = 28;
-        var by = -38 + (reduced ? 0 : Math.round(Math.sin(t * 3.8) * 1.4));
+        var bx = 30;
+        var by = topY - 12 + (reduced ? 0 : Math.round(Math.sin(t * 3.8) * 1.4));
         ctx.fillStyle = '#253c33';
         ctx.fillRect(bx - 12, by - 10, 24, 16);
         ctx.fillRect(bx - 10, by + 6, 4, 3);

@@ -5,21 +5,21 @@
 
   var INTRO_ENTRIES = [
     {
-      speaker: 'Notebook Page',
+      speaker: 'Elena’s Letter',
       role: 'inventor',
-      text: 'Found under a brass bolt: “Guessing where lead hides takes ten years. Mapping it on five watts of sun takes an afternoon. Folks got scared before I could show them—thank you for opening the shutter.”'
+      text: 'Pinned with the $1/year land-trust slip: “After the rock broke my window, I couldn’t stay. You’re the one person I trust with the key and the rover. No pressure if you walk away. — Elena”'
     },
     {
       speaker: 'Lumen',
       role: 'lumen',
-      text: '“Solar wings unfolded, zero cloud, warm morning light. Glad {name} stayed.”'
+      text: '“Solar deck tilted, zero cloud, warm morning light. Glad {name} came.”'
     }
   ];
 
   var LUMEN_MOODS = [
     { max: 0.12, lines: [
       '“Take your time, {name}. Five watts goes a long way.”',
-      '“Wings angled at the window—let me know when you want a scan.”',
+      '“Solar deck tilted at the glass—ready for a scan anytime.”',
       '“Quiet mornings feel lighter with company.”'
     ]},
     { max: 0.38, lines: [
@@ -35,11 +35,11 @@
     { max: 1.01, lines: [
       '“Everything outside is humming green again.”',
       '“Not bad for salvaged cells and two stubborn pairs of hands.”',
-      '“Whenever {name} is ready for the next view, I’ll fold my wings.”'
+      '“Whenever {name} is ready for the next view, I’ll lower my solar deck.”'
     ]}
   ];
 
-  // 6-Beat Illustrated Prologue Storyboard -> Seamless Live Hub Room Awakening
+  // 6-Beat First-Person Prologue Storyboard -> Live Hub Room Awakening
   var INTRO_SCRIPT = [
     {
       id: 'intro_0',
@@ -48,8 +48,8 @@
       speaker: 'Prologue · 1',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Blue-hour rain on a concrete curb. Your satchel holds a soldered multimeter, seed packets, and a sketchbook you got tired of tucking away whenever people glanced over.',
-      actionLabel: 'Board the early valley bus'
+      text: 'Dawn rain streaks the bus window. On your tray sits Elena’s leaf-sealed letter, a brass greenhouse key, and a stamped $1/year community land-trust caretaker lease. For two years you traded 5-watt circuit notes online—until last week, when a rock cracked her window and she finally felt too scared to stay.',
+      actionLabel: 'Step off at Smog Valley'
     },
     {
       id: 'intro_1',
@@ -58,17 +58,17 @@
       speaker: 'Prologue · 2',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Past the last turn of Smog Valley, wildflowers push up through cracked gravel. On a stone terrace above the haze sits an arched wooden glasshouse catching one pale break in the sky.',
-      actionLabel: 'Step inside the glasshouse'
+      text: 'Wildflowers push through cracked gravel up toward the sunlit glasshouse on the ridge. Elena transferred the caretaker lease privately to you—the one person she trusted not to laugh at or smash what she built—before taking a quiet job far east.',
+      actionLabel: 'Unlock the glasshouse door'
     },
     {
       id: 'intro_2',
       sceneImage: null,
       hubIntroStage: 'sleeping',
-      speaker: 'Folded Note',
+      speaker: 'Elena’s Note',
       portrait: 'note',
       role: 'inventor',
-      text: 'Inside, dust drifts across a workbench. Half under a canvas cloth sits a compact cream-and-brass rover—horizontal solar wings folded neatly down.\nPinned note: “Guessing where lead hides in a whole valley takes ten years. Mapping it on five watts of sun takes an afternoon. Folks got scared before I could explain. Please don’t leave them in the dark.”',
+      text: 'The latch gives softly. Dust hangs near a patched pane. On the workbench rests a compact ceramic-and-brass rover—its top solar deck lowered flat in sleep.\nNote: “Couldn’t fit Lumen on the bus, and couldn’t leave them where folks were still angry. The lease is yours for $1/yr if you keep the soil logs. No pressure if you leave. — E.”',
       actionLabel: 'Prop open the window shutter'
     },
     {
@@ -78,8 +78,8 @@
       speaker: 'Lumen',
       portrait: 'sleepy',
       role: 'lumen',
-      text: 'Sunlight warms the workbench. Gently, the rover’s deep-teal solar wings hinge open flat toward the glass. Two pale golden dots blink awake.\n“…Oh. You didn’t slam the door.”',
-      actionLabel: 'Say hello quietly'
+      text: 'Morning light spills across the bench. Twin brass struts lift the rover’s deep-teal solar deck smoothly toward the sun. Two dimmed dots blink awake.\n“…You’re not from the county office, are you? Wait—that’s Elena’s ribbon on your key.”',
+      actionLabel: 'Show the letter quietly'
     },
     {
       id: 'intro_4',
@@ -89,7 +89,7 @@
       portrait: 'neutral',
       role: 'lumen',
       type: 'identity',
-      text: '“I’m Lumen. No cloud, no mic, no cameras—just 5 watts of sunlight, soil mapping, and a good pair of eyes for wind eddies. What should I call you, and what pronouns should I keep on hand?”'
+      text: 'The screen softens to warm gold. “She told me she was mailing the key to someone kind. I’m Lumen—offline, camera-free, just 5 watts of sun and soil maps. What should I call you, and what pronouns should I keep on hand?”'
     },
     {
       id: 'intro_5',
@@ -98,7 +98,7 @@
       speaker: 'Lumen',
       portrait: 'happy',
       role: 'lumen',
-      text: '“{name}. I like that. Bring me soil and water samples while you tend the valley—I’ll map the hidden hotspots and balance our solar grid. One small cycle at a time?”',
+      text: '“{name}. I’m really glad you came. Bring me soil and water samples while you tend the valley—I’ll map hidden hotspots and balance our solar rig. One small cycle at a time?”',
       actionLabel: 'Open the Workbench'
     }
   ];
@@ -135,27 +135,27 @@
   var LUMEN_CHATS = [
     {
       id: 'chat_solar_wings',
-      title: 'Five-Watt Wings',
+      title: 'Five-Watt Solar Deck',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Horizontal wings catch way more morning bounce than vertical fins—and I can tuck them flat whenever hail rolls through.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“My angled top solar deck catches way more morning bounce than side fins—and I can lower it flat on its brass struts whenever hail rolls through.”' },
         { speaker: 'Lumen', portrait: 'happy', text: '“Elena wanted me sipping less juice than a hallway night-light so nobody ever had to worry about grid strain.”' }
       ],
       choices: [
         {
           label: '“Honestly, tiny efficient hardware is my favorite kind.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: 'Both solar wings perk slightly upward in bright cyan. “Right?! Doing a real job politely beats burning down a river for a blinking billboard.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: 'The solar deck tilts slightly brighter toward the sun. “Right?! Doing a real job politely beats burning down a river for a blinking billboard.”' }
           ],
-          journal: 'Talked through MPPT solar-wing geometry with Lumen at the bench.',
+          journal: 'Talked through MPPT solar-deck tilt geometry with Lumen at the bench.',
           reward: { solar: 18, trust: 2 }
         },
         {
-          label: 'Check the wing hinge oil while you listen',
+          label: 'Check the brass tilt struts while you listen',
           reply: [
             { speaker: 'Lumen', portrait: 'shy', text: '“Ooh, smooth! Zero squeak. You’ve got careful hands, {name}.”' }
           ],
-          journal: 'Oiled Lumen’s brass wing hinges with a single drop of mineral oil.',
+          journal: 'Oiled Lumen’s brass tilt struts with a single drop of mineral oil.',
           reward: { solar: 14, bio: 10, trust: 2 }
         }
       ]

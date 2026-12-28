@@ -4,30 +4,31 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
 
 ---
 
-## 1. Character & Hardware Sheet: Lumen (Folding Solar-Wing Rover)
+## 1. Character & Hardware Sheet: Lumen (Compact Tabletop Solar Rover)
 
-- **Silhouette**: Compact tabletop/garden rover built on small dark rubber treads so it sits cleanly on the workbench or rolls quietly along greenhouse paths.
-- **No plants growing out of electronics** and **no vertical side ears**.
+- **Silhouette**: Compact, non-humanoid boxy-cute tabletop rover on sturdy dark rubber treads so it sits solidly on the workbench or rolls quietly along greenhouse paths.
+- **No humanoid neck/arms, no plants growing out of electronics, and no vertical ears.**
 - **Power & Solar Geometry**:
-  - **Two horizontal articulated deep-teal photovoltaic wings** mounted on top-back brass hinges.
-  - Folded down cleanly against its flanks while resting/sleeping.
-  - Unfolded wide and tilted toward the sunlight (MPPT sun-tracking) when charging or working.
+  - **Realistic angled top deep-teal photovoltaic deck/canopy** mounted on twin articulated brass tilt struts right above the roof.
+  - Lowered flat while resting/sleeping; raised and angled upward toward sunlight (MPPT sun-tracking) when charging or working.
 - **Sensors & Privacy (by physical hardware)**:
-  - One small brass **optical/particulate sensor lens** on the upper brow (dust, soil, moisture, pH calibration).
-  - Dark-teal curved glass **pixel LED face screen** showing warm golden expressive eyes (`o o`, `^ ^`, `- -`) and soft peach blush.
+  - One small brass **optical/particulate sensor lens** on the upper-right chassis bevel (dust, soil, moisture, pH calibration).
+  - Large curved dark-teal **pixel LED face screen** framed in brushed brass with warm golden expressive eyes (`o o`, `^ ^`, `- -`) and soft peach blush.
   - **Zero cloud antenna, zero microphone, zero face-recognition camera** — every schematic sits open in plain sight on the workshop wall.
 - **Power Budget**: ~5 watts of salvaged sunlight (less than a porch bulb).
 
 ---
 
-## 2. 4-Panel Prologue Storyboard (New Game Opening)
+## 2. 4-Panel First-Person Prologue Storyboard (Gender-Neutral POV)
+
+For two quiet years, you and **Elena** traded 5-watt circuit notes on a tiny open-source makers' thread. When a thrown rock cracked her glasshouse pane and angry flyers wore down her nerves, she privately transferred her **$1/year community land-trust caretaker lease** and brass key to *you* — the one person she trusted not to laugh at or smash what she built — before taking a quiet job far east.
 
 | Panel | Title | Visual | Story Beat |
 | --- | --- | --- | --- |
-| **1** | *The Quiet Exit* | `assets/prologue-1.png` — Rain-slick blue-hour city bus stop; lone figure in an olive utility jacket with a canvas tool satchel; blurred neon billboard glare reflecting in puddles; warm early regional bus approaching. | Leaving a noisy place where building gentle things only got side-eyes or slammed doors. Quietly choosing somewhere slower to work with your hands. |
-| **2** | *Smog Valley Road* | `assets/prologue-2.png` — Weed-cracked hillside road descending toward a hazy amber industrial valley; distant silent smokestacks; an overgrown arched glasshouse catching a single pale sunbeam. | The valley looks tired, not hopeless. Under compacted soot, the soil is still waiting for patient hands. |
-| **3** | *Left Behind* | Live Hub Canvas (`sleeping` stage over `hub-polluted.png`) — Dim dusty workbench; the compact cream-and-brass rover with horizontal solar wings folded down; faint dimmed `- -` sleep eyes beside a pinned notebook page. | Elena's brief note: *"Guessing where lead hides in a whole valley takes ten years. Mapping it on five watts of sun takes an afternoon. Folks here got scared before I could explain. Please don't leave them in the dark."* |
-| **4** | *First Light* | Live Hub Canvas (`waking` → `awake` stage) — Morning sunlight pours through the arched window onto the bench; the rover's horizontal solar wings unfold open toward the light and warm golden pixel eyes blink awake. | Lumen greets you softly, asks your **name, gender, and pronouns** in-character, and opens straight into the living Greenhouse Hub Room. |
+| **1** | *The Brass Key* | `assets/prologue-1.png` — First-person dawn bus window POV (zero human figure); Elena's leaf-sealed cream letter, `$1/yr` land-trust lease slip, brass key on a sage ribbon, and travel mug. | Leaving a noisy town for the one trusted pen-pal who handed you the key to her quiet greenhouse. |
+| **2** | *Smog Valley Path* | `assets/prologue-2.png` — Pure first-person gravel path overlooking hazy Smog Valley toward the sunlit arched glasshouse (zero human figure). | Walking up to the glasshouse with the brass key warm in your pocket. |
+| **3** | *Left Behind* | Live Hub Canvas (`sleeping` stage over `hub-polluted.png`) — Dust motes, patched pane, compact tabletop rover resting with its top solar deck lowered flat beside Elena's private note. | *"Couldn't fit Lumen on the bus, and I couldn't bear leaving them where folks were still angry. The $1/yr lease is yours if you keep the soil logs. No pressure if you walk away. — Elena"* |
+| **4** | *First Light* | Live Hub Canvas (`waking` → `awake` stage) — Morning sunlight pours onto the bench; the rover's top solar deck tilts up toward the sun and warm golden pixel eyes blink awake. | Lumen wakes cautiously until hearing Elena sent you, asks your **name, gender, and pronouns** inline, and opens straight into the living Greenhouse Hub Room. |
 
 ---
 

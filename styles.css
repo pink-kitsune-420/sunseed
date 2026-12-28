@@ -784,7 +784,10 @@ html, body {
 .pill-choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .choice-pill { border: 2px solid var(--border); background: #fffdf8; color: var(--ink); padding: 4px 10px; border-radius: 6px; font-size: 0.79rem; font-weight: 700; cursor: pointer; }
 .choice-pill.active { background: var(--accent); color: #fff; }
-.custom-pronoun-box { padding: 10px; border-radius: 8px; background: var(--bg-card-soft); border: 2px solid #c9bda1; display: flex; flex-direction: column; gap: 8px; }
+.custom-pronoun-box { padding: 10px 11px; border-radius: 8px; background: var(--bg-card-soft); border: 2px solid #c9bda1; display: flex; flex-direction: column; gap: 8px; }
+.sub-pronoun-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.sub-pronoun-grid .field-group label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); }
+.sub-pronoun-grid input[type="text"] { padding: 6px 8px; font-size: 0.84rem; font-family: ui-monospace, SFMono-Regular, monospace; }
 .custom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 7px; }
 .pronoun-preview { padding: 8px 10px; border-radius: 7px; background: #eaf6ed; border: 2px solid #80b394; font-size: 0.84rem; color: #214030; font-style: italic; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
@@ -816,6 +819,9 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .atlas-grid { grid-template-columns: 1fr 1fr; }
   .bezel-progress { grid-template-columns: 1fr; gap: 6px; }
   .inline-id-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .sub-pronoun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .tab-bar { grid-template-columns: repeat(3, 1fr); }
