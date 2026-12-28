@@ -24,9 +24,7 @@
   }
 
   function toRoman(num) {
-    var pairs = [
-      [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
-    ];
+    var pairs = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
     var out = '';
     var n = num;
     for (var i = 0; i < pairs.length; i++) {
@@ -60,7 +58,7 @@
     var showBoughtUpgrades = false;
     var hardResetArmed = false;
     var moodTick = 0;
-    var lastMoodSeed = 0;
+    var lastMoodSeed = -1;
 
     // Cache DOM refs
     var el = {
@@ -73,6 +71,7 @@
       btnSettings: document.getElementById('btn-settings'),
       canvas: document.getElementById('horizon-canvas'),
       stageLabel: document.getElementById('stage-label'),
+      hoverHint: document.getElementById('hover-hint'),
       sunbeamHint: document.getElementById('sunbeam-hint'),
       biomeTitleText: document.getElementById('biome-title-text'),
       restorationPct: document.getElementById('restoration-pct'),
@@ -93,13 +92,9 @@
       resHarmonyVal: document.getElementById('res-harmony-val'),
       btnScrub: document.getElementById('btn-scrub'),
       scrubClickInfo: document.getElementById('scrub-click-info'),
+      btnChatLumen: document.getElementById('btn-chat-lumen'),
+      chatUnreadDot: document.getElementById('chat-unread-dot'),
       lumenMoodLine: document.getElementById('lumen-mood-line'),
-      storyCard: document.getElementById('story-moment-card'),
-      storySpeaker: document.getElementById('story-moment-speaker'),
-      storyPct: document.getElementById('story-moment-pct'),
-      storyTitle: document.getElementById('story-moment-title'),
-      storyBody: document.getElementById('story-moment-body'),
-      storyChoices: document.getElementById('story-moment-choices'),
       journalCount: document.getElementById('journal-count'),
       journalFeed: document.getElementById('journal-feed'),
       unitsList: document.getElementById('units-list'),
@@ -116,7 +111,33 @@
       autosaveStatus: document.getElementById('autosave-status'),
       toastBox: document.getElementById('toast-box'),
 
-      // Modals
+      // Dialogue Box
+      dlgBox: document.getElementById('dialogue-box'),
+      dlgPortraitFrame: document.getElementById('dlg-portrait-frame'),
+      dlgPortraitImg: document.getElementById('dlg-portrait-img'),
+      dlgPortraitGlyph: document.getElementById('dlg-portrait-glyph'),
+      dlgSpeaker: document.getElementById('dlg-speaker'),
+      dlgBodyArea: document.getElementById('dlg-body-area'),
+      dlgTag: document.getElementById('dlg-tag'),
+      dlgNextBtn: document.getElementById('dlg-next-btn'),
+      dlgText: document.getElementById('dlg-text'),
+      dlgChoices: document.getElementById('dlg-choices'),
+      dlgInlineIdentity: document.getElementById('dlg-inline-identity'),
+
+      // Inline Identity Form (inside intro dialogue)
+      inName: document.getElementById('in-name'),
+      inGenderChoices: document.getElementById('in-gender-choices'),
+      inPronounChoices: document.getElementById('in-pronoun-choices'),
+      inCustomFields: document.getElementById('in-custom-fields'),
+      inCpSubj: document.getElementById('in-cp-subj'),
+      inCpObj: document.getElementById('in-cp-obj'),
+      inCpPoss: document.getElementById('in-cp-poss'),
+      inCpPossInd: document.getElementById('in-cp-poss-ind'),
+      inCpRefl: document.getElementById('in-cp-refl'),
+      inCpPlural: document.getElementById('in-cp-plural'),
+      inPronounPreview: document.getElementById('in-pronoun-preview'),
+
+      // Edit Identity Modal (from header / settings)
       modalIdentity: document.getElementById('modal-identity'),
       identityForm: document.getElementById('identity-form'),
       inputName: document.getElementById('input-name'),
@@ -131,7 +152,6 @@
       cpPlural: document.getElementById('cp-plural'),
       pronounPreview: document.getElementById('pronoun-preview'),
       btnIdentityCancel: document.getElementById('btn-identity-cancel'),
-      btnIdentitySave: document.getElementById('btn-identity-save'),
 
       modalOffline: document.getElementById('modal-offline'),
       offlineSummary: document.getElementById('offline-summary'),
@@ -190,13 +210,12 @@
       document.documentElement.style.setProperty('--accent-soft', pal.accentSoft);
     }
 
-    // Track structural DOM nodes so tick updates never destroy buttons mid-click
+    // Track structural DOM nodes so tick updates never drop clicks
     var unitNodeMap = {};
     var upgradeNodeMap = {};
     var perkNodeMap = {};
     var lastRenderedUnlockedUnits = '';
     var lastRenderedUpgradesKey = '';
-    var lastRenderedStoryId = null;
 
     function renderJournal() {
       var st = engine.getState();
@@ -225,54 +244,151 @@
       }
     }
 
-    function renderStoryMoment() {
-      var st = engine.getState();
-      var ms = st.activeMilestoneId ? Sunseed.getMilestoneById(st.activeMilestoneId) : null;
-      if (!ms) {
-        el.storyCard.hidden = true;
-        lastRenderedStoryId = null;
-        return;
+    // Initialize RPG Dialogue Controller
+    var dialogue = Sunseed.createDialogueController({
+      box: el.dlgBox,
+      portraitFrame: el.dlgPortraitFrame,
+      portraitImg: el.dlgPortraitImg,
+      portraitGlyph: el.dlgPortraitGlyph,
+      speaker: el.dlgSpeaker,
+      bodyClickArea: el.dlgBodyArea,
+      tag: el.dlgTag,
+      nextBtn: el.dlgNextBtn,
+      text: el.dlgText,
+      choices: el.dlgChoices,
+      inlineIdentity: el.dlgInlineIdentity
+    }, {
+      getProfile: function () { return engine.getState().profile; },
+      isReducedMotion: function () { return engine.getState().settings.reducedMotion; },
+      onClickSound: function () { Sunseed.audio.playScrub(); },
+      onShowInlineIdentity: function () {
+        updateInlinePreview();
+        el.inName.focus();
+      },
+      onChatPicked: function (chatObj, choiceObj) {
+        var wasFirst = engine.markChatSeen(chatObj.id, choiceObj);
+        renderJournal();
+        updateNumbers();
+        if (wasFirst && choiceObj.reward) {
+          var parts = [];
+          if (choiceObj.reward.solar) parts.push('+' + choiceObj.reward.solar + ' ☀');
+          if (choiceObj.reward.bio) parts.push('+' + choiceObj.reward.bio + ' ✦');
+          if (choiceObj.reward.trust) parts.push('+' + choiceObj.reward.trust + ' ♡');
+          if (parts.length > 0) showToast('Warm moment · ' + parts.join(' '));
+        }
       }
-      el.storyCard.hidden = false;
-      if (lastRenderedStoryId === ms.id) return;
-      lastRenderedStoryId = ms.id;
+    });
 
-      el.storySpeaker.textContent = ms.speaker;
-      el.storyPct.textContent = Math.round(ms.threshold * 100) + '% Milestone';
-      el.storyTitle.textContent = Sunseed.formatText(ms.title, st.profile);
-      el.storyBody.textContent = Sunseed.formatText(ms.body, st.profile);
-      el.storyChoices.innerHTML = '';
-
-      ms.choices.forEach(function (choice, idx) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'choice-btn';
-
-        var lbl = document.createElement('span');
-        lbl.className = 'choice-label';
-        lbl.textContent = Sunseed.formatText(choice.label, st.profile);
-
-        var rew = document.createElement('span');
-        rew.className = 'choice-reward';
-        rew.textContent = choice.rewardText;
-
-        btn.appendChild(lbl);
-        btn.appendChild(rew);
-        btn.addEventListener('click', function () {
-          Sunseed.audio.playBuy();
-          engine.resolveMilestone(ms.id, idx);
-          lastRenderedStoryId = null;
-          renderStoryMoment();
-          renderJournal();
-          updateNumbers();
-          showToast('Choice saved · ' + choice.rewardText);
-        });
-        el.storyChoices.appendChild(btn);
+    function checkAndShowPendingMilestone() {
+      var st = engine.getState();
+      if (!st.introComplete) return;
+      if (dialogue.isOpen()) return;
+      if (!st.activeMilestoneId) return;
+      var ms = Sunseed.getMilestoneById(st.activeMilestoneId);
+      if (!ms) return;
+      dialogue.startMilestone(ms, function (m, choiceIdx, ch) {
+        engine.resolveMilestone(m.id, choiceIdx);
+        renderJournal();
+        updateNumbers();
+        showToast('Choice saved · ' + ch.rewardText);
+      }, function () {
+        updateNumbers();
       });
     }
 
-    function rebuildUnitsList() {
+    function openChatWithLumen() {
       var st = engine.getState();
+      if (!st.introComplete) return;
+      if (st.activeMilestoneId && !dialogue.isOpen()) {
+        checkAndShowPendingMilestone();
+        return;
+      }
+      if (dialogue.isOpen()) return;
+      var biome = Sunseed.getBiome(st.biomeIndex);
+      var pick = Sunseed.getNextChat(biome.id, st.seenChats);
+      if (!pick.chat) return;
+      Sunseed.audio.playMilestone();
+      dialogue.startChat(pick.chat, function () {
+        updateNumbers();
+        checkAndShowPendingMilestone();
+      });
+    }
+
+    // Inline identity wiring (inside playable intro)
+    var inDraftGender = 'nonbinary';
+    var inDraftPronoun = 'they';
+
+    function updateInlinePreview() {
+      var mock = {
+        name: el.inName.value,
+        gender: inDraftGender,
+        pronounKey: inDraftPronoun,
+        customPronouns: {
+          subj: el.inCpSubj.value || 'ze',
+          obj: el.inCpObj.value || 'hir',
+          poss: el.inCpPoss.value || 'hir',
+          possInd: el.inCpPossInd.value || 'hirs',
+          refl: el.inCpRefl.value || 'hirself',
+          plural: el.inCpPlural.checked
+        }
+      };
+      el.inPronounPreview.textContent = Sunseed.formatText(
+        '“{name}? {They} look{s} tired—{they} {is} welcome by the sunlit bench.”',
+        mock
+      );
+    }
+
+    el.inGenderChoices.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('.choice-pill');
+      if (!btn) return;
+      ev.stopPropagation();
+      inDraftGender = btn.dataset.gender;
+      el.inGenderChoices.querySelectorAll('.choice-pill').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      updateInlinePreview();
+    });
+
+    el.inPronounChoices.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('.choice-pill');
+      if (!btn) return;
+      ev.stopPropagation();
+      inDraftPronoun = btn.dataset.pronoun;
+      el.inPronounChoices.querySelectorAll('.choice-pill').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      el.inCustomFields.hidden = inDraftPronoun !== 'custom';
+      updateInlinePreview();
+    });
+
+    [el.inName, el.inCpSubj, el.inCpObj, el.inCpPoss, el.inCpPossInd, el.inCpRefl, el.inCpPlural].forEach(function (inp) {
+      inp.addEventListener('input', updateInlinePreview);
+      inp.addEventListener('change', updateInlinePreview);
+      inp.addEventListener('click', function (e) { e.stopPropagation(); });
+    });
+
+    el.dlgInlineIdentity.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      Sunseed.audio.playBuy();
+      engine.updateProfile({
+        name: el.inName.value,
+        gender: inDraftGender,
+        pronounKey: inDraftPronoun,
+        customPronouns: {
+          subj: el.inCpSubj.value,
+          obj: el.inCpObj.value,
+          poss: el.inCpPoss.value,
+          possInd: el.inCpPossInd.value,
+          refl: el.inCpRefl.value,
+          plural: el.inCpPlural.checked
+        }
+      });
+      updateNumbers();
+      dialogue.advance();
+    });
+
+    function rebuildUnitsList() {
       var unlocked = Sunseed.UNITS.filter(function (u) { return engine.isUnitUnlocked(u); });
       var sig = unlocked.map(function (u) { return u.id; }).join(',');
       if (sig === lastRenderedUnlockedUnits) return;
@@ -351,7 +467,7 @@
       if (visible.length === 0) {
         var empty = document.createElement('div');
         empty.className = 'empty-state';
-        empty.textContent = 'Keep restoring the biome to uncover gentle upgrades and new ideas with Lumen.';
+        empty.textContent = 'Keep tending the greenhouse to uncover gentle upgrades and ideas with Lumen.';
         el.upgradesList.appendChild(empty);
         return;
       }
@@ -479,7 +595,7 @@
         title.textContent = b.name;
         var status = document.createElement('span');
         if (isCurr) {
-          status.textContent = 'Current biome' + (times > 0 ? ' · Healed ×' + times : '');
+          status.textContent = 'Current view' + (times > 0 ? ' · Healed ×' + times : '');
         } else if (times > 0) {
           status.textContent = 'Healed ×' + times + ' ✿';
         } else {
@@ -547,12 +663,12 @@
       el.resHarmonyCard.hidden = !showHarmony;
       el.resHarmonyVal.textContent = fmtNum(st.harmonySeeds);
 
-      // Scrub button info
-      el.scrubClickInfo.textContent = '+' + fmtNum(clickGain.solar) + ' Solar · +' + fmtNum(clickGain.bio) + ' Bio · +' + fmtNum(clickGain.scrub) + ' Scrub';
-
-      // Lumen mood line
+      // Scrub & Chat buttons
+      el.scrubClickInfo.textContent = '+' + fmtNum(clickGain.solar) + ' ☀ · +' + fmtNum(clickGain.bio) + ' ✦ · +' + fmtNum(clickGain.scrub) + ' scrub';
+      var nextChat = Sunseed.getNextChat(biome.id, st.seenChats);
+      el.chatUnreadDot.hidden = !(st.introComplete && (nextChat.hasUnread || st.activeMilestoneId));
       var nextSeed = Math.floor(moodTick / 16);
-      if (nextSeed !== lastMoodSeed || !el.lumenMoodLine.textContent) {
+      if (nextSeed !== lastMoodSeed) {
         lastMoodSeed = nextSeed;
         el.lumenMoodLine.textContent = Sunseed.getMoodLine(progress, nextSeed, st.profile);
       }
@@ -568,28 +684,24 @@
       el.btnJourneyPanel.textContent = ready ? ('Journey Onward (+' + pending + ' ✿)') : 'Reach 100% to Journey Onward';
       if (ready) {
         var nextBiome = Sunseed.getBiome((st.biomeIndex + 1) % Sunseed.BIOMES.length);
-        el.journeyBannerSub.textContent = 'Travel to ' + nextBiome.name + ' and keep +' + pending + ' Harmony Seeds forever.';
+        el.journeyBannerSub.textContent = 'Next window view: ' + nextBiome.name + ' (+' + pending + ' Harmony Seeds).';
       }
 
-      // Rebuild unit/upgrade lists if unlocks changed
       rebuildUnitsList();
       rebuildUpgradesList();
 
-      // Update unit cards in-place
       Object.keys(unitNodeMap).forEach(function (uid) {
         var refs = unitNodeMap[uid];
-        var owned = st.units[uid] || 0;
-        refs.count.textContent = String(owned);
+        refs.count.textContent = String(st.units[uid] || 0);
         var qty = buyQty === 'max' ? Math.max(1, engine.getMaxAffordable(uid)) : parseInt(buyQty, 10);
         var cost = engine.getUnitBulkCost(uid, qty);
         var ok = engine.canAfford(cost);
         refs.card.classList.toggle('affordable', ok);
         refs.btn.disabled = !ok;
-        refs.btn.textContent = buyQty === 'max' ? ('Build ×' + qty) : ('Build ×' + qty);
+        refs.btn.textContent = 'Build ×' + qty;
         updateCostPills(refs.costs, cost, st);
       });
 
-      // Update upgrade cards in-place + badge count
       var availUpgrades = 0;
       var boughtUpgrades = 0;
       Sunseed.UPGRADES.forEach(function (up) {
@@ -615,7 +727,6 @@
       var discovered = Sunseed.UPGRADES.filter(function (u) { return engine.isUpgradeUnlocked(u); }).length;
       el.upgradesSummary.textContent = boughtUpgrades + ' / ' + Sunseed.UPGRADES.length + ' done · ' + discovered + ' discovered';
 
-      // Update Harmony perks
       Object.keys(perkNodeMap).forEach(function (pid) {
         var perk = Sunseed.PERKS.find(function (x) { return x.id === pid; });
         var refs = perkNodeMap[pid];
@@ -632,7 +743,7 @@
       });
     }
 
-    // Identity Modal Logic
+    // Edit Identity Modal (for editing later via header/Settings)
     var draftGender = 'nonbinary';
     var draftPronoun = 'they';
 
@@ -650,11 +761,13 @@
           plural: el.cpPlural.checked
         }
       };
-      var sample = 'Lumen tilts its solar ears: “{name}? {They} look{s} a little tired—{they} {is} welcome to share this patch of sunlight with me.”';
-      el.pronounPreview.textContent = Sunseed.formatText(sample, mockProfile);
+      el.pronounPreview.textContent = Sunseed.formatText(
+        'Lumen smiles: “{name}? {They} look{s} tired—{they} {is} welcome by the sunlit bench.”',
+        mockProfile
+      );
     }
 
-    function openIdentityModal(isEdit) {
+    function openIdentityModal() {
       var st = engine.getState();
       el.inputName.value = st.profile.name || '';
       draftGender = st.profile.gender || 'nonbinary';
@@ -674,8 +787,6 @@
         b.classList.toggle('active', b.dataset.pronoun === draftPronoun);
       });
       el.customPronounFields.hidden = draftPronoun !== 'custom';
-      el.btnIdentityCancel.hidden = !isEdit;
-      el.btnIdentitySave.textContent = isEdit ? 'Save Identity' : 'Wake Lumen & Begin';
       updateIdentityPreview();
       el.modalIdentity.hidden = false;
     }
@@ -723,11 +834,9 @@
         }
       });
       el.modalIdentity.hidden = true;
-      lastRenderedStoryId = null;
       renderJournal();
-      renderStoryMoment();
       updateNumbers();
-      showToast('Lumen smiles warmly: “Nice to meet you, ' + Sunseed.getDisplayName(engine.getState().profile) + '.”');
+      showToast('Updated · Hello again, ' + Sunseed.getDisplayName(engine.getState().profile) + '!');
     });
 
     el.btnIdentityCancel.addEventListener('click', function () {
@@ -746,7 +855,7 @@
 
       el.journeyModalKicker.textContent = curr.name + ' · 100% Restored';
       el.journeyModalBody.textContent = Sunseed.formatText(
-        'The people of ' + curr.name + ' can tend the solar rig and gardens now. Pack up Lumen and carry your shared memories toward ' + next.name + ' (Season ' + toRoman(nextSeason) + ')?',
+        'The people of ' + curr.name + ' can tend the gardens now. Pack up Lumen and open the shutter onto ' + next.name + ' (Season ' + toRoman(nextSeason) + ')?',
         st.profile
       );
       el.journeyNextName.textContent = next.name + ' (Season ' + toRoman(nextSeason) + ')';
@@ -765,12 +874,10 @@
         applyBiomeTheme();
         lastRenderedUnlockedUnits = '';
         lastRenderedUpgradesKey = '';
-        lastRenderedStoryId = null;
         renderJournal();
-        renderStoryMoment();
         renderAtlas();
         updateNumbers();
-        showToast('Arrived in ' + res.nextBiome.name + ' (+' + res.reward + ' ✿)');
+        showToast('Arrived at ' + res.nextBiome.name + ' (+' + res.reward + ' ✿)');
       }
     });
 
@@ -785,11 +892,9 @@
     });
     el.btnSettingsIdentity.addEventListener('click', function () {
       el.modalSettings.hidden = true;
-      openIdentityModal(true);
+      openIdentityModal();
     });
-    el.btnProfile.addEventListener('click', function () {
-      openIdentityModal(true);
-    });
+    el.btnProfile.addEventListener('click', openIdentityModal);
 
     el.setSound.addEventListener('change', function () {
       engine.getState().settings.sound = el.setSound.checked;
@@ -828,9 +933,7 @@
       applyBiomeTheme();
       lastRenderedUnlockedUnits = '';
       lastRenderedUpgradesKey = '';
-      lastRenderedStoryId = null;
       renderJournal();
-      renderStoryMoment();
       renderAtlas();
       updateNumbers();
       showToast('Save imported successfully!');
@@ -848,15 +951,16 @@
       applyBiomeTheme();
       lastRenderedUnlockedUnits = '';
       lastRenderedUpgradesKey = '';
-      lastRenderedStoryId = null;
       renderJournal();
-      renderStoryMoment();
       renderAtlas();
       updateNumbers();
-      openIdentityModal(false);
+      dialogue.startIntro(function () {
+        engine.completeIntro();
+        updateNumbers();
+        showToast('Lumen blinks happily: “Ready whenever you are.”');
+      });
     });
 
-    // Offline modal close
     el.btnOfflineClose.addEventListener('click', function () {
       el.modalOffline.hidden = true;
     });
@@ -897,9 +1001,25 @@
       updateNumbers();
     });
 
-    // Horizon Canvas
+    // Interactive Pixel Greenhouse Hub Room
     var horizon = Sunseed.createHorizon(el.canvas, {
       getState: function () { return engine.getState(); },
+      hasUnreadChat: function () {
+        var st = engine.getState();
+        var biome = Sunseed.getBiome(st.biomeIndex);
+        return Boolean(st.activeMilestoneId || Sunseed.getNextChat(biome.id, st.seenChats).hasUnread);
+      },
+      onHoverChange: function (target) {
+        if (target === 'lumen' && engine.getState().introComplete) {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '💬 Click Lumen to chat';
+        } else if (target === 'sunbeam') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '✦ Catch sunbeam!';
+        } else {
+          el.hoverHint.hidden = true;
+        }
+      },
       onSunbeamChange: function (count) {
         el.sunbeamHint.hidden = count <= 0;
       },
@@ -909,6 +1029,7 @@
         updateNumbers();
         return '+' + fmtNum(gain.solar) + '☀ +' + fmtNum(gain.bio) + '✦ +' + fmtNum(gain.trust) + '♡';
       },
+      onLumenClick: openChatWithLumen,
       onCanvasTap: function () {
         var gain = engine.scrubClick();
         Sunseed.audio.playScrub();
@@ -917,7 +1038,6 @@
       }
     });
 
-    // Scrub Button
     el.btnScrub.addEventListener('click', function () {
       engine.scrubClick();
       Sunseed.audio.playScrub();
@@ -925,13 +1045,14 @@
       updateNumbers();
     });
 
-    // Engine callbacks
+    el.btnChatLumen.addEventListener('click', openChatWithLumen);
+
     engine.setCallbacks({
       onJournal: function () { renderJournal(); },
       onMilestone: function () {
         Sunseed.audio.playMilestone();
-        renderStoryMoment();
-        showToast('A gentle moment unfolded below.');
+        checkAndShowPendingMilestone();
+        updateNumbers();
       },
       onBiomeComplete: function (biome) {
         Sunseed.audio.playComplete();
@@ -952,25 +1073,32 @@
     rebuildUnitsList();
     rebuildUpgradesList();
     renderJournal();
-    renderStoryMoment();
     renderAtlas();
     updateNumbers();
 
-    if (!engine.getState().profile.created) {
-      openIdentityModal(false);
-    } else if (loadRes.offline) {
-      var off = loadRes.offline;
-      var st = engine.getState();
-      el.offlineSummary.textContent = Sunseed.formatText(
-        'While {name} was away for ' + fmtDuration(off.seconds) + ', Lumen kept the filters humming softly at ' + Math.round(off.efficiency * 100) + '% efficiency.',
-        st.profile
-      );
-      el.offlineGains.innerHTML =
-        '<div class="offline-gain-chip"><strong>+' + fmtNum(off.solar) + '</strong><span>☀ Solar</span></div>' +
-        '<div class="offline-gain-chip"><strong>+' + fmtNum(off.bio) + '</strong><span>✦ Bio-Matter</span></div>' +
-        '<div class="offline-gain-chip"><strong>+' + fmtNum(off.trust) + '</strong><span>♡ Trust</span></div>' +
-        '<div class="offline-gain-chip"><strong>+' + fmtNum(off.scrub) + '</strong><span>Scrubbed</span></div>';
-      el.modalOffline.hidden = false;
+    if (!engine.getState().introComplete) {
+      // Playable warm greenhouse intro right inside the Hub Room!
+      dialogue.startIntro(function () {
+        engine.completeIntro();
+        updateNumbers();
+        showToast('Lumen perks up beside the mug. Click Lumen anytime to chat!');
+      });
+    } else {
+      checkAndShowPendingMilestone();
+      if (loadRes.offline) {
+        var off = loadRes.offline;
+        var st = engine.getState();
+        el.offlineSummary.textContent = Sunseed.formatText(
+          'While {name} was resting for ' + fmtDuration(off.seconds) + ', Lumen kept quiet watch over the bench at ' + Math.round(off.efficiency * 100) + '% efficiency.',
+          st.profile
+        );
+        el.offlineGains.innerHTML =
+          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.solar) + '</strong><span>☀ Solar</span></div>' +
+          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.bio) + '</strong><span>✦ Bio-Matter</span></div>' +
+          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.trust) + '</strong><span>♡ Trust</span></div>' +
+          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.scrub) + '</strong><span>Scrubbed</span></div>';
+        el.modalOffline.hidden = false;
+      }
     }
 
     // 100ms game simulation loop + 10s autosave
@@ -982,7 +1110,9 @@
       lastTick = now;
       moodTick += dt;
       saveAcc += dt;
-      engine.tick(dt);
+      if (engine.getState().introComplete) {
+        engine.tick(dt);
+      }
       updateNumbers();
       if (saveAcc >= 10) {
         saveAcc = 0;

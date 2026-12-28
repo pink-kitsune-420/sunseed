@@ -32,6 +32,8 @@
           plural: false
         }
       },
+      introComplete: false,
+      seenChats: {},
       biomeIndex: 0,
       season: 1,
       resources: {
@@ -361,6 +363,8 @@
           );
         }
       }
+      base.introComplete = Boolean(raw.introComplete != null ? raw.introComplete : (base.profile && base.profile.created));
+      base.seenChats = raw.seenChats && typeof raw.seenChats === 'object' ? Object.assign({}, raw.seenChats) : {};
       base.biomeIndex = Math.max(0, Math.min(Sunseed.BIOMES.length - 1, Number(raw.biomeIndex) || 0));
       base.season = Math.max(1, Math.floor(Number(raw.season) || 1));
       if (raw.resources && typeof raw.resources === 'object') {
@@ -675,6 +679,33 @@
       return { reward: reward, prevBiome: prevBiome, nextBiome: nextBiome, season: state.season };
     }
 
+    function completeIntro() {
+      state.introComplete = true;
+      state.profile.created = true;
+      if (state.journal.length === 0) {
+        seedIntroJournal(state);
+      }
+      save();
+      if (callbacks.onChange) callbacks.onChange('intro');
+    }
+
+    function markChatSeen(chatId, choiceObj) {
+      var isFirst = !state.seenChats[chatId];
+      state.seenChats[chatId] = true;
+      if (isFirst && choiceObj && choiceObj.reward) {
+        var r = choiceObj.reward;
+        if (r.solar) state.resources.solar += r.solar;
+        if (r.bio) state.resources.bio += r.bio;
+        if (r.trust) state.resources.trust += r.trust;
+      }
+      if (choiceObj && choiceObj.journal) {
+        addJournal(state, 'Workbench Chat', 'lumen', choiceObj.journal);
+      }
+      save();
+      if (callbacks.onChange) callbacks.onChange('chat');
+      return isFirst;
+    }
+
     function updateProfile(profileData) {
       state.profile = {
         created: true,
@@ -717,6 +748,8 @@
       buyUpgrade: buyUpgrade,
       buyPerk: buyPerk,
       resolveMilestone: resolveMilestone,
+      completeIntro: completeIntro,
+      markChatSeen: markChatSeen,
       journeyOnward: journeyOnward,
       updateProfile: updateProfile,
       applyOfflineProgress: applyOfflineProgress,
