@@ -7,7 +7,7 @@
     {
       speaker: 'Elena’s Letter',
       role: 'inventor',
-      text: 'Pinned with the $1/year land-trust slip: “After the rock broke my window, I couldn’t stay. You’re the one person I trust with the key and the rover. No pressure if you walk away. — Elena”'
+      text: 'Pinned with the $1/year land-trust slip: “I had to delete everything after the messages got ugly. You’re the one person I trust with the key and the rover. No pressure to stay. — E.”'
     },
     {
       speaker: 'Lumen',
@@ -39,7 +39,7 @@
     ]}
   ];
 
-  // 6-Beat First-Person Prologue Storyboard -> Live Hub Room Awakening
+  // 6-Beat Understated First-Person Prologue -> Live Hub Room Awakening
   var INTRO_SCRIPT = [
     {
       id: 'intro_0',
@@ -48,7 +48,7 @@
       speaker: 'Prologue · 1',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Dawn rain streaks the bus window. On your tray sits Elena’s leaf-sealed letter, a brass greenhouse key, and a stamped $1/year community land-trust caretaker lease. For two years you traded 5-watt circuit notes online—until last week, when a rock cracked her window and she finally felt too scared to stay.',
+      text: 'Rain beads along the bus glass as the streetlights thin out. On the tray sits a stamped lease transfer and a brass key tied with a bit of faded green ribbon.',
       actionLabel: 'Step off at Smog Valley'
     },
     {
@@ -58,17 +58,17 @@
       speaker: 'Prologue · 2',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Wildflowers push through cracked gravel up toward the sunlit glasshouse on the ridge. Elena transferred the caretaker lease privately to you—the one person she trusted not to laugh at or smash what she built—before taking a quiet job far east.',
+      text: 'Elena’s accounts went dark three days after her last message on the makers’ thread. Only a county caretaker form arrived in the mail, with one folded line: “Don’t feel like you have to stay.”',
       actionLabel: 'Unlock the glasshouse door'
     },
     {
       id: 'intro_2',
       sceneImage: null,
       hubIntroStage: 'sleeping',
-      speaker: 'Elena’s Note',
+      speaker: 'Glasshouse',
       portrait: 'note',
       role: 'inventor',
-      text: 'The latch gives softly. Dust hangs near a patched pane. On the workbench rests a compact ceramic-and-brass rover—its top solar deck lowered flat in sleep.\nNote: “Couldn’t fit Lumen on the bus, and couldn’t leave them where folks were still angry. The lease is yours for $1/yr if you keep the soil logs. No pressure if you leave. — E.”',
+      text: 'The brass key sticks once, then turns. Cold cedar, damp glass, silent benches. Under a folded cloth rests a small dusty rover with its top solar deck lowered flat.',
       actionLabel: 'Prop open the window shutter'
     },
     {
@@ -78,7 +78,7 @@
       speaker: 'Lumen',
       portrait: 'sleepy',
       role: 'lumen',
-      text: 'Morning light spills across the bench. Twin brass struts lift the rover’s deep-teal solar deck smoothly toward the sun. Two dimmed dots blink awake.\n“…You’re not from the county office, are you? Wait—that’s Elena’s ribbon on your key.”',
+      text: 'Morning light reaches the bench. Twin brass struts lift the solar deck smoothly toward the glass; two faint golden dots blink awake.\n“…Wait. That’s Elena’s green ribbon on your key.”',
       actionLabel: 'Show the letter quietly'
     },
     {
@@ -89,7 +89,7 @@
       portrait: 'neutral',
       role: 'lumen',
       type: 'identity',
-      text: 'The screen softens to warm gold. “She told me she was mailing the key to someone kind. I’m Lumen—offline, camera-free, just 5 watts of sun and soil maps. What should I call you, and what pronouns should I keep on hand?”'
+      text: 'The visor warms to soft gold. “She said she was sending the key to her friend from the circuit thread. I’m Lumen. What should I call you?”'
     },
     {
       id: 'intro_5',
@@ -98,7 +98,7 @@
       speaker: 'Lumen',
       portrait: 'happy',
       role: 'lumen',
-      text: '“{name}. I’m really glad you came. Bring me soil and water samples while you tend the valley—I’ll map hidden hotspots and balance our solar rig. One small cycle at a time?”',
+      text: '“Hi, {name}. No rush today—the soil logs are still on the clip whenever you feel like looking outside.”',
       actionLabel: 'Open the Workbench'
     }
   ];
@@ -131,8 +131,36 @@
     }
   };
 
-  // Anytime "Chat with Lumen" Library (14 warm, grounded conversations)
+  // Anytime "Chat with Lumen" Library (15 warm, grounded conversations)
   var LUMEN_CHATS = [
+    {
+      id: 'chat_why_elena_left',
+      title: 'The Quiet Week',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'shy', text: '“You didn’t ask why Elena left, {name}. Thought maybe I should say, since it’s your desk too now.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“She posted one tiny video of me mapping soot on the ridge. By morning her inbox was full of threats—people who never even read the schematics, just sharing her town name and telling her to disappear.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“She wiped her accounts that night and locked the shutter. Only left the key for the one person from the thread who ever listened without shouting.”' }
+      ],
+      choices: [
+        {
+          label: '“She didn’t deserve that. Neither of you did.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald heart LED pulses slowly. “I know. She just wanted to help one patch of dirt breathe easier. Thank you for not letting her work turn bitter.”' }
+          ],
+          journal: 'Talked quietly about the online threats that drove Elena to leave.',
+          reward: { trust: 4, solar: 14 }
+        },
+        {
+          label: '“We don’t have to post anything online until we’re safe.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Offline, neighbor by neighbor, porch chalkboard by porch chalkboard. Nobody can dogpile a cup of tea.”' }
+          ],
+          journal: 'Decided to keep the workshop offline and community-first.',
+          reward: { trust: 4, bio: 12 }
+        }
+      ]
+    },
     {
       id: 'chat_solar_wings',
       title: 'Five-Watt Solar Deck',

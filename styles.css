@@ -25,6 +25,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -784,6 +785,20 @@ html, body {
 .pill-choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .choice-pill { border: 2px solid var(--border); background: #fffdf8; color: var(--ink); padding: 4px 10px; border-radius: 6px; font-size: 0.79rem; font-weight: 700; cursor: pointer; }
 .choice-pill.active { background: var(--accent); color: #fff; }
+.sub-pronoun-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  padding: 5px 8px;
+  background: var(--bg-card-soft);
+  border: 1.5px solid #d5cab0;
+  border-radius: 6px;
+}
+.sub-pronoun-bar strong { color: var(--ink); }
 .custom-pronoun-box { padding: 10px 11px; border-radius: 8px; background: var(--bg-card-soft); border: 2px solid #c9bda1; display: flex; flex-direction: column; gap: 8px; }
 .sub-pronoun-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
 .sub-pronoun-grid .field-group label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); }

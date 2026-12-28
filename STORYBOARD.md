@@ -21,14 +21,14 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
 
 ## 2. 4-Panel First-Person Prologue Storyboard (Gender-Neutral POV)
 
-For two quiet years, you and **Elena** traded 5-watt circuit notes on a tiny open-source makers' thread. When a thrown rock cracked her glasshouse pane and angry flyers wore down her nerves, she privately transferred her **$1/year community land-trust caretaker lease** and brass key to *you* — the one person she trusted not to laugh at or smash what she built — before taking a quiet job far east.
+For two quiet years, you and **Elena** traded 5-watt circuit notes on a tiny open-source makers' thread. When she posted a short demo of her soil-mapping rover online, her inbox flooded with escalating harassment and threats. Rattled and unsafe, she deleted her accounts and privately transferred her **$1/year community land-trust caretaker lease** and brass key to *you* — the one friend she trusted — before moving quietly east. The Prologue stays quiet and atmospheric; you discover the full story organically in a Workbench Chat with Lumen.
 
 | Panel | Title | Visual | Story Beat |
 | --- | --- | --- | --- |
-| **1** | *The Brass Key* | `assets/prologue-1.png` — First-person dawn bus window POV (zero human figure); Elena's leaf-sealed cream letter, `$1/yr` land-trust lease slip, brass key on a sage ribbon, and travel mug. | Leaving a noisy town for the one trusted pen-pal who handed you the key to her quiet greenhouse. |
-| **2** | *Smog Valley Path* | `assets/prologue-2.png` — Pure first-person gravel path overlooking hazy Smog Valley toward the sunlit arched glasshouse (zero human figure). | Walking up to the glasshouse with the brass key warm in your pocket. |
-| **3** | *Left Behind* | Live Hub Canvas (`sleeping` stage over `hub-polluted.png`) — Dust motes, patched pane, compact tabletop rover resting with its top solar deck lowered flat beside Elena's private note. | *"Couldn't fit Lumen on the bus, and I couldn't bear leaving them where folks were still angry. The $1/yr lease is yours if you keep the soil logs. No pressure if you walk away. — Elena"* |
-| **4** | *First Light* | Live Hub Canvas (`waking` → `awake` stage) — Morning sunlight pours onto the bench; the rover's top solar deck tilts up toward the sun and warm golden pixel eyes blink awake. | Lumen wakes cautiously until hearing Elena sent you, asks your **name, gender, and pronouns** inline, and opens straight into the living Greenhouse Hub Room. |
+| **1** | *The Brass Key* | `assets/prologue-1.png` — First-person dawn bus window POV (zero human figure); Elena's leaf-sealed cream letter, `$1/yr` land-trust lease slip, brass key on a sage ribbon, and travel mug. | Quiet departure on the early bus; just the lease transfer and a faded green ribbon. |
+| **2** | *Smog Valley Path* | `assets/prologue-2.png` — Pure first-person gravel path overlooking hazy Smog Valley toward the sunlit arched glasshouse (zero human figure). | Elena's accounts went dark three days after her last message; one folded line: *"Don't feel like you have to stay."* |
+| **3** | *Left Behind* | Live Hub Canvas (`sleeping` stage over `hub-polluted.png`) — Cold cedar, damp glass, silent benches, compact tabletop rover resting with its top solar deck lowered flat. | Opening the shutter quietly after the key sticks once in the lock. |
+| **4** | *First Light* | Live Hub Canvas (`waking` → `awake` stage) — Morning sunlight pours onto the bench; the rover's top solar deck tilts up toward the sun and warm golden pixel eyes blink awake. | Lumen recognizes Elena's ribbon, gently asks your **name, gender, and pronouns** inline, and opens straight into the living Greenhouse Hub Room. |
 
 ---
 

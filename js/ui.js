@@ -102,6 +102,7 @@
       inGenderChoices: document.getElementById('in-gender-choices'),
       inPronounChoices: document.getElementById('in-pronoun-choices'),
       inCustomFields: document.getElementById('in-custom-fields'),
+      inSubSummary: document.getElementById('in-sub-summary'),
       inCpSubj: document.getElementById('in-cp-subj'),
       inCpObj: document.getElementById('in-cp-obj'),
       inCpPoss: document.getElementById('in-cp-poss'),
@@ -148,6 +149,7 @@
       genderChoices: document.getElementById('gender-choices'),
       pronounChoices: document.getElementById('pronoun-choices'),
       customPronounFields: document.getElementById('custom-pronoun-fields'),
+      modalSubSummary: document.getElementById('modal-sub-summary'),
       cpSubj: document.getElementById('cp-subj'),
       cpObj: document.getElementById('cp-obj'),
       cpPoss: document.getElementById('cp-poss'),
@@ -293,7 +295,7 @@
         inDraftPronoun = st.profile.pronounKey || 'they';
         el.inName.value = st.profile.name || '';
         fillSubPronouns(inFields, inDraftPronoun, st.profile.customPronouns);
-        el.inCustomFields.hidden = false;
+        el.inCustomFields.hidden = inDraftPronoun !== 'custom';
         syncInlinePills();
         updateInlinePreview();
         el.inName.focus();
@@ -408,6 +410,19 @@
       );
     }
 
+    function updateSubSummary(node, fields) {
+      if (!node) return;
+      var p = readSubPronouns(fields);
+      var verb = p.plural ? 'plural verbs' : 'singular verbs';
+      node.innerHTML =
+        'Active: <strong>' + p.subj + '</strong> · ' +
+        '<strong>' + p.obj + '</strong> · ' +
+        '<strong>' + p.poss + '</strong> · ' +
+        '<strong>' + p.possInd + '</strong> · ' +
+        '<strong>' + p.refl + '</strong> ' +
+        '<span>(' + verb + ')</span>';
+    }
+
     // Inline identity wiring (Prologue Beat 4)
     var inDraftGender = 'nonbinary';
     var inDraftPronoun = 'they';
@@ -416,6 +431,7 @@
       possInd: el.inCpPossInd, refl: el.inCpRefl, plural: el.inCpPlural
     };
     function updateInlinePreview() {
+      updateSubSummary(el.inSubSummary, inFields);
       el.inPronounPreview.textContent = buildPreview(el.inName.value, inDraftGender, inDraftPronoun, inFields);
     }
     function syncInlinePills() {
@@ -436,7 +452,7 @@
       ev.stopPropagation();
       inDraftPronoun = btn.dataset.pronoun;
       fillSubPronouns(inFields, inDraftPronoun, engine.getState().profile.customPronouns);
-      el.inCustomFields.hidden = false;
+      el.inCustomFields.hidden = inDraftPronoun !== 'custom';
       syncInlinePills();
       updateInlinePreview();
     });
@@ -921,6 +937,7 @@
       possInd: el.cpPossInd, refl: el.cpRefl, plural: el.cpPlural
     };
     function updateIdentityPreview() {
+      updateSubSummary(el.modalSubSummary, modalFields);
       el.pronounPreview.textContent = buildPreview(el.inputName.value, draftGender, draftPronoun, modalFields);
     }
     function syncModalPills() {
@@ -933,7 +950,7 @@
       draftGender = st.profile.gender || 'nonbinary';
       draftPronoun = st.profile.pronounKey || 'they';
       fillSubPronouns(modalFields, draftPronoun, st.profile.customPronouns);
-      el.customPronounFields.hidden = false;
+      el.customPronounFields.hidden = draftPronoun !== 'custom';
       syncModalPills();
       updateIdentityPreview();
       el.modalIdentity.hidden = false;
@@ -950,7 +967,7 @@
       if (!btn) return;
       draftPronoun = btn.dataset.pronoun;
       fillSubPronouns(modalFields, draftPronoun, engine.getState().profile.customPronouns);
-      el.customPronounFields.hidden = false;
+      el.customPronounFields.hidden = draftPronoun !== 'custom';
       syncModalPills();
       updateIdentityPreview();
     });
