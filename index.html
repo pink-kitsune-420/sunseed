@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sunseed — A cozy solarpunk incremental game about healing polluted worlds alongside Lumen, a lonely open-source solar AI bot.">
+  <title>Sunseed — A Cozy Solarpunk Restoration Game</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="lumen-badge" aria-hidden="true" title="Lumen">
+          <svg viewBox="0 0 64 64" width="42" height="42" class="lumen-svg">
+            <!-- Solar panel ears -->
+            <g class="lumen-ear-left">
+              <rect x="6" y="18" width="12" height="20" rx="4" transform="rotate(-18 12 28)" fill="#2d6a6a" stroke="#1f3b3b" stroke-width="2"/>
+              <line x1="9" y1="24" x2="17" y2="22" stroke="#8de0d2" stroke-width="1.5"/>
+              <line x1="10" y1="31" x2="18" y2="29" stroke="#8de0d2" stroke-width="1.5"/>
+            </g>
+            <g class="lumen-ear-right">
+              <rect x="46" y="18" width="12" height="20" rx="4" transform="rotate(18 52 28)" fill="#2d6a6a" stroke="#1f3b3b" stroke-width="2"/>
+              <line x1="47" y1="22" x2="55" y2="24" stroke="#8de0d2" stroke-width="1.5"/>
+              <line x1="46" y1="29" x2="54" y2="31" stroke="#8de0d2" stroke-width="1.5"/>
+            </g>
+            <!-- Tiny antenna sprout -->
+            <path d="M32 16 C32 10, 35 8, 38 7" fill="none" stroke="#3c7a57" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="40" cy="7" rx="4" ry="2.5" transform="rotate(-25 40 7)" fill="#78c47a"/>
+            <!-- Rounded body -->
+            <rect x="16" y="16" width="32" height="30" rx="13" fill="#f7f1e1" stroke="#2c3a32" stroke-width="2.2"/>
+            <!-- Visor screen -->
+            <rect x="21" y="23" width="22" height="14" rx="6" fill="#213535"/>
+            <!-- Warm glowing eyes -->
+            <circle cx="27.5" cy="30" r="2.7" fill="#ffe184"/>
+            <circle cx="36.5" cy="30" r="2.7" fill="#ffe184"/>
+            <circle cx="28.3" cy="29.1" r="0.9" fill="#fffdf5"/>
+            <circle cx="37.3" cy="29.1" r="0.9" fill="#fffdf5"/>
+            <!-- Gentle blush -->
+            <ellipse cx="23.5" cy="34" rx="2.2" ry="1.1" fill="#f3a683" opacity="0.7"/>
+            <ellipse cx="40.5" cy="34" rx="2.2" ry="1.1" fill="#f3a683" opacity="0.7"/>
+            <!-- Tiny solar chest light -->
+            <circle cx="32" cy="41.5" r="2.2" fill="#6fcf97"/>
+            <!-- Little feet -->
+            <rect x="22" y="45" width="7" height="5" rx="2.5" fill="#d9a066" stroke="#2c3a32" stroke-width="1.8"/>
+            <rect x="35" y="45" width="7" height="5" rx="2.5" fill="#d9a066" stroke="#2c3a32" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Sunseed</h1>
+          <div class="brand-subtitle">
+            <span id="biome-badge" class="pill pill-biome">Smog Valley</span>
+            <span id="season-badge" class="pill pill-season">Season I</span>
+            <span id="player-pill" class="pill pill-player" hidden>Rowan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle soft chimes" aria-label="Toggle sound">
+          <span id="sound-icon">♪</span>
+          <span class="btn-label">Sound</span>
+        </button>
+        <button id="btn-profile" class="icon-btn" type="button" title="Edit your name &amp; pronouns">
+          <span aria-hidden="true">♡</span>
+          <span class="btn-label">Identity</span>
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" title="Save, export, &amp; accessibility settings">
+          <span aria-hidden="true">⚙</span>
+          <span class="btn-label">Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: World View, Resources, Primary Action, Story & Journal -->
+      <section class="left-column">
+        <!-- Living Horizon Card -->
+        <article class="card horizon-card">
+          <div class="canvas-wrap">
+            <canvas id="horizon-canvas" width="800" height="300" aria-label="Living landscape showing pollution clearing and Lumen working beside you"></canvas>
+            <div class="horizon-overlay-top">
+              <span id="stage-label" class="stage-chip">Heavy Smog · Lumen waking up</span>
+              <span id="sunbeam-hint" class="sunbeam-chip" aria-live="polite" hidden>✦ Click drifting sunbeams!</span>
+            </div>
+          </div>
+
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span id="biome-title-text" class="progress-title">Smog Valley Restoration</span>
+              <span id="restoration-pct" class="progress-pct">0.0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="restoration-progressbar">
+              <div id="restoration-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-sub">
+              <span id="pollution-counter">0 / 1.60M pollution scrubbed</span>
+              <span id="scrub-rate">0.0 /s</span>
+            </div>
+          </div>
+
+          <!-- Celebratory Journey Banner (shown at 100%) -->
+          <div id="journey-banner" class="journey-banner" hidden>
+            <div class="journey-banner-text">
+              <strong>This biome is breathing freely again.</strong>
+              <span id="journey-banner-sub">Pack your solar rig &amp; Lumen to travel onward and gather Harmony Seeds.</span>
+            </div>
+            <button id="btn-journey-open" class="btn btn-harmony" type="button">Journey Onward ✿</button>
+          </div>
+        </article>
+
+        <!-- Resource Strip -->
+        <div class="resource-grid" aria-label="Resources">
+          <div class="res-card res-solar">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">☀</span>
+              <span class="res-name">Solar</span>
+            </div>
+            <div id="res-solar-val" class="res-value">0</div>
+            <div id="res-solar-rate" class="res-rate">+0.0 /s</div>
+          </div>
+
+          <div class="res-card res-bio">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">✦</span>
+              <span class="res-name">Bio-Matter</span>
+            </div>
+            <div id="res-bio-val" class="res-value">0</div>
+            <div id="res-bio-rate" class="res-rate">+0.0 /s</div>
+          </div>
+
+          <div class="res-card res-trust">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">♡</span>
+              <span class="res-name">Trust</span>
+            </div>
+            <div id="res-trust-val" class="res-value">0</div>
+            <div id="res-trust-rate" class="res-rate">+0.0 /s · ×1.00</div>
+          </div>
+
+          <div id="res-harmony-card" class="res-card res-harmony" hidden>
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">✿</span>
+              <span class="res-name">Harmony</span>
+            </div>
+            <div id="res-harmony-val" class="res-value">0</div>
+            <div id="res-harmony-rate" class="res-rate">Seeds saved</div>
+          </div>
+        </div>
+
+        <!-- Primary Action Bar -->
+        <div class="action-bar">
+          <button id="btn-scrub" class="btn-scrub" type="button">
+            <span class="btn-scrub-main">☀ Run Scrub Cycle</span>
+            <span id="scrub-click-info" class="btn-scrub-sub">+2 Solar · +1 Bio · +1 Scrub</span>
+          </button>
+          <div class="lumen-status-box">
+            <div id="lumen-mood-line" class="lumen-mood-line">“Hi. My solar ears are warming up. Take your time.”</div>
+          </div>
+        </div>
+
+        <!-- Active Milestone Choice Card (pinned warmly above Field Journal, never jumpscares) -->
+        <article id="story-moment-card" class="card story-moment" hidden aria-live="polite">
+          <div class="story-moment-head">
+            <span class="story-tag" id="story-moment-speaker">A Moment in Smog Valley</span>
+            <span class="story-pct" id="story-moment-pct">15%</span>
+          </div>
+          <h2 id="story-moment-title" class="story-moment-title"></h2>
+          <p id="story-moment-body" class="story-moment-body"></p>
+          <div id="story-moment-choices" class="story-choices"></div>
+        </article>
+
+        <!-- Field Journal & Radio Feed -->
+        <article class="card journal-card">
+          <div class="card-head-row">
+            <h2 class="card-title">Field Journal &amp; Radio</h2>
+            <span class="muted-note" id="journal-count">0 notes</span>
+          </div>
+          <div id="journal-feed" class="journal-feed" role="log" aria-live="polite"></div>
+        </article>
+      </section>
+
+      <!-- Right Column: Tabbed Upgrades & Harmony Panel -->
+      <aside class="right-column">
+        <div class="card panel-card">
+          <div class="tab-bar" role="tablist" aria-label="Restoration panels">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="restore" id="tab-btn-restore" type="button">Restore</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="upgrades" id="tab-btn-upgrades" type="button">
+              Upgrades <span id="upgrades-badge" class="tab-badge" hidden>0</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="harmony" id="tab-btn-harmony" type="button">
+              Harmony <span id="harmony-badge" class="tab-badge badge-harmony" hidden>!</span>
+            </button>
+          </div>
+
+          <!-- Tab: Restore (Units) -->
+          <div id="tab-restore" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-restore">
+            <div class="pane-toolbar">
+              <span class="muted-note">Build slowly, sustainably, openly.</span>
+              <div class="qty-toggle" role="group" aria-label="Buy quantity">
+                <button class="qty-btn active" data-qty="1" type="button">×1</button>
+                <button class="qty-btn" data-qty="5" type="button">×5</button>
+                <button class="qty-btn" data-qty="max" type="button">Max</button>
+              </div>
+            </div>
+            <div id="units-list" class="item-list"></div>
+          </div>
+
+          <!-- Tab: Upgrades -->
+          <div id="tab-upgrades" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-upgrades" hidden>
+            <div class="pane-toolbar">
+              <span class="muted-note" id="upgrades-summary">0 / 14 discovered</span>
+              <label class="inline-check">
+                <input type="checkbox" id="toggle-show-bought"> Show completed
+              </label>
+            </div>
+            <div id="upgrades-list" class="item-list"></div>
+          </div>
+
+          <!-- Tab: Harmony (Prestige & Atlas) -->
+          <div id="tab-harmony" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-harmony" hidden>
+            <div class="harmony-summary-box">
+              <div class="harmony-summary-row">
+                <div>
+                  <div class="harmony-label">Harmony Seeds</div>
+                  <div id="harmony-seeds-big" class="harmony-big">✿ 0</div>
+                </div>
+                <div class="harmony-next">
+                  <div class="harmony-label">Next Journey Reward</div>
+                  <div id="harmony-pending" class="harmony-pending">Heal to 100%</div>
+                </div>
+              </div>
+              <p class="harmony-desc">
+                When a biome reaches 100%, you can pack up your solar rig and Lumen to help the next region.
+                Your local structures stay behind to serve the community while your shared memories and Harmony Seeds travel with you forever.
+              </p>
+              <button id="btn-journey-panel" class="btn btn-harmony btn-full" type="button" disabled>
+                Reach 100% to Journey Onward
+              </button>
+            </div>
+
+            <h3 class="sub-heading">Permanent Harmony Perks</h3>
+            <div id="perks-list" class="item-list"></div>
+
+            <h3 class="sub-heading">Journey Atlas</h3>
+            <div id="atlas-list" class="atlas-grid"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>Made with quiet hope · Zero tracking, zero cloud, zero build — saved locally in your browser.</span>
+      <span id="autosave-status">Ready</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notice (subtle, bottom-right) -->
+  <div id="toast-box" class="toast-box" aria-live="polite"></div>
+
+  <!-- Modal: Welcome & Identity Creator -->
+  <div id="modal-identity" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="identity-modal-title">
+    <div class="modal-card">
+      <div class="modal-lumen-header">
+        <span class="modal-kicker">An Overgrown Glasshouse · Smog Valley</span>
+        <h2 id="identity-modal-title">Welcome to Sunseed</h2>
+      </div>
+      <p class="modal-story" id="identity-intro-text">
+        The valley smells like damp rust and pine. Inside a cracked greenhouse, a small solar bot blinks awake on a dusty workbench beside a faded note from its inventor:
+        <em>“I tried to build something gentle to help clean the air, but people were afraid. If you’re reading this, maybe you aren’t. Please look after Lumen.”</em>
+      </p>
+      <form id="identity-form" class="identity-form">
+        <div class="field-group">
+          <label for="input-name">Your name (optional)</label>
+          <input type="text" id="input-name" maxlength="24" placeholder="Rowan" autocomplete="off">
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Gender</span>
+          <div class="pill-choice-row" id="gender-choices">
+            <button type="button" class="choice-pill active" data-gender="female">Female</button>
+            <button type="button" class="choice-pill" data-gender="male">Male</button>
+            <button type="button" class="choice-pill" data-gender="nonbinary">Non-Binary</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Pronouns</span>
+          <div class="pill-choice-row" id="pronoun-choices">
+            <button type="button" class="choice-pill" data-pronoun="she">she / her</button>
+            <button type="button" class="choice-pill" data-pronoun="he">he / him</button>
+            <button type="button" class="choice-pill active" data-pronoun="they">they / them</button>
+            <button type="button" class="choice-pill" data-pronoun="custom">Custom</button>
+          </div>
+        </div>
+
+        <div id="custom-pronoun-fields" class="custom-pronoun-box" hidden>
+          <div class="custom-grid">
+            <div class="field-group">
+              <label for="cp-subj">Subject</label>
+              <input type="text" id="cp-subj" maxlength="16" placeholder="ze">
+            </div>
+            <div class="field-group">
+              <label for="cp-obj">Object</label>
+              <input type="text" id="cp-obj" maxlength="16" placeholder="hir">
+            </div>
+            <div class="field-group">
+              <label for="cp-poss">Possessive</label>
+              <input type="text" id="cp-poss" maxlength="16" placeholder="hir">
+            </div>
+            <div class="field-group">
+              <label for="cp-poss-ind">Yours / Theirs</label>
+              <input type="text" id="cp-poss-ind" maxlength="16" placeholder="hirs">
+            </div>
+            <div class="field-group">
+              <label for="cp-refl">Reflexive</label>
+              <input type="text" id="cp-refl" maxlength="20" placeholder="hirself">
+            </div>
+          </div>
+          <label class="inline-check">
+            <input type="checkbox" id="cp-plural"> Use plural verbs (e.g., “ze are” instead of “ze is”)
+          </label>
+        </div>
+
+        <div class="pronoun-preview" id="pronoun-preview">
+          Lumen tilts its solar ears: “Rowan? They look tired—I saved a patch of sunlight for them.”
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-identity-cancel" hidden>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-identity-save">Wake Lumen &amp; Begin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Offline Progress -->
+  <div id="modal-offline" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="offline-title">
+    <div class="modal-card">
+      <span class="modal-kicker">While you were resting</span>
+      <h2 id="offline-title">Lumen Kept Quiet Watch</h2>
+      <p id="offline-summary" class="modal-story"></p>
+      <div id="offline-gains" class="offline-gains"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-offline-close">Welcome Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Journey Onward Prestige -->
+  <div id="modal-journey" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="journey-modal-title">
+    <div class="modal-card">
+      <span class="modal-kicker" id="journey-modal-kicker">Biome Complete · 100%</span>
+      <h2 id="journey-modal-title">Ready to Journey Onward?</h2>
+      <p id="journey-modal-body" class="modal-story"></p>
+      <div class="journey-preview-box">
+        <div><span>Next Destination</span><strong id="journey-next-name">Rust Harbor</strong></div>
+        <div><span>Harmony Seeds Earned</span><strong id="journey-reward-seeds">+3 ✿</strong></div>
+        <div><span>Kept Forever</span><strong>Journal, Memories &amp; Harmony Perks</strong></div>
+        <div><span>Left for the Town</span><strong>Local Solar Rig &amp; Restoration Units</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-journey-cancel">Stay Here a Little Longer</button>
+        <button type="button" class="btn btn-harmony" id="btn-journey-confirm">Pack Up &amp; Travel ✿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings & Save -->
+  <div id="modal-settings" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <span class="modal-kicker">Accessibility &amp; Local Save</span>
+      <h2 id="settings-title">Settings</h2>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <div>
+            <strong>Soft Pentatonic Chimes</strong>
+            <span class="muted-note">Gentle synthesized Web Audio cues (no audio files).</span>
+          </div>
+          <input type="checkbox" id="set-sound">
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>Reduced Motion</strong>
+            <span class="muted-note">Calmer sky canvas and fewer floating animations.</span>
+          </div>
+          <input type="checkbox" id="set-reduced-motion">
+        </label>
+      </div>
+
+      <div class="settings-section">
+        <h3 class="sub-heading">Your Identity</h3>
+        <button type="button" class="btn btn-ghost" id="btn-settings-identity">Edit Name, Gender &amp; Pronouns</button>
+      </div>
+
+      <div class="settings-section">
+        <h3 class="sub-heading">Backup / Transfer Save</h3>
+        <p class="muted-note">Everything stays in your browser. Export a save string anytime to back up or move devices.</p>
+        <div class="save-btn-row">
+          <button type="button" class="btn btn-ghost" id="btn-save-now">Save Now</button>
+          <button type="button" class="btn btn-ghost" id="btn-export">Export Save</button>
+          <button type="button" class="btn btn-ghost" id="btn-import">Import Save</button>
+        </div>
+        <textarea id="save-textarea" class="save-textarea" rows="3" placeholder="Save code will appear here for copying, or paste a save code and press Import Save."></textarea>
+      </div>
+
+      <div class="settings-section danger-zone">
+        <h3 class="sub-heading">Start Fresh</h3>
+        <p class="muted-note">Resets all local progress and Harmony Seeds (asks twice).</p>
+        <button type="button" class="btn btn-danger" id="btn-hard-reset">Reset All Progress</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-settings-close">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered classic scripts (zero-build, works on GitHub Pages AND file://) -->
+  <script defer src="js/pronouns.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/story.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/horizon.js"></script>
+  <script defer src="js/ui.js"></script>
+</body>
+</html>
