@@ -128,6 +128,7 @@
       els.choices.hidden = true;
       els.inlineIdentity.hidden = true;
       els.nextBtn.hidden = true;
+      if (options.onStepChange) options.onStepChange(step, activeQueue);
 
       activeQueue.showAfterTyping = function () {
         if (step.type === 'identity') {
@@ -207,6 +208,7 @@
       els.box.hidden = true;
       els.inlineIdentity.hidden = true;
       els.choices.innerHTML = '';
+      if (options.onStepChange) options.onStepChange(null, null);
       if (cb) cb();
     }
 
@@ -337,10 +339,27 @@
       }
     });
 
+    function startPostcard(postcard, onFinish) {
+      startSequence({
+        mode: 'postcard',
+        id: 'postcard',
+        tag: postcard.speaker || 'On the Road',
+        steps: [{
+          speaker: postcard.title || postcard.speaker || 'Arrival',
+          portrait: 'hub',
+          sceneImage: postcard.image,
+          text: postcard.text,
+          actionLabel: 'Open the shutter'
+        }],
+        onFinish: onFinish
+      });
+    }
+
     return {
       isOpen: function () { return Boolean(activeQueue); },
       getMode: function () { return activeQueue ? activeQueue.mode : null; },
       startIntro: startIntro,
+      startPostcard: startPostcard,
       startChat: startChat,
       startMilestone: startMilestone,
       advance: advance,

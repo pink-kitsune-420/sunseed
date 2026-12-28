@@ -6,6 +6,7 @@
   var SAVE_KEY = 'sunseed_save_v1';
   var MAX_OFFLINE_SEC = 86400; // 24 hours
   var MAX_JOURNAL = 80;
+  var BASE_SCAN_RATE = 2.2; // ~45s per field scan idle, faster with hands-on clicks
 
   function createEmptyUnits() {
     var map = {};
@@ -17,7 +18,7 @@
 
   function createDefaultState() {
     return {
-      version: 1,
+      version: 3,
       profile: {
         created: false,
         name: '',
@@ -34,6 +35,11 @@
       },
       introComplete: false,
       seenChats: {},
+      lumenMode: 'soil_model',
+      scanProgress: 0,
+      scanIndex: 0,
+      insightsApplied: 0,
+      welcomedUnits: {},
       biomeIndex: 0,
       season: 1,
       resources: {
@@ -64,6 +70,7 @@
       stats: {
         clicks: 0,
         sunbeams: 0,
+        scansApplied: 0,
         journeys: 0,
         timePlayedSec: 0
       },
@@ -80,11 +87,13 @@
   }
 
   function computeModifiers(state) {
+    var mode = Sunseed.getLumenMode(state.lumenMode);
     var m = {
-      solarMult: (state.storyBuffs && state.storyBuffs.solarMult) || 1,
-      bioMult: (state.storyBuffs && state.storyBuffs.bioMult) || 1,
-      trustMult: (state.storyBuffs && state.storyBuffs.trustMult) || 1,
-      scrubMult: (state.storyBuffs && state.storyBuffs.scrubMult) || 1,
+      solarMult: ((state.storyBuffs && state.storyBuffs.solarMult) || 1) * mode.solarMult,
+      bioMult: ((state.storyBuffs && state.storyBuffs.bioMult) || 1) * mode.bioMult,
+      trustMult: ((state.storyBuffs && state.storyBuffs.trustMult) || 1) * mode.trustMult,
+      scrubMult: ((state.storyBuffs && state.storyBuffs.scrubMult) || 1) * mode.scrubMult,
+      scanMult: mode.scanMult,
       clickMult: 1,
       sunbeamMult: 1,
       trustSynergySlope: 0.25,
@@ -92,6 +101,11 @@
       offlineEfficiency: 0.55,
       unitMult: {}
     };
+
+    // Insight efficiency bonus from applying Lumen's concrete ecological findings (+4% each, up to +40%)
+    var insightBonus = 1 + Math.min((state.insightsApplied || 0) * 0.04, 0.40);
+    m.scrubMult *= insightBonus;
+    m.insightBonus = insightBonus;
 
     // Upgrades
     for (var i = 0; i < Sunseed.UPGRADES.length; i++) {
@@ -104,6 +118,7 @@
       if (ef.scrubMult) m.scrubMult *= ef.scrubMult;
       if (ef.clickMult) m.clickMult *= ef.clickMult;
       if (ef.sunbeamMult) m.sunbeamMult *= ef.sunbeamMult;
+      if (ef.scanMult) m.scanMult *= ef.scanMult;
       if (ef.trustSynergyBonus) m.trustSynergySlope += ef.trustSynergyBonus;
       if (ef.unitMult) {
         var uIds = Object.keys(ef.unitMult);
@@ -124,6 +139,7 @@
       if (pe.solarPct) m.solarMult *= 1 + pe.solarPct * lvl;
       if (pe.bioPct) m.bioMult *= 1 + pe.bioPct * lvl;
       if (pe.trustPct) m.trustMult *= 1 + pe.trustPct * lvl;
+      if (pe.scanPct) m.scanMult *= 1 + pe.scanPct * lvl;
       if (pe.clickPct) {
         m.clickMult *= 1 + pe.clickPct * lvl;
         m.sunbeamMult *= 1 + pe.clickPct * lvl;
@@ -135,11 +151,8 @@
     m.costDiscount = Math.min(m.costDiscount, 0.45);
     m.offlineEfficiency = Math.min(m.offlineEfficiency, 1.0);
 
-    // Gentle Trust synergy bonus (logarithmic, never explodes)
     var trust = Math.max(0, state.resources.trust || 0);
     m.trustSynergy = 1 + Math.log10(1 + trust) * m.trustSynergySlope;
-
-    // Small seasonal harmony momentum from total completed journeys
     m.journeyBonus = 1 + Math.min((state.stats.journeys || 0) * 0.08, 0.8);
 
     return m;
@@ -229,7 +242,6 @@
   function getClickGain(state) {
     var rates = computeRates(state);
     var m = rates.mods;
-    // Scales gently with passive production so clicking always feels warm & helpful
     return {
       solar: Math.max(2, Math.round((2 + rates.solar * 0.14) * m.clickMult)),
       bio: Math.max(1, Math.round((1 + rates.bio * 0.14) * m.clickMult)),
@@ -240,18 +252,48 @@
   function getSunbeamGain(state) {
     var rates = computeRates(state);
     var m = rates.mods;
-    var solar = Math.max(15, Math.round((15 + rates.solar * 12) * m.sunbeamMult));
-    var bio = Math.max(8, Math.round((8 + rates.bio * 12) * m.sunbeamMult));
-    var trust = Math.max(1, Math.round((1 + rates.trust * 6) * m.trustMult));
-    var scrub = Math.max(12, Math.round((12 + rates.scrub * 10) * m.sunbeamMult));
-    return { solar: solar, bio: bio, trust: trust, scrub: scrub };
+    return {
+      solar: Math.max(15, Math.round((15 + rates.solar * 12) * m.sunbeamMult)),
+      bio: Math.max(8, Math.round((8 + rates.bio * 12) * m.sunbeamMult)),
+      trust: Math.max(1, Math.round((1 + rates.trust * 6) * m.trustMult)),
+      scrub: Math.max(12, Math.round((12 + rates.scrub * 10) * m.sunbeamMult))
+    };
   }
 
-  function isUnitUnlocked(state, unit) {
+  function getScanReward(state) {
+    var rates = computeRates(state);
+    var m = rates.mods;
+    return {
+      solar: Math.max(16, Math.round((16 + rates.solar * 8) * m.solarMult * 0.7)),
+      bio: Math.max(10, Math.round((10 + rates.bio * 8) * m.bioMult * 0.7)),
+      trust: Math.max(2, Math.round((2 + rates.trust * 5) * m.trustMult)),
+      scrub: Math.max(20, Math.round((20 + rates.scrub * 12)))
+    };
+  }
+
+  function getCurrentFinding(state) {
+    var biome = Sunseed.getBiome(state.biomeIndex);
+    var list = Sunseed.getFindingsForBiome(biome.id);
+    return list[(state.scanIndex || 0) % list.length];
+  }
+
+  function isUnitWelcomed(state, unit) {
+    if (!unit.trustGate) return true;
     if ((state.units[unit.id] || 0) > 0) return true;
+    if (state.welcomedUnits && state.welcomedUnits[unit.id]) return true;
+    return (state.resources.trust || 0) >= unit.trustGate;
+  }
+
+  function isUnitPreviewVisible(state, unit) {
+    if ((state.units[unit.id] || 0) > 0) return true;
+    if (state.welcomedUnits && state.welcomedUnits[unit.id]) return true;
     var cond = unit.unlockAt || {};
     if (cond.scrubbed != null && state.scrubbed >= cond.scrubbed) return true;
     return false;
+  }
+
+  function isUnitUnlocked(state, unit) {
+    return isUnitPreviewVisible(state, unit) && isUnitWelcomed(state, unit);
   }
 
   function isUpgradeUnlocked(state, up) {
@@ -292,10 +334,29 @@
     }
   }
 
+  function checkCommunityWelcomes(state, callbacks) {
+    var trust = state.resources.trust || 0;
+    for (var i = 0; i < Sunseed.UNITS.length; i++) {
+      var u = Sunseed.UNITS[i];
+      if (!u.trustGate) continue;
+      if (state.welcomedUnits[u.id]) continue;
+      if ((state.units[u.id] || 0) > 0 || trust >= u.trustGate) {
+        state.welcomedUnits[u.id] = true;
+        if (u.welcomeText) {
+          addJournal(state, 'Community Welcome', 'neighbor', u.welcomeText);
+          if (callbacks && callbacks.onWelcome) callbacks.onWelcome(u);
+          if (callbacks && callbacks.onJournal) callbacks.onJournal();
+        }
+      }
+    }
+  }
+
   function checkStoryTriggers(state, callbacks) {
     var biome = Sunseed.getBiome(state.biomeIndex);
     var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
     var progress = state.scrubbed / goal;
+
+    checkCommunityWelcomes(state, callbacks);
 
     // Ambient notes
     for (var i = 0; i < Sunseed.AMBIENT_NOTES.length; i++) {
@@ -309,7 +370,7 @@
       }
     }
 
-    // Milestone choice card (only one active at a time so players never feel overwhelmed)
+    // Milestone conversation (one active at a time)
     if (!state.activeMilestoneId) {
       var list = Sunseed.getMilestonesForBiome(biome.id);
       for (var m = 0; m < list.length; m++) {
@@ -323,7 +384,6 @@
       }
     }
 
-    // Biome 100% completion celebration
     if (progress >= 1 && !state.biomeAnnouncedComplete) {
       state.biomeAnnouncedComplete = true;
       state.completedBiomes[biome.id] = (state.completedBiomes[biome.id] || 0) + 1;
@@ -331,7 +391,7 @@
         state,
         'Lumen',
         'lumen',
-        biome.name + ' is breathing freely again! Whenever {name} is ready, we can pack our solar rig and journey onward together.'
+        biome.name + ' is breathing freely again! Whenever {name} is ready, we can open the shutter on the next road.'
       );
       if (callbacks && callbacks.onBiomeComplete) callbacks.onBiomeComplete(biome);
     }
@@ -346,6 +406,7 @@
     var callbacks = {
       onJournal: null,
       onMilestone: null,
+      onWelcome: null,
       onBiomeComplete: null,
       onSave: null,
       onChange: null
@@ -365,6 +426,12 @@
       }
       base.introComplete = Boolean(raw.introComplete != null ? raw.introComplete : (base.profile && base.profile.created));
       base.seenChats = raw.seenChats && typeof raw.seenChats === 'object' ? Object.assign({}, raw.seenChats) : {};
+      base.lumenMode = ['sun_track', 'soil_model', 'telemetry'].indexOf(raw.lumenMode) >= 0 ? raw.lumenMode : 'soil_model';
+      base.scanProgress = Math.max(0, Math.min(100, Number(raw.scanProgress) || 0));
+      base.scanIndex = Math.max(0, Math.floor(Number(raw.scanIndex) || 0));
+      base.insightsApplied = Math.max(0, Math.floor(Number(raw.insightsApplied) || 0));
+      base.welcomedUnits = raw.welcomedUnits && typeof raw.welcomedUnits === 'object' ? Object.assign({}, raw.welcomedUnits) : {};
+
       base.biomeIndex = Math.max(0, Math.min(Sunseed.BIOMES.length - 1, Number(raw.biomeIndex) || 0));
       base.season = Math.max(1, Math.floor(Number(raw.season) || 1));
       if (raw.resources && typeof raw.resources === 'object') {
@@ -381,6 +448,9 @@
         for (var i = 0; i < Sunseed.UNITS.length; i++) {
           var uid = Sunseed.UNITS[i].id;
           base.units[uid] = Math.max(0, Math.floor(Number(raw.units[uid]) || 0));
+          if (base.units[uid] > 0 && Sunseed.UNITS[i].trustGate) {
+            base.welcomedUnits[uid] = true;
+          }
         }
       }
       base.upgrades = raw.upgrades && typeof raw.upgrades === 'object' ? Object.assign({}, raw.upgrades) : {};
@@ -425,6 +495,7 @@
       state.resources.trust += dTrust;
       state.scrubbed = Math.min(goal, state.scrubbed + dScrub);
       state.totalScrubbed += dScrub;
+      state.scanProgress = Math.min(100, state.scanProgress + clamped * 2);
       checkStoryTriggers(state, callbacks);
 
       return {
@@ -527,6 +598,9 @@
         state.scrubbed += added;
         state.totalScrubbed += added;
       }
+      if (state.scanProgress < 100) {
+        state.scanProgress = Math.min(100, state.scanProgress + BASE_SCAN_RATE * rates.mods.scanMult * dt);
+      }
       state.stats.timePlayedSec += dt;
 
       checkStoryTriggers(state, callbacks);
@@ -539,6 +613,7 @@
       state.resources.bio += gain.bio;
       state.scrubbed = Math.min(goal, state.scrubbed + gain.scrub);
       state.totalScrubbed += gain.scrub;
+      state.scanProgress = Math.min(100, state.scanProgress + 6);
       state.stats.clicks += 1;
       checkStoryTriggers(state, callbacks);
       return gain;
@@ -552,12 +627,48 @@
       state.resources.trust += gain.trust;
       state.scrubbed = Math.min(goal, state.scrubbed + gain.scrub);
       state.totalScrubbed += gain.scrub;
+      state.scanProgress = Math.min(100, state.scanProgress + 20);
       state.stats.sunbeams += 1;
       checkStoryTriggers(state, callbacks);
       return gain;
     }
 
+    function setLumenMode(modeId) {
+      if (['sun_track', 'soil_model', 'telemetry'].indexOf(modeId) < 0) return false;
+      state.lumenMode = modeId;
+      save();
+      if (callbacks.onChange) callbacks.onChange('mode');
+      return true;
+    }
+
+    function applyFieldScan() {
+      if (state.scanProgress < 100) return null;
+      var finding = getCurrentFinding(state);
+      var gain = getScanReward(state);
+      var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
+
+      state.resources.solar += gain.solar;
+      state.resources.bio += gain.bio;
+      state.resources.trust += gain.trust;
+      state.scrubbed = Math.min(goal, state.scrubbed + gain.scrub);
+      state.totalScrubbed += gain.scrub;
+
+      state.scanProgress = 0;
+      state.scanIndex = (state.scanIndex || 0) + 1;
+      state.insightsApplied = (state.insightsApplied || 0) + 1;
+      state.stats.scansApplied = (state.stats.scansApplied || 0) + 1;
+
+      addJournal(state, 'Field Scan · ' + finding.title, 'lumen', finding.detail);
+      checkStoryTriggers(state, callbacks);
+      save();
+      if (callbacks.onChange) callbacks.onChange('scan');
+      return { finding: finding, gain: gain };
+    }
+
     function buyUnit(unitId, qtyMode) {
+      var u = Sunseed.UNITS.find(function (x) { return x.id === unitId; });
+      if (!u || !isUnitUnlocked(state, u)) return { ok: false, qty: 0 };
+
       var qty = 1;
       if (qtyMode === 'max') {
         qty = getMaxAffordable(state, unitId);
@@ -573,6 +684,7 @@
         state.resources[keys[i]] -= cost[keys[i]];
       }
       state.units[unitId] = (state.units[unitId] || 0) + qty;
+      if (u.trustGate) state.welcomedUnits[unitId] = true;
       save();
       if (callbacks.onChange) callbacks.onChange('buy');
       return { ok: true, qty: qty };
@@ -588,7 +700,7 @@
         state.resources[keys[i]] -= up.cost[keys[i]];
       }
       state.upgrades[upgradeId] = true;
-      addJournal(state, 'Field Note', 'you', 'Completed: ' + up.name + ' (' + up.effectLabel + ').');
+      addJournal(state, 'Upgrade', 'you', 'Completed: ' + up.name + ' (' + up.effectLabel + ').');
       save();
       if (callbacks.onChange) callbacks.onChange('upgrade');
       return true;
@@ -629,62 +741,10 @@
       return choice;
     }
 
-    function getPendingSeeds() {
-      var base = Sunseed.getBiomeSeedReward(state.biomeIndex, state.season);
-      return base + (state.pendingBonusSeeds || 0);
-    }
-
-    function canJourney() {
-      return state.scrubbed >= Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-    }
-
-    function journeyOnward() {
-      if (!canJourney()) return null;
-      var prevBiome = Sunseed.getBiome(state.biomeIndex);
-      var reward = getPendingSeeds();
-
-      state.harmonySeeds += reward;
-      state.totalHarmonyEarned += reward;
-      state.pendingBonusSeeds = 0;
-      state.stats.journeys += 1;
-
-      var nextIndex = (state.biomeIndex + 1) % Sunseed.BIOMES.length;
-      if (nextIndex === 0) {
-        state.season += 1;
-      }
-      state.biomeIndex = nextIndex;
-      var nextBiome = Sunseed.getBiome(state.biomeIndex);
-
-      var memLvl = getPerkLevel(state, 'memory_core');
-      state.resources = {
-        solar: memLvl * 40,
-        bio: memLvl * 20,
-        trust: 0
-      };
-      state.scrubbed = 0;
-      state.units = createEmptyUnits();
-      state.upgrades = {};
-      state.storyBuffs = { solarMult: 1, bioMult: 1, trustMult: 1, scrubMult: 1 };
-      state.activeMilestoneId = null;
-      state.biomeAnnouncedComplete = false;
-
-      addJournal(
-        state,
-        'Lumen',
-        'lumen',
-        'We left ' + prevBiome.name + ' smiling behind us (+' + reward + ' Harmony Seeds). Now ' + nextBiome.name + ' awaits, {name}.'
-      );
-      save();
-      if (callbacks.onChange) callbacks.onChange('journey');
-      return { reward: reward, prevBiome: prevBiome, nextBiome: nextBiome, season: state.season };
-    }
-
     function completeIntro() {
       state.introComplete = true;
       state.profile.created = true;
-      if (state.journal.length === 0) {
-        seedIntroJournal(state);
-      }
+      if (state.journal.length === 0) seedIntroJournal(state);
       save();
       if (callbacks.onChange) callbacks.onChange('intro');
     }
@@ -701,6 +761,7 @@
       if (choiceObj && choiceObj.journal) {
         addJournal(state, 'Workbench Chat', 'lumen', choiceObj.journal);
       }
+      checkCommunityWelcomes(state, callbacks);
       save();
       if (callbacks.onChange) callbacks.onChange('chat');
       return isFirst;
@@ -725,6 +786,58 @@
       if (callbacks.onChange) callbacks.onChange('profile');
     }
 
+    function getPendingSeeds() {
+      var base = Sunseed.getBiomeSeedReward(state.biomeIndex, state.season);
+      return base + (state.pendingBonusSeeds || 0);
+    }
+
+    function canJourney() {
+      return state.scrubbed >= Sunseed.getBiomeGoal(state.biomeIndex, state.season);
+    }
+
+    function journeyOnward() {
+      if (!canJourney()) return null;
+      var prevBiome = Sunseed.getBiome(state.biomeIndex);
+      var reward = getPendingSeeds();
+
+      state.harmonySeeds += reward;
+      state.totalHarmonyEarned += reward;
+      state.pendingBonusSeeds = 0;
+      state.stats.journeys += 1;
+
+      var nextIndex = (state.biomeIndex + 1) % Sunseed.BIOMES.length;
+      if (nextIndex === 0) state.season += 1;
+      state.biomeIndex = nextIndex;
+      var nextBiome = Sunseed.getBiome(state.biomeIndex);
+
+      var memLvl = getPerkLevel(state, 'memory_core');
+      state.resources = {
+        solar: memLvl * 40,
+        bio: memLvl * 20,
+        trust: 0
+      };
+      state.scrubbed = 0;
+      state.scanProgress = 0;
+      state.scanIndex = 0;
+      state.insightsApplied = 0;
+      state.welcomedUnits = {};
+      state.units = createEmptyUnits();
+      state.upgrades = {};
+      state.storyBuffs = { solarMult: 1, bioMult: 1, trustMult: 1, scrubMult: 1 };
+      state.activeMilestoneId = null;
+      state.biomeAnnouncedComplete = false;
+
+      addJournal(
+        state,
+        'Lumen',
+        'lumen',
+        'We left ' + prevBiome.name + ' smiling behind us (+' + reward + ' Harmony Seeds). Now ' + nextBiome.name + ' awaits, {name}.'
+      );
+      save();
+      if (callbacks.onChange) callbacks.onChange('journey');
+      return { reward: reward, prevBiome: prevBiome, nextBiome: nextBiome, season: state.season };
+    }
+
     return {
       getState: function () { return state; },
       setCallbacks: function (cbs) { callbacks = Object.assign(callbacks, cbs); },
@@ -737,6 +850,11 @@
       getPerkCost: function (perkId) { return getPerkCost(state, perkId); },
       getClickGain: function () { return getClickGain(state); },
       getSunbeamGain: function () { return getSunbeamGain(state); },
+      getScanReward: function () { return getScanReward(state); },
+      getCurrentFinding: function () { return getCurrentFinding(state); },
+      isScanReady: function () { return state.scanProgress >= 100; },
+      isUnitWelcomed: function (unit) { return isUnitWelcomed(state, unit); },
+      isUnitPreviewVisible: function (unit) { return isUnitPreviewVisible(state, unit); },
       isUnitUnlocked: function (unit) { return isUnitUnlocked(state, unit); },
       isUpgradeUnlocked: function (up) { return isUpgradeUnlocked(state, up); },
       getPendingSeeds: getPendingSeeds,
@@ -744,6 +862,8 @@
       tick: tick,
       scrubClick: scrubClick,
       collectSunbeam: collectSunbeam,
+      setLumenMode: setLumenMode,
+      applyFieldScan: applyFieldScan,
       buyUnit: buyUnit,
       buyUpgrade: buyUpgrade,
       buyPerk: buyPerk,

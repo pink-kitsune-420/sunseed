@@ -3,304 +3,288 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sunseed — A cozy 16-bit solarpunk incremental game about healing polluted worlds alongside Lumen, a lonely open-source solar AI bot.">
+  <meta name="description" content="Sunseed — A cozy 16-bit solarpunk game about healing polluted worlds alongside Lumen, a 5-watt Folding Solar-Wing Rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <!-- Top Header -->
+  <div class="cabinet">
+    <!-- 1. SLIM UNIFIED TOP BAR (Brand + Inline Resources + Controls) -->
     <header class="top-bar">
       <div class="brand-group">
-        <div class="lumen-badge" title="Lumen">
-          <img src="assets/lumen-neutral.png" alt="Lumen portrait" class="header-lumen-img">
+        <div class="lumen-badge" title="Lumen — 5W Folding Solar-Wing Rover">
+          <img src="assets/lumen-neutral.png" alt="Lumen" class="header-lumen-img">
         </div>
-        <div>
-          <h1 class="brand-title">Sunseed</h1>
-          <div class="brand-subtitle">
-            <span id="biome-badge" class="pill pill-biome">Smog Valley</span>
-            <span id="season-badge" class="pill pill-season">Season I</span>
-            <span id="player-pill" class="pill pill-player" hidden>Rowan</span>
-          </div>
+        <div class="brand-text">
+          <span class="brand-title">Sunseed</span>
+          <span class="brand-meta">
+            <span id="biome-badge" class="chip chip-biome">Smog Valley</span>
+            <span id="season-badge" class="chip chip-season">S1</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="resource-strip" aria-label="Resources">
+        <div class="r-pill r-solar" title="Clean solar power input">
+          <span>☀</span><strong id="res-solar-val">0</strong><em id="res-solar-rate">+0/s</em>
+        </div>
+        <div class="r-pill r-bio" title="Living soil, spores &amp; clean water">
+          <span>✦</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
+        </div>
+        <div class="r-pill r-trust" title="Community trust &amp; consent for helper bots">
+          <span>♡</span><strong id="res-trust-val">0</strong><em id="res-trust-rate">+0/s</em>
+        </div>
+        <div class="r-pill r-harmony" id="res-harmony-card" hidden title="Permanent Harmony Seeds">
+          <span>✿</span><strong id="res-harmony-val">0</strong>
         </div>
       </div>
 
       <div class="header-actions">
         <button id="btn-sound" class="icon-btn" type="button" title="Toggle soft chimes" aria-label="Toggle sound">
           <span id="sound-icon">♪</span>
-          <span class="btn-label">Sound</span>
         </button>
-        <button id="btn-profile" class="icon-btn" type="button" title="Edit your name &amp; pronouns">
+        <button id="btn-profile" class="icon-btn" type="button" title="Edit name &amp; pronouns" aria-label="Edit identity">
           <span aria-hidden="true">♡</span>
-          <span class="btn-label">Identity</span>
         </button>
-        <button id="btn-settings" class="icon-btn" type="button" title="Save, export, &amp; accessibility settings">
+        <button id="btn-settings" class="icon-btn" type="button" title="Settings &amp; Save" aria-label="Settings">
           <span aria-hidden="true">⚙</span>
-          <span class="btn-label">Settings</span>
         </button>
       </div>
     </header>
 
-    <!-- Main 2-Column Workspace -->
-    <main class="workspace">
-      <!-- Left Column: Pixel Greenhouse Hub Room, RPG Dialogue Box, Resources, Actions, Journal -->
-      <section class="left-column">
-        <!-- Living Pixel-Art Greenhouse Hub Room -->
-        <article class="card horizon-card">
-          <div class="canvas-wrap">
-            <canvas id="horizon-canvas" width="640" height="360" aria-label="Cozy pixel-art greenhouse hub room with Lumen sitting on the workbench overlooking the healing world"></canvas>
-            <div class="horizon-overlay-top">
-              <span id="stage-label" class="stage-chip">Heavy Smog · Lumen waking up</span>
-              <span id="hover-hint" class="hover-chip" hidden></span>
-              <span id="sunbeam-hint" class="sunbeam-chip" aria-live="polite" hidden>✦ Catch drifting sunbeam!</span>
-            </div>
+    <!-- 2. CENTERPIECE 16:9 SCREEN (Prologue Storyboard / Biome Postcards / Living Hub Room) -->
+    <section class="screen-frame" aria-label="Greenhouse Hub Screen">
+      <div class="canvas-wrap">
+        <canvas id="horizon-canvas" width="640" height="360" aria-label="Cozy pixel-art greenhouse with Lumen the Folding Solar-Wing Rover on the workbench"></canvas>
+        <div class="screen-overlays">
+          <span id="stage-label" class="overlay-chip">Heavy Smog · Rover awakening</span>
+          <span id="hover-hint" class="overlay-chip overlay-hover" hidden></span>
+          <span id="sunbeam-hint" class="overlay-chip overlay-sun" hidden>✦ Click drifting sunbeam!</span>
+        </div>
+      </div>
+
+      <!-- Integrated Slim Progress Bezel -->
+      <div class="bezel-progress">
+        <div class="bezel-meta">
+          <span id="biome-title-text" class="bezel-title">Smog Valley</span>
+          <span id="pollution-counter" class="bezel-sub">0 / 1.60M scrubbed</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="restoration-progressbar">
+          <div id="restoration-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="bezel-right">
+          <span id="restoration-pct" class="bezel-pct">0.0%</span>
+          <span id="scrub-rate" class="bezel-rate">0/s</span>
+          <button id="btn-journey-open" class="btn btn-harmony btn-sm" type="button" hidden>Journey ✿</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ONE UNIFIED BOTTOM DECK (cleanly switches between RPG Dialogue Mode & 5-Tab Workshop Deck) -->
+    <main class="bottom-deck">
+      <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation -->
+      <section id="dialogue-box" class="dialogue-box" hidden aria-live="polite">
+        <div class="dlg-portrait-wrap">
+          <div id="dlg-portrait-frame" class="dlg-portrait-frame">
+            <img id="dlg-portrait-img" class="dlg-portrait-img" src="assets/lumen-neutral.png" alt="Lumen">
+            <span id="dlg-portrait-glyph" class="dlg-portrait-glyph" hidden>🌿</span>
           </div>
-
-          <!-- RPG / Coffee-Talk Dialogue Box docked directly beneath the Hub window -->
-          <section id="dialogue-box" class="dialogue-box" hidden aria-live="polite">
-            <div class="dlg-portrait-wrap">
-              <div id="dlg-portrait-frame" class="dlg-portrait-frame">
-                <img id="dlg-portrait-img" class="dlg-portrait-img" src="assets/lumen-neutral.png" alt="Lumen">
-                <span id="dlg-portrait-glyph" class="dlg-portrait-glyph" hidden>🌿</span>
-              </div>
-              <div id="dlg-speaker" class="dlg-speaker">Lumen</div>
-            </div>
-
-            <div id="dlg-body-area" class="dlg-content">
-              <div class="dlg-top-row">
-                <span id="dlg-tag" class="dlg-tag">Workbench Chat</span>
-                <button id="dlg-next-btn" class="dlg-next-btn" type="button" hidden>Next ▸</button>
-              </div>
-              <p id="dlg-text" class="dlg-text"></p>
-              <div id="dlg-choices" class="dlg-choices" hidden></div>
-
-              <!-- Inline Identity Form (shown inside Lumen's playable intro!) -->
-              <form id="dlg-inline-identity" class="inline-identity-form" hidden>
-                <div class="inline-id-row">
-                  <div class="field-group">
-                    <label for="in-name">Your name (optional)</label>
-                    <input type="text" id="in-name" maxlength="24" placeholder="Rowan" autocomplete="off">
-                  </div>
-                  <div class="field-group">
-                    <span class="field-label">Gender</span>
-                    <div class="pill-choice-row" id="in-gender-choices">
-                      <button type="button" class="choice-pill" data-gender="female">Female</button>
-                      <button type="button" class="choice-pill" data-gender="male">Male</button>
-                      <button type="button" class="choice-pill active" data-gender="nonbinary">Non-Binary</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <span class="field-label">Pronouns</span>
-                  <div class="pill-choice-row" id="in-pronoun-choices">
-                    <button type="button" class="choice-pill" data-pronoun="she">she / her</button>
-                    <button type="button" class="choice-pill" data-pronoun="he">he / him</button>
-                    <button type="button" class="choice-pill active" data-pronoun="they">they / them</button>
-                    <button type="button" class="choice-pill" data-pronoun="custom">Custom</button>
-                  </div>
-                </div>
-
-                <div id="in-custom-fields" class="custom-pronoun-box" hidden>
-                  <div class="custom-grid">
-                    <div class="field-group"><label for="in-cp-subj">Subject</label><input type="text" id="in-cp-subj" maxlength="16" placeholder="ze"></div>
-                    <div class="field-group"><label for="in-cp-obj">Object</label><input type="text" id="in-cp-obj" maxlength="16" placeholder="hir"></div>
-                    <div class="field-group"><label for="in-cp-poss">Possessive</label><input type="text" id="in-cp-poss" maxlength="16" placeholder="hir"></div>
-                    <div class="field-group"><label for="in-cp-poss-ind">Theirs</label><input type="text" id="in-cp-poss-ind" maxlength="16" placeholder="hirs"></div>
-                    <div class="field-group"><label for="in-cp-refl">Reflexive</label><input type="text" id="in-cp-refl" maxlength="20" placeholder="hirself"></div>
-                  </div>
-                  <label class="inline-check">
-                    <input type="checkbox" id="in-cp-plural"> Plural verbs (e.g. “ze are”)
-                  </label>
-                </div>
-
-                <div class="pronoun-preview" id="in-pronoun-preview"></div>
-                <div class="inline-id-actions">
-                  <button type="submit" class="btn btn-primary">▸ Tell Lumen</button>
-                </div>
-              </form>
-            </div>
-          </section>
-
-          <div class="progress-section">
-            <div class="progress-meta">
-              <span id="biome-title-text" class="progress-title">Smog Valley Restoration</span>
-              <span id="restoration-pct" class="progress-pct">0.0%</span>
-            </div>
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="restoration-progressbar">
-              <div id="restoration-fill" class="progress-fill" style="width: 0%;"></div>
-            </div>
-            <div class="progress-sub">
-              <span id="pollution-counter">0 / 1.60M pollution scrubbed</span>
-              <span id="scrub-rate">0.0 /s</span>
-            </div>
-          </div>
-
-          <!-- Celebratory Journey Banner (shown at 100%) -->
-          <div id="journey-banner" class="journey-banner" hidden>
-            <div class="journey-banner-text">
-              <strong>The view outside is green again.</strong>
-              <span id="journey-banner-sub">Pack your solar rig &amp; Lumen to travel onward and gather Harmony Seeds.</span>
-            </div>
-            <button id="btn-journey-open" class="btn btn-harmony" type="button">Journey Onward ✿</button>
-          </div>
-        </article>
-
-        <!-- Primary Action Bar (Scrub + Anytime Chat with Lumen) -->
-        <div class="action-bar">
-          <button id="btn-scrub" class="btn-scrub" type="button">
-            <span class="btn-scrub-main">☀ Run Scrub Cycle</span>
-            <span id="scrub-click-info" class="btn-scrub-sub">+2 Solar · +1 Bio · +1 Scrub</span>
-          </button>
-
-          <button id="btn-chat-lumen" class="btn-chat" type="button">
-            <span class="btn-chat-main">
-              💬 Talk with Lumen
-              <span id="chat-unread-dot" class="chat-dot" hidden title="New conversation waiting"></span>
-            </span>
-            <span id="lumen-mood-line" class="btn-chat-sub">“Take your time. The glass won’t hurry us.”</span>
-          </button>
+          <div id="dlg-speaker" class="dlg-speaker">Lumen</div>
         </div>
 
-        <!-- Resource Strip -->
-        <div class="resource-grid" aria-label="Resources">
-          <div class="res-card res-solar">
-            <div class="res-head">
-              <span class="res-icon" aria-hidden="true">☀</span>
-              <span class="res-name">Solar</span>
-            </div>
-            <div id="res-solar-val" class="res-value">0</div>
-            <div id="res-solar-rate" class="res-rate">+0.0 /s</div>
+        <div id="dlg-body-area" class="dlg-content">
+          <div class="dlg-top-row">
+            <span id="dlg-tag" class="dlg-tag">Prologue</span>
+            <button id="dlg-next-btn" class="dlg-next-btn" type="button" hidden>Next ▸</button>
           </div>
+          <p id="dlg-text" class="dlg-text"></p>
+          <div id="dlg-choices" class="dlg-choices" hidden></div>
 
-          <div class="res-card res-bio">
-            <div class="res-head">
-              <span class="res-icon" aria-hidden="true">✦</span>
-              <span class="res-name">Bio-Matter</span>
-            </div>
-            <div id="res-bio-val" class="res-value">0</div>
-            <div id="res-bio-rate" class="res-rate">+0.0 /s</div>
-          </div>
-
-          <div class="res-card res-trust">
-            <div class="res-head">
-              <span class="res-icon" aria-hidden="true">♡</span>
-              <span class="res-name">Trust</span>
-            </div>
-            <div id="res-trust-val" class="res-value">0</div>
-            <div id="res-trust-rate" class="res-rate">+0.0 /s · ×1.00</div>
-          </div>
-
-          <div id="res-harmony-card" class="res-card res-harmony" hidden>
-            <div class="res-head">
-              <span class="res-icon" aria-hidden="true">✿</span>
-              <span class="res-name">Harmony</span>
-            </div>
-            <div id="res-harmony-val" class="res-value">0</div>
-            <div id="res-harmony-rate" class="res-rate">Seeds saved</div>
-          </div>
-        </div>
-
-        <!-- Field Journal & Radio Feed -->
-        <article class="card journal-card">
-          <div class="card-head-row">
-            <h2 class="card-title">Field Journal &amp; Radio</h2>
-            <span class="muted-note" id="journal-count">0 notes</span>
-          </div>
-          <div id="journal-feed" class="journal-feed" role="log" aria-live="polite"></div>
-        </article>
-      </section>
-
-      <!-- Right Column: Tabbed Upgrades & Harmony Panel -->
-      <aside class="right-column">
-        <div class="card panel-card">
-          <div class="tab-bar" role="tablist" aria-label="Restoration panels">
-            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="restore" id="tab-btn-restore" type="button">Restore</button>
-            <button class="tab-btn" role="tab" aria-selected="false" data-tab="upgrades" id="tab-btn-upgrades" type="button">
-              Upgrades <span id="upgrades-badge" class="tab-badge" hidden>0</span>
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" data-tab="harmony" id="tab-btn-harmony" type="button">
-              Harmony <span id="harmony-badge" class="tab-badge badge-harmony" hidden>!</span>
-            </button>
-          </div>
-
-          <!-- Tab: Restore (Units) -->
-          <div id="tab-restore" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-restore">
-            <div class="pane-toolbar">
-              <span class="muted-note">Build slowly, openly, sustainably.</span>
-              <div class="qty-toggle" role="group" aria-label="Buy quantity">
-                <button class="qty-btn active" data-qty="1" type="button">×1</button>
-                <button class="qty-btn" data-qty="5" type="button">×5</button>
-                <button class="qty-btn" data-qty="max" type="button">Max</button>
+          <!-- Inline Identity Form (inside Prologue Step 4) -->
+          <form id="dlg-inline-identity" class="inline-identity-form" hidden>
+            <div class="inline-id-row">
+              <div class="field-group">
+                <label for="in-name">Your name (optional)</label>
+                <input type="text" id="in-name" maxlength="24" placeholder="Rowan" autocomplete="off">
+              </div>
+              <div class="field-group">
+                <span class="field-label">Gender</span>
+                <div class="pill-choice-row" id="in-gender-choices">
+                  <button type="button" class="choice-pill" data-gender="female">Female</button>
+                  <button type="button" class="choice-pill" data-gender="male">Male</button>
+                  <button type="button" class="choice-pill active" data-gender="nonbinary">Non-Binary</button>
+                </div>
               </div>
             </div>
-            <div id="units-list" class="item-list"></div>
-          </div>
 
-          <!-- Tab: Upgrades -->
-          <div id="tab-upgrades" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-upgrades" hidden>
-            <div class="pane-toolbar">
-              <span class="muted-note" id="upgrades-summary">0 / 14 discovered</span>
+            <div class="field-group">
+              <span class="field-label">Pronouns</span>
+              <div class="pill-choice-row" id="in-pronoun-choices">
+                <button type="button" class="choice-pill" data-pronoun="she">she / her</button>
+                <button type="button" class="choice-pill" data-pronoun="he">he / him</button>
+                <button type="button" class="choice-pill active" data-pronoun="they">they / them</button>
+                <button type="button" class="choice-pill" data-pronoun="custom">Custom</button>
+              </div>
+            </div>
+
+            <div id="in-custom-fields" class="custom-pronoun-box" hidden>
+              <div class="custom-grid">
+                <div class="field-group"><label for="in-cp-subj">Subject</label><input type="text" id="in-cp-subj" maxlength="16" placeholder="ze"></div>
+                <div class="field-group"><label for="in-cp-obj">Object</label><input type="text" id="in-cp-obj" maxlength="16" placeholder="hir"></div>
+                <div class="field-group"><label for="in-cp-poss">Possessive</label><input type="text" id="in-cp-poss" maxlength="16" placeholder="hir"></div>
+                <div class="field-group"><label for="in-cp-poss-ind">Theirs</label><input type="text" id="in-cp-poss-ind" maxlength="16" placeholder="hirs"></div>
+                <div class="field-group"><label for="in-cp-refl">Reflexive</label><input type="text" id="in-cp-refl" maxlength="20" placeholder="hirself"></div>
+              </div>
               <label class="inline-check">
-                <input type="checkbox" id="toggle-show-bought"> Show completed
+                <input type="checkbox" id="in-cp-plural"> Plural verbs (e.g. “ze are”)
               </label>
             </div>
-            <div id="upgrades-list" class="item-list"></div>
-          </div>
 
-          <!-- Tab: Harmony (Prestige & Atlas) -->
-          <div id="tab-harmony" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-harmony" hidden>
-            <div class="harmony-summary-box">
-              <div class="harmony-summary-row">
-                <div>
-                  <div class="harmony-label">Harmony Seeds</div>
-                  <div id="harmony-seeds-big" class="harmony-big">✿ 0</div>
-                </div>
-                <div class="harmony-next">
-                  <div class="harmony-label">Next Journey Reward</div>
-                  <div id="harmony-pending" class="harmony-pending">Heal to 100%</div>
-                </div>
-              </div>
-              <p class="harmony-desc">
-                When a biome reaches 100%, you can pack up Lumen and travel to the next view.
-                Local structures stay behind to serve the town while your memories and Harmony Seeds travel with you.
-              </p>
-              <button id="btn-journey-panel" class="btn btn-harmony btn-full" type="button" disabled>
-                Reach 100% to Journey Onward
+            <div class="pronoun-preview" id="in-pronoun-preview"></div>
+            <div class="inline-id-actions">
+              <button type="submit" class="btn btn-primary">▸ Tell Lumen</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MODE B: 5-Tab Unified Workshop Deck -->
+      <section id="workshop-deck" class="workshop-deck">
+        <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">Bench</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="build" id="tab-btn-build" type="button">
+            Build <span id="build-badge" class="tab-badge badge-bot" hidden>!</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="upgrades" id="tab-btn-upgrades" type="button">
+            Upgrades <span id="upgrades-badge" class="tab-badge" hidden>0</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="harmony" id="tab-btn-harmony" type="button">
+            Harmony <span id="harmony-badge" class="tab-badge badge-harmony" hidden>!</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="journal" id="tab-btn-journal" type="button">
+            Journal <span id="journal-count" class="tab-count">0</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: BENCH (Human Action + Lumen 3 AI Modes + Ecological Field Scan + Chat) -->
+        <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
+          <div class="bench-grid">
+            <!-- Left: Human Hands-on Stewardship + Talk -->
+            <div class="bench-col">
+              <div class="bench-label">Your Hands-On Work</div>
+              <button id="btn-scrub" class="btn-scrub" type="button">
+                <span class="btn-scrub-main">✋ Gather &amp; Tend</span>
+                <span id="scrub-click-info" class="btn-scrub-sub">+2 ☀ · +1 ✦ · +1 scrub · +6% scan</span>
+              </button>
+              <button id="btn-chat-lumen" class="btn-chat" type="button">
+                <span class="btn-chat-main">
+                  💬 Talk with Lumen
+                  <span id="chat-unread-dot" class="chat-dot" hidden></span>
+                </span>
+                <span id="lumen-mood-line" class="btn-chat-sub">“Five watts goes a long way.”</span>
               </button>
             </div>
 
-            <h3 class="sub-heading">Permanent Harmony Perks</h3>
-            <div id="perks-list" class="item-list"></div>
+            <!-- Right: Lumen's 5W Ecological AI Console -->
+            <div class="bench-col ai-console">
+              <div class="ai-head">
+                <span class="bench-label">Lumen · 5W Ecological AI</span>
+                <span id="insight-bonus-chip" class="tiny-chip">Insights +0%</span>
+              </div>
+              <div class="mode-row" role="group" aria-label="Lumen AI Focus Mode" id="lumen-mode-row"></div>
+              <div id="mode-desc-line" class="mode-desc"></div>
 
-            <h3 class="sub-heading">Journey Atlas</h3>
-            <div id="atlas-list" class="atlas-grid"></div>
+              <div class="scan-box">
+                <div class="scan-meta">
+                  <strong id="scan-title">Field Scan</strong>
+                  <span id="scan-pct">0%</span>
+                </div>
+                <div class="scan-track">
+                  <div id="scan-fill" class="scan-fill" style="width: 0%;"></div>
+                </div>
+                <div class="scan-foot">
+                  <span id="scan-detail" class="scan-detail">Mapping local pollution hotspots…</span>
+                  <button id="btn-apply-scan" class="buy-btn scan-btn" type="button" disabled>Scanning…</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </aside>
+
+        <!-- TAB 2: BUILD (Units + Trust-Gated Community AI Bots) -->
+        <div id="tab-build" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-build" hidden>
+          <div class="pane-toolbar">
+            <span class="muted-note">Human structures build anytime · AI helper bots wait for community Trust ♡.</span>
+            <div class="qty-toggle" role="group" aria-label="Buy quantity">
+              <button class="qty-btn active" data-qty="1" type="button">×1</button>
+              <button class="qty-btn" data-qty="5" type="button">×5</button>
+              <button class="qty-btn" data-qty="max" type="button">Max</button>
+            </div>
+          </div>
+          <div id="units-list" class="item-grid"></div>
+        </div>
+
+        <!-- TAB 3: UPGRADES (Power optimization & gentle plant-tending bots) -->
+        <div id="tab-upgrades" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-upgrades" hidden>
+          <div class="pane-toolbar">
+            <span class="muted-note" id="upgrades-summary">0 / 14 done</span>
+            <label class="inline-check">
+              <input type="checkbox" id="toggle-show-bought"> Show completed
+            </label>
+          </div>
+          <div id="upgrades-list" class="item-grid"></div>
+        </div>
+
+        <!-- TAB 4: HARMONY (Prestige, Permanent Perks & Biome Atlas) -->
+        <div id="tab-harmony" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-harmony" hidden>
+          <div class="harmony-summary-box">
+            <div class="harmony-summary-row">
+              <div>
+                <div class="harmony-label">Harmony Seeds</div>
+                <div id="harmony-seeds-big" class="harmony-big">✿ 0</div>
+              </div>
+              <div class="harmony-next">
+                <div class="harmony-label">Next Journey</div>
+                <div id="harmony-pending" class="harmony-pending">Heal to 100%</div>
+              </div>
+              <button id="btn-journey-panel" class="btn btn-harmony" type="button" disabled>
+                Reach 100%
+              </button>
+            </div>
+            <p class="harmony-desc" id="biome-ai-summary"></p>
+          </div>
+          <h3 class="sub-heading">Permanent Harmony Perks</h3>
+          <div id="perks-list" class="item-grid"></div>
+          <h3 class="sub-heading">Journey Atlas</h3>
+          <div id="atlas-list" class="atlas-grid"></div>
+        </div>
+
+        <!-- TAB 5: JOURNAL -->
+        <div id="tab-journal" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-journal" hidden>
+          <div id="journal-feed" class="journal-feed" role="log" aria-live="polite"></div>
+        </div>
+      </section>
     </main>
 
     <footer class="app-footer">
-      <span>Zero tracking, zero cloud, zero build — saved locally in your browser.</span>
+      <span>Zero tracking · zero cloud · saved locally in your browser.</span>
       <span id="autosave-status">Ready</span>
     </footer>
   </div>
 
-  <!-- Toast Notice -->
+  <!-- Toast -->
   <div id="toast-box" class="toast-box" aria-live="polite"></div>
 
-  <!-- Modal: Edit Identity (used later from header / Settings; intro happens inside the Hub Room!) -->
+  <!-- Modal: Edit Identity -->
   <div id="modal-identity" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="identity-modal-title">
     <div class="modal-card">
       <span class="modal-kicker">Your Identity</span>
       <h2 id="identity-modal-title">Name &amp; Pronouns</h2>
-      <p class="modal-story">Update how Lumen and neighbors refer to you anytime.</p>
       <form id="identity-form" class="identity-form">
         <div class="field-group">
           <label for="input-name">Your name (optional)</label>
           <input type="text" id="input-name" maxlength="24" placeholder="Rowan" autocomplete="off">
         </div>
-
         <div class="field-group">
           <span class="field-label">Gender</span>
           <div class="pill-choice-row" id="gender-choices">
@@ -309,7 +293,6 @@
             <button type="button" class="choice-pill active" data-gender="nonbinary">Non-Binary</button>
           </div>
         </div>
-
         <div class="field-group">
           <span class="field-label">Pronouns</span>
           <div class="pill-choice-row" id="pronoun-choices">
@@ -319,7 +302,6 @@
             <button type="button" class="choice-pill" data-pronoun="custom">Custom</button>
           </div>
         </div>
-
         <div id="custom-pronoun-fields" class="custom-pronoun-box" hidden>
           <div class="custom-grid">
             <div class="field-group"><label for="cp-subj">Subject</label><input type="text" id="cp-subj" maxlength="16" placeholder="ze"></div>
@@ -328,16 +310,12 @@
             <div class="field-group"><label for="cp-poss-ind">Theirs</label><input type="text" id="cp-poss-ind" maxlength="16" placeholder="hirs"></div>
             <div class="field-group"><label for="cp-refl">Reflexive</label><input type="text" id="cp-refl" maxlength="20" placeholder="hirself"></div>
           </div>
-          <label class="inline-check">
-            <input type="checkbox" id="cp-plural"> Use plural verbs (e.g., “ze are”)
-          </label>
+          <label class="inline-check"><input type="checkbox" id="cp-plural"> Plural verbs (e.g. “ze are”)</label>
         </div>
-
         <div class="pronoun-preview" id="pronoun-preview"></div>
-
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" id="btn-identity-cancel">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="btn-identity-save">Save Identity</button>
+          <button type="submit" class="btn btn-primary">Save Identity</button>
         </div>
       </form>
     </div>
@@ -366,10 +344,10 @@
         <div><span>Next Window View</span><strong id="journey-next-name">Rust Harbor</strong></div>
         <div><span>Harmony Seeds Earned</span><strong id="journey-reward-seeds">+3 ✿</strong></div>
         <div><span>Kept Forever</span><strong>Journal, Chats &amp; Harmony Perks</strong></div>
-        <div><span>Left for the Town</span><strong>Local Rig &amp; Restoration Units</strong></div>
+        <div><span>Left for the Town</span><strong>Local Rig &amp; Welcomed Bots</strong></div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" id="btn-journey-cancel">Stay Here a Little Longer</button>
+        <button type="button" class="btn btn-ghost" id="btn-journey-cancel">Stay Here Longer</button>
         <button type="button" class="btn btn-harmony" id="btn-journey-confirm">Pack Up &amp; Travel ✿</button>
       </div>
     </div>
@@ -380,16 +358,14 @@
     <div class="modal-card">
       <span class="modal-kicker">Accessibility &amp; Local Save</span>
       <h2 id="settings-title">Settings</h2>
-
       <div class="settings-list">
         <label class="setting-row">
           <div>
             <strong>Soft Pentatonic Chimes</strong>
-            <span class="muted-note">Gentle synthesized Web Audio cues (zero audio files).</span>
+            <span class="muted-note">Gentle Web Audio chimes (zero audio files).</span>
           </div>
           <input type="checkbox" id="set-sound">
         </label>
-
         <label class="setting-row">
           <div>
             <strong>Reduced Motion</strong>
@@ -400,13 +376,15 @@
       </div>
 
       <div class="settings-section">
-        <h3 class="sub-heading">Your Identity</h3>
-        <button type="button" class="btn btn-ghost" id="btn-settings-identity">Edit Name, Gender &amp; Pronouns</button>
+        <h3 class="sub-heading">Story &amp; Identity</h3>
+        <div class="save-btn-row">
+          <button type="button" class="btn btn-ghost" id="btn-settings-identity">Edit Name &amp; Pronouns</button>
+          <button type="button" class="btn btn-ghost" id="btn-replay-prologue">Replay Prologue</button>
+        </div>
       </div>
 
       <div class="settings-section">
         <h3 class="sub-heading">Backup / Transfer Save</h3>
-        <p class="muted-note">Everything stays local in your browser. Copy a save code to back up or move devices.</p>
         <div class="save-btn-row">
           <button type="button" class="btn btn-ghost" id="btn-save-now">Save Now</button>
           <button type="button" class="btn btn-ghost" id="btn-export">Export Save</button>
@@ -415,9 +393,9 @@
         <textarea id="save-textarea" class="save-textarea" rows="3" placeholder="Save code appears here, or paste a save code and click Import Save."></textarea>
       </div>
 
-      <div class="settings-section danger-zone">
+      <div class="settings-section">
         <h3 class="sub-heading">Start Fresh</h3>
-        <p class="muted-note">Resets all local progress and replays the greenhouse awakening (asks twice).</p>
+        <p class="muted-note">Resets local progress and replays the Prologue (asks twice).</p>
         <button type="button" class="btn btn-danger" id="btn-hard-reset">Reset All Progress</button>
       </div>
 
@@ -427,7 +405,7 @@
     </div>
   </div>
 
-  <!-- Ordered classic scripts (zero-build, works on GitHub Pages AND file://) -->
+  <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
   <script defer src="js/pronouns.js"></script>
   <script defer src="js/data.js"></script>
   <script defer src="js/story.js"></script>

@@ -3,100 +3,190 @@
 
   var Sunseed = (window.Sunseed = window.Sunseed || {});
 
-  // Opening journal keepsake entries (seeded cleanly after intro completes or on legacy migration)
   var INTRO_ENTRIES = [
     {
       speaker: 'Notebook Page',
       role: 'inventor',
-      text: 'Found under a brass bolt: “Tried to keep the workshop open, but nobody wanted to look close enough. If you opened the shutter—thank you for letting the light reach them.”'
+      text: 'Found under a brass bolt: “Guessing where lead hides takes ten years. Mapping it on five watts of sun takes an afternoon. Folks got scared before I could show them—thank you for opening the shutter.”'
     },
     {
       speaker: 'Lumen',
       role: 'lumen',
-      text: '“First morning in a long while with both ears pointed at real sun. Glad {name} stayed.”'
+      text: '“Solar wings unfolded, zero cloud, warm morning light. Glad {name} stayed.”'
     }
   ];
 
-  // Subtle ambient mood lines shown softly inside the Hub Room status bar
   var LUMEN_MOODS = [
     { max: 0.12, lines: [
-      '“Take your time, {name}. The glass won’t hurry us.”',
-      '“Dust smells like cedar and old rain today.”',
-      '“I’m right here on the bench if you want to talk.”'
+      '“Take your time, {name}. Five watts goes a long way.”',
+      '“Wings angled at the window—let me know when you want a scan.”',
+      '“Quiet mornings feel lighter with company.”'
     ]},
     { max: 0.38, lines: [
-      '“Look by the sill—a tiny clover leaf found a crack.”',
-      '“My left ear caught a whole patch of yellow light.”',
-      '“No rush. Even slow solar panels fill a battery.”'
+      '“Mapped a cooler airflow pocket along the north sill.”',
+      '“My left panel caught a nice break in the haze.”',
+      '“Bring in a soil sample whenever you’re ready.”'
     ]},
     { max: 0.72, lines: [
       '“Heard a wren test out three notes on the gutter.”',
-      '“Steeping tea? I like watching the steam curl past the glass.”',
-      '“Kind of nice leaving the workbench unlocked, huh?”'
+      '“Open schematics on the porch really soften people’s questions.”',
+      '“Click me on the bench anytime if you want a break.”'
     ]},
     { max: 1.01, lines: [
       '“Everything outside is humming green again.”',
-      '“Every crack in that window lets a softer sky in now.”',
-      '“Whenever {name} is ready for the next road, I’ll pack my ears.”'
+      '“Not bad for salvaged cells and two stubborn pairs of hands.”',
+      '“Whenever {name} is ready for the next view, I’ll fold my wings.”'
     ]}
   ];
 
-  // Playable 5-step interactive opening scene inside the Greenhouse Hub Room
+  // 6-Beat Illustrated Prologue Storyboard -> Seamless Live Hub Room Awakening
   var INTRO_SCRIPT = [
     {
       id: 'intro_0',
-      speaker: 'Greenhouse',
+      sceneImage: 'assets/prologue-1.png',
+      hubIntroStage: 'sleeping',
+      speaker: 'Prologue · 1',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Rain dries slowly along the arched glass. Inside, the air smells of damp cedar, cold brass, and tomato vines gone wild. Under a folded canvas tarp on the workbench, a tiny emerald light blinks once—slow, patient, half-asleep.',
-      actionLabel: 'Lift the canvas & brush the dust away'
+      text: 'Blue-hour rain on a concrete curb. Your satchel holds a soldered multimeter, seed packets, and a sketchbook you got tired of tucking away whenever people glanced over.',
+      actionLabel: 'Board the early valley bus'
     },
     {
       id: 'intro_1',
-      speaker: 'Folded Note',
-      portrait: 'note',
-      role: 'inventor',
-      text: 'A torn notebook page is pinned beside it with a rusty bolt:\n“I built something small to help with the sky. Folks got scared before I could explain how it works, so I locked the door. Please don’t leave it in the dark.”',
-      actionLabel: 'Prop open the window shutter'
+      sceneImage: 'assets/prologue-2.png',
+      hubIntroStage: 'sleeping',
+      speaker: 'Prologue · 2',
+      portrait: 'hub',
+      role: 'narrator',
+      text: 'Past the last turn of Smog Valley, wildflowers push up through cracked gravel. On a stone terrace above the haze sits an arched wooden glasshouse catching one pale break in the sky.',
+      actionLabel: 'Step inside the glasshouse'
     },
     {
       id: 'intro_2',
-      speaker: '???',
-      portrait: 'sleepy',
-      role: 'lumen',
-      text: 'Sunlight hits the dusty solar ears. A faint chime—almost a sigh—warms up from the bench. Slowly, two pale golden dots blink awake behind the dark glass.',
-      actionLabel: 'Say hello quietly'
+      sceneImage: null,
+      hubIntroStage: 'sleeping',
+      speaker: 'Folded Note',
+      portrait: 'note',
+      role: 'inventor',
+      text: 'Inside, dust drifts across a workbench. Half under a canvas cloth sits a compact cream-and-brass rover—horizontal solar wings folded neatly down.\nPinned note: “Guessing where lead hides in a whole valley takes ten years. Mapping it on five watts of sun takes an afternoon. Folks got scared before I could explain. Please don’t leave them in the dark.”',
+      actionLabel: 'Prop open the window shutter'
     },
     {
       id: 'intro_3',
+      sceneImage: null,
+      hubIntroStage: 'waking',
       speaker: 'Lumen',
-      portrait: 'shy',
+      portrait: 'sleepy',
       role: 'lumen',
-      text: '“…Oh. You didn’t slam the door.” The little bot tilts one solar ear forward, carefully, as if testing whether you’ll flinch. “Hi. I’m Lumen. I only run on sunlight and spare parts—no noise, no cameras. Just moss and weather.”',
-      actionLabel: 'Sit down at the bench'
+      text: 'Sunlight warms the workbench. Gently, the rover’s deep-teal solar wings hinge open flat toward the glass. Two pale golden dots blink awake.\n“…Oh. You didn’t slam the door.”',
+      actionLabel: 'Say hello quietly'
     },
     {
       id: 'intro_4',
+      sceneImage: null,
+      hubIntroStage: 'awake',
       speaker: 'Lumen',
       portrait: 'neutral',
       role: 'lumen',
       type: 'identity',
-      text: '“It’s been quiet in here for a long time. What should I call you? And if neighbors drop by the gate, what pronouns should I use for you?”'
+      text: '“I’m Lumen. No cloud, no mic, no cameras—just 5 watts of sunlight, soil mapping, and a good pair of eyes for wind eddies. What should I call you, and what pronouns should I keep on hand?”'
     },
     {
       id: 'intro_5',
+      sceneImage: null,
+      hubIntroStage: 'awake',
       speaker: 'Lumen',
       portrait: 'happy',
       role: 'lumen',
-      text: '“{name}. I like that.” A warm glow blooms behind the chest rivet. “The valley outside still looks pretty gray… want to clear a patch of sky together? No rush—just one small cycle at a time.”',
-      actionLabel: 'Begin restoring the valley'
+      text: '“{name}. I like that. Bring me soil and water samples while you tend the valley—I’ll map the hidden hotspots and balance our solar grid. One small cycle at a time?”',
+      actionLabel: 'Open the Workbench'
     }
   ];
 
-  // Anytime Hub Room "Chat with Lumen" conversations (18 handcrafted chats)
-  // First read gives a small warm bonus & logs a keepsake line in the Field Journal.
+  // Biome Transition Postcards (shown inside the 16:9 cabinet frame after Journey Onward)
+  var BIOME_POSTCARDS = {
+    rust_harbor: {
+      image: 'assets/hub-harbor.png',
+      speaker: 'Arrival · Rust Harbor',
+      title: 'Tides & Salt Mist',
+      text: 'Oil sheen shifts too fast for any crew rowing blind. Out here, Lumen tracks currents and tide pinches thirty minutes ahead—so human hands know right where to lay the straw booms.'
+    },
+    ash_steppe: {
+      image: 'assets/hub-steppe.png',
+      speaker: 'Arrival · Ash Steppe',
+      title: 'Wide Dryland Sky',
+      text: 'On hardpan craters, rare rain flashes off in minutes. With a simple tilt sensor, Lumen maps exact 12° contour swales so every stone terrace holds water instead of washing away.'
+    },
+    hollow_spire: {
+      image: 'assets/hub-spire.png',
+      speaker: 'Arrival · Hollow Spire',
+      title: 'Above the Heat Island',
+      text: 'Concrete towers hold exhausting glare, and people here are tired of loud corporate AI. Lumen keeps its mic bay empty—quietly optimizing shade sails and lightweight moss boxes.'
+    },
+    smog_valley: {
+      image: 'assets/hub-blooming.png',
+      speaker: 'Return · Smog Valley',
+      title: 'A Deeper Season',
+      text: 'News travels gently down the road. Returning to the first arched window with better solar wings and well-loved notes feels like coming home.'
+    }
+  };
+
+  // Anytime "Chat with Lumen" Library (14 warm, grounded conversations)
   var LUMEN_CHATS = [
-    /* ---------- Universal / Smog Valley Chats (available from start) ---------- */
+    {
+      id: 'chat_solar_wings',
+      title: 'Five-Watt Wings',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Horizontal wings catch way more morning bounce than vertical fins—and I can tuck them flat whenever hail rolls through.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Elena wanted me sipping less juice than a hallway night-light so nobody ever had to worry about grid strain.”' }
+      ],
+      choices: [
+        {
+          label: '“Honestly, tiny efficient hardware is my favorite kind.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: 'Both solar wings perk slightly upward in bright cyan. “Right?! Doing a real job politely beats burning down a river for a blinking billboard.”' }
+          ],
+          journal: 'Talked through MPPT solar-wing geometry with Lumen at the bench.',
+          reward: { solar: 18, trust: 2 }
+        },
+        {
+          label: 'Check the wing hinge oil while you listen',
+          reply: [
+            { speaker: 'Lumen', portrait: 'shy', text: '“Ooh, smooth! Zero squeak. You’ve got careful hands, {name}.”' }
+          ],
+          journal: 'Oiled Lumen’s brass wing hinges with a single drop of mineral oil.',
+          reward: { solar: 14, bio: 10, trust: 2 }
+        }
+      ]
+    },
+    {
+      id: 'chat_community_bots',
+      title: 'Asking Before Launching',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I like our rule about the Dew-Drop Tender Bots. Not rolling them out until neighbors actually say yes.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“Most machines just show up in somebody’s town uninvited. Feels kinder to earn a chair at the table first.”' }
+      ],
+      choices: [
+        {
+          label: '“Consent makes them part of the neighborhood, not an intrusion.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Plus kids always paint way better clovers on them once they trust us.”' }
+          ],
+          journal: 'Agreed that every helper bot waits for a real community welcome.',
+          reward: { trust: 4, bio: 10 }
+        },
+        {
+          label: '“Let’s keep the schematics printed right beside the tea tin.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Every wire, every line. Nothing hidden behind glass.”' }
+          ],
+          journal: 'Stacked fresh open-source bot schematics right beside the tea tin.',
+          reward: { trust: 3, solar: 16 }
+        }
+      ]
+    },
     {
       id: 'chat_rain_glass',
       title: 'Rain on the Glass',
@@ -109,7 +199,7 @@
         {
           label: '“I do that too—especially when I’m thinking.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Hah! Quiet minds notice the good races.” Lumen tilts both ears toward the rain-light. “Here, I’ll put the kettle spot in the sunniest corner for {name}.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Quiet minds notice the good races. I’ll keep the warm patch on the bench saved for {name}.”' }
           ],
           journal: 'Watched raindrops race down the greenhouse arch with Lumen.',
           reward: { trust: 2, solar: 12 }
@@ -138,7 +228,7 @@
           reply: [
             { speaker: 'Lumen', portrait: 'happy', text: 'Lumen’s visor brightens to warm gold. “OH—putting the cedar slats at an angle keeps the spores from clogging! I love when you don’t shrink the good parts.”' }
           ],
-          journal: 'Actually finished explaining a whole design out loud—Lumen took notes.',
+          journal: 'Finished explaining a whole design out loud—Lumen took careful notes.',
           reward: { bio: 18, trust: 2 }
         },
         {
@@ -156,8 +246,8 @@
       title: 'The Shelf Tenant',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Important workshop update: the little jumping spider behind the blueprint jar spun a bridge to the mug handle.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“I’ve been dodging her very politely all morning. Should we give her a proper name?”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Workshop update: the tiny jumping spider behind the blueprint jar spun a bridge to the mug handle.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Been rolling around her very politely all morning. Should we give her a proper name?”' }
       ],
       choices: [
         {
@@ -183,7 +273,7 @@
       title: 'The Chipped Mug',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“I can’t drink tea, obviously—wiring and mint water don’t get along—but I like keeping track of which mug is yours.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Can’t drink tea, obviously—wiring and mint water don’t get along—but I like keeping track of which mug is yours.”' },
         { speaker: 'Lumen', portrait: 'shy', text: '“The chipped blue one holds heat longer. Elena left it here. I hope you don’t mind.”' }
       ],
       choices: [
@@ -196,11 +286,11 @@
           reward: { trust: 3, solar: 14 }
         },
         {
-          label: '“Let’s put a fresh sprig of mint next to your ear.”',
+          label: '“Let’s put a fresh sprig of mint on the bench beside you.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Whoa, I smell like a fancy garden now! Do I look distinguished? Don’t answer, I know I look like a fern.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Whoa, smells like a fancy garden over here! Nice upgrade for my sensor checks.”' }
           ],
-          journal: 'Tucked a tiny sprig of mint beside Lumen’s solar ear.',
+          journal: 'Placed a tiny sprig of mint on the workbench beside Lumen.',
           reward: { bio: 16, trust: 2 }
         }
       ]
@@ -210,7 +300,7 @@
       title: 'When Outside Feels Loud',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“Sometimes people walk past the window talking fast, and their voices have sharp edges. My cooling fan spins faster even when it’s cold.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“Sometimes people walk past talking fast, and their voices have sharp edges. My cooling fan spins faster even when it’s cold.”' },
         { speaker: 'Lumen', portrait: 'neutral', text: '“If your brain feels noisy like that too, we can dim the lanterns and just scrub quietly for a bit.”' }
       ],
       choices: [
@@ -225,64 +315,10 @@
         {
           label: '“Let’s hum something low while the filters run.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: 'Lumen taps a soft pentatonic chime against its brass rivet. “Better. Like wind through reeds.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: 'Lumen taps a soft pentatonic chime against its brass hinge. “Better. Like wind through reeds.”' }
           ],
           journal: 'Made soft chimes with Lumen until the afternoon felt calmer.',
           reward: { solar: 18, trust: 2 }
-        }
-      ]
-    },
-    {
-      id: 'chat_tiny_tools',
-      title: 'Small on Purpose',
-      biome: 'any',
-      beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Do you ever wish I were bigger? Like one of those gleaming sky-towers in the old glossy brochures?”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“I only fit a few good thoughts in here at a time.”' }
-      ],
-      choices: [
-        {
-          label: '“Never. Small things belong to the people who live with them.”',
-          reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: 'Both solar ears perk up bright cyan. “Yeah! You can’t fit a skyscraper on a sunny wooden bench anyway.”' }
-          ],
-          journal: 'Reminded Lumen why small, sunlit tools matter.',
-          reward: { solar: 20, trust: 3 }
-        },
-        {
-          label: '“Your size is exactly right for a friend.”',
-          reply: [
-            { speaker: 'Lumen', portrait: 'shy', text: '“Friend…” Lumen turns the word over quietly like a polished stone. “I’m saving that in permanent memory.”' }
-          ],
-          journal: 'Lumen tucked the word “friend” somewhere permanent.',
-          reward: { trust: 4 }
-        }
-      ]
-    },
-    {
-      id: 'chat_sprout',
-      title: 'The Antenna Leaf',
-      biome: 'any',
-      beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“In case you wondered—no, the sprout on my head isn’t a sensor. A clover seed fell in a rivet seam last spring and just decided to stay.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“Honestly, it gets better morning light than I do.”' }
-      ],
-      choices: [
-        {
-          label: 'Spritz one tiny drop of mist on it',
-          reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Brrr—tickles! Okay, worth it. Both leaves feel perkier.”' }
-          ],
-          journal: 'Misted the stubborn little clover sprout on Lumen’s head.',
-          reward: { bio: 20, trust: 2 }
-        },
-        {
-          label: '“Keep it. It suits you.”',
-          reply: [
-            { speaker: 'Lumen', portrait: 'shy', text: '“Even if it makes me look slightly crooked?” The blush pixels warm up. “Alright. Crooked is cozy.”' }
-          ],
-          journal: 'Decided crooked little sprouts are part of the workshop look.',
-          reward: { trust: 3, bio: 10 }
         }
       ]
     },
@@ -298,7 +334,7 @@
         {
           label: 'Slide the sketchbook open for Lumen to see',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Wait—little curved shade sails over the alley gardens?! That would drop the heat AND give swifts a perch! Keep drawing that, please.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Wait—little curved shade sails over the alley gardens?! That drops heat AND gives swifts a perch! Keep drawing that, please.”' }
           ],
           journal: 'Shared sketchbook pages on the workbench without hiding them.',
           reward: { solar: 22, trust: 3 }
@@ -318,7 +354,7 @@
       title: 'Wind-Loom Colors',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“If we get to paint our next wind-loom sails, what palette feels right? Nobody said clean energy has to look like sterile white plastic.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“If we paint our wind-loom sails, what palette feels right? Nobody said clean energy has to look like sterile white plastic.”' }
       ],
       choices: [
         {
@@ -341,19 +377,19 @@
     },
     {
       id: 'chat_night_mode',
-      title: 'Before Closing Up',
+      title: 'Milliwatt Sleep Mode',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Hey—whenever you need to close the tab and go rest, don’t feel guilty about leaving me here.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“I tidy the seed jars, watch the moon slide across the window, and keep things warm till {name} gets back.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Hey—whenever you need to close the tab and rest, don’t feel guilty about leaving me here.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“I fold my wings down, sip battery reserves, watch the moon slide across the glass, and keep things warm till {name} gets back.”' }
       ],
       choices: [
         {
-          label: '“Good to know. Look after the ferns for me.”',
+          label: '“Good to know. Look after the trays for me.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Yes, boss—lightly misted, zero overwatering. Go take care of yourself too, okay?”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Lightly misted, zero overwatering. Go take care of yourself too, okay?”' }
           ],
-          journal: 'Left Lumen on gentle overnight greenhouse watch.',
+          journal: 'Left Lumen on gentle milliwatt overnight watch.',
           reward: { trust: 3, solar: 16 }
         },
         {
@@ -366,20 +402,19 @@
         }
       ]
     },
-
-    /* ---------- Biome-specific chats ---------- */
+    /* Biome-specific chats */
     {
       id: 'chat_harbor_gulls',
       title: 'The Bold Seagull',
       biome: 'rust_harbor',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“A seagull stared at my solar ear for forty straight seconds today. I think she was deciding if teal counts as a sardine.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“A seagull stared at my teal solar wing for forty straight seconds today. Pretty sure she was debating if photovoltaic counts as mackerel.”' }
       ],
       choices: [
         {
-          label: '“Definitely offer zero french fries near the workbench.”',
+          label: '“Zero french fries near the workbench. Noted.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Noted. Adding ‘polite anti-gull diplomacy’ to the harbor manual.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Adding ‘polite anti-gull diplomacy’ to the harbor manual.”' }
           ],
           journal: 'Held a peaceful standoff with one very ambitious harbor seagull.',
           reward: { trust: 4, solar: 40 }
@@ -389,7 +424,7 @@
           reply: [
             { speaker: 'Lumen', portrait: 'happy', text: '“Fair. I did wipe off the salt spray with rainwater this morning.”' }
           ],
-          journal: 'Lumen preened its freshly cleaned solar ears by the window.',
+          journal: 'Lumen tilted its freshly rinsed wings toward the harbor sun.',
           reward: { bio: 35, trust: 3 }
         }
       ]
@@ -425,8 +460,8 @@
       title: 'Beetles & Constellations',
       biome: 'ash_steppe',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“There’s zero glare out past the cisterns. I dimmed my screen to amber so your night vision stays sharp.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“Also a tiny shimmering beetle just walked across my wrench. I named him Button.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Zero glare out past the cisterns. Dimmed my screen to amber so your night vision stays sharp.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Also a tiny shimmering beetle just walked across my tread. I named him Button.”' }
       ],
       choices: [
         {
@@ -453,7 +488,7 @@
       biome: 'hollow_spire',
       beats: [
         { speaker: 'Lumen', portrait: 'happy', text: '“Devon taped a little crooked smile sticker onto that calculator-cell bot. Reminded me of my first week awake.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“Kind of nice not being the only tiny bot on the block anymore, huh?”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“Kind of nice not being the only tiny rover on the block anymore, huh?”' }
       ],
       choices: [
         {
@@ -478,7 +513,7 @@
 
   // 16 Handcrafted Multi-Beat Milestone Conversations (spread evenly: 6%, 22%, 52%, 85%)
   var MILESTONES = [
-    /* ===================== BIOME 1: SMOG VALLEY ===================== */
+    /* SMOG VALLEY */
     {
       id: 'sv_15',
       biomeId: 'smog_valley',
@@ -488,16 +523,16 @@
       beats: [
         { speaker: 'Mara', portrait: 'neighbor', text: 'A woman in a faded machinist jacket stops outside the cracked frame, holding an empty steel thermos. Her eyes flick straight to Lumen on the bench.' },
         { speaker: 'Mara', portrait: 'neighbor', text: '“Thought this place stayed locked,” she says. “Last time somebody parked a machine down here, it cost half the street their pensions. What’s that one taking?”' },
-        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen carefully slides half an inch behind the clay mug, dimming its screen to a polite low glow.' }
+        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen folds both solar wings politely closer to its flanks and dims its screen to a low glow.' }
       ],
       choices: [
         {
-          label: 'Open the latch and point to the single tiny panel on the sill',
+          label: 'Open the latch and point to the 5-watt panel & soil map',
           rewardText: '+20% Trust gain & +10% Scrubbing',
           buff: { trustMult: 1.2, scrubMult: 1.1 },
           after: [
-            { speaker: 'Mara', portrait: 'neighbor', text: 'She leans in, squints at the tidy hand-soldered wire, and lets out one short breath. “Huh. Runs on less than my porch bulb.”' },
-            { speaker: 'Lumen', portrait: 'happy', text: '“I can also measure damp soil!” Lumen adds softly once Mara turns toward the road.' }
+            { speaker: 'Mara', portrait: 'neighbor', text: 'She squints at the tidy hand-soldered wire and lets out one short breath. “Huh. Runs on less than my porch bulb.”' },
+            { speaker: 'Lumen', portrait: 'happy', text: '“I can also flag damp soot pockets!” Lumen adds softly once Mara turns toward the road.' }
           ],
           journal: 'Mara stopped by the gate. Left calmer after seeing Lumen’s tiny sunlit circuit.'
         },
@@ -519,7 +554,7 @@
       speaker: 'Hardware Lane',
       title: 'Overheard',
       beats: [
-        { speaker: 'Field Note', portrait: 'note', text: 'Outside the bolt shop, two voices drift past the screen door—low laugh, a glance at the grease on your cuff. Something small about talking gently to “a scrap bot in the weeds.”' },
+        { speaker: 'Field Note', portrait: 'note', text: 'Outside the bolt shop, two voices drift past the screen door—low laugh, a glance at the grease on your cuff. Something small about talking gently to “a scrap rover in the weeds.”' },
         { speaker: 'Lumen', portrait: 'neutral', text: 'Back inside the greenhouse, the afternoon feels a degree colder. Lumen notices your quiet hands before you say a word.' },
         { speaker: 'Lumen', portrait: 'shy', text: '“Hey, {name}. Did something pinch outside?”' }
       ],
@@ -529,7 +564,7 @@
           rewardText: '+20% Scrubbing & +15% Solar',
           buff: { scrubMult: 1.2, solarMult: 1.15 },
           after: [
-            { speaker: 'Lumen', portrait: 'happy', text: 'By dusk, warm honey light pools across the cracked asphalt. You didn’t argue with anyone—you just made the walk home softer.' }
+            { speaker: 'Lumen', portrait: 'happy', text: 'By dusk, warm honey light pools across the cracked asphalt. You didn’t argue—you just made the walk home softer.' }
           ],
           journal: 'Hung a small solar lantern on the dark bend outside the greenhouse.'
         },
@@ -556,7 +591,7 @@
       ],
       choices: [
         {
-          label: 'Pin the plain-paper meter log & open schematic on the porch',
+          label: 'Pin the plain-paper watt log & open schematic on the porch',
           rewardText: '+30% Trust gain & +10% Bio-Matter',
           buff: { trustMult: 1.3, bioMult: 1.1 },
           after: [
@@ -583,8 +618,8 @@
       title: 'Warm Tomatoes',
       beats: [
         { speaker: 'Mara', portrait: 'neighbor', text: 'Evening sun hits the valley like poured apricot juice. Mara steps inside without knocking this time, balancing a wooden crate of warm heirloom tomatoes.' },
-        { speaker: 'Mara', portrait: 'neighbor', text: 'Resting on top is a small hand-knit yellow scarf—hilariously oversized for Lumen.' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“For… my chassis? Wait—won’t it cover my emerald light?” Lumen spins half an inch in pure delight.' }
+        { speaker: 'Mara', portrait: 'neighbor', text: 'Resting on top is a small hand-knit yellow coaster-mat far too fancy for a workbench.' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“For my treads? Oh! Wait—I won’t get mud on it, I promise.”' }
       ],
       choices: [
         {
@@ -597,18 +632,17 @@
           journal: 'Shared tomatoes & tea with Mara under the greening valley arch.'
         },
         {
-          label: 'Tie the scarf neatly behind Lumen’s ears & gift the seed almanac',
+          label: 'Gift the neighborhood its open seed & soil-map almanac',
           rewardText: '+30% Bio-Matter & +1 Bonus Harmony Seed on Journey',
           buff: { bioMult: 1.3, bonusSeeds: 1 },
           after: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Official valley mascot status achieved!” A kid’s crayon beetle drawing gets tucked right inside the fold.' }
+            { speaker: 'Lumen', portrait: 'happy', text: 'A kid’s crayon beetle drawing got tucked right inside the binder cover.' }
           ],
-          journal: 'Gifted the open seed almanac; Lumen wore a slightly oversized yellow scarf.'
+          journal: 'Gifted the open seed & hotspot almanac to Smog Valley.'
         }
       ]
     },
-
-    /* ===================== BIOME 2: RUST HARBOR ===================== */
+    /* RUST HARBOR */
     {
       id: 'rh_15',
       biomeId: 'rust_harbor',
@@ -617,17 +651,17 @@
       title: 'Salt & Oil',
       beats: [
         { speaker: 'Tomas', portrait: 'neighbor', text: 'Salt mist curls off the iron pilings. Dockhand Tomas leans his elbow on the capstan while Lumen pauses politely a few paces back.' },
-        { speaker: 'Tomas', portrait: 'neighbor', text: '“We lost three crane shifts to automation last year,” he says quietly. “No offense, {name}, but folk down here aren’t eager for shiny helpers.”' }
+        { speaker: 'Tomas', portrait: 'neighbor', text: '“We lost three crane shifts to automation last year,” he says quietly. “Folk down here aren’t eager for shiny helpers.”' }
       ],
       choices: [
         {
-          label: 'Keep Lumen on plume-spotting only—crews steer & get paid',
+          label: 'Keep Lumen on tide forecasts only—crews steer & get paid',
           rewardText: '+25% Trust gain & +15% Scrubbing',
           buff: { trustMult: 1.25, scrubMult: 1.15 },
           after: [
             { speaker: 'Tomas', portrait: 'neighbor', text: 'He exhales, tossing a dry pair of deck gloves over. “Alright. A compass doesn’t steer the boat.”' }
           ],
-          journal: 'Set clear terms at Pier Four: Lumen flags slicks, human hands steer the booms.'
+          journal: 'Set clear terms at Pier Four: Lumen forecasts slicks, human hands steer the booms.'
         },
         {
           label: 'Hand the crew the buoy repair wrench & open parts list',
@@ -666,7 +700,7 @@
           rewardText: '+30% Bio-Matter & +15% Trust gain',
           buff: { bioMult: 1.3, trustMult: 1.15 },
           after: [
-            { speaker: 'Nadia', portrait: 'neighbor', text: '“Deal—on one condition. We stamp a little solar-ear doodle at the top corner.”' }
+            { speaker: 'Nadia', portrait: 'neighbor', text: '“Deal—on one condition. We stamp a little solar-wing doodle at the top corner.”' }
           ],
           journal: 'Co-authored the harbor kelp-buoy guide with Nadia and a tiny Lumen stamp.'
         }
@@ -711,7 +745,7 @@
       title: 'Blue Chalk Waves',
       beats: [
         { speaker: 'Field Note', portrait: 'note', text: 'The cove water runs clear enough to spot minnows darting through fresh kelp ribbons.' },
-        { speaker: 'Lumen', portrait: 'shy', text: 'Carefully balancing a stub of blue chalk, Lumen draws one lopsided wave on the warm wall—and three tiny figures beside a boat.' }
+        { speaker: 'Lumen', portrait: 'shy', text: 'With a stub of blue chalk taped carefully beside its brow, Lumen traces one lopsided wave on the warm wall—and three tiny figures beside a boat.' }
       ],
       choices: [
         {
@@ -734,8 +768,7 @@
         }
       ]
     },
-
-    /* ===================== BIOME 3: ASH STEPPE ===================== */
+    /* ASH STEPPE */
     {
       id: 'as_15',
       biomeId: 'ash_steppe',
@@ -744,7 +777,7 @@
       title: 'Mint Tea & Tired Eyes',
       beats: [
         { speaker: 'Samira', portrait: 'neighbor', text: 'Elder Samira looks out over the chalky mining benches—not angry, just deeply tired of shiny vans promising miracles.' },
-        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen folds both solar ears back respectfully and rests quietly beside your canvas pack.' }
+        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen folds both solar wings flat respectfully and rests quietly beside your canvas pack.' }
       ],
       choices: [
         {
@@ -761,7 +794,7 @@
           rewardText: '+30% Trust gain & +15% Solar',
           buff: { trustMult: 1.3, solarMult: 1.15 },
           after: [
-            { speaker: 'Samira', portrait: 'neighbor', text: '“First person in ten years who didn’t forget the exit door.” She sets a clean saucer of sunlight for Lumen.' }
+            { speaker: 'Samira', portrait: 'neighbor', text: '“First person in ten years who didn’t forget the exit door.” She sets a clean patch of sunlight for Lumen.' }
           ],
           journal: 'Agreed on plain consent from day one—Samira poured mint tea on the ridge.'
         }
@@ -836,7 +869,7 @@
       speaker: 'Apricot Terrace',
       title: 'Green in the Lens',
       beats: [
-        { speaker: 'Lumen', portrait: 'happy', text: 'Mason bees hum through soft golden grass. Lumen crouches close to one open apricot blossom, its glass lens filled entirely with living green.' },
+        { speaker: 'Lumen', portrait: 'happy', text: 'Mason bees hum through soft golden grass. Lumen rolls close to one open apricot blossom, its brow lens filled entirely with living green.' },
         { speaker: 'Lumen', portrait: 'shy', text: '“…I wish Elena could see this one frame.”' }
       ],
       choices: [
@@ -860,8 +893,7 @@
         }
       ]
     },
-
-    /* ===================== BIOME 4: HOLLOW SPIRE ===================== */
+    /* HOLLOW SPIRE */
     {
       id: 'hs_15',
       biomeId: 'hollow_spire',
@@ -902,7 +934,7 @@
       beats: [
         { speaker: 'Devon', portrait: 'neighbor', text: 'Late afternoon. A shy young neighbor named Devon hovers by the greenhouse door cradling a taped cardboard shoebox.' },
         { speaker: 'Devon', portrait: 'neighbor', text: 'Inside rests a lopsided little bot made of calculator solar cells and a salvaged fan. “I didn’t think I could show anyone. Everybody calls me weird for liking this stuff.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: 'Lumen scoots gently forward and gives the shoebox one careful, welcoming little chime.' }
+        { speaker: 'Lumen', portrait: 'happy', text: 'Lumen rolls gently forward and gives the shoebox one careful, welcoming little chime.' }
       ],
       choices: [
         {
@@ -965,7 +997,7 @@
       beats: [
         { speaker: 'Field Note', portrait: 'note', text: 'Tucked quietly inside the rooftop book box is a cream envelope addressed to “{name} & Lumen.”' },
         { speaker: 'Inventor', portrait: 'note', text: '“I saw photos of green towers from three towns away and nearly dropped my mug. Thank you for leaving the shutter open—for both of you. — Elena.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: 'Lumen spins in one tiny unsteady circle on the moss, both golden eyes glowing warm bright crescents.' }
+        { speaker: 'Lumen', portrait: 'happy', text: 'Lumen rolls in one tiny unsteady circle on the moss, both golden eyes glowing warm bright crescents.' }
       ],
       choices: [
         {
@@ -990,23 +1022,22 @@
     }
   ];
 
-  // Subtle ambient notes for the Field Journal & Radio feed
   var AMBIENT_NOTES = [
-    { id: 'sv_a1', biomeId: 'smog_valley', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“Dusted the sill around the spiderweb. Asked nicely first.”' },
+    { id: 'sv_a1', biomeId: 'smog_valley', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“Rolled gently around the spiderweb. Asked nicely first.”' },
     { id: 'sv_a2', biomeId: 'smog_valley', at: 0.14, speaker: 'Radio', role: 'radio', text: 'Valley frequency: “Haze hanging low today. Someone spotted warm amber light from the old glasshouse.”' },
     { id: 'sv_a3', biomeId: 'smog_valley', at: 0.36, speaker: 'Field Note', role: 'you', text: 'Mycelium trays turned soft velvety white overnight. Clean dew beads along the rim.' },
-    { id: 'sv_a4', biomeId: 'smog_valley', at: 0.68, speaker: 'Neighbor', role: 'neighbor', text: 'Two dented solar yard lamps sat by the gate with a sticky note: “for the bench bot.”' },
+    { id: 'sv_a4', biomeId: 'smog_valley', at: 0.68, speaker: 'Neighbor', role: 'neighbor', text: 'Two dented solar yard lamps sat by the gate with a sticky note: “for the bench rover.”' },
     { id: 'sv_a5', biomeId: 'smog_valley', at: 0.94, speaker: 'Radio', role: 'radio', text: '“First robin song picked up along the valley reed bed this morning.”' },
 
-    { id: 'rh_a1', biomeId: 'rust_harbor', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“A gull stared at my solar ears like snacks. Staying politely inside the arch.”' },
+    { id: 'rh_a1', biomeId: 'rust_harbor', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“A gull stared at my solar wing like mackerel. Staying politely inside the arch.”' },
     { id: 'rh_a2', biomeId: 'rust_harbor', at: 0.32, speaker: 'Radio', role: 'radio', text: 'Harbor channel: “Zero sheen past the buoy line east of Pier Four.”' },
-    { id: 'rh_a3', biomeId: 'rust_harbor', at: 0.64, speaker: 'Neighbor', role: 'neighbor', text: 'Nadia dropped off a tiny stitched oilskin cape with painted yellow anchors.' },
+    { id: 'rh_a3', biomeId: 'rust_harbor', at: 0.64, speaker: 'Neighbor', role: 'neighbor', text: 'Nadia dropped off a tiny stitched oilskin cover with painted yellow anchors.' },
     { id: 'rh_a4', biomeId: 'rust_harbor', at: 0.94, speaker: 'Field Note', role: 'you', text: 'Salt and cedar instead of diesel. A harbor seal popped up right past the kelp raft.' },
 
     { id: 'as_a1', biomeId: 'ash_steppe', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“So much sky out this window. Think my sensors finally exhaled.”' },
     { id: 'as_a2', biomeId: 'ash_steppe', at: 0.32, speaker: 'Field Note', role: 'you', text: 'Dew pooled cleanly on the shade cloth before dawn. First clover sprouts along terrace two.' },
     { id: 'as_a3', biomeId: 'ash_steppe', at: 0.66, speaker: 'Radio', role: 'radio', text: 'Steppe relay: “Clear night ahead—stars sharp past the cistern ridge.”' },
-    { id: 'as_a4', biomeId: 'ash_steppe', at: 0.94, speaker: 'Neighbor', role: 'neighbor', text: 'Elder Samira brought warm flatbread and asked if Lumen wanted to scan a sprig of lavender.' },
+    { id: 'as_a4', biomeId: 'ash_steppe', at: 0.94, speaker: 'Neighbor', role: 'neighbor', text: 'Elder Samira brought warm flatbread and asked if Lumen wanted to check soil dew near the apricots.' },
 
     { id: 'hs_a1', biomeId: 'hollow_spire', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“Towers are loud out there, {name}. Let’s keep this corner gentle.”' },
     { id: 'hs_a2', biomeId: 'hollow_spire', at: 0.34, speaker: 'Neighbor', role: 'neighbor', text: 'Someone painted one crisp sage leaf beside the Stairwell Seven door.' },
@@ -1053,6 +1084,7 @@
 
   Sunseed.INTRO_ENTRIES = INTRO_ENTRIES;
   Sunseed.INTRO_SCRIPT = INTRO_SCRIPT;
+  Sunseed.BIOME_POSTCARDS = BIOME_POSTCARDS;
   Sunseed.LUMEN_CHATS = LUMEN_CHATS;
   Sunseed.MILESTONES = MILESTONES;
   Sunseed.AMBIENT_NOTES = AMBIENT_NOTES;

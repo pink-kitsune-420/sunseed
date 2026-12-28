@@ -28,10 +28,7 @@
     var out = '';
     var n = num;
     for (var i = 0; i < pairs.length; i++) {
-      while (n >= pairs[i][0]) {
-        out += pairs[i][1];
-        n -= pairs[i][0];
-      }
+      while (n >= pairs[i][0]) { out += pairs[i][1]; n -= pairs[i][0]; }
     }
     return out || String(num);
   }
@@ -43,9 +40,9 @@
 
   function describeUnitOutput(u) {
     var parts = [];
-    if (u.solarPerSec > 0) parts.push('+' + u.solarPerSec + ' ☀/s');
-    if (u.bioPerSec > 0) parts.push('+' + u.bioPerSec + ' ✦/s');
-    if (u.trustPerSec > 0) parts.push('+' + u.trustPerSec + ' ♡/s');
+    if (u.solarPerSec > 0) parts.push('+' + u.solarPerSec + '☀/s');
+    if (u.bioPerSec > 0) parts.push('+' + u.bioPerSec + '✦/s');
+    if (u.trustPerSec > 0) parts.push('+' + u.trustPerSec + '♡/s');
     if (u.scrubPerSec > 0) parts.push('+' + u.scrubPerSec + ' scrub/s');
     return parts.join(' · ');
   }
@@ -53,35 +50,16 @@
   function boot() {
     var engine = Sunseed.createEngine();
     var loadRes = engine.load();
-    var activeTab = 'restore';
+    var activeTab = 'bench';
     var buyQty = '1';
     var showBoughtUpgrades = false;
     var hardResetArmed = false;
     var moodTick = 0;
     var lastMoodSeed = -1;
 
-    // Cache DOM refs
     var el = {
       biomeBadge: document.getElementById('biome-badge'),
       seasonBadge: document.getElementById('season-badge'),
-      playerPill: document.getElementById('player-pill'),
-      btnSound: document.getElementById('btn-sound'),
-      soundIcon: document.getElementById('sound-icon'),
-      btnProfile: document.getElementById('btn-profile'),
-      btnSettings: document.getElementById('btn-settings'),
-      canvas: document.getElementById('horizon-canvas'),
-      stageLabel: document.getElementById('stage-label'),
-      hoverHint: document.getElementById('hover-hint'),
-      sunbeamHint: document.getElementById('sunbeam-hint'),
-      biomeTitleText: document.getElementById('biome-title-text'),
-      restorationPct: document.getElementById('restoration-pct'),
-      restorationProgressbar: document.getElementById('restoration-progressbar'),
-      restorationFill: document.getElementById('restoration-fill'),
-      pollutionCounter: document.getElementById('pollution-counter'),
-      scrubRate: document.getElementById('scrub-rate'),
-      journeyBanner: document.getElementById('journey-banner'),
-      journeyBannerSub: document.getElementById('journey-banner-sub'),
-      btnJourneyOpen: document.getElementById('btn-journey-open'),
       resSolarVal: document.getElementById('res-solar-val'),
       resSolarRate: document.getElementById('res-solar-rate'),
       resBioVal: document.getElementById('res-bio-val'),
@@ -90,28 +68,24 @@
       resTrustRate: document.getElementById('res-trust-rate'),
       resHarmonyCard: document.getElementById('res-harmony-card'),
       resHarmonyVal: document.getElementById('res-harmony-val'),
-      btnScrub: document.getElementById('btn-scrub'),
-      scrubClickInfo: document.getElementById('scrub-click-info'),
-      btnChatLumen: document.getElementById('btn-chat-lumen'),
-      chatUnreadDot: document.getElementById('chat-unread-dot'),
-      lumenMoodLine: document.getElementById('lumen-mood-line'),
-      journalCount: document.getElementById('journal-count'),
-      journalFeed: document.getElementById('journal-feed'),
-      unitsList: document.getElementById('units-list'),
-      upgradesList: document.getElementById('upgrades-list'),
-      upgradesBadge: document.getElementById('upgrades-badge'),
-      upgradesSummary: document.getElementById('upgrades-summary'),
-      toggleShowBought: document.getElementById('toggle-show-bought'),
-      harmonyBadge: document.getElementById('harmony-badge'),
-      harmonySeedsBig: document.getElementById('harmony-seeds-big'),
-      harmonyPending: document.getElementById('harmony-pending'),
-      btnJourneyPanel: document.getElementById('btn-journey-panel'),
-      perksList: document.getElementById('perks-list'),
-      atlasList: document.getElementById('atlas-list'),
-      autosaveStatus: document.getElementById('autosave-status'),
-      toastBox: document.getElementById('toast-box'),
+      btnSound: document.getElementById('btn-sound'),
+      soundIcon: document.getElementById('sound-icon'),
+      btnProfile: document.getElementById('btn-profile'),
+      btnSettings: document.getElementById('btn-settings'),
 
-      // Dialogue Box
+      canvas: document.getElementById('horizon-canvas'),
+      stageLabel: document.getElementById('stage-label'),
+      hoverHint: document.getElementById('hover-hint'),
+      sunbeamHint: document.getElementById('sunbeam-hint'),
+      biomeTitleText: document.getElementById('biome-title-text'),
+      pollutionCounter: document.getElementById('pollution-counter'),
+      restorationProgressbar: document.getElementById('restoration-progressbar'),
+      restorationFill: document.getElementById('restoration-fill'),
+      restorationPct: document.getElementById('restoration-pct'),
+      scrubRate: document.getElementById('scrub-rate'),
+      btnJourneyOpen: document.getElementById('btn-journey-open'),
+
+      workshopDeck: document.getElementById('workshop-deck'),
       dlgBox: document.getElementById('dialogue-box'),
       dlgPortraitFrame: document.getElementById('dlg-portrait-frame'),
       dlgPortraitImg: document.getElementById('dlg-portrait-img'),
@@ -124,7 +98,6 @@
       dlgChoices: document.getElementById('dlg-choices'),
       dlgInlineIdentity: document.getElementById('dlg-inline-identity'),
 
-      // Inline Identity Form (inside intro dialogue)
       inName: document.getElementById('in-name'),
       inGenderChoices: document.getElementById('in-gender-choices'),
       inPronounChoices: document.getElementById('in-pronoun-choices'),
@@ -137,7 +110,38 @@
       inCpPlural: document.getElementById('in-cp-plural'),
       inPronounPreview: document.getElementById('in-pronoun-preview'),
 
-      // Edit Identity Modal (from header / settings)
+      btnScrub: document.getElementById('btn-scrub'),
+      scrubClickInfo: document.getElementById('scrub-click-info'),
+      btnChatLumen: document.getElementById('btn-chat-lumen'),
+      chatUnreadDot: document.getElementById('chat-unread-dot'),
+      lumenMoodLine: document.getElementById('lumen-mood-line'),
+      insightBonusChip: document.getElementById('insight-bonus-chip'),
+      lumenModeRow: document.getElementById('lumen-mode-row'),
+      modeDescLine: document.getElementById('mode-desc-line'),
+      scanTitle: document.getElementById('scan-title'),
+      scanPct: document.getElementById('scan-pct'),
+      scanFill: document.getElementById('scan-fill'),
+      scanDetail: document.getElementById('scan-detail'),
+      btnApplyScan: document.getElementById('btn-apply-scan'),
+
+      buildBadge: document.getElementById('build-badge'),
+      unitsList: document.getElementById('units-list'),
+      upgradesBadge: document.getElementById('upgrades-badge'),
+      upgradesSummary: document.getElementById('upgrades-summary'),
+      toggleShowBought: document.getElementById('toggle-show-bought'),
+      upgradesList: document.getElementById('upgrades-list'),
+      harmonyBadge: document.getElementById('harmony-badge'),
+      harmonySeedsBig: document.getElementById('harmony-seeds-big'),
+      harmonyPending: document.getElementById('harmony-pending'),
+      btnJourneyPanel: document.getElementById('btn-journey-panel'),
+      biomeAiSummary: document.getElementById('biome-ai-summary'),
+      perksList: document.getElementById('perks-list'),
+      atlasList: document.getElementById('atlas-list'),
+      journalCount: document.getElementById('journal-count'),
+      journalFeed: document.getElementById('journal-feed'),
+      autosaveStatus: document.getElementById('autosave-status'),
+      toastBox: document.getElementById('toast-box'),
+
       modalIdentity: document.getElementById('modal-identity'),
       identityForm: document.getElementById('identity-form'),
       inputName: document.getElementById('input-name'),
@@ -170,6 +174,7 @@
       setSound: document.getElementById('set-sound'),
       setReducedMotion: document.getElementById('set-reduced-motion'),
       btnSettingsIdentity: document.getElementById('btn-settings-identity'),
+      btnReplayPrologue: document.getElementById('btn-replay-prologue'),
       btnSaveNow: document.getElementById('btn-save-now'),
       btnExport: document.getElementById('btn-export'),
       btnImport: document.getElementById('btn-import'),
@@ -208,43 +213,64 @@
       document.documentElement.style.setProperty('--accent', pal.accent);
       document.documentElement.style.setProperty('--accent-strong', pal.accentStrong);
       document.documentElement.style.setProperty('--accent-soft', pal.accentSoft);
+      el.biomeAiSummary.textContent = 'Problem: ' + biome.aiProblem + ' Lumen’s role: ' + biome.aiRole;
     }
 
-    // Track structural DOM nodes so tick updates never drop clicks
-    var unitNodeMap = {};
-    var upgradeNodeMap = {};
-    var perkNodeMap = {};
-    var lastRenderedUnlockedUnits = '';
-    var lastRenderedUpgradesKey = '';
+    // Build Lumen's 3 Focus Mode buttons once
+    var modeBtnMap = {};
+    Sunseed.LUMEN_MODES.forEach(function (m) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-btn';
+      btn.innerHTML = m.icon + ' ' + m.shortName + '<span>' + m.effectLabel.split(' · ')[0] + '</span>';
+      btn.addEventListener('click', function () {
+        Sunseed.audio.playBuy();
+        engine.setLumenMode(m.id);
+        updateNumbers();
+      });
+      el.lumenModeRow.appendChild(btn);
+      modeBtnMap[m.id] = btn;
+    });
 
-    function renderJournal() {
-      var st = engine.getState();
-      el.journalCount.textContent = st.journal.length + ' notes';
-      el.journalFeed.innerHTML = '';
-      for (var i = 0; i < st.journal.length; i++) {
-        var entry = st.journal[i];
-        var div = document.createElement('div');
-        div.className = 'journal-entry speaker-' + (entry.role || 'lumen');
+    function syncDeckMode() {
+      var open = dialogue.isOpen();
+      el.workshopDeck.hidden = open;
+    }
 
-        var meta = document.createElement('div');
-        meta.className = 'journal-meta';
-        var sp = document.createElement('span');
-        sp.textContent = entry.speaker;
-        var pc = document.createElement('span');
-        pc.textContent = (entry.pct || 0) + '%';
-        meta.appendChild(sp);
-        meta.appendChild(pc);
-
-        var body = document.createElement('div');
-        body.textContent = Sunseed.formatText(entry.text, st.profile);
-
-        div.appendChild(meta);
-        div.appendChild(body);
-        el.journalFeed.appendChild(div);
+    var horizon = Sunseed.createHorizon(el.canvas, {
+      getState: function () { return engine.getState(); },
+      hasUnreadChat: function () {
+        var st = engine.getState();
+        var biome = Sunseed.getBiome(st.biomeIndex);
+        return Boolean(st.activeMilestoneId || Sunseed.getNextChat(biome.id, st.seenChats).hasUnread);
+      },
+      onHoverChange: function (target) {
+        if (target === 'lumen' && engine.getState().introComplete) {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '💬 Click Lumen to chat';
+        } else if (target === 'sunbeam') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '✦ Catch sunbeam!';
+        } else {
+          el.hoverHint.hidden = true;
+        }
+      },
+      onSunbeamChange: function (count) { el.sunbeamHint.hidden = count <= 0; },
+      onSunbeamClick: function () {
+        var gain = engine.collectSunbeam();
+        Sunseed.audio.playSunbeam();
+        updateNumbers();
+        return '+' + fmtNum(gain.solar) + '☀ +' + fmtNum(gain.bio) + '✦ +' + fmtNum(gain.trust) + '♡';
+      },
+      onLumenClick: function () { openChatWithLumen(); },
+      onCanvasTap: function () {
+        var gain = engine.scrubClick();
+        Sunseed.audio.playScrub();
+        updateNumbers();
+        return '+' + fmtNum(gain.scrub) + ' scrub';
       }
-    }
+    });
 
-    // Initialize RPG Dialogue Controller
     var dialogue = Sunseed.createDialogueController({
       box: el.dlgBox,
       portraitFrame: el.dlgPortraitFrame,
@@ -265,15 +291,28 @@
         updateInlinePreview();
         el.inName.focus();
       },
+      onStepChange: function (step) {
+        if (!step) {
+          horizon.setSceneImage(null);
+          horizon.setIntroStage('awake');
+          el.workshopDeck.hidden = false;
+          return;
+        }
+        el.workshopDeck.hidden = true;
+        horizon.setSceneImage(step.sceneImage || null);
+        if (step.hubIntroStage) {
+          horizon.setIntroStage(step.hubIntroStage);
+        }
+      },
       onChatPicked: function (chatObj, choiceObj) {
         var wasFirst = engine.markChatSeen(chatObj.id, choiceObj);
         renderJournal();
         updateNumbers();
         if (wasFirst && choiceObj.reward) {
           var parts = [];
-          if (choiceObj.reward.solar) parts.push('+' + choiceObj.reward.solar + ' ☀');
-          if (choiceObj.reward.bio) parts.push('+' + choiceObj.reward.bio + ' ✦');
-          if (choiceObj.reward.trust) parts.push('+' + choiceObj.reward.trust + ' ♡');
+          if (choiceObj.reward.solar) parts.push('+' + choiceObj.reward.solar + '☀');
+          if (choiceObj.reward.bio) parts.push('+' + choiceObj.reward.bio + '✦');
+          if (choiceObj.reward.trust) parts.push('+' + choiceObj.reward.trust + '♡');
           if (parts.length > 0) showToast('Warm moment · ' + parts.join(' '));
         }
       }
@@ -281,43 +320,53 @@
 
     function checkAndShowPendingMilestone() {
       var st = engine.getState();
-      if (!st.introComplete) return;
-      if (dialogue.isOpen()) return;
-      if (!st.activeMilestoneId) return;
+      if (!st.introComplete || dialogue.isOpen() || !st.activeMilestoneId) return;
       var ms = Sunseed.getMilestoneById(st.activeMilestoneId);
       if (!ms) return;
-      dialogue.startMilestone(ms, function (m, choiceIdx, ch) {
-        engine.resolveMilestone(m.id, choiceIdx);
+      dialogue.startMilestone(ms, function (m, idx, ch) {
+        engine.resolveMilestone(m.id, idx);
         renderJournal();
         updateNumbers();
         showToast('Choice saved · ' + ch.rewardText);
       }, function () {
+        syncDeckMode();
         updateNumbers();
       });
+      syncDeckMode();
     }
 
     function openChatWithLumen() {
       var st = engine.getState();
-      if (!st.introComplete) return;
-      if (st.activeMilestoneId && !dialogue.isOpen()) {
+      if (!st.introComplete || dialogue.isOpen()) return;
+      if (st.activeMilestoneId) {
         checkAndShowPendingMilestone();
         return;
       }
-      if (dialogue.isOpen()) return;
       var biome = Sunseed.getBiome(st.biomeIndex);
       var pick = Sunseed.getNextChat(biome.id, st.seenChats);
       if (!pick.chat) return;
       Sunseed.audio.playMilestone();
       dialogue.startChat(pick.chat, function () {
+        syncDeckMode();
         updateNumbers();
         checkAndShowPendingMilestone();
       });
+      syncDeckMode();
     }
 
-    // Inline identity wiring (inside playable intro)
+    function startPrologue() {
+      dialogue.startIntro(function () {
+        engine.completeIntro();
+        syncDeckMode();
+        updateNumbers();
+        showToast('Lumen unfolded its wings! Gather samples or run a Field Scan.');
+      });
+      syncDeckMode();
+    }
+
+    // Inline identity wiring
     var inDraftGender = 'nonbinary';
     var inDraftPronoun = 'they';
-
     function updateInlinePreview() {
       var mock = {
         name: el.inName.value,
@@ -337,36 +386,28 @@
         mock
       );
     }
-
     el.inGenderChoices.addEventListener('click', function (ev) {
       var btn = ev.target.closest('.choice-pill');
       if (!btn) return;
       ev.stopPropagation();
       inDraftGender = btn.dataset.gender;
-      el.inGenderChoices.querySelectorAll('.choice-pill').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
+      el.inGenderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
       updateInlinePreview();
     });
-
     el.inPronounChoices.addEventListener('click', function (ev) {
       var btn = ev.target.closest('.choice-pill');
       if (!btn) return;
       ev.stopPropagation();
       inDraftPronoun = btn.dataset.pronoun;
-      el.inPronounChoices.querySelectorAll('.choice-pill').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
+      el.inPronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
       el.inCustomFields.hidden = inDraftPronoun !== 'custom';
       updateInlinePreview();
     });
-
     [el.inName, el.inCpSubj, el.inCpObj, el.inCpPoss, el.inCpPossInd, el.inCpRefl, el.inCpPlural].forEach(function (inp) {
       inp.addEventListener('input', updateInlinePreview);
       inp.addEventListener('change', updateInlinePreview);
       inp.addEventListener('click', function (e) { e.stopPropagation(); });
     });
-
     el.dlgInlineIdentity.addEventListener('submit', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -388,29 +429,70 @@
       dialogue.advance();
     });
 
+    // DOM node caches (so ticks never drop button clicks)
+    var unitNodeMap = {};
+    var upgradeNodeMap = {};
+    var perkNodeMap = {};
+    var lastUnitsSig = '';
+    var lastUpgradesSig = '';
+
+    function renderJournal() {
+      var st = engine.getState();
+      el.journalCount.textContent = String(st.journal.length);
+      el.journalFeed.innerHTML = '';
+      for (var i = 0; i < st.journal.length; i++) {
+        var entry = st.journal[i];
+        var div = document.createElement('div');
+        div.className = 'journal-entry speaker-' + (entry.role || 'lumen');
+        var meta = document.createElement('div');
+        meta.className = 'journal-meta';
+        var sp = document.createElement('span');
+        sp.textContent = entry.speaker;
+        var pc = document.createElement('span');
+        pc.textContent = (entry.pct || 0) + '%';
+        meta.appendChild(sp);
+        meta.appendChild(pc);
+        var body = document.createElement('div');
+        body.textContent = Sunseed.formatText(entry.text, st.profile);
+        div.appendChild(meta);
+        div.appendChild(body);
+        el.journalFeed.appendChild(div);
+      }
+    }
+
     function rebuildUnitsList() {
-      var unlocked = Sunseed.UNITS.filter(function (u) { return engine.isUnitUnlocked(u); });
-      var sig = unlocked.map(function (u) { return u.id; }).join(',');
-      if (sig === lastRenderedUnlockedUnits) return;
-      lastRenderedUnlockedUnits = sig;
+      var st = engine.getState();
+      var visible = Sunseed.UNITS.filter(function (u) { return engine.isUnitPreviewVisible(u); });
+      var sig = visible.map(function (u) { return u.id + (engine.isUnitWelcomed(u) ? '+' : '?'); }).join(',');
+      if (sig === lastUnitsSig) return;
+      lastUnitsSig = sig;
       unitNodeMap = {};
       el.unitsList.innerHTML = '';
 
-      unlocked.forEach(function (u) {
+      visible.forEach(function (u) {
+        var welcomed = engine.isUnitWelcomed(u);
         var card = document.createElement('div');
-        card.className = 'item-card';
+        card.className = 'item-card' + (welcomed ? '' : ' trust-locked');
 
         var top = document.createElement('div');
         top.className = 'item-top';
         var tw = document.createElement('div');
-        tw.className = 'item-title-wrap';
+        var nr = document.createElement('div');
+        nr.className = 'item-name-row';
         var nm = document.createElement('span');
         nm.className = 'item-name';
         nm.textContent = u.name;
+        nr.appendChild(nm);
+        if (u.category === 'bot') {
+          var bt = document.createElement('span');
+          bt.className = 'bot-tag';
+          bt.textContent = welcomed ? 'AI Bot · Welcomed' : 'AI Bot · Needs ♡';
+          nr.appendChild(bt);
+        }
         var ds = document.createElement('span');
         ds.className = 'item-desc';
         ds.textContent = u.desc;
-        tw.appendChild(nm);
+        tw.appendChild(nr);
         tw.appendChild(ds);
 
         var cnt = document.createElement('span');
@@ -418,10 +500,20 @@
         cnt.textContent = '0';
         top.appendChild(tw);
         top.appendChild(cnt);
+        card.appendChild(top);
+
+        var gateNote = null;
+        if (!welcomed && u.trustGate) {
+          gateNote = document.createElement('div');
+          gateNote.className = 'trust-gate-banner';
+          gateNote.textContent = 'Community Welcome needed: ♡ ' + u.trustGate + ' Trust';
+          card.appendChild(gateNote);
+        }
 
         var eff = document.createElement('div');
         eff.className = 'item-effect';
         eff.textContent = describeUnitOutput(u);
+        card.appendChild(eff);
 
         var bot = document.createElement('div');
         bot.className = 'item-bottom';
@@ -430,7 +522,6 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'buy-btn';
-        btn.textContent = 'Build';
         btn.addEventListener('click', function () {
           var res = engine.buyUnit(u.id, buyQty);
           if (res.ok) {
@@ -439,16 +530,12 @@
             rebuildUpgradesList();
           }
         });
-
         bot.appendChild(costs);
         bot.appendChild(btn);
-
-        card.appendChild(top);
-        card.appendChild(eff);
         card.appendChild(bot);
         el.unitsList.appendChild(card);
 
-        unitNodeMap[u.id] = { card: card, count: cnt, costs: costs, btn: btn };
+        unitNodeMap[u.id] = { card: card, count: cnt, costs: costs, btn: btn, gateNote: gateNote, welcomed: welcomed };
       });
     }
 
@@ -458,16 +545,16 @@
         if (st.upgrades[up.id]) return showBoughtUpgrades;
         return engine.isUpgradeUnlocked(up);
       });
-      var key = visible.map(function (u) { return u.id + (st.upgrades[u.id] ? '!' : ''); }).join(',') + '|' + showBoughtUpgrades;
-      if (key === lastRenderedUpgradesKey) return;
-      lastRenderedUpgradesKey = key;
+      var sig = visible.map(function (u) { return u.id + (st.upgrades[u.id] ? '!' : ''); }).join(',') + '|' + showBoughtUpgrades;
+      if (sig === lastUpgradesSig) return;
+      lastUpgradesSig = sig;
       upgradeNodeMap = {};
       el.upgradesList.innerHTML = '';
 
       if (visible.length === 0) {
         var empty = document.createElement('div');
         empty.className = 'empty-state';
-        empty.textContent = 'Keep tending the greenhouse to uncover gentle upgrades and ideas with Lumen.';
+        empty.textContent = 'Keep tending the valley to uncover power-optimization & plant-tending upgrades.';
         el.upgradesList.appendChild(empty);
         return;
       }
@@ -476,11 +563,9 @@
         var bought = Boolean(st.upgrades[up.id]);
         var card = document.createElement('div');
         card.className = 'item-card' + (bought ? ' bought' : '');
-
         var top = document.createElement('div');
         top.className = 'item-top';
         var tw = document.createElement('div');
-        tw.className = 'item-title-wrap';
         var nm = document.createElement('span');
         nm.className = 'item-name';
         nm.textContent = up.name;
@@ -488,12 +573,15 @@
         ds.className = 'item-desc';
         ds.textContent = up.desc;
         tw.appendChild(nm);
+        tw.appendChild(document.createElement('br'));
         tw.appendChild(ds);
         top.appendChild(tw);
+        card.appendChild(top);
 
         var eff = document.createElement('div');
         eff.className = 'item-effect';
         eff.textContent = up.effectLabel;
+        card.appendChild(eff);
 
         var bot = document.createElement('div');
         bot.className = 'item-bottom';
@@ -515,9 +603,6 @@
         });
         bot.appendChild(costs);
         bot.appendChild(btn);
-
-        card.appendChild(top);
-        card.appendChild(eff);
         card.appendChild(bot);
         el.upgradesList.appendChild(card);
 
@@ -531,11 +616,9 @@
       Sunseed.PERKS.forEach(function (perk) {
         var card = document.createElement('div');
         card.className = 'item-card';
-
         var top = document.createElement('div');
         top.className = 'item-top';
         var tw = document.createElement('div');
-        tw.className = 'item-title-wrap';
         var nm = document.createElement('span');
         nm.className = 'item-name';
         nm.textContent = perk.name;
@@ -543,17 +626,19 @@
         ds.className = 'item-desc';
         ds.textContent = perk.desc;
         tw.appendChild(nm);
+        tw.appendChild(document.createElement('br'));
         tw.appendChild(ds);
-
         var cnt = document.createElement('span');
         cnt.className = 'item-count';
         cnt.textContent = '0/' + perk.maxLevel;
         top.appendChild(tw);
         top.appendChild(cnt);
+        card.appendChild(top);
 
         var eff = document.createElement('div');
         eff.className = 'item-effect';
         eff.textContent = perk.effectLabel;
+        card.appendChild(eff);
 
         var bot = document.createElement('div');
         bot.className = 'item-bottom';
@@ -572,9 +657,6 @@
         });
         bot.appendChild(costSpan);
         bot.appendChild(btn);
-
-        card.appendChild(top);
-        card.appendChild(eff);
         card.appendChild(bot);
         el.perksList.appendChild(card);
 
@@ -590,17 +672,10 @@
         var times = st.completedBiomes[b.id] || 0;
         var isCurr = st.biomeIndex === idx;
         card.className = 'atlas-card' + (times > 0 ? ' healed' : '') + (isCurr ? ' current' : '');
-
         var title = document.createElement('strong');
         title.textContent = b.name;
         var status = document.createElement('span');
-        if (isCurr) {
-          status.textContent = 'Current view' + (times > 0 ? ' · Healed ×' + times : '');
-        } else if (times > 0) {
-          status.textContent = 'Healed ×' + times + ' ✿';
-        } else {
-          status.textContent = 'Ahead on the road';
-        }
+        status.textContent = isCurr ? 'Current view' : (times > 0 ? ('Healed ×' + times + ' ✿') : 'Ahead');
         card.appendChild(title);
         card.appendChild(status);
         el.atlasList.appendChild(card);
@@ -628,43 +703,41 @@
       var pct = progress * 100;
       var rates = engine.computeRates();
       var clickGain = engine.getClickGain();
+      var mode = Sunseed.getLumenMode(st.lumenMode);
 
-      // Header pills
+      // Top bar
       el.biomeBadge.textContent = biome.name;
-      el.seasonBadge.textContent = 'Season ' + toRoman(st.season);
-      if (st.profile.created) {
-        el.playerPill.hidden = false;
-        el.playerPill.textContent = Sunseed.getDisplayName(st.profile);
-      } else {
-        el.playerPill.hidden = true;
-      }
-
-      // Stage label
-      var stageIdx = Math.min(biome.stages.length - 1, Math.floor(progress * biome.stages.length));
-      el.stageLabel.textContent = biome.stages[stageIdx];
-
-      // Progress bar
-      el.biomeTitleText.textContent = biome.name + ' Restoration';
-      el.restorationPct.textContent = pct.toFixed(1) + '%';
-      el.restorationFill.style.width = pct.toFixed(2) + '%';
-      el.restorationProgressbar.setAttribute('aria-valuenow', pct.toFixed(1));
-      el.pollutionCounter.textContent = fmtNum(st.scrubbed) + ' / ' + fmtNum(goal) + ' pollution scrubbed';
-      el.scrubRate.textContent = fmtNum(rates.scrub) + ' /s';
-
-      // Resources
+      el.seasonBadge.textContent = 'S' + st.season;
       el.resSolarVal.textContent = fmtNum(st.resources.solar);
-      el.resSolarRate.textContent = '+' + fmtNum(rates.solar) + ' /s';
+      el.resSolarRate.textContent = '+' + fmtNum(rates.solar) + '/s';
       el.resBioVal.textContent = fmtNum(st.resources.bio);
-      el.resBioRate.textContent = '+' + fmtNum(rates.bio) + ' /s';
+      el.resBioRate.textContent = '+' + fmtNum(rates.bio) + '/s';
       el.resTrustVal.textContent = fmtNum(st.resources.trust);
-      el.resTrustRate.textContent = '+' + fmtNum(rates.trust) + ' /s · ×' + rates.trustSynergy.toFixed(2);
-
-      var showHarmony = st.totalHarmonyEarned > 0 || st.harmonySeeds > 0 || engine.canJourney();
-      el.resHarmonyCard.hidden = !showHarmony;
+      el.resTrustRate.textContent = '+' + fmtNum(rates.trust) + '/s';
+      el.resHarmonyCard.hidden = !(st.totalHarmonyEarned > 0 || st.harmonySeeds > 0 || engine.canJourney());
       el.resHarmonyVal.textContent = fmtNum(st.harmonySeeds);
 
-      // Scrub & Chat buttons
-      el.scrubClickInfo.textContent = '+' + fmtNum(clickGain.solar) + ' ☀ · +' + fmtNum(clickGain.bio) + ' ✦ · +' + fmtNum(clickGain.scrub) + ' scrub';
+      // Bezel progress
+      var stageIdx = Math.min(biome.stages.length - 1, Math.floor(progress * biome.stages.length));
+      el.stageLabel.textContent = biome.stages[stageIdx];
+      el.biomeTitleText.textContent = biome.name;
+      el.pollutionCounter.textContent = fmtNum(st.scrubbed) + ' / ' + fmtNum(goal) + ' scrubbed';
+      el.restorationFill.style.width = pct.toFixed(2) + '%';
+      el.restorationProgressbar.setAttribute('aria-valuenow', pct.toFixed(1));
+      el.restorationPct.textContent = pct.toFixed(1) + '%';
+      el.scrubRate.textContent = fmtNum(rates.scrub) + '/s';
+
+      var ready = engine.canJourney();
+      var pending = engine.getPendingSeeds();
+      el.btnJourneyOpen.hidden = !ready;
+      el.harmonyBadge.hidden = !ready;
+      el.harmonySeedsBig.textContent = '✿ ' + fmtNum(st.harmonySeeds);
+      el.harmonyPending.textContent = ready ? ('+' + pending + ' ✿ ready!') : ('+' + pending + ' ✿ at 100%');
+      el.btnJourneyPanel.disabled = !ready;
+      el.btnJourneyPanel.textContent = ready ? ('Journey (+' + pending + ' ✿)') : 'Reach 100%';
+
+      // Bench: Action + AI Mode + Field Scan
+      el.scrubClickInfo.textContent = '+' + fmtNum(clickGain.solar) + '☀ +' + fmtNum(clickGain.bio) + '✦ +' + fmtNum(clickGain.scrub) + ' scrub · +6% scan';
       var nextChat = Sunseed.getNextChat(biome.id, st.seenChats);
       el.chatUnreadDot.hidden = !(st.introComplete && (nextChat.hasUnread || st.activeMilestoneId));
       var nextSeed = Math.floor(moodTick / 16);
@@ -673,26 +746,40 @@
         el.lumenMoodLine.textContent = Sunseed.getMoodLine(progress, nextSeed, st.profile);
       }
 
-      // Journey banner & button
-      var ready = engine.canJourney();
-      var pending = engine.getPendingSeeds();
-      el.journeyBanner.hidden = !ready;
-      el.harmonyBadge.hidden = !ready;
-      el.harmonySeedsBig.textContent = '✿ ' + fmtNum(st.harmonySeeds);
-      el.harmonyPending.textContent = ready ? ('+' + pending + ' ✿ ready!') : ('+' + pending + ' ✿ at 100%');
-      el.btnJourneyPanel.disabled = !ready;
-      el.btnJourneyPanel.textContent = ready ? ('Journey Onward (+' + pending + ' ✿)') : 'Reach 100% to Journey Onward';
-      if (ready) {
-        var nextBiome = Sunseed.getBiome((st.biomeIndex + 1) % Sunseed.BIOMES.length);
-        el.journeyBannerSub.textContent = 'Next window view: ' + nextBiome.name + ' (+' + pending + ' Harmony Seeds).';
-      }
+      Sunseed.LUMEN_MODES.forEach(function (m) {
+        modeBtnMap[m.id].classList.toggle('active', m.id === st.lumenMode);
+      });
+      el.modeDescLine.textContent = mode.desc + ' (' + mode.effectLabel + ')';
+      var insightPct = Math.round((rates.mods.insightBonus - 1) * 100);
+      el.insightBonusChip.textContent = 'Insights +' + insightPct + '%';
 
+      var finding = engine.getCurrentFinding();
+      var scanReady = engine.isScanReady();
+      el.scanTitle.textContent = scanReady ? ('Ready: ' + finding.title) : ('Scanning: ' + finding.title);
+      el.scanPct.textContent = Math.floor(st.scanProgress) + '%';
+      el.scanFill.style.width = st.scanProgress.toFixed(1) + '%';
+      el.scanDetail.textContent = finding.detail;
+      el.btnApplyScan.disabled = !scanReady;
+      el.btnApplyScan.classList.toggle('ready', scanReady);
+      el.btnApplyScan.textContent = scanReady ? '✦ Apply Finding' : 'Scanning…';
+
+      // Build list (including trust-gated previews)
       rebuildUnitsList();
-      rebuildUpgradesList();
-
+      var newlyLockedCount = 0;
       Object.keys(unitNodeMap).forEach(function (uid) {
+        var u = Sunseed.UNITS.find(function (x) { return x.id === uid; });
         var refs = unitNodeMap[uid];
         refs.count.textContent = String(st.units[uid] || 0);
+        if (!refs.welcomed) {
+          newlyLockedCount += 1;
+          refs.btn.disabled = true;
+          refs.btn.textContent = 'Locked (♡' + u.trustGate + ')';
+          if (refs.gateNote) {
+            refs.gateNote.textContent = 'Town Trust: ♡ ' + Math.floor(st.resources.trust) + ' / ' + u.trustGate + ' to welcome';
+          }
+          updateCostPills(refs.costs, u.baseCost, st);
+          return;
+        }
         var qty = buyQty === 'max' ? Math.max(1, engine.getMaxAffordable(uid)) : parseInt(buyQty, 10);
         var cost = engine.getUnitBulkCost(uid, qty);
         var ok = engine.canAfford(cost);
@@ -701,32 +788,28 @@
         refs.btn.textContent = 'Build ×' + qty;
         updateCostPills(refs.costs, cost, st);
       });
+      el.buildBadge.hidden = newlyLockedCount === 0;
 
+      // Upgrades
+      rebuildUpgradesList();
       var availUpgrades = 0;
       var boughtUpgrades = 0;
       Sunseed.UPGRADES.forEach(function (up) {
-        if (st.upgrades[up.id]) {
-          boughtUpgrades += 1;
-        } else if (engine.isUpgradeUnlocked(up) && engine.canAfford(up.cost)) {
-          availUpgrades += 1;
-        }
+        if (st.upgrades[up.id]) boughtUpgrades += 1;
+        else if (engine.isUpgradeUnlocked(up) && engine.canAfford(up.cost)) availUpgrades += 1;
         var refs = upgradeNodeMap[up.id];
-        if (!refs) return;
-        if (refs.bought) {
-          refs.costs.innerHTML = '';
-          return;
-        }
+        if (!refs || refs.bought) return;
         var ok = engine.canAfford(up.cost);
         refs.card.classList.toggle('affordable', ok);
         refs.btn.disabled = !ok;
         updateCostPills(refs.costs, up.cost, st);
       });
-
       el.upgradesBadge.hidden = availUpgrades <= 0;
       el.upgradesBadge.textContent = String(availUpgrades);
-      var discovered = Sunseed.UPGRADES.filter(function (u) { return engine.isUpgradeUnlocked(u); }).length;
-      el.upgradesSummary.textContent = boughtUpgrades + ' / ' + Sunseed.UPGRADES.length + ' done · ' + discovered + ' discovered';
+      var disc = Sunseed.UPGRADES.filter(function (u) { return engine.isUpgradeUnlocked(u); }).length;
+      el.upgradesSummary.textContent = boughtUpgrades + ' / ' + Sunseed.UPGRADES.length + ' done · ' + disc + ' discovered';
 
+      // Perks
       Object.keys(perkNodeMap).forEach(function (pid) {
         var perk = Sunseed.PERKS.find(function (x) { return x.id === pid; });
         var refs = perkNodeMap[pid];
@@ -738,231 +821,27 @@
         refs.card.classList.toggle('affordable', !maxed && st.harmonySeeds >= cost);
         refs.btn.disabled = maxed || st.harmonySeeds < cost;
         refs.btn.textContent = maxed ? 'Maxed' : 'Bloom';
-        refs.cost.textContent = maxed ? 'Complete ✿' : ('✿ ' + cost);
+        refs.cost.textContent = maxed ? 'Done ✿' : ('✿ ' + cost);
         refs.cost.className = 'cost-pill ' + (maxed || st.harmonySeeds >= cost ? 'met' : 'missing');
       });
     }
 
-    // Edit Identity Modal (for editing later via header/Settings)
-    var draftGender = 'nonbinary';
-    var draftPronoun = 'they';
-
-    function updateIdentityPreview() {
-      var mockProfile = {
-        name: el.inputName.value,
-        gender: draftGender,
-        pronounKey: draftPronoun,
-        customPronouns: {
-          subj: el.cpSubj.value || 'ze',
-          obj: el.cpObj.value || 'hir',
-          poss: el.cpPoss.value || 'hir',
-          possInd: el.cpPossInd.value || 'hirs',
-          refl: el.cpRefl.value || 'hirself',
-          plural: el.cpPlural.checked
-        }
-      };
-      el.pronounPreview.textContent = Sunseed.formatText(
-        'Lumen smiles: “{name}? {They} look{s} tired—{they} {is} welcome by the sunlit bench.”',
-        mockProfile
-      );
-    }
-
-    function openIdentityModal() {
-      var st = engine.getState();
-      el.inputName.value = st.profile.name || '';
-      draftGender = st.profile.gender || 'nonbinary';
-      draftPronoun = st.profile.pronounKey || 'they';
-      var cp = st.profile.customPronouns || {};
-      el.cpSubj.value = cp.subj || 'ze';
-      el.cpObj.value = cp.obj || 'hir';
-      el.cpPoss.value = cp.poss || 'hir';
-      el.cpPossInd.value = cp.possInd || 'hirs';
-      el.cpRefl.value = cp.refl || 'hirself';
-      el.cpPlural.checked = Boolean(cp.plural);
-
-      el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) {
-        b.classList.toggle('active', b.dataset.gender === draftGender);
-      });
-      el.pronounChoices.querySelectorAll('.choice-pill').forEach(function (b) {
-        b.classList.toggle('active', b.dataset.pronoun === draftPronoun);
-      });
-      el.customPronounFields.hidden = draftPronoun !== 'custom';
-      updateIdentityPreview();
-      el.modalIdentity.hidden = false;
-    }
-
-    el.genderChoices.addEventListener('click', function (ev) {
-      var btn = ev.target.closest('.choice-pill');
-      if (!btn) return;
-      draftGender = btn.dataset.gender;
-      el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
-      updateIdentityPreview();
+    // Buttons
+    el.btnScrub.addEventListener('click', function () {
+      engine.scrubClick();
+      Sunseed.audio.playScrub();
+      if (horizon) horizon.triggerScrubFx();
+      updateNumbers();
     });
-
-    el.pronounChoices.addEventListener('click', function (ev) {
-      var btn = ev.target.closest('.choice-pill');
-      if (!btn) return;
-      draftPronoun = btn.dataset.pronoun;
-      el.pronounChoices.querySelectorAll('.choice-pill').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
-      el.customPronounFields.hidden = draftPronoun !== 'custom';
-      updateIdentityPreview();
-    });
-
-    [el.inputName, el.cpSubj, el.cpObj, el.cpPoss, el.cpPossInd, el.cpRefl, el.cpPlural].forEach(function (inp) {
-      inp.addEventListener('input', updateIdentityPreview);
-      inp.addEventListener('change', updateIdentityPreview);
-    });
-
-    el.identityForm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      Sunseed.audio.playBuy();
-      engine.updateProfile({
-        name: el.inputName.value,
-        gender: draftGender,
-        pronounKey: draftPronoun,
-        customPronouns: {
-          subj: el.cpSubj.value,
-          obj: el.cpObj.value,
-          poss: el.cpPoss.value,
-          possInd: el.cpPossInd.value,
-          refl: el.cpRefl.value,
-          plural: el.cpPlural.checked
-        }
-      });
-      el.modalIdentity.hidden = true;
+    el.btnChatLumen.addEventListener('click', openChatWithLumen);
+    el.btnApplyScan.addEventListener('click', function () {
+      var res = engine.applyFieldScan();
+      if (!res) return;
+      Sunseed.audio.playSunbeam();
+      if (horizon) horizon.triggerScanFx();
       renderJournal();
       updateNumbers();
-      showToast('Updated · Hello again, ' + Sunseed.getDisplayName(engine.getState().profile) + '!');
-    });
-
-    el.btnIdentityCancel.addEventListener('click', function () {
-      el.modalIdentity.hidden = true;
-    });
-
-    // Journey Modal
-    function openJourneyModal() {
-      if (!engine.canJourney()) return;
-      var st = engine.getState();
-      var curr = Sunseed.getBiome(st.biomeIndex);
-      var nextIdx = (st.biomeIndex + 1) % Sunseed.BIOMES.length;
-      var next = Sunseed.getBiome(nextIdx);
-      var nextSeason = nextIdx === 0 ? st.season + 1 : st.season;
-      var reward = engine.getPendingSeeds();
-
-      el.journeyModalKicker.textContent = curr.name + ' · 100% Restored';
-      el.journeyModalBody.textContent = Sunseed.formatText(
-        'The people of ' + curr.name + ' can tend the gardens now. Pack up Lumen and open the shutter onto ' + next.name + ' (Season ' + toRoman(nextSeason) + ')?',
-        st.profile
-      );
-      el.journeyNextName.textContent = next.name + ' (Season ' + toRoman(nextSeason) + ')';
-      el.journeyRewardSeeds.textContent = '+' + reward + ' ✿';
-      el.modalJourney.hidden = false;
-    }
-
-    el.btnJourneyOpen.addEventListener('click', openJourneyModal);
-    el.btnJourneyPanel.addEventListener('click', openJourneyModal);
-    el.btnJourneyCancel.addEventListener('click', function () { el.modalJourney.hidden = true; });
-    el.btnJourneyConfirm.addEventListener('click', function () {
-      var res = engine.journeyOnward();
-      el.modalJourney.hidden = true;
-      if (res) {
-        Sunseed.audio.playComplete();
-        applyBiomeTheme();
-        lastRenderedUnlockedUnits = '';
-        lastRenderedUpgradesKey = '';
-        renderJournal();
-        renderAtlas();
-        updateNumbers();
-        showToast('Arrived at ' + res.nextBiome.name + ' (+' + res.reward + ' ✿)');
-      }
-    });
-
-    // Settings Modal
-    el.btnSettings.addEventListener('click', function () {
-      hardResetArmed = false;
-      el.btnHardReset.textContent = 'Reset All Progress';
-      el.modalSettings.hidden = false;
-    });
-    el.btnSettingsClose.addEventListener('click', function () {
-      el.modalSettings.hidden = true;
-    });
-    el.btnSettingsIdentity.addEventListener('click', function () {
-      el.modalSettings.hidden = true;
-      openIdentityModal();
-    });
-    el.btnProfile.addEventListener('click', openIdentityModal);
-
-    el.setSound.addEventListener('change', function () {
-      engine.getState().settings.sound = el.setSound.checked;
-      applySettingsUI();
-      engine.save();
-    });
-    el.setReducedMotion.addEventListener('change', function () {
-      engine.getState().settings.reducedMotion = el.setReducedMotion.checked;
-      applySettingsUI();
-      engine.save();
-    });
-    el.btnSound.addEventListener('click', function () {
-      var st = engine.getState();
-      st.settings.sound = !st.settings.sound;
-      applySettingsUI();
-      if (st.settings.sound) Sunseed.audio.playScrub();
-      engine.save();
-    });
-
-    el.btnSaveNow.addEventListener('click', function () {
-      engine.save();
-      showToast('Saved locally in your browser.');
-    });
-    el.btnExport.addEventListener('click', function () {
-      el.saveTextarea.value = engine.exportSave();
-      el.saveTextarea.select();
-      showToast('Save code generated — copy it anywhere safe.');
-    });
-    el.btnImport.addEventListener('click', function () {
-      var res = engine.importSave(el.saveTextarea.value);
-      if (!res.ok) {
-        showToast(res.error);
-        return;
-      }
-      applySettingsUI();
-      applyBiomeTheme();
-      lastRenderedUnlockedUnits = '';
-      lastRenderedUpgradesKey = '';
-      renderJournal();
-      renderAtlas();
-      updateNumbers();
-      showToast('Save imported successfully!');
-    });
-    el.btnHardReset.addEventListener('click', function () {
-      if (!hardResetArmed) {
-        hardResetArmed = true;
-        el.btnHardReset.textContent = 'Click Again to Confirm Reset';
-        return;
-      }
-      engine.hardReset();
-      hardResetArmed = false;
-      el.btnHardReset.textContent = 'Reset All Progress';
-      el.modalSettings.hidden = true;
-      applyBiomeTheme();
-      lastRenderedUnlockedUnits = '';
-      lastRenderedUpgradesKey = '';
-      renderJournal();
-      renderAtlas();
-      updateNumbers();
-      dialogue.startIntro(function () {
-        engine.completeIntro();
-        updateNumbers();
-        showToast('Lumen blinks happily: “Ready whenever you are.”');
-      });
-    });
-
-    el.btnOfflineClose.addEventListener('click', function () {
-      el.modalOffline.hidden = true;
+      showToast('Applied: ' + res.finding.title + ' (+' + fmtNum(res.gain.scrub) + ' scrub!)');
     });
 
     // Tabs
@@ -983,72 +862,206 @@
       });
     });
 
-    // Buy Qty toggle
     document.querySelectorAll('.qty-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         buyQty = btn.dataset.qty;
-        document.querySelectorAll('.qty-btn').forEach(function (b) {
-          b.classList.toggle('active', b === btn);
-        });
+        document.querySelectorAll('.qty-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
         updateNumbers();
       });
     });
 
     el.toggleShowBought.addEventListener('change', function () {
       showBoughtUpgrades = el.toggleShowBought.checked;
-      lastRenderedUpgradesKey = '';
+      lastUpgradesSig = '';
       rebuildUpgradesList();
       updateNumbers();
     });
 
-    // Interactive Pixel Greenhouse Hub Room
-    var horizon = Sunseed.createHorizon(el.canvas, {
-      getState: function () { return engine.getState(); },
-      hasUnreadChat: function () {
-        var st = engine.getState();
-        var biome = Sunseed.getBiome(st.biomeIndex);
-        return Boolean(st.activeMilestoneId || Sunseed.getNextChat(biome.id, st.seenChats).hasUnread);
-      },
-      onHoverChange: function (target) {
-        if (target === 'lumen' && engine.getState().introComplete) {
-          el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '💬 Click Lumen to chat';
-        } else if (target === 'sunbeam') {
-          el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '✦ Catch sunbeam!';
-        } else {
-          el.hoverHint.hidden = true;
+    // Edit Identity Modal
+    var draftGender = 'nonbinary';
+    var draftPronoun = 'they';
+    function updateIdentityPreview() {
+      var mockProfile = {
+        name: el.inputName.value,
+        gender: draftGender,
+        pronounKey: draftPronoun,
+        customPronouns: {
+          subj: el.cpSubj.value || 'ze',
+          obj: el.cpObj.value || 'hir',
+          poss: el.cpPoss.value || 'hir',
+          possInd: el.cpPossInd.value || 'hirs',
+          refl: el.cpRefl.value || 'hirself',
+          plural: el.cpPlural.checked
         }
-      },
-      onSunbeamChange: function (count) {
-        el.sunbeamHint.hidden = count <= 0;
-      },
-      onSunbeamClick: function () {
-        var gain = engine.collectSunbeam();
-        Sunseed.audio.playSunbeam();
+      };
+      el.pronounPreview.textContent = Sunseed.formatText(
+        'Lumen tilts its wings: “{name}? {They} {is} welcome by the sunlit bench.”',
+        mockProfile
+      );
+    }
+    function openIdentityModal() {
+      var st = engine.getState();
+      el.inputName.value = st.profile.name || '';
+      draftGender = st.profile.gender || 'nonbinary';
+      draftPronoun = st.profile.pronounKey || 'they';
+      var cp = st.profile.customPronouns || {};
+      el.cpSubj.value = cp.subj || 'ze';
+      el.cpObj.value = cp.obj || 'hir';
+      el.cpPoss.value = cp.poss || 'hir';
+      el.cpPossInd.value = cp.possInd || 'hirs';
+      el.cpRefl.value = cp.refl || 'hirself';
+      el.cpPlural.checked = Boolean(cp.plural);
+      el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.gender === draftGender); });
+      el.pronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.pronoun === draftPronoun); });
+      el.customPronounFields.hidden = draftPronoun !== 'custom';
+      updateIdentityPreview();
+      el.modalIdentity.hidden = false;
+    }
+    el.genderChoices.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('.choice-pill');
+      if (!btn) return;
+      draftGender = btn.dataset.gender;
+      el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      updateIdentityPreview();
+    });
+    el.pronounChoices.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('.choice-pill');
+      if (!btn) return;
+      draftPronoun = btn.dataset.pronoun;
+      el.pronounChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      el.customPronounFields.hidden = draftPronoun !== 'custom';
+      updateIdentityPreview();
+    });
+    [el.inputName, el.cpSubj, el.cpObj, el.cpPoss, el.cpPossInd, el.cpRefl, el.cpPlural].forEach(function (inp) {
+      inp.addEventListener('input', updateIdentityPreview);
+      inp.addEventListener('change', updateIdentityPreview);
+    });
+    el.identityForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      Sunseed.audio.playBuy();
+      engine.updateProfile({
+        name: el.inputName.value,
+        gender: draftGender,
+        pronounKey: draftPronoun,
+        customPronouns: {
+          subj: el.cpSubj.value,
+          obj: el.cpObj.value,
+          poss: el.cpPoss.value,
+          possInd: el.cpPossInd.value,
+          refl: el.cpRefl.value,
+          plural: el.cpPlural.checked
+        }
+      });
+      el.modalIdentity.hidden = true;
+      renderJournal();
+      updateNumbers();
+      showToast('Updated · Hello, ' + Sunseed.getDisplayName(engine.getState().profile) + '!');
+    });
+    el.btnIdentityCancel.addEventListener('click', function () { el.modalIdentity.hidden = true; });
+    el.btnProfile.addEventListener('click', openIdentityModal);
+
+    // Journey Modal
+    function openJourneyModal() {
+      if (!engine.canJourney()) return;
+      var st = engine.getState();
+      var curr = Sunseed.getBiome(st.biomeIndex);
+      var nextIdx = (st.biomeIndex + 1) % Sunseed.BIOMES.length;
+      var next = Sunseed.getBiome(nextIdx);
+      var nextSeason = nextIdx === 0 ? st.season + 1 : st.season;
+      var reward = engine.getPendingSeeds();
+      el.journeyModalKicker.textContent = curr.name + ' · 100% Restored';
+      el.journeyModalBody.textContent = Sunseed.formatText(
+        'The people of ' + curr.name + ' can tend the gardens now. Open the shutter onto ' + next.name + ' (Season ' + toRoman(nextSeason) + ')?',
+        st.profile
+      );
+      el.journeyNextName.textContent = next.name + ' (Season ' + toRoman(nextSeason) + ')';
+      el.journeyRewardSeeds.textContent = '+' + reward + ' ✿';
+      el.modalJourney.hidden = false;
+    }
+    el.btnJourneyOpen.addEventListener('click', openJourneyModal);
+    el.btnJourneyPanel.addEventListener('click', openJourneyModal);
+    el.btnJourneyCancel.addEventListener('click', function () { el.modalJourney.hidden = true; });
+    el.btnJourneyConfirm.addEventListener('click', function () {
+      var res = engine.journeyOnward();
+      el.modalJourney.hidden = true;
+      if (res) {
+        Sunseed.audio.playComplete();
+        applyBiomeTheme();
+        lastUnitsSig = '';
+        lastUpgradesSig = '';
+        renderJournal();
+        renderAtlas();
         updateNumbers();
-        return '+' + fmtNum(gain.solar) + '☀ +' + fmtNum(gain.bio) + '✦ +' + fmtNum(gain.trust) + '♡';
-      },
-      onLumenClick: openChatWithLumen,
-      onCanvasTap: function () {
-        var gain = engine.scrubClick();
-        Sunseed.audio.playScrub();
-        updateNumbers();
-        return '+' + fmtNum(gain.scrub) + ' scrub';
+        var pc = Sunseed.BIOME_POSTCARDS[res.nextBiome.id];
+        if (pc) {
+          dialogue.startPostcard(pc, function () {
+            syncDeckMode();
+            updateNumbers();
+          });
+          syncDeckMode();
+        }
+        showToast('Arrived at ' + res.nextBiome.name + ' (+' + res.reward + ' ✿)');
       }
     });
 
-    el.btnScrub.addEventListener('click', function () {
-      engine.scrubClick();
-      Sunseed.audio.playScrub();
-      if (horizon) horizon.triggerScrubFx();
-      updateNumbers();
+    // Settings Modal
+    el.btnSettings.addEventListener('click', function () {
+      hardResetArmed = false;
+      el.btnHardReset.textContent = 'Reset All Progress';
+      el.modalSettings.hidden = false;
     });
-
-    el.btnChatLumen.addEventListener('click', openChatWithLumen);
+    el.btnSettingsClose.addEventListener('click', function () { el.modalSettings.hidden = true; });
+    el.btnSettingsIdentity.addEventListener('click', function () { el.modalSettings.hidden = true; openIdentityModal(); });
+    el.btnReplayPrologue.addEventListener('click', function () {
+      el.modalSettings.hidden = true;
+      startPrologue();
+    });
+    el.setSound.addEventListener('change', function () { engine.getState().settings.sound = el.setSound.checked; applySettingsUI(); engine.save(); });
+    el.setReducedMotion.addEventListener('change', function () { engine.getState().settings.reducedMotion = el.setReducedMotion.checked; applySettingsUI(); engine.save(); });
+    el.btnSound.addEventListener('click', function () {
+      var st = engine.getState();
+      st.settings.sound = !st.settings.sound;
+      applySettingsUI();
+      if (st.settings.sound) Sunseed.audio.playScrub();
+      engine.save();
+    });
+    el.btnSaveNow.addEventListener('click', function () { engine.save(); showToast('Saved locally in your browser.'); });
+    el.btnExport.addEventListener('click', function () { el.saveTextarea.value = engine.exportSave(); el.saveTextarea.select(); showToast('Save code ready to copy.'); });
+    el.btnImport.addEventListener('click', function () {
+      var res = engine.importSave(el.saveTextarea.value);
+      if (!res.ok) { showToast(res.error); return; }
+      applySettingsUI();
+      applyBiomeTheme();
+      lastUnitsSig = '';
+      lastUpgradesSig = '';
+      renderJournal();
+      renderAtlas();
+      updateNumbers();
+      showToast('Save imported!');
+    });
+    el.btnHardReset.addEventListener('click', function () {
+      if (!hardResetArmed) { hardResetArmed = true; el.btnHardReset.textContent = 'Click Again to Confirm'; return; }
+      engine.hardReset();
+      hardResetArmed = false;
+      el.btnHardReset.textContent = 'Reset All Progress';
+      el.modalSettings.hidden = true;
+      applyBiomeTheme();
+      lastUnitsSig = '';
+      lastUpgradesSig = '';
+      renderJournal();
+      renderAtlas();
+      updateNumbers();
+      startPrologue();
+    });
+    el.btnOfflineClose.addEventListener('click', function () { el.modalOffline.hidden = true; });
 
     engine.setCallbacks({
       onJournal: function () { renderJournal(); },
+      onWelcome: function (u) {
+        Sunseed.audio.playComplete();
+        lastUnitsSig = '';
+        showToast('♡ Community welcomed ' + u.name + '!');
+      },
       onMilestone: function () {
         Sunseed.audio.playMilestone();
         checkAndShowPendingMilestone();
@@ -1066,7 +1079,7 @@
       }
     });
 
-    // Initial render
+    // Boot
     applySettingsUI();
     applyBiomeTheme();
     rebuildPerksList();
@@ -1077,31 +1090,26 @@
     updateNumbers();
 
     if (!engine.getState().introComplete) {
-      // Playable warm greenhouse intro right inside the Hub Room!
-      dialogue.startIntro(function () {
-        engine.completeIntro();
-        updateNumbers();
-        showToast('Lumen perks up beside the mug. Click Lumen anytime to chat!');
-      });
+      startPrologue();
     } else {
+      horizon.setIntroStage('awake');
       checkAndShowPendingMilestone();
       if (loadRes.offline) {
         var off = loadRes.offline;
         var st = engine.getState();
         el.offlineSummary.textContent = Sunseed.formatText(
-          'While {name} was resting for ' + fmtDuration(off.seconds) + ', Lumen kept quiet watch over the bench at ' + Math.round(off.efficiency * 100) + '% efficiency.',
+          'While {name} rested for ' + fmtDuration(off.seconds) + ', Lumen kept quiet watch at ' + Math.round(off.efficiency * 100) + '% efficiency.',
           st.profile
         );
         el.offlineGains.innerHTML =
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.solar) + '</strong><span>☀ Solar</span></div>' +
-          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.bio) + '</strong><span>✦ Bio-Matter</span></div>' +
+          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.bio) + '</strong><span>✦ Bio</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.trust) + '</strong><span>♡ Trust</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.scrub) + '</strong><span>Scrubbed</span></div>';
         el.modalOffline.hidden = false;
       }
     }
 
-    // 100ms game simulation loop + 10s autosave
     var lastTick = Date.now();
     var saveAcc = 0;
     window.setInterval(function () {
@@ -1110,24 +1118,14 @@
       lastTick = now;
       moodTick += dt;
       saveAcc += dt;
-      if (engine.getState().introComplete) {
-        engine.tick(dt);
-      }
+      if (engine.getState().introComplete) engine.tick(dt);
       updateNumbers();
-      if (saveAcc >= 10) {
-        saveAcc = 0;
-        engine.save(now);
-      }
+      if (saveAcc >= 10) { saveAcc = 0; engine.save(now); }
     }, 100);
 
-    window.addEventListener('beforeunload', function () {
-      engine.save();
-    });
+    window.addEventListener('beforeunload', function () { engine.save(); });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
