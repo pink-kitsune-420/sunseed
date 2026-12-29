@@ -9,28 +9,28 @@
   var LUMEN_CHATS = [
     {
       id: 'chat_why_elena_left',
-      title: 'The Quiet Week',
+      title: 'Why I Stayed Behind',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t take me with her, {name}. I didn’t want you thinking she just walked out.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“She actually tried to pack me first—set me by the door in an old laundry crate with a towel over my solar panel. Then her phone kept buzzing. Once people realized something as sharp as me could run on five watts, folks got scared of how fast that could spread, and her old company wanted it locked up.”' },
-        { speaker: 'Lumen', portrait: 'neutral', text: '“If anyone followed her car, they would have found me too. Nobody out there was looking for a dusty rover up in her grandfather’s glasshouse, though. So she sat on the floor with me for a while, wrote your address on an envelope, and asked me to wait.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t bring me along, {name}. I didn’t want you thinking she just walked out and left me behind.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“She packed her raw notebooks in a hurry and caught a bus out to her aunt’s cabin on the coast—somewhere quiet and offline where she and a researcher friend can write up the clean-room proof and shut her old company’s claim down. She did try to pack me first, wrapped in a wool sweater inside her duffel bag.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Then one of my side brackets rattled loose just from lifting the bag. Elena is brilliant with code, {name}, truly—but my casing is mostly electrical tape and stubbornness. One bumpy bus ride would have cracked my visor and shaken half my solder joints apart. Leaving me on the bench and mailing you the key was the safest way to keep me in one piece.”' }
       ],
       choices: [
         {
-          label: '“She knew you’d be safe here—and I’m glad she sent me.”',
+          label: '“Good call—we can tighten up those brackets and solder joints right here.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light softens to warm amber. “Me too. Four days under a canvas dropcloth is a very long time to count dust motes.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: 'The dark visor warms to gold. “I was quietly hoping you’d say that. My left tread has been clicking since Tuesday, and I didn’t want to stress her out by mentioning it.”' }
           ],
-          journal: 'Talked quietly with Lumen about the night Elena packed the laundry crate and chose to leave Lumen safe on the hill.',
+          journal: 'Lumen explained why Elena couldn’t take a fragile homemade rover on a rushed bus trip to the coast—and we agreed to reinforce its shaky hardware together.',
           reward: { trust: 3, solar: 14 }
         },
         {
-          label: '“Must’ve been hard for her, leaving you under that cloth.”',
+          label: '“Sounds like she’s doing what she needs to out on the coast. I’ll keep an eye on you till she’s back.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'shy', text: '“Her hands were shaking a little when she tucked the edge over my visor. She promised it wouldn’t be forever—and she was right, because here you are.”' }
+            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light on its chest softens. “She promised she’d send postcards once her head clears. It helps a lot knowing I’m not just sitting under canvas waiting anymore.”' }
           ],
-          journal: 'Lumen shared what Elena’s last night at the glasshouse was really like.',
+          journal: 'Learned Elena headed offline to her aunt’s coastal cabin with her raw notebooks to prove her open-source work—leaving fragile Lumen safe on the bench with {name}.',
           reward: { trust: 3, bio: 12 }
         }
       ]
