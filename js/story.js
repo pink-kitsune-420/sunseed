@@ -309,11 +309,11 @@
     },
     {
       id: 'chat_solar_wings',
-      title: 'Top Solar Deck',
+      title: 'Following the Sun',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“A tilted top deck catches more light than side fins. I can also lower it flat when hail starts tapping the glass.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“Elena wanted me to ask very little from the sun, and nothing at all from anyone’s wall socket.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Watch—if I tilt my solar deck a few degrees east, I catch the early sunbeam right through the arched pane before the haze thickens.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Elena wanted me to sip gently from whatever daylight reaches the bench, and stay steady even when clouds roll in.”' }
       ],
       choices: [
         {
