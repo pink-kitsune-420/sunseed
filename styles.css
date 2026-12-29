@@ -211,21 +211,41 @@ html, body {
 .btn-bezel-chat:hover { filter: brightness(1.04); }
 .btn-bezel-chat:active { transform: translate(1px, 1px); }
 
+.btn-bezel-toggle {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 @media (min-width: 681px) and (max-width: 859px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
     grid-template-rows: auto minmax(0, 1fr);
     gap: 10px;
   }
   .cabinet:not(.mode-dialogue) .canvas-wrap {
-    height: 210px;
     flex: 0 0 auto;
-    aspect-ratio: auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 34dvh;
+    display: grid;
+    place-items: center;
+    background: #2f2117;
   }
   .cabinet:not(.mode-dialogue) #horizon-canvas {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center 62%;
+    object-fit: contain;
   }
 }
 
@@ -1859,30 +1879,40 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .bench-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
-  .cabinet { padding: 6px 8px 6px; gap: 6px; height: 100dvh; overflow: hidden; }
+  .cabinet { padding: 5px 6px 6px; gap: 5px; height: 100dvh; overflow: hidden; }
   .top-bar {
     position: static;
-    padding: 6px 8px;
-    gap: 5px;
+    padding: 5px 7px;
+    gap: 4px;
     border-radius: 10px;
+    border-width: 2.5px;
   }
-  .app-footer { font-size: 0.62rem; gap: 4px; padding: 0 2px; }
-  .lumen-badge { width: 34px; height: 34px; }
-  .brand-title { font-size: 0.98rem; }
-  .icon-btn { width: 36px; height: 36px; }
+  .app-footer { display: none; }
+  .brand-group { gap: 6px; }
+  .lumen-badge { width: 30px; height: 30px; border-width: 2px; }
+  .brand-title { font-size: 0.9rem; }
+  .chip { font-size: 0.6rem; padding: 1px 4px; }
+  .icon-btn { width: 32px; height: 32px; font-size: 0.85rem; }
   .resource-strip { width: 100%; justify-content: space-between; gap: 4px; }
-  .r-pill { flex: 1 1 auto; justify-content: center; padding: 4px 6px; font-size: 0.76rem; }
+  .r-pill { flex: 1 1 auto; justify-content: center; padding: 3px 5px; font-size: 0.72rem; border-width: 1.5px; }
+  .r-pill strong { font-size: 0.78rem; }
 
   /* App-style split frame on mobile gameplay */
   .cabinet:not(.mode-dialogue) .stage-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
   .cabinet:not(.mode-dialogue) .stage-left {
     flex: 0 0 auto;
-    gap: 5px;
+    gap: 0;
   }
+  .cabinet:not(.mode-dialogue) .screen-frame {
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+  .screen-overlays { top: 6px; left: 6px; right: 6px; }
+  .overlay-chip { font-size: 0.64rem; padding: 2px 6px; }
 
   /* Locked mobile dialogue & Beat 0 */
   .cabinet.mode-dialogue .stage-grid {
@@ -1957,85 +1987,106 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     box-shadow: 3px 3px 0 rgba(20, 26, 28, 0.35);
   }
 
-  /* Slim compact greenhouse strip on phones with 1-tap expand toggle */
-  .cabinet:not(.mode-dialogue) .overlay-toggle {
+  /* Crisp uncropped 16:9 interactive greenhouse on phones + 1-tap Hide/Room collapse for full-screen tablet */
+  .cabinet:not(.mode-dialogue) .btn-bezel-toggle {
     display: inline-flex;
-    align-items: center;
-    gap: 3px;
   }
-  .cabinet:not(.mode-dialogue):not(.mobile-expanded) .canvas-wrap {
-    height: 138px;
-    aspect-ratio: auto;
-  }
-  .cabinet:not(.mode-dialogue):not(.mobile-expanded) #horizon-canvas {
-    height: 138px;
+  .cabinet:not(.mode-dialogue) .canvas-wrap {
     width: 100%;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: center 68%;
-  }
-  .cabinet:not(.mode-dialogue).mobile-expanded .canvas-wrap {
     aspect-ratio: 16 / 9;
     height: auto;
-    max-height: 36dvh;
+    max-height: 30dvh;
+    display: grid;
+    place-items: center;
+    background: #2f2117;
   }
-  .cabinet:not(.mode-dialogue).mobile-expanded #horizon-canvas {
+  .cabinet:not(.mode-dialogue) #horizon-canvas {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
-  .btn-bezel-chat { padding: 3px 8px; font-size: 0.7rem; }
-  .bottom-deck.terminal-chassis { padding: 4px 5px 5px; border-radius: 12px; }
-  .terminal-bezel-top { font-size: 0.62rem; padding: 1px 3px 4px; }
-  .terminal-bezel-foot { display: none; }
+  .cabinet:not(.mode-dialogue).mobile-collapsed .canvas-wrap {
+    display: none;
+  }
+  .cabinet:not(.mode-dialogue).mobile-collapsed .bezel-progress {
+    border-top: none;
+  }
 
-  /* Single-row horizontal tab bar + thumb-friendly touch targets */
+  /* Clean non-overflowing mobile Smog & Chat bezel */
+  .bezel-progress {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 6px;
+    padding: 6px 8px;
+  }
+  .bezel-title { font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bezel-sub { display: none; }
+  .bezel-right { gap: 5px; flex-wrap: nowrap; }
+  .bezel-pct { font-size: 0.78rem; white-space: nowrap; }
+  .bezel-rate { display: none; }
+  .btn-bezel-chat { padding: 3px 7px; font-size: 0.68rem; }
+  .btn-bezel-toggle { padding: 3px 7px; font-size: 0.68rem; }
+
+  /* Handheld Matte-Black Field Tablet */
+  .bottom-deck.terminal-chassis { padding: 4px 5px 5px; border-radius: 12px; border-width: 2.5px; }
+  .terminal-bezel-top { font-size: 0.6rem; padding: 1px 3px 4px; gap: 4px; }
+  .terminal-bezel-foot { display: none; }
+  .bottom-deck.terminal-chassis .dialogue-box.dialogue-in-tablet { padding: 10px 11px; gap: 8px; }
+  .dialogue-in-tablet .dlg-portrait-wrap { padding-bottom: 6px; gap: 8px; }
+  .dialogue-in-tablet .dlg-portrait-frame { width: 46px; height: 46px; }
+  .dialogue-in-tablet .dlg-text { font-size: 0.88rem; line-height: 1.48; }
+
+  /* Compact single-row tab bar + thumb-friendly controls */
   .tab-bar {
     display: flex;
     overflow-x: auto;
-    gap: 4px;
+    gap: 3px;
+    padding: 3px;
+    margin-bottom: 7px;
     -webkit-overflow-scrolling: touch;
   }
   .tab-btn {
     flex: 1 0 auto;
-    min-height: 40px;
-    font-size: 0.74rem;
-    padding: 8px 8px;
+    min-height: 34px;
+    font-size: 0.71rem;
+    padding: 5px 7px;
     white-space: nowrap;
   }
 
-  /* Compact horizontal Greenhouse Bay rows so everything fits on one phone screen */
+  /* Compact horizontal Greenhouse Bay rows so bays fit cleanly on phone screens */
   .planter-grid { grid-template-columns: 1fr; gap: 6px; }
   .planter-card {
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr) 94px;
+    grid-template-columns: 48px minmax(0, 1fr) 88px;
     grid-template-rows: auto auto;
-    gap: 3px 8px;
+    gap: 3px 7px;
     align-items: center;
-    padding: 6px 8px;
+    padding: 6px 7px;
   }
-  .planter-visual { grid-column: 1; grid-row: 1 / 3; height: 44px; font-size: 1.15rem; }
+  .planter-visual { grid-column: 1; grid-row: 1 / 3; height: 42px; font-size: 1.15rem; }
   .planter-crop-row { grid-column: 1 / 4; grid-row: 3; display: flex; gap: 4px; margin-top: 2px; }
   .planter-crop-row[hidden] { display: none; }
   .crop-pill { min-height: 30px; font-size: 0.72rem; padding: 3px 6px; }
   .planter-top { grid-column: 2; grid-row: 1; }
   .planter-meters { grid-column: 2; grid-row: 2; gap: 2px; }
-  .planter-act-btn { grid-column: 3; grid-row: 1 / 3; min-height: 44px; padding: 6px 6px; font-size: 0.72rem; }
+  .planter-act-btn { grid-column: 3; grid-row: 1 / 3; min-height: 40px; padding: 5px 5px; font-size: 0.7rem; }
 
-  .chore-btn, .buy-btn, .mode-btn { min-height: 40px; }
-  .dlg-choice-btn { padding: 12px 14px; }
-  .dlg-next-btn, .dlg-skip-btn { min-height: 36px; padding: 6px 12px; }
-  .station-row { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .station-card { padding: 6px 7px; gap: 4px; }
-  .station-explain { font-size: 0.65rem; }
-  .workshop-deck { padding: 8px 9px 10px; }
-  .bench-hint { padding: 6px 9px; font-size: 0.76rem; margin-bottom: 8px; }
-  .lumen-unlock-banner { flex-wrap: wrap; }
+  /* Full-width spacious Solar & Recycling cards on phones (no 165px squished columns!) */
+  .station-row { grid-template-columns: 1fr; gap: 7px; }
+  .station-card { padding: 8px 9px; gap: 5px; }
+  .station-explain { font-size: 0.72rem; }
+
+  .chore-btn, .buy-btn, .mode-btn { min-height: 38px; }
+  .dlg-choice-btn { padding: 10px 12px; }
+  .dlg-next-btn, .dlg-skip-btn { min-height: 34px; padding: 5px 10px; }
+  .workshop-deck { padding: 7px 8px 8px; }
+  .bench-hint { padding: 6px 8px; font-size: 0.74rem; margin-bottom: 7px; }
+  .lumen-unlock-banner { flex-wrap: wrap; padding: 7px 8px; }
   .banner-actions { width: 100%; justify-content: flex-end; }
 }
 @media (max-width: 520px) {
   .r-pill em { display: none; }
 }
-@media (max-width: 360px) {
-  .station-row { grid-template-columns: 1fr; }
+@media (max-width: 390px) {
+  .term-brand { font-size: 0.56rem; letter-spacing: 0.02em; }
+  .term-readout { font-size: 0.56rem; }
 }

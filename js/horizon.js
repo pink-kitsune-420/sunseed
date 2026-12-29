@@ -493,11 +493,27 @@
     var floatingTexts = [];
     var steamTimer = 0;
 
+    // Exact object-fit: contain coordinate mapper so mouse & mobile touch taps are 100% accurate on any ratio
     function toCanvasCoords(ev) {
       var rect = canvas.getBoundingClientRect();
+      var rw = rect.width || W;
+      var rh = rect.height || H;
+      var targetRatio = W / H;
+      var boxRatio = rw / rh;
+      var drawW = rw;
+      var drawH = rh;
+      var offX = 0;
+      var offY = 0;
+      if (boxRatio > targetRatio + 0.001) {
+        drawW = rh * targetRatio;
+        offX = (rw - drawW) / 2;
+      } else if (boxRatio < targetRatio - 0.001) {
+        drawH = rw / targetRatio;
+        offY = (rh - drawH) / 2;
+      }
       return {
-        x: (ev.clientX - rect.left) * (W / rect.width),
-        y: (ev.clientY - rect.top) * (H / rect.height)
+        x: ((ev.clientX - rect.left - offX) / drawW) * W,
+        y: ((ev.clientY - rect.top - offY) / drawH) * H
       };
     }
 

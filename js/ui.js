@@ -68,7 +68,7 @@
     var moodTick = 0;
     var lastMoodSeed = -1;
     var inspectedExplore = {};
-    var mobileViewExpanded = false;
+    var mobileRoomHidden = false;
     var unseenTabs = {};
     var activeBannerTarget = null;
 
@@ -2029,9 +2029,9 @@
       }
     });
     el.btnMobileView.addEventListener('click', function () {
-      mobileViewExpanded = !mobileViewExpanded;
-      el.cabinetRoot.classList.toggle('mobile-expanded', mobileViewExpanded);
-      el.btnMobileView.textContent = mobileViewExpanded ? '⤡ Compact' : '⤢ Expand';
+      mobileRoomHidden = !mobileRoomHidden;
+      el.cabinetRoot.classList.toggle('mobile-collapsed', mobileRoomHidden);
+      el.btnMobileView.textContent = mobileRoomHidden ? '▾ Room' : '▴ Hide';
     });
 
     el.btnSalvage.addEventListener('click', function () {
