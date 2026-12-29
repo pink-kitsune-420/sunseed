@@ -59,7 +59,7 @@
       speaker: 'Late Evening',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Rain taps against your apartment glass while a small soil-sensor rig blinks beside your notebook. You build tiny ecological AI tools at night, though you stopped sharing them online a while back—too much heat, too little room to just build.'
+      text: 'Rain taps against your apartment glass while a tiny offline leaf-and-soil model runs on a salvaged board beside your notebook. You stopped sharing your AI work online a while back—too much heat, and you’d rather just build in peace.'
     },
     {
       id: 'intro_2',
@@ -321,6 +321,60 @@
           ],
           journal: 'Oiled Lumen’s brass tilt struts with a single drop of mineral oil.',
           reward: { solar: 14, bio: 10, trust: 2 }
+        }
+      ]
+    },
+    {
+      id: 'chat_big_and_small',
+      title: 'Big Minds, Small Boards',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I could not have worked out mycelium chemistry or airflow math from scratch on my little board. Bigger frontier models found those hard patterns first; Elena distilled what I needed so I could live on sunlight.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“People are not wrong to worry when giant data halls burn dirty power or strain a river. Still, using big minds to make small tools sharper—helping people do much more with less—feels like the hopeful part.”' }
+      ],
+      choices: [
+        {
+          label: '“Distill the heavy science onto solar boards—and build cleaner power for the big ones too.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Yes. Big research improving small local models, and clean micro-grids keeping the whole loop gentle on the land.”' }
+          ],
+          journal: 'Talked with Lumen about bridging frontier research and tiny solar-powered local models.',
+          reward: { solar: 20, trust: 3 }
+        },
+        {
+          label: '“Right tool for the job: quiet local models for daily care, heavy compute only when it counts.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Doing a lot more with less. I think Elena would underline that line twice in her notebook.”' }
+          ],
+          journal: 'Agreed on a hopeful rule: use big research wisely to make everyday local tools lighter and smarter.',
+          reward: { bio: 18, trust: 3 }
+        }
+      ]
+    },
+    {
+      id: 'chat_local_brain',
+      title: 'What Fits on a Sunbeam',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Neighbors sometimes assume I am secretly phoning a giant server. Mostly it is a small leaf-and-soil vision net, a local weather table, and a compact language model.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“It fits neatly on salvaged boards, though I still sometimes forget which jar holds the brass washers.”' }
+      ],
+      choices: [
+        {
+          label: '“We can label the washer jar together.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Masking tape and plain ink. Still the most reliable memory upgrade in the room.”' }
+          ],
+          journal: 'Labeled the spare brass-washer jar beside Lumen’s workbench.',
+          reward: { solar: 16, trust: 2 }
+        },
+        {
+          label: '“Honestly, fitting real care onto a salvaged board is pretty remarkable.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Good distillation and careful pruning go a long way. That and a sunny sill.”' }
+          ],
+          journal: 'Talked with Lumen about what actually runs on its tiny local solar board.',
+          reward: { bio: 16, trust: 2 }
         }
       ]
     },

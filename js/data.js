@@ -23,7 +23,7 @@
         accentStrong: '#1f6140',
         accentSoft: '#d2edd9'
       },
-      blurb: 'Smog hangs low over shuttered smokestacks. Inside a cracked greenhouse, a folded solar-wing rover waits beside a brass bolt.'
+      blurb: 'Smog hangs low over shuttered smokestacks. Inside a cracked greenhouse, a folded solar-deck rover waits beside a brass bolt.'
     },
     {
       id: 'rust_harbor',
@@ -90,14 +90,14 @@
     }
   ];
 
-  // 3 Grounded Ecological AI Focus Modes for Lumen (Folding Solar-Wing Rover)
+  // 3 Grounded Ecological AI Focus Modes for Lumen (Tabletop Solar-Deck Rover)
   var LUMEN_MODES = [
     {
       id: 'sun_track',
       name: 'Sun-Track & Grid',
       shortName: 'Sun-Track',
       icon: '☀',
-      desc: 'Unfolds horizontal solar wings & runs MPPT balancing to boost clean power input.',
+      desc: 'Tilts the top solar deck & runs MPPT balancing to boost clean power input.',
       effectLabel: '×1.45 Solar · ×1.15 Scan speed',
       solarMult: 1.45,
       bioMult: 1.0,
@@ -110,7 +110,7 @@
       name: 'Soil & Strain Model',
       shortName: 'Soil Model',
       icon: '🔬',
-      desc: 'Runs 5W TinyML spatial mapping & bioremediation matching to multiply cleanup.',
+      desc: 'Runs distilled leaf-and-soil TinyML nets on Lumen’s local board to multiply cleanup.',
       effectLabel: '×1.40 Bio · ×1.45 Scrubbing',
       solarMult: 1.0,
       bioMult: 1.40,
@@ -142,7 +142,7 @@
       },
       {
         title: 'Oyster Mycelium Strain Matched',
-        detail: 'Hydrocarbon pockets match fast-growing local spawn without chemical solvents.'
+        detail: 'Distilled enzyme-matching weights pair hydrocarbon pockets with fast-growing local spawn.'
       },
       {
         title: '5W Quantized Model Power Trim',
@@ -217,7 +217,7 @@
       name: 'Salvaged Solar Panel',
       category: 'human',
       desc: 'You clean & wire glass cells; Lumen tracks cloud breaks to boost clean power input.',
-      flavor: 'First thing Lumen’s wings helped you angle.',
+      flavor: 'First thing Lumen’s solar deck helped you angle.',
       baseCost: { solar: 15 },
       costScale: 1.25,
       solarPerSec: 0.56,
@@ -261,7 +261,7 @@
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach ♡ 12 Trust so neighbors welcome roaming garden bots.',
       welcomeText: 'The town reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-winged plant-tending bot that mists seedlings at dawn & checks leaf moisture (local sensor only, zero recording).',
+      desc: 'A tiny solar-deck plant-tending bot that mists seedlings at dawn & checks leaf moisture (local sensor only, zero recording).',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       baseCost: { solar: 240, bio: 110, trust: 4 },
       costScale: 1.25,
@@ -325,8 +325,8 @@
   var UPGRADES = [
     {
       id: 'clean_glass',
-      name: 'Rainwater Wing Polish',
-      desc: 'Wipe baked soot off Lumen’s horizontal solar wings so every click harvests brighter.',
+      name: 'Rainwater Deck Polish',
+      desc: 'Wipe baked soot off Lumen’s top solar deck so every click harvests brighter.',
       effectLabel: '×2 Gather & Tend clicks',
       cost: { solar: 35 },
       unlockAt: { unitId: 'solar_panel', count: 1 },
@@ -362,7 +362,7 @@
     {
       id: 'sunbeam_lens',
       name: '8-Bit Quantized Soil Model',
-      desc: 'Shrinks Lumen’s model footprint in half—faster field scans on less sunlight.',
+      desc: 'Distills frontier ecological models down to compact 8-bit local weights—faster scans on less sunlight.',
       effectLabel: '×2.5 Sunbeam/click & +30% Scan speed',
       cost: { solar: 380, bio: 160, trust: 5 },
       unlockAt: { scrubbed: 600 },
@@ -443,7 +443,7 @@
     {
       id: 'open_horizon',
       name: 'Open-Source Horizon Charter',
-      desc: 'Publish every circuit, weight & soil map free so no paywall can lock away the sky.',
+      desc: 'Publish every distilled weight, circuit & clean-grid plan free so big and small research alike stay open and green.',
       effectLabel: '×1.5 Scrubbing & ×1.4 Trust',
       cost: { solar: 30000, bio: 14500, trust: 340 },
       unlockAt: { scrubbed: 36000 },
@@ -456,7 +456,7 @@
     {
       id: 'inventor_schematics',
       name: 'Elena’s Schematics',
-      desc: 'Margin notes on low-watt TinyML mapping guide every new biome.',
+      desc: 'Notes on distilling big ecological models onto low-watt solar boards guide every new biome.',
       effectLabel: '+30% Scrubbing per level',
       baseCost: 1,
       costStep: 2,
@@ -465,7 +465,7 @@
     },
     {
       id: 'gentle_solar',
-      name: 'High-Efficiency Solar Wings',
+      name: 'High-Efficiency Solar Deck',
       desc: 'Refined low-glare cells sip even diffuse overcast light effortlessly.',
       effectLabel: '+35% Solar output per level',
       baseCost: 1,
@@ -506,7 +506,7 @@
     {
       id: 'sunlit_spores',
       name: 'Faster Field Scans',
-      desc: 'Carry proven spatial weights forward so Lumen finishes scans sooner.',
+      desc: 'Carry distilled spatial weights forward so Lumen finishes scans sooner.',
       effectLabel: '+40% click/sunbeam & +25% scan speed/lvl',
       baseCost: 2,
       costStep: 3,

@@ -17,6 +17,7 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
   - Large curved dark-teal **pixel LED face screen** framed in brushed brass with warm golden expressive eyes (`o o`, `^ ^`, `- -`) and soft peach blush.
   - Why Lumen knows your work before seeing you: you and Elena were online research friends (notes & dew-sensor charts only), so Elena used to read `{their}` margin notes aloud to Lumen.
 - **Power Budget**: ~5 watts of salvaged sunlight (less than a porch bulb).
+- **Local + Frontier AI Bridge**: Everyday greenhouse care runs **local-first** (tiny offline leaf-and-soil vision nets + Lumen's compact local language model on salvaged boards). Sunseed respects **frontier AI** honestly too: big models unlocked the complex ecology, airflow, and enzyme-matching patterns first, and **distillation + clean renewable micro-grids** let those breakthroughs sharpen light local tools so communities do much more with less.
 
 ---
 
@@ -27,7 +28,7 @@ Opening with **About You** keeps the prologue spoiler-free and lets the story us
 | Beat | Title | Visual | Story Beat |
 | --- | --- | --- | --- |
 | **0** | *About You* | `assets/prologue-2.png` + inline identity form (`▸ Begin Story`). | Optional name, gender, pronouns, and live sub-pronoun strip with a spoiler-free preview (zero mention of Lumen or Elena). |
-| **1** | *Late Evening* | `assets/prologue-0a.png` — Rain-lit desk POV with soil-sensor breadboard, mini solar cell & tea mug (no envelope or key yet). | Tiny ecological AI tools you tinker with at night, mostly kept private after hostile reactions online. |
+| **1** | *Late Evening* | `assets/prologue-0a.png` — Rain-lit desk POV with soil-sensor breadboard, mini solar cell & tea mug (no envelope or key yet). | A tiny offline leaf-and-soil model runs on a salvaged board; you stopped sharing your AI work online a while back—too much heat, and you'd rather just build in peace. |
 | **2** | *One Open Tab* | `assets/prologue-0a.png` | Introduces Elena — warm, scatterbrained, the one person who stayed excited about your solar charts (plus her peppermint-tea message). |
 | **3** | *Four Days* | `assets/prologue-0b.png` — Sealed cream envelope & steaming tea mug (no key yet). | Four nights of silence, a gray offline dot, then a heavy cream envelope with something metallic shifting inside. |
 | **4–5** | *Elena's Letter (p.1–2)* | Cream letter overlay over `assets/prologue-0.png` (antique brass key on tissue revealed) + 3 focused emotional choices. | Opening the envelope reveals the antique brass key; online threats pushed Elena to leave, with permission to use the Smog Valley greenhouse and a P.S. about *"the little one on the bench."* |
