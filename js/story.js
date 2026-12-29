@@ -339,24 +339,24 @@
       title: 'Big Minds, Small Boards',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“I could not have worked out mycelium chemistry or airflow math from scratch on my little board. Bigger frontier models found those hard patterns first; Elena distilled what I needed so I could live on sunlight.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“People are not wrong to worry when giant data halls burn dirty power or strain a river. Still, using big minds to make small tools sharper—helping people do much more with less—feels like the hopeful part.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I was looking through Elena’s old soil notebooks while the kettle warmed. There is no way my little board could have worked out all those spore ratios from scratch.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“She leaned on the big research models first to sort out the hard patterns, then folded what mattered onto a tiny chip that runs on window light. I like that—something huge and complicated turning gentle enough to share a desk with you.”' }
       ],
       choices: [
         {
-          label: '“Distill the heavy science onto solar boards—and build cleaner power for the big ones too.”',
+          label: '“Kind of like pressing a whole library into a pocket field guide.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Yes. Big research improving small local models, and clean micro-grids keeping the whole loop gentle on the land.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Yes—exactly like that! All that careful science tucked into something light enough to carry out to the garden.”' }
           ],
-          journal: 'Talked with Lumen about bridging frontier research and tiny solar-powered local models.',
+          journal: 'Talked with Lumen over tea about how big research can fold down into gentle pocket-sized solar tools.',
           reward: { solar: 20, trust: 3 }
         },
         {
-          label: '“Right tool for the job: quiet local models for daily care, heavy compute only when it counts.”',
+          label: '“And as cleaner power grows, the whole loop gets lighter too.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Doing a lot more with less. I think Elena would underline that line twice in her notebook.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Mhm. Doing a lot more with a lot less—Elena underlined that line twice in her margin notes.”' }
           ],
-          journal: 'Agreed on a hopeful rule: use big research wisely to make everyday local tools lighter and smarter.',
+          journal: 'Shared a quiet moment with Lumen about building cleaner power and lighter local tools.',
           reward: { bio: 18, trust: 3 }
         }
       ]
@@ -393,22 +393,22 @@
       title: 'Open Sky Data',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Sometimes neighbors think the internet itself is what makes AI scary. Yet the open soil studies, weather models, and shared blueprints that taught me all came from people sharing freely online.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“It seems like the real boundary is simpler: measure the air, rain, and sunlight openly—never follow people around or sell their lives.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“When I check the rain tables, I still think about how many people helped write them. Open soil notes, weather curves, repair sketches—most of what Elena taught me came from strangers sharing freely.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“It makes the difference feel simple: keep the air, rain, and sunlight notes open for anyone who needs them, and leave people’s private lives alone.”' }
       ],
       choices: [
         {
-          label: '“Exactly—connection isn’t the villain. Consent and honesty matter.”',
+          label: '“Sharing what helps the valley, without prying into anyone’s porch.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Open weather curves for researchers, zero hidden tracking for neighbors. That feels like an internet worth keeping.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Open sky charts for neighbors and researchers, quiet doors everywhere else. That feels like a kind internet.”' }
           ],
           journal: 'Talked with Lumen about ethical open data—sharing environmental curves without tracking people.',
           reward: { trust: 4, solar: 16 }
         },
         {
-          label: '“And keeping everyday care light means we share only what helps.”',
+          label: '“And we only ever share valley readings once neighbors say it’s okay.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Small local care at home, open science shared with the world when everyone agrees.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Careful at home, generous with the world when everyone agrees.”' }
           ],
           journal: 'Agreed to share open valley air readings only with community consent.',
           reward: { trust: 4, bio: 14 }

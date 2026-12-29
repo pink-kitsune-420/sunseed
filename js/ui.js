@@ -74,7 +74,9 @@
 
     var el = {
       cabinetRoot: document.getElementById('cabinet-root'),
+      stageLeft: document.querySelector('.stage-left'),
       workshopShell: document.getElementById('workshop-shell'),
+      terminalFoot: document.querySelector('.terminal-bezel-foot'),
       termLed: document.getElementById('term-led'),
       termStatusReadout: document.getElementById('term-status-readout'),
       biomeBadge: document.getElementById('biome-badge'),
@@ -407,14 +409,46 @@
       updateNumbers();
     }
 
+    function syncDialoguePresentation(open, activeQueue) {
+      var isPrologue = Boolean((activeQueue && activeQueue.mode === 'intro') || !engine.getState().introComplete);
+      syncPrologueClass(activeQueue);
+      if (open && !isPrologue) {
+        if (el.dlgBox.parentNode !== el.workshopShell) {
+          el.workshopShell.insertBefore(el.dlgBox, el.terminalFoot);
+        }
+        el.dlgBox.classList.add('dialogue-in-tablet');
+        el.workshopShell.hidden = false;
+        el.workshopDeck.hidden = true;
+        el.btnChatLumen.hidden = true;
+        el.btnMobileView.hidden = false;
+        el.cabinetRoot.classList.remove('mode-dialogue');
+        el.cabinetRoot.classList.remove('mode-identity');
+      } else if (open && isPrologue) {
+        if (el.dlgBox.parentNode !== el.stageLeft) {
+          el.stageLeft.appendChild(el.dlgBox);
+        }
+        el.dlgBox.classList.remove('dialogue-in-tablet');
+        el.workshopDeck.hidden = true;
+        el.workshopShell.hidden = true;
+        el.btnChatLumen.hidden = true;
+        el.btnMobileView.hidden = true;
+        el.cabinetRoot.classList.add('mode-dialogue');
+      } else {
+        if (el.dlgBox.parentNode !== el.stageLeft) {
+          el.stageLeft.appendChild(el.dlgBox);
+        }
+        el.dlgBox.classList.remove('dialogue-in-tablet');
+        el.workshopDeck.hidden = false;
+        el.workshopShell.hidden = false;
+        el.btnChatLumen.hidden = !engine.getState().introComplete;
+        el.btnMobileView.hidden = !engine.getState().introComplete;
+        el.cabinetRoot.classList.remove('mode-dialogue');
+        el.cabinetRoot.classList.remove('mode-identity');
+      }
+    }
+
     function syncDeckMode() {
-      var open = dialogue.isOpen();
-      el.workshopDeck.hidden = open;
-      el.workshopShell.hidden = open;
-      el.btnChatLumen.hidden = open || !engine.getState().introComplete;
-      el.btnMobileView.hidden = open || !engine.getState().introComplete;
-      el.cabinetRoot.classList.toggle('mode-dialogue', open);
-      syncPrologueClass(null);
+      syncDialoguePresentation(dialogue.isOpen(), null);
     }
 
     var horizon = Sunseed.createHorizon(el.canvas, {
@@ -607,27 +641,18 @@
         el.inName.focus();
       },
       onStepChange: function (step, activeQueue) {
-        syncPrologueClass(activeQueue);
         el.dlgSkipBtn.hidden = !Boolean(step && activeQueue && activeQueue.mode === 'intro' && step.type !== 'identity');
         if (!step) {
           horizon.setSceneImage(null);
           horizon.setIntroStage('awake');
           el.letterOverlay.hidden = true;
           el.stageLabel.hidden = false;
-          el.workshopDeck.hidden = false;
-          el.workshopShell.hidden = false;
-          el.btnChatLumen.hidden = !engine.getState().introComplete;
-          el.btnMobileView.hidden = !engine.getState().introComplete;
-          el.cabinetRoot.classList.remove('mode-dialogue');
-          el.cabinetRoot.classList.remove('mode-identity');
+          syncDialoguePresentation(false, activeQueue);
           return;
         }
-        el.workshopDeck.hidden = true;
-        el.workshopShell.hidden = true;
-        el.btnChatLumen.hidden = true;
-        el.btnMobileView.hidden = true;
-        el.cabinetRoot.classList.add('mode-dialogue');
-        el.cabinetRoot.classList.toggle('mode-identity', step.type === 'identity');
+        syncDialoguePresentation(true, activeQueue);
+        var isPrologueStep = Boolean((activeQueue && activeQueue.mode === 'intro') || !engine.getState().introComplete);
+        el.cabinetRoot.classList.toggle('mode-identity', Boolean(isPrologueStep && step.type === 'identity'));
         el.stageLabel.hidden = Boolean(activeQueue && activeQueue.mode === 'intro');
         horizon.setSceneImage(step.sceneImage || null);
         if (step.hubIntroStage) horizon.setIntroStage(step.hubIntroStage);
