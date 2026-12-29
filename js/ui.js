@@ -1373,12 +1373,16 @@
         el.coopActiveBox.hidden = true;
       }
 
+      var activeCoopId = activeProj ? activeProj.id : '';
       var pendingUnlocked = unlockedCoop.filter(function (p) { return !st.completedCoopIds[p.id]; });
-      var listItems = unlockedCoop.filter(function (p) { return showCoopDone || !st.completedCoopIds[p.id]; });
-      if (pendingUnlocked.length === 0 && Sunseed.COOP_DAILY_FAVOR) {
+      var listItems = unlockedCoop.filter(function (p) {
+        if (activeCoopId && p.id === activeCoopId) return false;
+        return showCoopDone || !st.completedCoopIds[p.id];
+      });
+      if (pendingUnlocked.length === 0 && Sunseed.COOP_DAILY_FAVOR && activeCoopId !== 'daily_favor') {
         listItems = [Sunseed.COOP_DAILY_FAVOR].concat(listItems);
       }
-      var coopSig = listItems.map(function (p) { return p.id + (st.completedCoopIds[p.id] ? '!' : ''); }).join(',') + '|' + showCoopDone;
+      var coopSig = listItems.map(function (p) { return p.id + (st.completedCoopIds[p.id] ? '!' : ''); }).join(',') + '|' + showCoopDone + '|' + activeCoopId;
       if (coopSig !== lastCoopListSig) {
         lastCoopListSig = coopSig;
         coopBtnMap = {};
