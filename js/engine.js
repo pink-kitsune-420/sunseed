@@ -849,9 +849,15 @@
     return { crop: crop, cropKey: cropKey, cropAmount: cropAmount, bio: 0, trust: gainedTrust, scrub: gainedScrub };
   }
 
+  function getSafeStorage(optStorage) {
+    if (optStorage) return optStorage;
+    if (typeof window === 'undefined') return null;
+    try { return window.localStorage; } catch (e) { return null; }
+  }
+
   function createEngine(options) {
     var opts = options || {};
-    var storage = opts.storage || (typeof window !== 'undefined' ? window.localStorage : null);
+    var storage = getSafeStorage(opts.storage);
     var state = createDefaultState();
     seedIntroJournal(state);
 
@@ -1864,6 +1870,7 @@
     };
   }
 
+  Sunseed.VERSION = '0.1.0-alpha';
   Sunseed.SAVE_KEY = SAVE_KEY;
   Sunseed.MAX_OFFLINE_SEC = MAX_OFFLINE_SEC;
   Sunseed.MAX_PLANTERS = MAX_PLANTERS;

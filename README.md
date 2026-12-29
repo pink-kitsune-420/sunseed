@@ -1,33 +1,47 @@
 # Sunseed
 
-A cozy, zero-build solarpunk incremental game about quietly healing polluted landscapes alongside **Lumen** — a tiny, lonely, open-source solar AI bot left behind by an inventor who dreamed of a gentler tomorrow.
+A cozy, hopeful, zero-build 16-bit solarpunk greenhouse & incremental game about healing **Smog Valley** alongside **Lumen** — a compact, open-source tabletop solar-deck rover left behind in Elena’s glasshouse.
 
-Designed to be hopeful, calm, and easy to host anywhere — including **GitHub Pages** or opened straight from disk with no server or build step.
+Designed to stay calm, accessible, and easy to host anywhere — including **GitHub Pages**, **itch.io HTML5**, or opened straight from disk with no server or build step.
 
-## Features
+**Live Web Build:** https://pink-kitsune-420.github.io/sunseed/
 
-- **Heartfelt Story & Human–AI Partnership**: Travel with Lumen across **4 handcrafted biomes** (*Smog Valley*, *Rust Harbor*, *Ash Steppe*, and *Hollow Spire*), answering honest community fears about AI with transparency, open hardware, and care.
-- **Identity & Pronoun Support**: Choose your optional name, gender (`Female`, `Male`, `Non-Binary`), and pronouns (`she/her`, `he/him`, `they/them`, or full **Custom** pronouns with verb conjugation) woven naturally into dialogue and journal entries. Editable anytime.
-- **Cozy Positive-Only Progression**:
-  - 7 restoration units & 14 run upgrades
-  - 16 milestone choice cards (4 per biome at 15%, 40%, 70%, 95%)
-  - Classic idle pacing (~20–40 min per biome) with **automatic offline progress** (up to 24h)
-  - Endless **Journey Prestige** with **Harmony Seeds** and 8 permanent perks across *Season II+*
-- **Living Canvas Horizon**: Each biome smoothly clears from muted smog to sunlit solarpunk green, complete with blinking solar-eared Lumen, spinning wind turbines, sailboats, returning birds, fireflies, and clickable drifting sunbeams.
-- **Gentle, Accessible Design**: Optional synthesized pentatonic Web Audio chimes (zero audio files), Reduced Motion toggle, local-only `localStorage` auto-save, and base64 save Export/Import.
-- **Zero Dependencies**: Pure HTML, CSS, and Vanilla JS. No bundler, no frameworks, no tracking, no cloud.
+## Features (`v0.1.0-alpha`)
+
+- **13-Beat Interactive Prologue & Story**: Open Elena’s letter, travel to her arched glasshouse above Smog Valley, inspect the workbench, and wake Lumen (with a **Skip Prologue ⏭** option once you’ve entered your identity).
+- **Inclusive Identity & Pronoun Support**: Choose an optional name, gender (`Female`, `Male`, `Non-Binary`), and pronouns (`she/her`, `he/him`, `they/them`, or full **Custom** pronouns with verb conjugation) woven naturally throughout dialogue and Journal entries.
+- **4 Smog Valley Restoration Eras**: Stay rooted in Elena’s greenhouse while clearing *Mill Basin*, *Creek Locks*, *Quarry Ridge*, and *Valley Commons*, carrying **Harmony Seeds** & permanent perks across *Season II+*.
+- **Lumen Tabletop Solar-Deck Rover**: Self-recharging battery (`🔋 0–100%` with cozy **Sun-Nap** animation), 3 visible hardware upgrade tiers on the live canvas (*Wired Greenhouse Bus*, *Articulated Brass Tending Arm*, *Community Mesh Relay*), **On/Off toggles** for Auto-Water & Auto-Harvest, and 3 AI focus modes.
+- **Greenhouse Bays & Crop Pantry**: Grow **`☘ Sprouts`**, **`🧪 Algae`**, and **`🍄 Biochar`** (zero plant or algae death — dry bays simply pause), process raw crops into **`🌱 Bio-Cultures`**, and clear soot from the roof panels.
+- **Pure Physical Power Grid & 3-Minute Sun/Weather Cycle**: Build everything from physical materials (`⚙ Parts`, crops/`🌱`, `♡ Trust`). Your **Battery Bank (`Current / Max Wh`)** charges in **☀ Bright Sun (100%)** and buffers **⛅ Passing Clouds (55%)**, **🌇 Warm Dusk (35%)**, outdoor rigs, and **Solar 3D Prints** (`−0.6W`). Wind Looms stay steady through clouds and dusk!
+- **Zero-FOMO Co-Op Workbench & Recipe Unlocks**: 9 single-upgrade Co-Op projects pairing your **Engineering** skill with Lumen’s analysis — including **`Salvaged Battery Packs`** (unlocks & wires your first `Salvaged Battery Bank`, `+150 Wh`), **`Refurbish Elena’s 3D Printer`** (mounts the animated Solar 3D Printer & CAD print queue), and **`Porch Tool Table`** (unlocks the `Community Recycling & Repair Bench` recipe).
+- **Trust-Gated Community AI Bots**: Autonomous helper bots (*Dew-Drop Tender Bot*, *Micro-Grid Wind Loom*, *Civic Pollinator & Canopy Bot*) only launch once neighbors build enough `♡ Trust` to invite them in.
+- **Pure Roleplay Story Milestones**: 16 balanced story milestones (both choices grant the same boost so you can respond purely as your character) plus offline progress (up to 24h), optional synthesized Web Audio chimes, Reduced Motion toggle, and base64 Export/Import saves.
+- **Zero Dependencies & Privacy-First**: Pure HTML, CSS, and Vanilla JS. Zero tracking, zero cloud, zero build step, iframe-safe `localStorage` fallback.
 
 ## Play Locally
 
-Just open `index.html` in any modern web browser — no install or build required.
+Open `index.html` in any modern web browser — no install or build required.
 
-## Host on GitHub Pages (3 Steps)
+## Host on GitHub Pages
 
-1. Push this folder to a new GitHub repository (e.g., `sunseed`).
-2. Open the repository on GitHub and go to **Settings → Pages**.
+1. Push this repository to GitHub.
+2. Open **Settings → Pages**.
 3. Under **Build and deployment**, select **Deploy from a branch**, pick `main` and `/ (root)`, and click **Save**.
 
-Your game will be live at `https://<your-username>.github.io/<repo-name>/` within a minute.
+## Upload to itch.io (HTML5)
+
+1. Grab `sunseed-v0.1.0-alpha-itch.zip` (and `sunseed-itch-cover-630x500.png`) from the GitHub Releases page — or build it locally with:
+   ```sh
+   zip -r dist/sunseed-v0.1.0-alpha-itch.zip index.html styles.css LICENSE js/ assets/
+   ```
+2. On itch.io, create a new project with **Kind of project: HTML**.
+3. Upload the `.zip` and check **This file will be played in the browser**.
+4. Recommended embed settings:
+   - **Viewport dimensions:** `1280 × 760` (or `Mobile friendly` enabled with fullscreen button)
+   - **Enable fullscreen button:** Checked
+   - **Mobile friendly:** Checked
+5. Upload the `630×500` cover image, set genre to **Idle / Simulation**, and save/publish!
 
 ## License
 
