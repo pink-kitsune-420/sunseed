@@ -2637,23 +2637,44 @@
       return { model: def, whCost: whCost };
     }
 
+    function isCodesignSprintEligible(sprint) {
+      if (!sprint) return false;
+      var req = sprint.requires;
+      if (!req) return true;
+      if (req.unit && ((state.units && state.units[req.unit]) || 0) < (req.min || 1)) return false;
+      if (req.crop && !isCropUnlocked(state, req.crop)) return false;
+      if (req.coop && !(state.completedCoopIds && state.completedCoopIds[req.coop])) return false;
+      if (req.minStage && getUnlockStage(state) < req.minStage) return false;
+      return true;
+    }
+
+    function getEligibleCodesignSprints() {
+      return (Sunseed.CODESIGN_SPRINTS || []).filter(isCodesignSprintEligible);
+    }
+
     function startCodesignSprint() {
       if (getUnlockStage(state) < 1) return null;
-      if (!state.codesign) state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [] };
+      if (!state.codesign) state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [], seenIds: {} };
       if (state.codesign.phase !== 'idle' || (state.codesign.cooldown || 0) > 0 || state.lumenNapping) return null;
       var whCost = Sunseed.CODESIGN_WH_COST || 30;
       if ((state.resources.solar || 0) + 1e-6 < whCost) return null;
-      var all = Sunseed.CODESIGN_SPRINTS || [];
-      if (all.length === 0) return null;
+      var eligible = getEligibleCodesignSprints();
+      if (eligible.length === 0) eligible = (Sunseed.CODESIGN_SPRINTS || []).filter(function (s) { return !s.requires; });
+      if (eligible.length === 0) return null;
       var recent = Array.isArray(state.codesign.lastIds) ? state.codesign.lastIds : [];
-      var pool = all.filter(function (s) { return recent.indexOf(s.id) < 0; });
-      if (pool.length === 0) pool = all;
+      var seen = (state.codesign.seenIds && typeof state.codesign.seenIds === 'object') ? state.codesign.seenIds : {};
+      // Highlight newly unlocked gear/crop sprints first, then unseen sprints, then non-recent eligible sprints
+      var freshGear = eligible.filter(function (s) { return s.requires && !seen[s.id]; });
+      var freshAny = eligible.filter(function (s) { return !seen[s.id]; });
+      var nonRecent = eligible.filter(function (s) { return recent.indexOf(s.id) < 0; });
+      var pool = freshGear.length > 0 ? freshGear : (freshAny.length > 0 ? freshAny : (nonRecent.length > 0 ? nonRecent : eligible));
       var pick = pool[Math.floor(Math.random() * pool.length)];
       state.resources.solar = Math.max(0, state.resources.solar - whCost);
       state.codesign.phase = 'simulating';
       state.codesign.sprintId = pick.id;
       state.codesign.elapsed = 0;
       state.codesign.duration = Sunseed.CODESIGN_SIM_SEC || 10;
+      state.codesign.seenIds = seen;
       save();
       if (callbacks.onChange) callbacks.onChange('codesign_start');
       return pick;
@@ -2686,13 +2707,16 @@
       var lastIds = Array.isArray(state.codesign.lastIds) ? state.codesign.lastIds.slice() : [];
       lastIds.push(sprint.id);
       if (lastIds.length > 4) lastIds = lastIds.slice(-4);
+      var seenIds = Object.assign({}, (state.codesign && state.codesign.seenIds) || {});
+      seenIds[sprint.id] = true;
       state.codesign = {
         phase: 'idle',
         sprintId: null,
         elapsed: 0,
         duration: 0,
         cooldown: Sunseed.CODESIGN_COOLDOWN_SEC || 25,
-        lastIds: lastIds
+        lastIds: lastIds,
+        seenIds: seenIds
       };
       addJournal(state, 'Co-Design · ' + sprint.title, 'you', choice.reply);
       checkStoryTriggers(state, callbacks);
@@ -3250,6 +3274,7 @@
       getCodesignSprintById: getCodesignSprintById,
       startModelTraining: startModelTraining,
       startCodesignSprint: startCodesignSprint,
+      getEligibleCodesignSprints: getEligibleCodesignSprints,
       pickCodesignChoice: pickCodesignChoice,
       getEngXpForNext: function (lv) { return getEngXpForNext(lv != null ? lv : state.engLevel); },
       getUnlockedCoopProjects: function () { return getUnlockedCoopProjects(state); },

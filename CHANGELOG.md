@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Context-Gated, Grounded Co-Design Sprints**:
+  - Replaced unbuilt-hardware & free-parts sprint prompts with **12 realistic software, calibration, schedule & bench-technique Co-Design Sprints** (**6 baseline Stage 1** sprints + **6 unlock-gated** sprints that only appear once you actually own/unlock **Roof Solar Panel**, **Wind Turbine**, **Micro-Hydro Wheel**, **Algae Photobioreactor**, **Elena’s 3D Printer**, or **Stage 2**).
+  - Newly unlocked gear sprints automatically surface first so building new equipment unlocks fresh tuning topics with Lumen.
 - **Unified Desktop & Mobile Room + Live Bench Layout & Adaptive Full-Width Bays**:
   - Docked one shared **Greenhouse Care & Live Bays Tray** (`#greenhouse-bench-tray`) directly beneath the `16:9` room on **both desktop and mobile** (hidden cleanly during Prologue & Story Dialogue), eliminating the old desktop-vs-mobile DOM reparenting hack and filling desktop left-stage height cleanly with zero empty margins.
   - Unified the **LUMEN-OS Field Terminal** tabs identically on desktop and mobile: **`Supplies` · `Lumen` · `Build` · `Upgrades` · `Harmony` · `Journal`** (Tab 1 opens **Supplies** directly — no `Bench` tab or `Bays | Supplies` sub-tabs).
