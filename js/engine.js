@@ -1981,15 +1981,13 @@
       var rates = computeRates(state);
       var m = rates.mods;
       if (chore.type === 'wipe_panels') {
+        var sootCleared = Math.max(0, 100 - (state.panelClarity || 0));
         state.panelClarity = 100;
-        var solarGain = Math.max(10, Math.round(10 + rates.solarGen * 3.5));
-        var beforeSolar = state.resources.solar || 0;
-        state.resources.solar = clamp(beforeSolar + solarGain, 0, getMaxBattery(state));
-        var addedSolar = Math.round(state.resources.solar - beforeSolar);
         state.stats.wipes = (state.stats.wipes || 0) + 1;
-        addEngXp(state, 5, callbacks);
+        var wipeXp = Math.max(1, Math.min(5, Math.round(sootCleared / 12)));
+        addEngXp(state, wipeXp, callbacks);
         notifyUnlockStage();
-        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', solar: addedSolar });
+        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', sootCleared: Math.round(sootCleared), xp: wipeXp });
       } else if (chore.type === 'filter_water') {
         var beforeWater = state.resources.water || 0;
         var maxW = getMaxWater(state);
@@ -3019,6 +3017,7 @@
     function startChore(type) {
       if (type !== 'wipe_panels' && type !== 'salvage' && type !== 'filter_water') return false;
       if (state.activeChore) return false;
+      if (type === 'wipe_panels' && ((state.lumenTier || 0) >= 3 || (state.panelClarity || 0) >= 99)) return false;
       if (type === 'salvage' && (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) < 1) return false;
       if (type === 'filter_water' && (state.resources.water || 0) >= getMaxWater(state) - 0.5) return false;
       state.activeChore = { type: type, elapsed: 0, duration: CHORE_DURATION };

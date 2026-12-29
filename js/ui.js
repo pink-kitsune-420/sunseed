@@ -923,6 +923,8 @@
           updateNumbers();
         } else if (stS.activeChore && stS.activeChore.type === 'wipe_panels') {
           if (horizon) horizon.spawnFloatingText(580, 62, 'Rinsing glass…', '#fff8dc');
+        } else if ((stS.panelClarity || 0) >= 99) {
+          if (horizon) horizon.spawnFloatingText(580, 62, '✨ Glass Already Clean!', '#9ef5cb');
         }
       },
       onSceneSpotClick: function (spotId) {
@@ -2241,13 +2243,14 @@
       var wipeBusy = chore && chore.type === 'wipe_panels';
       var waterBusy = chore && chore.type === 'filter_water';
       var salvBusy = chore && chore.type === 'salvage';
-      el.btnWipePanels.disabled = Boolean(chore) || st.lumenTier >= 3 && clarity >= 100;
+      var glassClean = st.lumenTier >= 3 || clarity >= 99;
+      el.btnWipePanels.disabled = Boolean(chore) || glassClean;
       el.btnFilterWater.disabled = Boolean(chore) || curWater >= maxWater;
       el.btnSalvage.disabled = Boolean(chore) || !haul.canSort;
       el.wipeBtnFill.style.width = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.waterBtnFill.style.width = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-      el.wipeBtnLabel.textContent = wipeBusy ? 'Rinsing roof & glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Rinse Roof & Glass');
+      el.wipeBtnLabel.textContent = wipeBusy ? 'Rinsing roof & glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : (clarity >= 99 ? 'Glass Clean ✓' : '🧹 Rinse Roof & Glass'));
       el.waterBtnLabel.textContent = waterBusy ? 'Filtering wellwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Wellwater (+18 L)');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
 
@@ -2257,7 +2260,7 @@
         el.quickCareActions.classList.toggle('two-col', uStage < 1);
         el.btnQuickWipe.disabled = el.btnWipePanels.disabled;
         el.quickWipeFill.style.width = el.wipeBtnFill.style.width;
-        el.quickWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (st.lumenTier >= 3 ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
+        el.quickWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (glassClean ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
         el.btnQuickSalvage.hidden = uStage < 1;
         el.btnQuickSalvage.disabled = el.btnSalvage.disabled;
         el.quickSalvageFill.style.width = el.salvageBtnFill.style.width;
@@ -3542,7 +3545,7 @@
         Sunseed.audio.playSunbeam();
         if (res.type === 'wipe_panels') {
           if (horizon) horizon.spawnFloatingText(580, 62, '✨ Roof & Glass 100%!', '#ffe384');
-          showToast(res.solar > 0 ? ('Rinsed roof & glass to 100%! (+' + res.solar + ' Wh)') : 'Rinsed roof & glass to 100%!');
+          showToast('Rinsed roof & glass to 100% — full sunlight restored!');
         } else if (res.type === 'filter_water') {
           if (horizon) horizon.spawnFloatingText(510, 126, '+' + (res.water || 18) + 'L 💧', '#8ceee2');
           showToast('💧 Filtered +' + (res.water || 18) + ' L wellwater!');
