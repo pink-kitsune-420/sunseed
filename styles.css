@@ -1753,6 +1753,7 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .steward-pill[hidden] { display: none; }
 .steward-pill:hover { filter: brightness(1.04); }
 .steward-pill:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(28, 46, 38, 0.2); }
+.steward-pill.is-solar { background: linear-gradient(180deg, #fff6d6 0%, #f7dfa0 100%); color: #5c3906; border-color: #a6711c; }
 .steward-pill.is-grow { background: linear-gradient(180deg, #359464 0%, #27734d 100%); color: #fffef7; border-color: #1c4c33; }
 .steward-pill.is-water { background: linear-gradient(180deg, #e5f6fb 0%, #cdeaf4 100%); color: #144959; border-color: #2b7d94; }
 .steward-pill.is-lab { background: linear-gradient(180deg, #e6f6f2 0%, #cdebe4 100%); color: #164b54; border-color: #2b7d8a; }
@@ -2556,6 +2557,11 @@ body.reduced-motion .tut-pulse { animation: none; }
   background: linear-gradient(180deg, #faf0dc 0%, #ebd9b8 100%);
   border-color: #7c5c2e;
 }
+.chore-btn.chore-dynamo {
+  background: linear-gradient(180deg, #fff7db 0%, #f5df9e 100%);
+  border-color: #946318;
+  color: #4f3306;
+}
 .chore-btn:hover:not(:disabled) { filter: brightness(1.03); }
 .chore-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 rgba(28, 46, 38, 0.18); }
 .chore-btn:disabled { cursor: default; opacity: 0.8; box-shadow: none; }
@@ -2585,6 +2591,7 @@ body.reduced-motion .tut-pulse { animation: none; }
 }
 .chore-btn.chore-water .chore-fill { background: rgba(50, 148, 178, 0.30); }
 .chore-btn.chore-salvage .chore-fill { background: rgba(196, 138, 44, 0.30); }
+.chore-btn.chore-dynamo .chore-fill { background: rgba(214, 152, 28, 0.34); }
 .chore-label { position: relative; z-index: 1; }
 
 .lumen-tier-card {

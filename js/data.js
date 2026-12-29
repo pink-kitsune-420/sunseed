@@ -300,7 +300,7 @@
         {
           label: 'Stick with noon reminders so the topsoil never looks dry in bright sun',
           sharpEye: false,
-          reply: 'The trays stay damp through the afternoon, though the cistern works a little harder.',
+          reply: 'The trays stay damp through the afternoon, though the rain barrel works a little harder.',
           boostLabel: '+5% Bay Speed'
         },
         {
@@ -642,7 +642,7 @@
       actionLabel: 'Clear Gutter (+15L 💧)',
       autoHandledAtTier: 2,
       canvasPos: { x: 508, y: 118 },
-      desc: 'Dry leaves collected on the rain-gutter screen—clearing them refills the cistern.'
+      desc: 'Dry leaves collected on the rain-gutter screen—clearing them refills your rain barrel.'
     },
     {
       id: 'vent_steam',
@@ -706,7 +706,7 @@
       rainPerMin: 28,
       rainWashPerMin: 4,
       scrubMult: 1.05,
-      tip: 'Fills your rainwater cistern fast & gently rinses roof soot, while dimming solar.'
+      tip: 'Fills your rain barrel fast & gently rinses roof soot, while dimming solar.'
     },
     breezy: {
       id: 'breezy',
@@ -841,7 +841,7 @@
       assembleLabel: 'Build & Fit Filter',
       craftLabel: 'Cutting pipe & assembling filter from Lumen’s sketch',
       craftCost: { timber: 3, parts: 3, sprouts: 6 },
-      rewardText: '+40 L Max 💧 Cistern · +25 Eng XP · +10 ♡ Trust · +10 🌱 Bio · +12 🪙',
+      rewardText: '+40 L Max 💧 Rain Barrel · +25 Eng XP · +10 ♡ Trust · +10 🌱 Bio · +12 🪙',
       engXp: 25,
       waterCapBonus: 40,
       rewards: { trust: 10, bio: 10, credits: 12, water: 25 },
@@ -1572,9 +1572,9 @@
     },
     {
       id: 'rain_cistern',
-      name: 'Rainwater Cistern Barrel',
+      name: 'Extra Rain Barrel',
       category: 'human',
-      desc: 'Cedar-and-copper rainwater barrel tied into the eaves to store Rainy Day water (+80 L max cistern) for long sunny stretches.',
+      desc: 'Cedar-and-copper rain barrel tied into the roof gutter to store extra rainwater (+80 L water storage) for dry sunny stretches.',
       flavor: 'Taps quietly like a drum whenever a valley shower rolls through.',
       buildSec: 14,
       baseCost: { timber: 7, parts: 5 },

@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Clearer Water Naming (`Rain Barrel & Yard Well`) & Backup Hand-Crank Dynamo**:
+  - Replaced confusing `"Cistern"` / `"Filter Wellwater"` labels with plain **`💧 Water` / `💧 Rain Barrel & Yard Well`** and **`💧 Pump Well (+18 L)`** (rain refills the barrel automatically; pump the yard hand-well whenever it runs low; renamed `Rainwater Cistern Barrel` to **`Extra Rain Barrel`**).
+  - Added a grounded **`⚡ Crank Backup Dynamo (+15 Wh)`** chore inside **Solar, Roof & Glass** — and automatically surfaced it on the **Steward Strip** during Cozy Night or whenever the battery dips below 25% — giving you a reliable, physical emergency power source before building Wind Turbines.
 - **Cohesive Greenhouse Switchboard, Automation Handoff & Unified Tactile Button System**:
   - Upgraded the Quick-Care Bar into a balanced **2-line Greenhouse Switchboard** (**`🧹 Glass` · `♻️ Sort` · `💧 Cistern`**) with matching heights, smooth tinted progress fills (`cursor: progress`), and calm emerald **`🌧 Rainwash · AUTO ✓`** / **`Clean ✓`** / **`Full ✓`** states instead of grey dead buttons.
   - Added a contextual **Smart Steward Strip** directly beneath the Switchboard (hidden when idle) that graduates with you from early manual care (**`🌿 Harvest All`**, **`💧 Water All`**) to mid/late stewardship (**`🧪 Field Tuning Ready`**, **`🎁 Share Basket (+6 ♡)`**, **`🤝 Team Project Ready`**).

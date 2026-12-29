@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229m">
+  <link rel="stylesheet" href="styles.css?v=20261229n">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -29,7 +29,7 @@
         <div class="r-pill r-solar" title="Greenhouse Battery Bank (Current / Max Wh) &amp; live charge/discharge rate">
           <span>⚡</span><strong id="res-solar-val">60/120 Wh</strong><em id="res-solar-rate">+0W</em>
         </div>
-        <div class="r-pill r-water" id="pill-water" title="Greenhouse Rainwater Cistern (Current / Max L) for watering &amp; misting bays">
+        <div class="r-pill r-water" id="pill-water" title="Greenhouse Rain Barrel (Current / Max L) — rain fills it naturally, or pump the yard well anytime">
           <span>💧</span><strong id="res-water-val">80/100 L</strong><em id="res-water-rate">+10/m</em>
         </div>
         <div class="r-pill r-bio" title="Bio-Cultures processed from Greenhouse Bays">
@@ -137,12 +137,13 @@
           <button id="btn-quick-water" class="chore-btn chore-water quick-care-btn" type="button">
             <span id="quick-water-fill" class="chore-fill" style="width: 0%;"></span>
             <span class="chore-label quick-btn-stack">
-              <span id="quick-water-label">💧 Cistern</span>
-              <small id="quick-water-sub">80/100 L · +18L</small>
+              <span id="quick-water-label">💧 Water</span>
+              <small id="quick-water-sub">80/100 L · Pump</small>
             </span>
           </button>
         </div>
         <div id="steward-strip" class="steward-strip" hidden aria-label="Steward and batch shortcuts">
+          <button id="btn-steward-dynamo" class="steward-pill is-solar" type="button" hidden>⚡ Crank Dynamo (+15 Wh)</button>
           <button id="btn-steward-harvest-all" class="steward-pill is-grow" type="button" hidden>🌿 Harvest All</button>
           <button id="btn-steward-water-all" class="steward-pill is-water" type="button" hidden>💧 Water All</button>
           <button id="btn-steward-tuning" class="steward-pill is-lab" type="button" hidden>🧪 Field Tuning Ready</button>
@@ -342,13 +343,17 @@
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
                     <span id="wipe-btn-label" class="chore-label">🧹 Rinse Roof &amp; Glass</span>
                   </button>
+                  <button id="btn-crank-dynamo" class="chore-btn chore-dynamo" type="button">
+                    <span id="dynamo-btn-fill" class="chore-fill" style="width: 0%;"></span>
+                    <span id="dynamo-btn-label" class="chore-label">⚡ Crank Backup Dynamo (+15 Wh)</span>
+                  </button>
                 </div>
                 <div id="station-water" class="station-card">
                   <div class="station-head">
-                    <strong>💧 Rainwater Cistern</strong>
+                    <strong>💧 Rain Barrel &amp; Yard Well</strong>
                     <span id="water-cap-chip" class="tiny-chip">80/100 L</span>
                   </div>
-                  <div class="station-explain">Rainy days refill your cistern naturally; sunny days draw it down. Expand capacity in Build or pump wellwater anytime.</div>
+                  <div class="station-explain">Stores water for your bays. Rain refills the barrel naturally; pump the yard hand-well anytime it runs low.</div>
                   <div class="scrap-pile-row">
                     <span id="water-cost-sub" class="scrap-pile-status">Bay tend: 12 L</span>
                     <span id="water-refill-rate" class="scrap-refill-rate">+3.0 L/m</span>
@@ -358,7 +363,7 @@
                   </div>
                   <button id="btn-filter-water" class="chore-btn chore-water" type="button">
                     <span id="water-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="water-btn-label" class="chore-label">💧 Filter Wellwater (+18 L)</span>
+                    <span id="water-btn-label" class="chore-label">💧 Pump Well (+18 L)</span>
                   </button>
                 </div>
                 <div id="station-salvage" class="station-card" hidden>
@@ -945,13 +950,13 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229m"></script>
-  <script defer src="js/data.js?v=20261229m"></script>
-  <script defer src="js/story.js?v=20261229m"></script>
-  <script defer src="js/dialogue.js?v=20261229m"></script>
-  <script defer src="js/audio.js?v=20261229m"></script>
-  <script defer src="js/engine.js?v=20261229m"></script>
-  <script defer src="js/horizon.js?v=20261229m"></script>
-  <script defer src="js/ui.js?v=20261229m"></script>
+  <script defer src="js/pronouns.js?v=20261229n"></script>
+  <script defer src="js/data.js?v=20261229n"></script>
+  <script defer src="js/story.js?v=20261229n"></script>
+  <script defer src="js/dialogue.js?v=20261229n"></script>
+  <script defer src="js/audio.js?v=20261229n"></script>
+  <script defer src="js/engine.js?v=20261229n"></script>
+  <script defer src="js/horizon.js?v=20261229n"></script>
+  <script defer src="js/ui.js?v=20261229n"></script>
 </body>
 </html>

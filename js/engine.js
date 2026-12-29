@@ -1106,7 +1106,7 @@
     if ((stats.waters || 0) < 1) {
       return {
         num: 3, total: 6, id: 'water',
-        text: '“The soil in Bay #1 is pretty dry after sitting closed up. Tap 💧 Water to give the new sprouts a drink from our rain cistern.”'
+        text: '“The soil in Bay #1 is pretty dry after sitting closed up. Tap 💧 Water to give the new sprouts a drink from our rain barrel.”'
       };
     }
     if ((stats.salvages || 0) < 1) {
@@ -1170,7 +1170,7 @@
       return 'Wait a moment for your starter Sprouts (or plant Sun Bay #2) — your first harvest or rinse unlocks ♻️ Recycling & Build.';
     }
     if ((state.resources.water || 0) < getWaterCostPerTend(state) && dryIdx >= 0) {
-      return 'Rainwater cistern is low (' + Math.floor(state.resources.water || 0) + ' L) — click 💧 Filter Rainwater to top it up!';
+      return 'Rain barrel is low (' + Math.floor(state.resources.water || 0) + ' L) — click 💧 Pump Well to top it up!';
     }
     if (ripeIdx >= 0 && state.lumenTier < 2) {
       return bayLabel(ripeIdx) + ' is ready! Click 🌿 Harvest to collect its batch.';
@@ -1988,6 +1988,14 @@
         addEngXp(state, wipeXp, callbacks);
         notifyUnlockStage();
         if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', sootCleared: Math.round(sootCleared), xp: wipeXp });
+      } else if (chore.type === 'crank_dynamo') {
+        var beforeBatt = state.resources.solar || 0;
+        var maxB = getMaxBattery(state);
+        state.resources.solar = clamp(beforeBatt + 15, 0, maxB);
+        var addedWh = Math.round(state.resources.solar - beforeBatt);
+        addEngXp(state, 3, callbacks);
+        notifyUnlockStage();
+        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'crank_dynamo', solar: addedWh });
       } else if (chore.type === 'filter_water') {
         var beforeWater = state.resources.water || 0;
         var maxW = getMaxWater(state);
@@ -3015,9 +3023,10 @@
     }
 
     function startChore(type) {
-      if (type !== 'wipe_panels' && type !== 'salvage' && type !== 'filter_water') return false;
+      if (type !== 'wipe_panels' && type !== 'salvage' && type !== 'filter_water' && type !== 'crank_dynamo') return false;
       if (state.activeChore) return false;
       if (type === 'wipe_panels' && ((state.lumenTier || 0) >= 3 || (state.panelClarity || 0) >= 99)) return false;
+      if (type === 'crank_dynamo' && (state.resources.solar || 0) >= getMaxBattery(state) - 0.5) return false;
       if (type === 'salvage' && (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) < 1) return false;
       if (type === 'filter_water' && (state.resources.water || 0) >= getMaxWater(state) - 0.5) return false;
       state.activeChore = { type: type, elapsed: 0, duration: CHORE_DURATION };

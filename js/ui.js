@@ -61,7 +61,7 @@
   function describeUnitOutput(u) {
     var parts = [];
     if (u.batteryCap > 0) parts.push('+' + u.batteryCap + ' Wh max battery');
-    if (u.waterCap > 0) parts.push('+' + u.waterCap + ' L cistern');
+    if (u.waterCap > 0) parts.push('+' + u.waterCap + ' L rain barrel');
     if (u.workerSlots > 0) parts.push('+' + u.workerSlots + ' AI Worker (max ' + (u.maxCount || 6) + ')');
     if (u.waterPerSec > 0) parts.push('+' + u.waterPerSec + 'L/s 💧');
     if (u.hydroPerSec > 0 || u.rainHydroPerSec > 0) parts.push('+' + (u.hydroPerSec || 0) + 'W (+' + (u.rainHydroPerSec || 0) + 'W in 🌧 Rain)');
@@ -159,6 +159,7 @@
       quickWaterLabel: document.getElementById('quick-water-label'),
       quickWaterSub: document.getElementById('quick-water-sub'),
       stewardStrip: document.getElementById('steward-strip'),
+      btnStewardDynamo: document.getElementById('btn-steward-dynamo'),
       btnStewardHarvestAll: document.getElementById('btn-steward-harvest-all'),
       btnStewardWaterAll: document.getElementById('btn-steward-water-all'),
       btnStewardTuning: document.getElementById('btn-steward-tuning'),
@@ -287,6 +288,9 @@
       btnWipePanels: document.getElementById('btn-wipe-panels'),
       wipeBtnFill: document.getElementById('wipe-btn-fill'),
       wipeBtnLabel: document.getElementById('wipe-btn-label'),
+      btnCrankDynamo: document.getElementById('btn-crank-dynamo'),
+      dynamoBtnFill: document.getElementById('dynamo-btn-fill'),
+      dynamoBtnLabel: document.getElementById('dynamo-btn-label'),
       waterCapChip: document.getElementById('water-cap-chip'),
       waterCostSub: document.getElementById('water-cost-sub'),
       waterRefillRate: document.getElementById('water-refill-rate'),
@@ -829,7 +833,7 @@
         } else if (target === 'rain_barrel') {
           var wSt = engine.getState();
           el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '💧 Rainwater Cistern · ' + Math.round(wSt.resources.water || 0) + '/' + Math.round(engine.getMaxWater()) + ' L (Click to Filter)';
+          el.hoverHint.textContent = '💧 Rain Barrel & Yard Well · ' + Math.round(wSt.resources.water || 0) + '/' + Math.round(engine.getMaxWater()) + ' L (Click to Pump Well)';
         } else if (target === 'care_moment') {
           var cmSt = engine.getState();
           var cmDef = (cmSt.activeMoment && Sunseed.CARE_MOMENTS) ? Sunseed.CARE_MOMENTS.find(function (m) { return m.id === cmSt.activeMoment.id; }) : null;
@@ -894,10 +898,10 @@
           } else if ((stB.resources.water || 0) < engine.getWaterCostPerTend()) {
             if (engine.startChore('filter_water')) {
               Sunseed.audio.playScrub();
-              showToast('💧 Cistern low — filtering fresh rainwater (+22 L)…');
+              showToast('💧 Rain barrel low — pumping yard well (+18 L)…');
               updateNumbers();
             } else {
-              showToast('💧 Cistern low — need ' + engine.getWaterCostPerTend() + ' L water!');
+              showToast('💧 Rain barrel low — need ' + engine.getWaterCostPerTend() + ' L water!');
             }
           }
         } else {
@@ -907,12 +911,12 @@
       onRainBarrelClick: function () {
         if (engine.startChore('filter_water')) {
           Sunseed.audio.playScrub();
-          if (horizon) horizon.spawnFloatingText(510, 126, '💧 Filtering rain…', '#8ceee2');
+          if (horizon) horizon.spawnFloatingText(510, 126, '💧 Pumping well…', '#8ceee2');
           updateNumbers();
         } else {
           var wSt2 = engine.getState();
           if ((wSt2.resources.water || 0) >= engine.getMaxWater() - 0.5) {
-            if (horizon) horizon.spawnFloatingText(510, 126, '💧 Cistern full!', '#9ef5cb');
+            if (horizon) horizon.spawnFloatingText(510, 126, '💧 Rain barrel full!', '#9ef5cb');
           }
         }
       },
@@ -1398,7 +1402,7 @@
           } else if ((engine.getState().resources.water || 0) < engine.getWaterCostPerTend()) {
             if (engine.startChore('filter_water')) {
               Sunseed.audio.playScrub();
-              showToast('💧 Cistern low — filtering fresh rainwater (+22 L)…');
+              showToast('💧 Rain barrel low — pumping yard well (+18 L)…');
             }
           }
         }
@@ -1837,7 +1841,7 @@
         else if (curWater < waterCost) {
           for (var wi = 0; wi < Sunseed.MAX_PLANTERS; wi++) {
             if (engine.isBayUnlocked(wi) && st.planters[wi] && st.planters[wi].cropId && st.planters[wi].moisture <= 10) {
-              urgentAlert = '“Our rain cistern is low (' + curWater + ' L)—tap 💧 Filter Rainwater so thirsty bays can drink!”';
+              urgentAlert = '“Our rain barrel is low (' + curWater + ' L)—tap 💧 Water to pump the yard well so thirsty bays can drink!”';
               break;
             }
           }
@@ -2262,6 +2266,7 @@
 
       var chore = st.activeChore;
       var wipeBusy = chore && chore.type === 'wipe_panels';
+      var dynamoBusy = chore && chore.type === 'crank_dynamo';
       var waterBusy = chore && chore.type === 'filter_water';
       var salvBusy = chore && chore.type === 'salvage';
       var glassAuto = st.lumenTier >= 3;
@@ -2273,6 +2278,14 @@
       el.btnWipePanels.classList.toggle('is-running', Boolean(wipeBusy));
       el.btnWipePanels.classList.toggle('is-auto', Boolean(glassAuto && !wipeBusy));
       el.btnWipePanels.classList.toggle('is-clean', Boolean(!glassAuto && glassClean && !wipeBusy));
+
+      if (el.btnCrankDynamo) {
+        el.btnCrankDynamo.disabled = Boolean(chore) || battFull;
+        el.btnCrankDynamo.classList.toggle('is-running', Boolean(dynamoBusy));
+        el.btnCrankDynamo.classList.toggle('is-clean', Boolean(battFull && !dynamoBusy));
+        el.dynamoBtnFill.style.width = dynamoBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
+        el.dynamoBtnLabel.textContent = dynamoBusy ? ('Cranking dynamo… ' + chorePct + '%') : (battFull ? '⚡ Battery Full ✓' : '⚡ Crank Backup Dynamo (+15 Wh)');
+      }
 
       el.btnFilterWater.disabled = Boolean(chore) || waterFull;
       el.btnFilterWater.classList.toggle('is-running', Boolean(waterBusy));
@@ -2286,10 +2299,10 @@
       el.waterBtnFill.style.width = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.wipeBtnLabel.textContent = wipeBusy ? ('Rinsing roof & glass… ' + chorePct + '%') : (glassAuto ? '🌧 Rainwash AUTO ✓' : (glassClean ? '✨ Glass Clean ✓' : '🧹 Rinse Roof & Glass'));
-      el.waterBtnLabel.textContent = waterBusy ? ('Filtering wellwater… ' + chorePct + '%') : (waterFull ? '💧 Cistern Full ✓' : '💧 Filter Wellwater (+18 L)');
+      el.waterBtnLabel.textContent = waterBusy ? ('Pumping well water… ' + chorePct + '%') : (waterFull ? '💧 Rain Barrel Full ✓' : '💧 Pump Well (+18 L)');
       el.salvageBtnLabel.textContent = salvBusy ? ('Sorting scrap… ' + chorePct + '%') : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
 
-      // Shared 2-Line Greenhouse Switchboard (Glass · Sort · Cistern — identical on Desktop & Mobile!)
+      // Shared 2-Line Greenhouse Switchboard (Glass · Sort · Water — identical on Desktop & Mobile!)
       var pilePct = Math.round((haul.pool / haul.maxPool) * 100);
       if (el.quickCareActions) {
         el.quickCareActions.classList.toggle('two-col', uStage < 1);
@@ -2320,11 +2333,11 @@
         el.btnQuickWater.classList.toggle('is-running', Boolean(waterBusy));
         el.btnQuickWater.classList.toggle('is-clean', Boolean(waterFull && !waterBusy));
         el.quickWaterFill.style.width = el.waterBtnFill.style.width;
-        el.quickWaterLabel.textContent = waterBusy ? '💧 Pumping…' : '💧 Cistern';
+        el.quickWaterLabel.textContent = waterBusy ? '💧 Pumping…' : '💧 Water';
         if (el.quickWaterSub) {
           el.quickWaterSub.textContent = waterBusy
             ? (chorePct + '%')
-            : (waterFull ? (curWater + '/' + maxWater + ' L · Full ✓') : (curWater + '/' + maxWater + ' L · +18L'));
+            : (waterFull ? (curWater + '/' + maxWater + ' L · Full ✓') : (curWater + '/' + maxWater + ' L · Pump'));
         }
       }
 
@@ -2352,14 +2365,24 @@
         el.labReadyDot.hidden = !(cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
       }
 
-      // Smart Steward & Batch Action Strip (graduates with you: Harvest/Water All -> Tuning / Basket / Team Project)
+      // Smart Steward & Batch Action Strip (graduates with you: Dynamo / Harvest / Water All -> Tuning / Basket / Team Project)
       if (el.stewardStrip) {
+        var battPctNow = rates.batteryPct || 0;
+        var showDynamoShortcut = Boolean(dynamoBusy || (!battFull && (battPctNow < 25 || (weather.isNight && battPctNow < 80))));
         var showHarvestAll = manualRipeCount >= 2;
         var showWaterAll = manualThirstyCount >= 2 && curWater >= waterCost;
         var showTuningShortcut = uStage >= 1 && (cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
         var basketCheck = uStage >= 1 ? engine.canSharePorchBasket() : { ready: false };
         var showBasketShortcut = Boolean(basketCheck && basketCheck.ready);
         var showCoopShortcut = Boolean(uStage >= 2 && st.coop && st.coop.phase === 'ready');
+
+        if (el.btnStewardDynamo) {
+          el.btnStewardDynamo.hidden = !showDynamoShortcut;
+          el.btnStewardDynamo.disabled = Boolean(chore);
+          if (showDynamoShortcut) {
+            el.btnStewardDynamo.textContent = dynamoBusy ? ('⚡ Cranking… ' + chorePct + '%') : '⚡ Crank Dynamo (+15 Wh)';
+          }
+        }
 
         el.btnStewardHarvestAll.hidden = !showHarvestAll;
         if (showHarvestAll) el.btnStewardHarvestAll.textContent = '🌿 Harvest All (' + manualRipeCount + ')';
@@ -2375,7 +2398,7 @@
 
         el.btnStewardCoop.hidden = !showCoopShortcut;
 
-        el.stewardStrip.hidden = !(showHarvestAll || showWaterAll || showTuningShortcut || showBasketShortcut || showCoopShortcut);
+        el.stewardStrip.hidden = !(showDynamoShortcut || showHarvestAll || showWaterAll || showTuningShortcut || showBasketShortcut || showCoopShortcut);
       }
       if (el.codesignStatusChip) {
         if (cs.phase === 'simulating') {
@@ -3305,6 +3328,12 @@
         updateNumbers();
       }
     });
+    if (el.btnCrankDynamo) el.btnCrankDynamo.addEventListener('click', function () {
+      if (engine.startChore('crank_dynamo')) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
+    });
     el.btnFilterWater.addEventListener('click', function () {
       if (engine.startChore('filter_water')) {
         Sunseed.audio.playScrub();
@@ -3336,6 +3365,12 @@
     });
     if (el.btnQuickWater) el.btnQuickWater.addEventListener('click', function () {
       if (engine.startChore('filter_water')) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
+    });
+    if (el.btnStewardDynamo) el.btnStewardDynamo.addEventListener('click', function () {
+      if (engine.startChore('crank_dynamo')) {
         Sunseed.audio.playScrub();
         updateNumbers();
       }
@@ -3689,9 +3724,12 @@
         if (res.type === 'wipe_panels') {
           if (horizon) horizon.spawnFloatingText(580, 62, '✨ Roof & Glass 100%!', '#ffe384');
           showToast('Rinsed roof & glass to 100% — full sunlight restored!');
+        } else if (res.type === 'crank_dynamo') {
+          if (horizon) horizon.spawnFloatingText(92, 215, '+' + (res.solar || 15) + ' Wh ⚡', '#ffe384');
+          showToast('⚡ Cranked backup dynamo: +' + (res.solar || 15) + ' Wh stored in Battery Bank!');
         } else if (res.type === 'filter_water') {
           if (horizon) horizon.spawnFloatingText(510, 126, '+' + (res.water || 18) + 'L 💧', '#8ceee2');
-          showToast('💧 Filtered +' + (res.water || 18) + ' L wellwater!');
+          showToast('💧 Pumped +' + (res.water || 18) + ' L from the yard well into your rain barrel!');
         } else if (res.type === 'salvage') {
           var baseBits = [];
           if (res.timber > 0) baseBits.push('+' + res.timber + ' 🪵');
