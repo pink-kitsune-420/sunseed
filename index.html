@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261229a">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -107,8 +107,13 @@
       <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Greenhouse care and bays">
         <div id="mob-hint-wrap" class="mob-hint-line" hidden>
           <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
-          <span id="mob-hint-line" class="tut-hint-text"></span>
-          <button id="btn-skip-tut-mob" class="tut-skip-btn" type="button" hidden>Skip</button>
+          <div class="tut-hint-body">
+            <div class="tut-speaker-row">
+              <span id="mob-tut-speaker" class="tut-speaker-tag">LUMEN · 1/6</span>
+              <button id="btn-skip-tut-mob" class="tut-skip-btn" type="button" hidden>Skip</button>
+            </div>
+            <span id="mob-hint-line" class="tut-hint-text"></span>
+          </div>
         </div>
         <div class="mob-quick-actions">
           <button id="btn-mob-wipe" class="chore-btn mob-quick-btn" type="button">
@@ -254,8 +259,13 @@
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
           <div id="bench-hint-wrap" class="bench-hint" hidden>
             <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
-            <span id="bench-hint-line" class="tut-hint-text"></span>
-            <button id="btn-skip-tut-desk" class="tut-skip-btn" type="button" hidden>Skip Guide</button>
+            <div class="tut-hint-body">
+              <div class="tut-speaker-row">
+                <span id="desk-tut-speaker" class="tut-speaker-tag">LUMEN · 1/6</span>
+                <button id="btn-skip-tut-desk" class="tut-skip-btn" type="button" hidden>Skip Guide</button>
+              </div>
+              <span id="bench-hint-line" class="tut-hint-text"></span>
+            </div>
           </div>
 
           <div id="bench-subtabs" class="bench-subtabs" role="tablist" aria-label="Bench sections">
@@ -825,13 +835,13 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js"></script>
-  <script defer src="js/data.js"></script>
-  <script defer src="js/story.js"></script>
-  <script defer src="js/dialogue.js"></script>
-  <script defer src="js/audio.js"></script>
-  <script defer src="js/engine.js"></script>
-  <script defer src="js/horizon.js"></script>
-  <script defer src="js/ui.js"></script>
+  <script defer src="js/pronouns.js?v=20261229a"></script>
+  <script defer src="js/data.js?v=20261229a"></script>
+  <script defer src="js/story.js?v=20261229a"></script>
+  <script defer src="js/dialogue.js?v=20261229a"></script>
+  <script defer src="js/audio.js?v=20261229a"></script>
+  <script defer src="js/engine.js?v=20261229a"></script>
+  <script defer src="js/horizon.js?v=20261229a"></script>
+  <script defer src="js/ui.js?v=20261229a"></script>
 </body>
 </html>

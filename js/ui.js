@@ -135,6 +135,7 @@
       careMomentText: document.getElementById('care-moment-text'),
       mobileQuickCard: document.getElementById('mobile-quick-card'),
       mobHintWrap: document.getElementById('mob-hint-wrap'),
+      mobTutSpeaker: document.getElementById('mob-tut-speaker'),
       mobHintLine: document.getElementById('mob-hint-line'),
       btnSkipTutMob: document.getElementById('btn-skip-tut-mob'),
       btnMobWipe: document.getElementById('btn-mob-wipe'),
@@ -200,6 +201,7 @@
 
       // Interactive Greenhouse Bench
       benchHintWrap: document.getElementById('bench-hint-wrap'),
+      deskTutSpeaker: document.getElementById('desk-tut-speaker'),
       benchHintLine: document.getElementById('bench-hint-line'),
       btnSkipTutDesk: document.getElementById('btn-skip-tut-desk'),
       benchSubtabs: document.getElementById('bench-subtabs'),
@@ -1654,6 +1656,9 @@
       }
       var showGuideBar = Boolean(tutStep || urgentAlert);
       var guideText = tutStep ? tutStep.text : (urgentAlert || '');
+      var speakerText = tutStep ? ('LUMEN · ' + tutStep.num + '/' + tutStep.total) : 'LUMEN';
+      if (el.deskTutSpeaker) el.deskTutSpeaker.textContent = speakerText;
+      if (el.mobTutSpeaker) el.mobTutSpeaker.textContent = speakerText;
       el.benchHintLine.textContent = guideText;
       if (el.benchHintWrap) {
         el.benchHintWrap.hidden = !showGuideBar;

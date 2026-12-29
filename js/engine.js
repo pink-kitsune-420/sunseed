@@ -40,9 +40,9 @@
   }
 
   function createStarterPlanters() {
-    var slots = [{ cropId: 'clover', growth: 45, moisture: 28 }];
+    var slots = [{ cropId: 'clover', growth: 100, moisture: 25 }];
     for (var i = 1; i < MAX_PLANTERS; i++) {
-      slots.push({ cropId: null, growth: 0, moisture: 100 });
+      slots.push({ cropId: null, growth: 0, moisture: 40 });
     }
     return slots;
   }
@@ -852,44 +852,43 @@
     if ((stats.wipes || 0) < 1 && (state.lumenTier || 0) < 3) {
       return {
         num: 1, total: 6, id: 'rinse',
-        text: '“1/6 · The glasshouse roof is dusty (' + Math.round(state.panelClarity) + '%). Could you rinse it with 🧹 Glass (or the right ladder)? Both my panel and the sprouts will feel brighter.”'
+        text: '“The roof glass is pretty dusty from the mill haze. If you give 🧹 Glass a quick rinse, both my panel and the sprouts will wake right up.”'
       };
     }
     if ((stats.harvests || 0) < 1) {
-      var b0 = state.planters && state.planters[0];
-      if ((stats.waters || 0) < 1 && b0 && b0.cropId && b0.growth < 100 && b0.moisture <= 60) {
-        return {
-          num: 2, total: 6, id: 'water',
-          text: '“2/6 · Elena’s starter sprouts look thirsty after sitting closed up. Tap 💧 Water on Bay #1—it draws cleanly from our 💧 rain cistern.”'
-        };
-      }
       return {
         num: 2, total: 6, id: 'harvest',
-        text: '“2/6 · There we go! Feel free to plant Bay #2 too, then click 🌿 Harvest once Bay #1 blooms for ☘ Sprouts.”'
+        text: '“Look—Elena’s sprouts in Bay #1 are already grown and ready! Go ahead and 🌿 Harvest them whenever you like.”'
+      };
+    }
+    if ((stats.waters || 0) < 1) {
+      return {
+        num: 3, total: 6, id: 'water',
+        text: '“The soil in Bay #1 is pretty dry after sitting closed up. Tap 💧 Water to give the new sprouts a drink from our rain cistern.”'
       };
     }
     if ((stats.salvages || 0) < 1) {
       return {
-        num: 3, total: 6, id: 'sort',
-        text: '“3/6 · Nice harvest! Tap ♻️ Sort to pick 🪵 Wood/Glass and ⚙ Hardware out of the valley scrap pile.”'
+        num: 4, total: 6, id: 'sort',
+        text: '“Nice work! When you’re ready, tap ♻️ Sort to pick 🪵 Wood/Glass and ⚙ Hardware out of the valley scrap pile.”'
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
       return {
-        num: 4, total: 6, id: 'build',
-        text: '“4/6 · We can help the valley outside now. Open Build and queue a Clover & Sunflower Bio-Strip (18 ☘ · 5 🪵)!”'
+        num: 5, total: 6, id: 'build',
+        text: '“We have enough to start helping the valley outside. Open Build and queue our first Clover & Sunflower Bio-Strip!”'
       };
     }
     if ((res.bio || 0) < 1 && (res.credits || 0) < 1) {
       return {
-        num: 5, total: 6, id: 'pantry',
-        text: '“5/6 · In the Pantry, →🌱 turns extra crops into 🌱 Bio-Cultures, and →🪙 barters for 🪙 Credits you can trade in Supplies.”'
+        num: 6, total: 6, id: 'pantry',
+        text: '“Extra crops never go to waste here—in the Pantry, →🌱 brews 🌱 Bio-Cultures, and →🪙 trades for 🪙 Credits you can spend in Supplies.”'
       };
     }
     if (Object.keys(state.seenChats || {}).length < 1 && (state.engLevel || 1) < 2) {
       return {
         num: 6, total: 6, id: 'chat',
-        text: '“6/6 · Tap 💬 Lumen whenever you want to chat! Tending and building raises your Engineering so we can take on Team Projects together.”'
+        text: '“You’ve got the hang of the glasshouse already! Tap 💬 Lumen anytime you’d like to talk—as your Engineering grows, we’ll unlock Team Projects together.”'
       };
     }
     return null;
@@ -1925,7 +1924,7 @@
       var p = state.planters[slotIdx];
       p.cropId = cropId;
       p.growth = 0;
-      p.moisture = 100;
+      p.moisture = (state.lumenTier || 0) >= 1 ? 100 : 40;
       save();
       if (callbacks.onChange) callbacks.onChange('plant');
       return true;

@@ -1584,18 +1584,43 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .bench-hint[hidden],
 .mob-hint-line[hidden] { display: none; }
 .tut-lumen-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1.5px solid var(--border);
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  border: 2px solid var(--border);
   background: #2f5747;
   object-fit: cover;
   image-rendering: pixelated;
   flex-shrink: 0;
+  align-self: flex-start;
 }
-.tut-hint-text {
+.tut-hint-body {
   flex: 1 1 auto;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tut-speaker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tut-speaker-tag {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.63rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--border);
+  color: #fff9ec;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.tut-hint-text {
+  display: block;
+  font-weight: 600;
 }
 .tut-skip-btn {
   flex: 0 0 auto;
