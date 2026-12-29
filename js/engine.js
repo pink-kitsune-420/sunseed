@@ -10,9 +10,21 @@
   var BASE_BATTERY_CAP = 120;    // Wh starter greenhouse battery bank
   var WEATHER_CYCLE_SEC = 180;   // cozy 3-minute Bright Sun -> Clouds -> Warm Dusk loop
   var BASE_SCAN_RATE = 0.56;     // ~178s (~3 min) per one-time Site Discovery passively
-  var MAX_PLANTERS = 6;
+  var MAX_SUN_BAYS = 6;
+  var MAX_SHADE_BAYS = 6;
+  var MAX_PLANTERS = MAX_SUN_BAYS + MAX_SHADE_BAYS;
   var CHORE_DURATION = 2.5;      // seconds for manual Wipe Panels or Salvage Scrap chore
   var MAX_SCRAP_POOL = 100;
+
+  function getBayZone(idx) {
+    return idx < MAX_SUN_BAYS ? 'sun' : 'shade';
+  }
+
+  function isBayUnlocked(state, idx) {
+    if (idx < 0 || idx >= MAX_PLANTERS) return false;
+    if (idx < MAX_SUN_BAYS) return idx < (state.planterCount || 2);
+    return (idx - MAX_SUN_BAYS) < (state.shadeBayCount || 0);
+  }
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
@@ -27,14 +39,11 @@
   }
 
   function createStarterPlanters() {
-    return [
-      { cropId: 'clover', growth: 76, moisture: 88 },
-      { cropId: null, growth: 0, moisture: 100 },
-      { cropId: null, growth: 0, moisture: 100 },
-      { cropId: null, growth: 0, moisture: 100 },
-      { cropId: null, growth: 0, moisture: 100 },
-      { cropId: null, growth: 0, moisture: 100 }
-    ];
+    var slots = [{ cropId: 'clover', growth: 76, moisture: 88 }];
+    for (var i = 1; i < MAX_PLANTERS; i++) {
+      slots.push({ cropId: null, growth: 0, moisture: 100 });
+    }
+    return slots;
   }
 
   function createDefaultFindingBuffs() {
@@ -73,6 +82,7 @@
       scrapPool: MAX_SCRAP_POOL,
       unlockedCrops: { clover: true, algae: false, mycelium: false },
       planterCount: 2,
+      shadeBayCount: 0,
       planters: createStarterPlanters(),
       activeChore: null,
       scanProgress: 0,
@@ -562,7 +572,8 @@
     }
 
     // Live CO2 scrubbing from active Algae Photobioreactor tubes on the bench
-    for (var bi = 0; bi < (state.planterCount || 0); bi++) {
+    for (var bi = 0; bi < MAX_PLANTERS; bi++) {
+      if (!isBayUnlocked(state, bi)) continue;
       var slot = state.planters && state.planters[bi];
       if (!slot || !slot.cropId || slot.moisture <= 0 || slot.growth >= 100) continue;
       var bc = Sunseed.getCrop(slot.cropId);
@@ -695,8 +706,15 @@
   }
 
   function getNextPlanterCost(state) {
-    if ((state.planterCount || 3) >= MAX_PLANTERS) return null;
-    return Sunseed.PLANTER_SLOT_COSTS[state.planterCount] || 68;
+    if ((state.planterCount || 2) >= MAX_SUN_BAYS) return null;
+    return Sunseed.PLANTER_SLOT_COSTS[state.planterCount] || 85;
+  }
+
+  function getNextShadeBayCost(state) {
+    if (!isCropUnlocked(state, 'mycelium')) return null;
+    var sc = state.shadeBayCount || 0;
+    if (sc >= MAX_SHADE_BAYS) return null;
+    return (Sunseed.SHADE_SLOT_COSTS && Sunseed.SHADE_SLOT_COSTS[sc]) || 120;
   }
 
   function getNextLumenTier(state) {
@@ -720,25 +738,31 @@
     var ripeIdx = -1;
     var dryIdx = -1;
     var emptyCount = 0;
-    for (var i = 0; i < state.planterCount; i++) {
+    var unlockedCount = 0;
+    for (var i = 0; i < MAX_PLANTERS; i++) {
+      if (!isBayUnlocked(state, i)) continue;
+      unlockedCount += 1;
       var p = state.planters[i];
       if (!p.cropId) emptyCount += 1;
-      else if (p.growth >= 100) ripeIdx = i;
-      else if (p.moisture <= 10) dryIdx = i;
+      else if (p.growth >= 100 && ripeIdx < 0) ripeIdx = i;
+      else if (p.moisture <= 10 && dryIdx < 0) dryIdx = i;
     }
+    var bayLabel = function (idx) {
+      return idx < MAX_SUN_BAYS ? ('Sun Bay #' + (idx + 1)) : ('Shade Rack #' + (idx - MAX_SUN_BAYS + 1));
+    };
     if (stage === 0) {
       if (state.panelClarity < 40) return 'The roof solar panels are caked in soot (' + Math.round(state.panelClarity) + '%) — click Wipe Roof Panels to wake up ⚡ power!';
-      if (ripeIdx >= 0) return 'Bay #' + (ripeIdx + 1) + ' is ripe! Click 🌿 Harvest to gather your first ☘ Sprouts and unlock ♻️ Valley Recycling.';
-      return 'Wait a moment for your starter Sprouts (or plant Bay #2) — your first harvest or wipe unlocks ♻️ Valley Recycling & Build.';
+      if (ripeIdx >= 0) return bayLabel(ripeIdx) + ' is ripe! Click 🌿 Harvest to gather your first ☘ Sprouts and unlock ♻️ Valley Recycling.';
+      return 'Wait a moment for your starter Sprouts (or plant Sun Bay #2) — your first harvest or wipe unlocks ♻️ Valley Recycling & Build.';
     }
     if (ripeIdx >= 0 && state.lumenTier < 2) {
-      return 'Bay #' + (ripeIdx + 1) + ' is ready! Click 🌿 Harvest to collect its batch.';
+      return bayLabel(ripeIdx) + ' is ready! Click 🌿 Harvest to collect its batch.';
     }
     if (dryIdx >= 0 && state.lumenTier < 1) {
       var dc = Sunseed.getCrop(state.planters[dryIdx].cropId);
-      return 'Bay #' + (dryIdx + 1) + ' paused (' + dc.meterLabel + ' low). Click ' + dc.actionVerb + ' to keep it going.';
+      return bayLabel(dryIdx) + ' paused (' + dc.meterLabel + ' low). Click ' + dc.actionVerb + ' to keep it going.';
     }
-    if (emptyCount === state.planterCount) {
+    if (emptyCount === unlockedCount) {
       return 'Pick a system in your empty greenhouse bays to grow crops and scrub CO₂.';
     }
     if ((state.units.mycelium_filter || 0) === 0 && getOutdoorUnitCount(state) === 0) {
@@ -943,7 +967,7 @@
       base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 0, 100) : 20;
       base.weatherTime = ((Number(raw.weatherTime) || 0) % WEATHER_CYCLE_SEC + WEATHER_CYCLE_SEC) % WEATHER_CYCLE_SEC;
       base.scrapPool = raw.scrapPool != null ? clamp(Number(raw.scrapPool), 0, MAX_SCRAP_POOL) : MAX_SCRAP_POOL;
-      base.planterCount = Math.max(2, Math.min(MAX_PLANTERS, Math.floor(Number(raw.planterCount) || 2)));
+      base.planterCount = Math.max(2, Math.min(MAX_SUN_BAYS, Math.floor(Number(raw.planterCount) || 2)));
       base.unlockedCrops = { clover: true, algae: false, mycelium: false };
       if (raw.unlockedCrops && typeof raw.unlockedCrops === 'object') {
         base.unlockedCrops.algae = Boolean(raw.unlockedCrops.algae);
@@ -965,6 +989,31 @@
             if (validCrop === 'mycelium') base.unlockedCrops.mycelium = true;
           }
         }
+      }
+      // Two-zone migration: move any legacy mycelium trays from sunlit sill (0..5) to shaded rack (6..11)
+      base.shadeBayCount = base.unlockedCrops.mycelium
+        ? Math.max(2, Math.min(MAX_SHADE_BAYS, Math.floor(Number(raw.shadeBayCount) || 2)))
+        : 0;
+      for (var si = 0; si < MAX_SUN_BAYS; si++) {
+        if (base.planters[si] && base.planters[si].cropId === 'mycelium') {
+          var targetShade = -1;
+          for (var sh = MAX_SUN_BAYS; sh < MAX_PLANTERS; sh++) {
+            if (!base.planters[sh] || !base.planters[sh].cropId) { targetShade = sh; break; }
+          }
+          if (targetShade < 0) targetShade = MAX_SUN_BAYS;
+          base.planters[targetShade] = {
+            cropId: 'mycelium',
+            growth: base.planters[si].growth,
+            moisture: base.planters[si].moisture
+          };
+          base.shadeBayCount = Math.max(base.shadeBayCount, targetShade - MAX_SUN_BAYS + 1);
+          base.unlockedCrops.mycelium = true;
+          base.planters[si] = { cropId: 'clover', growth: 0, moisture: 100 };
+        }
+      }
+      if (base.unlockedCrops.mycelium && raw.shadeBayCount == null) {
+        if (!base.planters[MAX_SUN_BAYS].cropId) base.planters[MAX_SUN_BAYS] = { cropId: 'mycelium', growth: 0, moisture: 100 };
+        if (!base.planters[MAX_SUN_BAYS + 1].cropId) base.planters[MAX_SUN_BAYS + 1] = { cropId: 'mycelium', growth: 0, moisture: 100 };
       }
       base.activeChore = null;
       base.scanProgress = clamp(Number(raw.scanProgress) || 0, 0, 100);
@@ -1112,7 +1161,8 @@
 
       // If Lumen has the Articulated Brass Tending Arm (Tier 2+), planters auto-harvest while away!
       if ((state.lumenTier || 0) >= 2) {
-        for (var i = 0; i < state.planterCount; i++) {
+        for (var i = 0; i < MAX_PLANTERS; i++) {
+          if (!isBayUnlocked(state, i)) continue;
           var p = state.planters[i];
           if (!p.cropId) continue;
           var crop = Sunseed.getCrop(p.cropId);
@@ -1251,6 +1301,14 @@
         if (item) {
           if (!state.unlockedCrops) state.unlockedCrops = { clover: true, algae: false, mycelium: false };
           state.unlockedCrops[item.id] = true;
+          if (item.id === 'mycelium') {
+            if ((state.shadeBayCount || 0) < 2) state.shadeBayCount = 2;
+            for (var ms = MAX_SUN_BAYS; ms < MAX_SUN_BAYS + 2; ms++) {
+              if (!state.planters[ms] || !state.planters[ms].cropId) {
+                state.planters[ms] = { cropId: 'mycelium', growth: 0, moisture: 100 };
+              }
+            }
+          }
           addEngXp(state, 20, callbacks);
           addJournal(state, 'Greenhouse Blueprint', 'you', 'Lumen finished researching ' + item.name + ' for your greenhouse bays.');
         }
@@ -1367,8 +1425,9 @@
         }
       }
 
-      // Greenhouse Planters
-      for (var i = 0; i < state.planterCount; i++) {
+      // Greenhouse Bays (Sunlit Sill 0..5 + Shaded Mushroom Rack 6..11)
+      for (var i = 0; i < MAX_PLANTERS; i++) {
+        if (!isBayUnlocked(state, i)) continue;
         var p = state.planters[i];
         if (!p || !p.cropId) continue;
         var crop = Sunseed.getCrop(p.cropId);
@@ -1472,9 +1531,11 @@
     }
 
     function plantCrop(slotIdx, cropId) {
-      if (slotIdx < 0 || slotIdx >= state.planterCount) return false;
-      if (!Sunseed.CROPS.some(function (c) { return c.id === cropId; })) return false;
+      if (!isBayUnlocked(state, slotIdx)) return false;
+      var crop = Sunseed.CROPS.find(function (c) { return c.id === cropId; });
+      if (!crop) return false;
       if (!isCropUnlocked(state, cropId)) return false;
+      if ((crop.zone || 'sun') !== getBayZone(slotIdx)) return false;
       var p = state.planters[slotIdx];
       p.cropId = cropId;
       p.growth = 0;
@@ -1651,7 +1712,7 @@
     }
 
     function waterPlanter(slotIdx) {
-      if (slotIdx < 0 || slotIdx >= state.planterCount) return false;
+      if (!isBayUnlocked(state, slotIdx)) return false;
       var p = state.planters[slotIdx];
       if (!p || !p.cropId || p.moisture >= 99) return false;
       p.moisture = 100;
@@ -1663,7 +1724,7 @@
     }
 
     function harvestPlanter(slotIdx) {
-      if (slotIdx < 0 || slotIdx >= state.planterCount) return null;
+      if (!isBayUnlocked(state, slotIdx)) return null;
       var res = harvestSlotInternal(state, slotIdx, false, callbacks);
       if (res) {
         notifyUnlockStage();
@@ -1680,10 +1741,25 @@
       state.planterCount += 1;
       state.planters[state.planterCount - 1] = { cropId: 'clover', growth: 0, moisture: 100 };
       addEngXp(state, 15, callbacks);
-      addJournal(state, 'Workbench', 'you', 'Built Greenhouse Bay #' + state.planterCount + ' out of spare cedar & glass.');
+      addJournal(state, 'Workbench', 'you', 'Built Sunlit Bay #' + state.planterCount + ' out of spare cedar & glass.');
       notifyUnlockStage();
       save();
       if (callbacks.onChange) callbacks.onChange('planter');
+      return true;
+    }
+
+    function buyShadeBay() {
+      var cost = getNextShadeBayCost(state);
+      if (cost == null || (state.resources.parts || 0) < cost) return false;
+      state.resources.parts -= cost;
+      state.shadeBayCount = (state.shadeBayCount || 0) + 1;
+      var slotIdx = MAX_SUN_BAYS + state.shadeBayCount - 1;
+      state.planters[slotIdx] = { cropId: 'mycelium', growth: 0, moisture: 100 };
+      addEngXp(state, 15, callbacks);
+      addJournal(state, 'Workbench', 'you', 'Added Shaded Mushroom Rack #' + state.shadeBayCount + ' below the bench for cool oyster-mushroom trays.');
+      notifyUnlockStage();
+      save();
+      if (callbacks.onChange) callbacks.onChange('shade_bay');
       return true;
     }
 
@@ -1901,7 +1977,12 @@
       state.scrapPool = MAX_SCRAP_POOL;
       state.lumenTier = 0;
       state.planterCount = 2;
+      state.shadeBayCount = isCropUnlocked(state, 'mycelium') ? 2 : 0;
       state.planters = createStarterPlanters();
+      if (state.shadeBayCount >= 2) {
+        state.planters[MAX_SUN_BAYS] = { cropId: 'mycelium', growth: 0, moisture: 100 };
+        state.planters[MAX_SUN_BAYS + 1] = { cropId: 'mycelium', growth: 0, moisture: 100 };
+      }
       state.unlockStageNotified = 4;
       state.activeChore = null;
       state.coop = { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 0 };
@@ -1971,6 +2052,9 @@
       isAllSitesMapped: function () { return isAllSitesMapped(state); },
       isScanReady: function () { return !isAllSitesMapped(state) && state.scanProgress >= 100; },
       getNextPlanterCost: function () { return getNextPlanterCost(state); },
+      getNextShadeBayCost: function () { return getNextShadeBayCost(state); },
+      getBayZone: getBayZone,
+      isBayUnlocked: function (idx) { return isBayUnlocked(state, idx); },
       getNextLumenTier: function () { return getNextLumenTier(state); },
       getNextStepHint: function () { return getNextStepHint(state); },
       getUnlockStage: function () { return getUnlockStage(state); },
@@ -1991,6 +2075,7 @@
       waterPlanter: waterPlanter,
       harvestPlanter: harvestPlanter,
       buyPlanterSlot: buyPlanterSlot,
+      buyShadeBay: buyShadeBay,
       startChore: startChore,
       buyLumenTier: buyLumenTier,
       setLumenMode: setLumenMode,
@@ -2015,6 +2100,8 @@
   Sunseed.VERSION = '0.1.0-alpha';
   Sunseed.SAVE_KEY = SAVE_KEY;
   Sunseed.MAX_OFFLINE_SEC = MAX_OFFLINE_SEC;
+  Sunseed.MAX_SUN_BAYS = MAX_SUN_BAYS;
+  Sunseed.MAX_SHADE_BAYS = MAX_SHADE_BAYS;
   Sunseed.MAX_PLANTERS = MAX_PLANTERS;
   Sunseed.CHORE_DURATION = CHORE_DURATION;
   Sunseed.MAX_SCRAP_POOL = MAX_SCRAP_POOL;

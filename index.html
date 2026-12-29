@@ -217,11 +217,11 @@
           <div id="bench-hint-line" class="bench-hint">Harvest 🌱 from your greenhouse pots &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
 
           <div class="bench-layout">
-            <!-- Greenhouse Bays (Planters, Algae Tubes & Biochar Trays) -->
+            <!-- Greenhouse Bays (Sunlit Sill 0..5 + Dedicated Shaded Mushroom Rack 6..11) -->
             <div class="bench-col bench-planters-col">
               <div class="ai-head">
-                <span class="bench-label">Greenhouse Bays (<span id="planter-count-label">2/6</span>)</span>
-                <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Bay (⚙ 10)</button>
+                <span class="bench-label">☀ Sunlit Bays (<span id="planter-count-label">2/6</span>)</span>
+                <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Sun Bay (⚙ 10)</button>
               </div>
               <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
               <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry and bio-processor">
@@ -244,6 +244,14 @@
                 </label>
               </div>
               <div id="planters-grid" class="planter-grid"></div>
+              <div id="shade-rack-section" class="shade-rack-section" hidden>
+                <div class="ai-head">
+                  <span class="bench-label">🍄 Shaded Mushroom Rack (<span id="shade-count-label">0/6</span>)</span>
+                  <button id="btn-add-shade-bay" class="buy-btn" type="button">+ Add Shade Bay (⚙ 18)</button>
+                </div>
+                <div class="shade-rack-note">Cool cedar rack beneath the bench — oyster mushrooms thrive in shade, never direct sun.</div>
+                <div id="shade-planters-grid" class="planter-grid"></div>
+              </div>
               <div class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
             </div>
 

@@ -159,6 +159,10 @@
       cropUnlockCosts: document.getElementById('crop-unlock-costs'),
       btnUnlockCrop: document.getElementById('btn-unlock-crop'),
       plantersGrid: document.getElementById('planters-grid'),
+      shadeRackSection: document.getElementById('shade-rack-section'),
+      shadeCountLabel: document.getElementById('shade-count-label'),
+      btnAddShadeBay: document.getElementById('btn-add-shade-bay'),
+      shadePlantersGrid: document.getElementById('shade-planters-grid'),
       clarityPctChip: document.getElementById('clarity-pct-chip'),
       weatherStatus: document.getElementById('weather-status'),
       batteryWhLabel: document.getElementById('battery-wh-label'),
@@ -437,9 +441,31 @@
         } else if (target === 'lumen' && engine.getState().introComplete) {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '💬 Click Lumen to chat';
-        } else if (target === 'pots') {
+        } else if (target && target.indexOf('bay_') === 0) {
+          var bIdx = parseInt(target.slice(4), 10);
+          var bSt = engine.getState();
+          var bSlot = bSt.planters && bSt.planters[bIdx];
+          var bZone = engine.getBayZone(bIdx);
+          var bName = bZone === 'sun' ? ('Sun Bay #' + (bIdx + 1)) : ('Shade Rack #' + (bIdx - Sunseed.MAX_SUN_BAYS + 1));
           el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '🌱 Greenhouse Bays (Bench)';
+          if (!bSlot || !bSlot.cropId) {
+            el.hoverHint.textContent = '🌱 Click to plant ' + bName;
+          } else {
+            var bCrop = Sunseed.getCrop(bSlot.cropId);
+            if (bSlot.growth >= 100) el.hoverHint.textContent = '🌿 Click to harvest ' + bName + ' (' + bCrop.icon + ')';
+            else if (bSlot.moisture < 95) el.hoverHint.textContent = bCrop.actionVerb + ' ' + bName + ' (' + Math.round(bSlot.moisture) + '%)';
+            else el.hoverHint.textContent = bCrop.icon + ' ' + bName + ' · ' + Math.round(bSlot.growth) + '%';
+          }
+        } else if (target === 'skylight') {
+          var skSt = engine.getState();
+          var skClarity = Math.round(skSt.lumenTier >= 3 ? 100 : skSt.panelClarity);
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = skSt.lumenTier >= 3
+            ? '✨ Roof glass auto-washed (100%)'
+            : ('🧹 Click to wipe roof glass (' + skClarity + '%)');
+        } else if (target === 'battery') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '🔋 Salvaged Battery Bank (Build)';
         } else if (target === 'tools') {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '🛠 Build & Salvage';
@@ -449,18 +475,63 @@
         } else if (target === 'printer') {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '🖨 Solar 3D Printer';
-        } else if (target === 'window') {
-          el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '☀ Peek at Sky & Valley';
         } else {
           el.hoverHint.hidden = true;
         }
       },
+      onBayClick: function (slotIdx) {
+        var stB = engine.getState();
+        var slot = stB.planters && stB.planters[slotIdx];
+        var zone = engine.getBayZone(slotIdx);
+        if (!slot || !slot.cropId) {
+          var defCrop = zone === 'shade' ? 'mycelium' : 'clover';
+          if (engine.plantCrop(slotIdx, defCrop)) {
+            Sunseed.audio.playScrub();
+            if (horizon) horizon.spawnBayFeedback(slotIdx, '🌱 Planted!', '#9cf0b4');
+            updateNumbers();
+          }
+        } else if (slot.growth >= 100) {
+          var resB = engine.harvestPlanter(slotIdx);
+          if (resB) {
+            Sunseed.audio.playSunbeam();
+            if (horizon) horizon.spawnBayFeedback(slotIdx, '+' + resB.cropAmount + ' ' + resB.crop.icon, '#ffe384');
+            var partsB = ['+' + (resB.cropAmount || 0) + ' ' + resB.crop.icon];
+            if (resB.trust > 0) partsB.push('+' + fmtNum(resB.trust) + '♡');
+            if (resB.scrub > 0) partsB.push('-' + fmtNum(resB.scrub) + ' CO₂');
+            showToast('Harvested ' + resB.crop.name + ': ' + partsB.join(' '));
+            updateNumbers();
+          }
+        } else if (slot.moisture < 99) {
+          var cB = Sunseed.getCrop(slot.cropId);
+          if (engine.waterPlanter(slotIdx)) {
+            Sunseed.audio.playScrub();
+            if (horizon) {
+              var verbTxt = cB.id === 'algae' ? '⚖ Balanced!' : (cB.id === 'mycelium' ? '💧 Misted!' : '💧 Watered!');
+              horizon.spawnBayFeedback(slotIdx, verbTxt, '#8ceee2');
+            }
+            updateNumbers();
+          }
+        } else {
+          if (horizon) horizon.spawnBayFeedback(slotIdx, Math.round(slot.growth) + '%', '#e8f5c4');
+        }
+      },
+      onSkylightClick: function () {
+        var stS = engine.getState();
+        if (stS.lumenTier >= 3) {
+          if (horizon) horizon.spawnFloatingText(160, 42, '✨ Auto-Wash Active!', '#9ef5cb');
+          return;
+        }
+        if (engine.startChore('wipe_panels')) {
+          Sunseed.audio.playScrub();
+          if (horizon) horizon.spawnFloatingText(160, 42, '🧹 Wiping glass…', '#ffe89c');
+          updateNumbers();
+        } else if (stS.activeChore && stS.activeChore.type === 'wipe_panels') {
+          if (horizon) horizon.spawnFloatingText(160, 42, 'Wiping…', '#fff8dc');
+        }
+      },
       onSceneSpotClick: function (spotId) {
         Sunseed.audio.playScrub();
-        if (spotId === 'pots') {
-          switchTab('bench');
-        } else if (spotId === 'tools') {
+        if (spotId === 'battery' || spotId === 'tools') {
           switchTab('build');
         } else if (spotId === 'shelf_upg') {
           switchTab('upgrades');
@@ -469,13 +540,6 @@
           if (el.printerCard && el.printerCard.scrollIntoView) {
             el.printerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
-        } else if (spotId === 'window') {
-          var stW = engine.getState();
-          var bW = Sunseed.getBiome(stW.biomeIndex);
-          var wW = engine.getWeatherInfo();
-          var goalW = Sunseed.getBiomeGoal(stW.biomeIndex, stW.season);
-          var smogW = Math.max(0, 100 - (stW.scrubbed / goalW) * 100);
-          showToast(wW.icon + ' ' + wW.label + ' (' + Math.round(wW.sunMult * 100) + '%) · ' + (bW.eraLabel || bW.name) + ': ' + smogW.toFixed(1) + '% Smog remaining');
         }
       },
       isSpotInspected: function (spotId) {
@@ -774,7 +838,7 @@
 
     // DOM node caches (surgical updates — zero dropped clicks!)
     var planterNodes = [];
-    var lastPlanterCount = -1;
+    var lastPlanterCount = '';
     var unitNodeMap = {};
     var upgradeNodeMap = {};
     var perkNodeMap = {};
@@ -788,109 +852,124 @@
     var printerNodeMap = {};
     var lastTierShown = -1;
 
-    function rebuildPlanters() {
-      var st = engine.getState();
-      if (st.planterCount === lastPlanterCount) return;
-      lastPlanterCount = st.planterCount;
-      planterNodes = [];
-      el.plantersGrid.innerHTML = '';
+    function buildBayCard(slotIdx, zone, container) {
+      var isShade = zone === 'shade';
+      var card = document.createElement('div');
+      card.className = 'planter-card' + (isShade ? ' is-shade' : '');
 
-      for (var i = 0; i < st.planterCount; i++) {
-        (function (slotIdx) {
-          var card = document.createElement('div');
-          card.className = 'planter-card';
+      var top = document.createElement('div');
+      top.className = 'planter-top';
+      var title = document.createElement('span');
+      title.textContent = isShade ? ('Shade #' + (slotIdx - Sunseed.MAX_SUN_BAYS + 1)) : ('Bay #' + (slotIdx + 1));
+      var badge = document.createElement('span');
+      badge.textContent = '';
+      top.appendChild(title);
+      top.appendChild(badge);
+      card.appendChild(top);
 
-          var top = document.createElement('div');
-          top.className = 'planter-top';
-          var title = document.createElement('span');
-          title.textContent = 'Bay #' + (slotIdx + 1);
-          var badge = document.createElement('span');
-          badge.textContent = '';
-          top.appendChild(title);
-          top.appendChild(badge);
-          card.appendChild(top);
+      var vis = document.createElement('div');
+      vis.className = 'planter-visual';
+      card.appendChild(vis);
 
-          var vis = document.createElement('div');
-          vis.className = 'planter-visual';
-          card.appendChild(vis);
-
-          var cropRow = document.createElement('div');
-          cropRow.className = 'planter-crop-row';
-          var cropBtns = {};
-          Sunseed.CROPS.forEach(function (c) {
-            var cb = document.createElement('button');
-            cb.type = 'button';
-            cb.className = 'crop-pill';
-            cb.title = c.name + ' — ' + c.desc;
-            cb.textContent = c.icon + ' ' + c.shortName;
-            cb.addEventListener('click', function () {
-              Sunseed.audio.playScrub();
-              engine.plantCrop(slotIdx, c.id);
-              updateNumbers();
-            });
-            cropRow.appendChild(cb);
-            cropBtns[c.id] = cb;
-          });
-          card.appendChild(cropRow);
-
-          var meters = document.createElement('div');
-          meters.className = 'planter-meters';
-
-          var mRow = document.createElement('div');
-          mRow.className = 'meter-row';
-          var mLbl = document.createElement('span'); mLbl.textContent = '💧';
-          var mTrack = document.createElement('div'); mTrack.className = 'meter-track';
-          var mFill = document.createElement('div'); mFill.className = 'meter-fill moist';
-          mTrack.appendChild(mFill);
-          var mPct = document.createElement('span'); mPct.textContent = '100%';
-          mRow.appendChild(mLbl); mRow.appendChild(mTrack); mRow.appendChild(mPct);
-
-          var gRow = document.createElement('div');
-          gRow.className = 'meter-row';
-          var gLbl = document.createElement('span'); gLbl.textContent = '↗';
-          var gTrack = document.createElement('div'); gTrack.className = 'meter-track';
-          var gFill = document.createElement('div'); gFill.className = 'meter-fill grow';
-          gTrack.appendChild(gFill);
-          var gPct = document.createElement('span'); gPct.textContent = '0%';
-          gRow.appendChild(gLbl); gRow.appendChild(gTrack); gRow.appendChild(gPct);
-
-          meters.appendChild(mRow);
-          meters.appendChild(gRow);
-          card.appendChild(meters);
-
-          var actBtn = document.createElement('button');
-          actBtn.type = 'button';
-          actBtn.className = 'buy-btn planter-act-btn';
-          actBtn.addEventListener('click', function () {
-            var cur = engine.getState().planters[slotIdx];
-            if (!cur || !cur.cropId) {
-              Sunseed.audio.playScrub();
-              engine.plantCrop(slotIdx, 'clover');
-            } else if (cur.growth >= 100) {
-              var res = engine.harvestPlanter(slotIdx);
-              if (res) {
-                Sunseed.audio.playSunbeam();
-                if (horizon) horizon.triggerHarvestFx();
-                var parts = ['+' + (res.cropAmount || 0) + ' ' + res.crop.icon];
-                if (res.trust > 0) parts.push('+' + fmtNum(res.trust) + '♡');
-                if (res.scrub > 0) parts.push('-' + fmtNum(res.scrub) + ' CO₂');
-                showToast('Harvested ' + res.crop.name + ': ' + parts.join(' '));
-              }
-            } else if (cur.moisture < 99) {
-              if (engine.waterPlanter(slotIdx)) {
-                Sunseed.audio.playScrub();
-              }
-            }
+      var cropRow = document.createElement('div');
+      cropRow.className = 'planter-crop-row';
+      var cropBtns = {};
+      if (!isShade) {
+        Sunseed.CROPS.filter(function (c) { return (c.zone || 'sun') === 'sun'; }).forEach(function (c) {
+          var cb = document.createElement('button');
+          cb.type = 'button';
+          cb.className = 'crop-pill';
+          cb.title = c.name + ' — ' + c.desc;
+          cb.textContent = c.icon + ' ' + c.shortName;
+          cb.addEventListener('click', function () {
+            Sunseed.audio.playScrub();
+            engine.plantCrop(slotIdx, c.id);
             updateNumbers();
           });
-          card.appendChild(actBtn);
-          el.plantersGrid.appendChild(card);
+          cropRow.appendChild(cb);
+          cropBtns[c.id] = cb;
+        });
+      }
+      cropRow.hidden = isShade;
+      card.appendChild(cropRow);
 
-          planterNodes.push({
-            card: card, badge: badge, vis: vis, cropRow: cropRow, cropBtns: cropBtns,
-            mLbl: mLbl, mFill: mFill, mPct: mPct, gFill: gFill, gPct: gPct, actBtn: actBtn
-          });
-        })(i);
+      var meters = document.createElement('div');
+      meters.className = 'planter-meters';
+
+      var mRow = document.createElement('div');
+      mRow.className = 'meter-row';
+      var mLbl = document.createElement('span'); mLbl.textContent = '💧';
+      var mTrack = document.createElement('div'); mTrack.className = 'meter-track';
+      var mFill = document.createElement('div'); mFill.className = 'meter-fill moist';
+      mTrack.appendChild(mFill);
+      var mPct = document.createElement('span'); mPct.textContent = '100%';
+      mRow.appendChild(mLbl); mRow.appendChild(mTrack); mRow.appendChild(mPct);
+
+      var gRow = document.createElement('div');
+      gRow.className = 'meter-row';
+      var gLbl = document.createElement('span'); gLbl.textContent = '↗';
+      var gTrack = document.createElement('div'); gTrack.className = 'meter-track';
+      var gFill = document.createElement('div'); gFill.className = 'meter-fill grow';
+      gTrack.appendChild(gFill);
+      var gPct = document.createElement('span'); gPct.textContent = '0%';
+      gRow.appendChild(gLbl); gRow.appendChild(gTrack); gRow.appendChild(gPct);
+
+      meters.appendChild(mRow);
+      meters.appendChild(gRow);
+      card.appendChild(meters);
+
+      var actBtn = document.createElement('button');
+      actBtn.type = 'button';
+      actBtn.className = 'buy-btn planter-act-btn';
+      actBtn.addEventListener('click', function () {
+        var cur = engine.getState().planters[slotIdx];
+        if (!cur || !cur.cropId) {
+          Sunseed.audio.playScrub();
+          engine.plantCrop(slotIdx, isShade ? 'mycelium' : 'clover');
+          if (horizon) horizon.spawnBayFeedback(slotIdx, '🌱 Planted!', '#9cf0b4');
+        } else if (cur.growth >= 100) {
+          var res = engine.harvestPlanter(slotIdx);
+          if (res) {
+            Sunseed.audio.playSunbeam();
+            if (horizon) horizon.spawnBayFeedback(slotIdx, '+' + (res.cropAmount || 0) + ' ' + res.crop.icon, '#ffe384');
+            var parts = ['+' + (res.cropAmount || 0) + ' ' + res.crop.icon];
+            if (res.trust > 0) parts.push('+' + fmtNum(res.trust) + '♡');
+            if (res.scrub > 0) parts.push('-' + fmtNum(res.scrub) + ' CO₂');
+            showToast('Harvested ' + res.crop.name + ': ' + parts.join(' '));
+          }
+        } else if (cur.moisture < 99) {
+          if (engine.waterPlanter(slotIdx)) {
+            Sunseed.audio.playScrub();
+            if (horizon) horizon.spawnBayFeedback(slotIdx, isShade ? '💧 Misted!' : '💧 Watered!', '#8ceee2');
+          }
+        }
+        updateNumbers();
+      });
+      card.appendChild(actBtn);
+      container.appendChild(card);
+
+      planterNodes.push({
+        slotIdx: slotIdx, zone: zone, card: card, badge: badge, vis: vis,
+        cropRow: cropRow, cropBtns: cropBtns, mLbl: mLbl, mFill: mFill,
+        mPct: mPct, gFill: gFill, gPct: gPct, actBtn: actBtn
+      });
+    }
+
+    function rebuildPlanters() {
+      var st = engine.getState();
+      var shadeCount = st.shadeBayCount || 0;
+      var sig = st.planterCount + '|' + shadeCount;
+      if (sig === lastPlanterCount) return;
+      lastPlanterCount = sig;
+      planterNodes = [];
+      el.plantersGrid.innerHTML = '';
+      el.shadePlantersGrid.innerHTML = '';
+
+      for (var i = 0; i < st.planterCount; i++) {
+        buildBayCard(i, 'sun', el.plantersGrid);
+      }
+      for (var j = 0; j < shadeCount; j++) {
+        buildBayCard(Sunseed.MAX_SUN_BAYS + j, 'shade', el.shadePlantersGrid);
       }
     }
 
@@ -1294,48 +1373,65 @@
         el.researchActiveCard.hidden = true;
       }
 
-      // Greenhouse Bays
+      // Greenhouse Bays (Sunlit Sill 0..5 + Shaded Mushroom Rack 6..11)
       rebuildPlanters();
-      el.planterCountLabel.textContent = st.planterCount + '/' + Sunseed.MAX_PLANTERS;
+      var unlockedSunCrops = Sunseed.CROPS.filter(function (c) { return (c.zone || 'sun') === 'sun' && engine.isCropUnlocked(c.id); }).length;
+      el.planterCountLabel.textContent = st.planterCount + '/' + Sunseed.MAX_SUN_BAYS;
       var nextPotCost = engine.getNextPlanterCost();
       if (nextPotCost == null) {
         el.btnAddPlanter.disabled = true;
-        el.btnAddPlanter.textContent = 'All 6 Bays Built';
+        el.btnAddPlanter.textContent = 'All 6 Sun Bays Built';
       } else {
         el.btnAddPlanter.disabled = st.resources.parts < nextPotCost;
-        el.btnAddPlanter.textContent = '+ Add Bay (⚙ ' + nextPotCost + ')';
+        el.btnAddPlanter.textContent = '+ Add Sun Bay (⚙ ' + nextPotCost + ')';
+      }
+
+      var hasMycelium = engine.isCropUnlocked('mycelium');
+      el.shadeRackSection.hidden = !hasMycelium;
+      if (hasMycelium) {
+        el.shadeCountLabel.textContent = (st.shadeBayCount || 0) + '/' + Sunseed.MAX_SHADE_BAYS;
+        var nextShadeCost = engine.getNextShadeBayCost();
+        if (nextShadeCost == null) {
+          el.btnAddShadeBay.disabled = true;
+          el.btnAddShadeBay.textContent = 'All 6 Shade Bays Built';
+        } else {
+          el.btnAddShadeBay.disabled = st.resources.parts < nextShadeCost;
+          el.btnAddShadeBay.textContent = '+ Add Shade Bay (⚙ ' + nextShadeCost + ')';
+        }
       }
 
       for (var pi = 0; pi < planterNodes.length; pi++) {
         var pn = planterNodes[pi];
-        var p = st.planters[pi];
-        var crop = p.cropId ? Sunseed.getCrop(p.cropId) : null;
+        var p = st.planters[pn.slotIdx];
+        var crop = p && p.cropId ? Sunseed.getCrop(p.cropId) : null;
         var isRipe = Boolean(crop && p.growth >= 100);
         var isDry = Boolean(crop && p.moisture <= 5 && !isRipe);
 
         pn.card.classList.toggle('is-ripe', isRipe);
         pn.card.classList.toggle('is-dry', isDry);
         pn.badge.textContent = isRipe ? 'Ripe!' : (isDry ? 'Paused' : (crop ? crop.shortName : 'Empty'));
-        pn.vis.textContent = !crop ? '🟫' : (isRipe ? crop.icon : (crop.id === 'algae' ? '🫧' : (p.growth >= 50 ? '🌿' : '🌱')));
+        pn.vis.textContent = !crop ? '🟫' : (isRipe ? crop.icon : (crop.id === 'algae' ? '🫧' : (crop.id === 'mycelium' ? '🍄' : (p.growth >= 50 ? '🌿' : '🌱'))));
         pn.mLbl.textContent = crop ? (crop.meterIcon || '💧') : '💧';
 
-        pn.cropRow.hidden = unlockedCropCount <= 1;
-        Sunseed.CROPS.forEach(function (c) {
-          var cb = pn.cropBtns[c.id];
-          cb.hidden = !engine.isCropUnlocked(c.id);
-          cb.classList.toggle('active', p.cropId === c.id);
-        });
+        if (pn.zone === 'sun') {
+          pn.cropRow.hidden = unlockedSunCrops <= 1;
+          Object.keys(pn.cropBtns).forEach(function (cid) {
+            var cb = pn.cropBtns[cid];
+            cb.hidden = !engine.isCropUnlocked(cid);
+            cb.classList.toggle('active', p && p.cropId === cid);
+          });
+        }
 
-        pn.mFill.style.width = Math.round(p.moisture) + '%';
-        pn.mFill.classList.toggle('low', p.moisture <= 30);
-        pn.mPct.textContent = Math.round(p.moisture) + '%';
-        pn.gFill.style.width = Math.round(p.growth) + '%';
-        pn.gPct.textContent = Math.round(p.growth) + '%';
+        pn.mFill.style.width = Math.round(p ? p.moisture : 100) + '%';
+        pn.mFill.classList.toggle('low', p && p.moisture <= 30);
+        pn.mPct.textContent = Math.round(p ? p.moisture : 100) + '%';
+        pn.gFill.style.width = Math.round(p ? p.growth : 0) + '%';
+        pn.gPct.textContent = Math.round(p ? p.growth : 0) + '%';
 
         pn.actBtn.classList.remove('water', 'ripe');
         if (!crop) {
           pn.actBtn.disabled = false;
-          pn.actBtn.textContent = 'Plant Sprouts';
+          pn.actBtn.textContent = pn.zone === 'shade' ? 'Plant Biochar' : 'Plant Sprouts';
         } else if (isRipe) {
           pn.actBtn.disabled = false;
           pn.actBtn.classList.add('ripe');
@@ -1349,7 +1445,7 @@
           pn.actBtn.textContent = crop.actionVerb || '💧 Water';
         } else {
           pn.actBtn.disabled = true;
-          pn.actBtn.textContent = (st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping) ? 'Brass Arm On' : (crop.id === 'algae' ? 'Scrubbing CO₂' : 'Growing…');
+          pn.actBtn.textContent = (st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping) ? 'Brass Arm On' : (crop.id === 'algae' ? 'Scrubbing CO₂' : (crop.id === 'mycelium' ? 'Growing in shade' : 'Growing…'));
         }
       }
 
@@ -1795,7 +1891,15 @@
         Sunseed.audio.playBuy();
         renderJournal();
         updateNumbers();
-        showToast('Built a new greenhouse planter pot!');
+        showToast('Built a new sunlit greenhouse bay!');
+      }
+    });
+    el.btnAddShadeBay.addEventListener('click', function () {
+      if (engine.buyShadeBay()) {
+        Sunseed.audio.playBuy();
+        renderJournal();
+        updateNumbers();
+        showToast('Added a cool shaded mushroom rack bay!');
       }
     });
     function wireProcBtn(btn, key, icon) {
@@ -2028,7 +2132,7 @@
         applyBiomeTheme();
         lastUnitsSig = '';
         lastUpgradesSig = '';
-        lastPlanterCount = -1;
+        lastPlanterCount = '';
         renderJournal();
         renderAtlas();
         updateNumbers();
@@ -2107,6 +2211,7 @@
       onChoreComplete: function (res) {
         Sunseed.audio.playSunbeam();
         if (res.type === 'wipe_panels') {
+          if (horizon) horizon.spawnFloatingText(160, 40, '✨ 100% Clean!', '#ffe384');
           showToast(res.solar > 0 ? ('Roof panels wiped to 100%! (+' + res.solar + ' Wh)') : 'Roof panels wiped to 100%! (Battery full)');
         } else if (res.type === 'salvage') {
           showToast('Recycled +' + res.parts + ' ⚙ Parts' + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
@@ -2164,7 +2269,7 @@
           var cMsg = res.item.id === 'algae'
             ? '🔬 Researched 🧪 Algae bays & Algae & Reed Bio-Basin in Build!'
             : (res.item.id === 'mycelium'
-              ? '🔬 Researched 🍄 Biochar bays & Solar Biochar & Mycelium Scrubber in Build!'
+              ? '🔬 Opened 2 Shaded Mushroom Rack bays (🍄 Biochar) & unlocked the Scrubber in Build!'
               : ('🔬 Researched ' + res.item.icon + ' ' + res.item.name + '!'));
           showToast(cMsg);
         } else {

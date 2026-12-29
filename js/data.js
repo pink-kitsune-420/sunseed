@@ -106,6 +106,7 @@
       name: 'Clover & Sunflowers',
       shortName: 'Sprouts',
       icon: '☘',
+      zone: 'sun',
       cropKey: 'sprouts',
       bioRatio: 1,
       growSec: 90,
@@ -127,6 +128,7 @@
       name: 'Algae Photobioreactor',
       shortName: 'Algae',
       icon: '🧪',
+      zone: 'sun',
       cropKey: 'algae',
       bioRatio: 2,
       growSec: 150,
@@ -149,6 +151,7 @@
       name: 'Mycelium Biochar Tray',
       shortName: 'Biochar',
       icon: '🍄',
+      zone: 'shade',
       cropKey: 'biochar',
       bioRatio: 3,
       growSec: 180,
@@ -162,14 +165,17 @@
       researchSec: 150,
       unlockCost: { bio: 85, parts: 26 },
       unlockTitle: '🍄 Mycelium Biochar Blueprint',
-      unlockDesc: 'Charcoal & oyster-mushroom tray growing 🍄 Biochar (1→3 🌱). Also unlocks the Solar Biochar & Mycelium Scrubber in Build!',
+      unlockDesc: 'Opens your first 2 cool, shaded Mushroom Rack bays growing 🍄 Biochar (+26 🍄 · 1→3 🌱 — oyster mushrooms thrive in shade, never direct sun!). Also unlocks the Solar Biochar & Mycelium Scrubber in Build!',
       guideLabel: '🍄 Biochar: +26 🍄 (~3m) · 1→3 🌱',
       desc: 'Carbon & spore filter cartridges (~3m) · +26 🍄 for scrubbers'
     }
   ];
 
-  // Cost in Salvaged Parts (⚙) for bench bays 0..5 (bays 0..1 start unlocked)
+  // Cost in Salvaged Parts (⚙) for sunlit bench bays 0..5 (bays 0..1 start unlocked)
   var PLANTER_SLOT_COSTS = [0, 0, 10, 22, 46, 85];
+
+  // Cost in Salvaged Parts (⚙) for shaded lower-rack mushroom bays 6..11 (first 2 open with Biochar)
+  var SHADE_SLOT_COSTS = [0, 0, 18, 36, 70, 120];
 
   // 3 Visible Milestone Hardware Upgrades for Lumen (built right on the Bench!)
   var LUMEN_TIERS = [
@@ -1295,6 +1301,7 @@
   Sunseed.BIOMES = BIOMES;
   Sunseed.CROPS = CROPS;
   Sunseed.PLANTER_SLOT_COSTS = PLANTER_SLOT_COSTS;
+  Sunseed.SHADE_SLOT_COSTS = SHADE_SLOT_COSTS;
   Sunseed.LUMEN_TIERS = LUMEN_TIERS;
   Sunseed.COOP_ANALYZE_POWER_DRAW = COOP_ANALYZE_POWER_DRAW;
   Sunseed.COOP_PROJECTS = COOP_PROJECTS;
