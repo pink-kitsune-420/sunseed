@@ -34,13 +34,13 @@
   }
 
   function formatCostLabel(key, val) {
-    var icon = key === 'solar' ? '⚡'
-      : (key === 'bio' ? '🌱'
-      : (key === 'sprouts' ? '☘'
-      : (key === 'algae' ? '🧪'
-      : (key === 'biochar' ? '🍄'
-      : (key === 'parts' ? '⚙' : '♡')))));
-    return icon + ' ' + fmtNum(val);
+    var label = key === 'solar' ? '⚡ Wh'
+      : (key === 'bio' ? '🌱 Bio'
+      : (key === 'sprouts' ? '☘ Sprouts'
+      : (key === 'algae' ? '🧪 Algae'
+      : (key === 'biochar' ? '🍄 Biochar'
+      : (key === 'parts' ? '⚙ Parts' : '♡ Trust')))));
+    return fmtNum(val) + ' ' + label;
   }
 
   function describeUnitOutput(u) {
@@ -1346,6 +1346,7 @@
         el.coopActiveBox.hidden = false;
         el.coopActiveBadge.textContent = activeProj.badge || 'Co-Op';
         el.coopActiveBadge.classList.toggle('chip-unlock', Boolean(activeProj.unlocksUnit || activeProj.unlocksPrinter));
+        el.coopActiveBadge.classList.toggle('chip-lab', activeProj.badge === 'Lab Upgrade');
         el.coopActiveTitle.textContent = activeProj.title;
         el.coopActivePrompt.textContent = activeProj.prompt;
         if (coop.phase === 'analyzing') {
@@ -1407,7 +1408,7 @@
           ttl.className = 'coop-title';
           ttl.textContent = p.title;
           var bd = document.createElement('span');
-          bd.className = 'tiny-chip' + (!isDone && (p.unlocksUnit || p.unlocksPrinter) ? ' chip-unlock' : '');
+          bd.className = 'tiny-chip' + (!isDone && (p.unlocksUnit || p.unlocksPrinter) ? ' chip-unlock' : (!isDone && p.badge === 'Lab Upgrade' ? ' chip-lab' : ''));
           bd.textContent = isDone ? '✓ Done' : p.badge;
           head.appendChild(ttl);
           head.appendChild(bd);

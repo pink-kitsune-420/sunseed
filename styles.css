@@ -971,6 +971,11 @@ html, body {
   border-color: var(--brass-dark);
   color: #633d0c;
 }
+.tiny-chip.chip-lab {
+  background: #e1eef2;
+  border-color: #7da9b5;
+  color: #1f5563;
+}
 
 .mode-row {
   display: grid;
@@ -1115,7 +1120,7 @@ html, body {
   border: 1.5px solid #c9bda1;
   color: var(--ink-muted);
 }
-.cost-pill.met { color: var(--ink); border-color: #82ad90; background: #e8f5ea; }
+.cost-pill.met { color: #3d3121; border-color: #b09d7c; background: #f4ebd8; }
 .cost-pill.missing { color: #8c3c36; border-color: #d6a4a0; background: #f9e8e6; }
 
 .buy-btn {
