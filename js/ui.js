@@ -2196,7 +2196,7 @@
         el.weatherForecastLine.textContent = 'Tomorrow (Day ' + (weather.dayNumber + 1) + '): ' + weather.tomorrow.icon + ' ' + weather.tomorrow.label + ' (in ' + fmtDuration(weather.nextDayInSec || 0) + ')';
       }
       var isThrottled = rates.gridThrottle < 0.99;
-      var ecoPrefix = rates.ecoActive ? '🌙 Eco · ' : '';
+      var ecoPrefix = st.lowBattEco ? '🔋 Low-Batt Eco · ' : (rates.ecoActive ? '🌙 Eco · ' : '');
       if (isThrottled) {
         el.powerBalanceLine.textContent = ecoPrefix + 'Throttled ' + Math.round(rates.gridThrottle * 100) + '% · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
       } else if (rates.solar < -0.01) {
@@ -2226,10 +2226,12 @@
         el.btnEcoMode.classList.toggle('is-on', Boolean(rates.ecoActive));
         if (st.ecoMode) {
           el.btnEcoMode.textContent = '🌙 Eco Mode: ON (AI & Bots Standby)';
+        } else if (st.lowBattEco) {
+          el.btnEcoMode.textContent = '🔋 Low-Batt Eco (≤20% → wakes 35%)';
         } else if (rates.ecoActive) {
           el.btnEcoMode.textContent = '🌙 Auto-Eco Active Tonight (AI Standby)';
         } else {
-          el.btnEcoMode.textContent = '🌙 Eco Mode: OFF (Rest AI & Dim Lamps)';
+          el.btnEcoMode.textContent = '🌙 Eco Mode: OFF (Auto at ≤20% Batt)';
         }
       }
       if (el.toggleAutoEcoNight && el.toggleAutoEcoNight.checked !== Boolean(st.autoEcoNight)) {
@@ -2459,7 +2461,9 @@
           el.btnStewardEco.hidden = !showEcoShortcut;
           el.btnStewardEco.classList.toggle('is-on', Boolean(rates.ecoActive));
           if (showEcoShortcut) {
-            el.btnStewardEco.textContent = st.ecoMode ? '☀ Exit Eco Mode' : (rates.ecoActive ? '🌙 Auto-Eco ON' : '🌙 Eco Mode (−60%W)');
+            el.btnStewardEco.textContent = st.ecoMode
+              ? '☀ Exit Eco Mode'
+              : (st.lowBattEco ? '🔋 Low-Batt Eco · Wake' : (rates.ecoActive ? '🌙 Auto-Eco ON' : '🌙 Eco Mode (−60%W)'));
           }
         }
 
@@ -3683,7 +3687,8 @@
     });
     var toggleEcoHandler = function () {
       var stNow = engine.getState();
-      var nextOn = !Boolean(stNow.ecoMode);
+      var currentlyOn = Boolean(stNow.ecoMode || stNow.lowBattEco);
+      var nextOn = !currentlyOn;
       engine.setEcoMode(nextOn);
       Sunseed.audio.playScrub();
       showToast(nextOn
@@ -4158,6 +4163,13 @@
           : ' · Flashed (0 GB firmware)!';
         showToast('✅ Shipped ' + info.spec.name + loadMsg);
         renderJournal();
+        updateNumbers();
+      },
+      onLowBattEco: function (entered) {
+        Sunseed.audio.playScrub();
+        showToast(entered
+          ? '🔋 Battery hit 20% — Auto Power-Saving ON (AI & models resting at 0W until 35%).'
+          : '☀ Battery back to 35% — Auto Power-Saving OFF, Lumen systems back online!');
         updateNumbers();
       },
       onBuildComplete: function (completedList) {

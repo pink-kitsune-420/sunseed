@@ -128,6 +128,8 @@
       autoHarvestEnabled: true,
       ecoMode: false,
       autoEcoNight: false,
+      lowBattEco: false,
+      lowBattEcoMuted: false,
       printerUnlocked: false,
       printedCounts: {},
       activePrint: null,
@@ -627,7 +629,7 @@
 
   function isEcoModeActive(state) {
     var weather = getWeatherInfo(state);
-    return Boolean(state && (state.ecoMode || (state.autoEcoNight && weather.isNight)));
+    return Boolean(state && (state.ecoMode || state.lowBattEco || (state.autoEcoNight && weather.isNight)));
   }
 
   function getClusterRamStatus(state) {
@@ -968,7 +970,7 @@
     var m = computeModifiers(state);
     var weather = getWeatherInfo(state);
     var maxBattery = getMaxBattery(state);
-    var ecoActive = Boolean(state && (state.ecoMode || (state.autoEcoNight && weather.isNight)));
+    var ecoActive = isEcoModeActive(state);
     var ecoBaseMult = ecoActive ? 0.40 : 1.0;
     var ecoRigPowerMult = ecoActive ? 0.30 : 1.0;
     var ecoOutputMult = ecoActive ? 0.40 : 1.0;
@@ -1091,6 +1093,7 @@
       solarGen: solarGen,
       solarUse: solarUse,
       ecoActive: ecoActive,
+      lowBattEco: Boolean(state && state.lowBattEco),
       ecoOutputMult: ecoOutputMult,
       loadBreakdown: {
         base: rawBaseLoad * m.powerUseMult,
@@ -1710,6 +1713,8 @@
       base.autoHarvestEnabled = raw.autoHarvestEnabled != null ? Boolean(raw.autoHarvestEnabled) : true;
       base.ecoMode = Boolean(raw.ecoMode);
       base.autoEcoNight = Boolean(raw.autoEcoNight);
+      base.lowBattEco = Boolean(raw.lowBattEco);
+      base.lowBattEcoMuted = Boolean(raw.lowBattEcoMuted);
       base.engLevel = Math.max(1, Math.floor(Number(raw.engLevel) || 1));
       base.engXp = Math.max(0, Number(raw.engXp) || 0);
       if (raw.coop && typeof raw.coop === 'object') {
@@ -2218,6 +2223,12 @@
         var maxB = getMaxBattery(state);
         var crankGain = (state.shippedSoftware && state.shippedSoftware.sw_dynamo_mppt) ? 18 : 15;
         state.resources.solar = clamp(beforeBatt + crankGain, 0, maxB);
+        var crankPct = (state.resources.solar / Math.max(1, maxB)) * 100;
+        if (state.lowBattEcoMuted && crankPct >= 25) state.lowBattEcoMuted = false;
+        if (state.lowBattEco && crankPct >= 35) {
+          state.lowBattEco = false;
+          if (callbacks.onLowBattEco) callbacks.onLowBattEco(false);
+        }
         var addedWh = Math.round(state.resources.solar - beforeBatt);
         addEngXp(state, 3, callbacks);
         notifyUnlockStage();
@@ -2291,6 +2302,21 @@
       var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
 
       state.resources.solar = clamp((state.resources.solar || 0) + rates.solar * dt, 0, rates.maxBattery);
+      if (state.introComplete) {
+        var curBattPct = (state.resources.solar / Math.max(1, rates.maxBattery)) * 100;
+        if (state.lowBattEcoMuted && curBattPct >= 25) {
+          state.lowBattEcoMuted = false;
+        }
+        if (!state.lowBattEco && !state.lowBattEcoMuted && curBattPct <= 20) {
+          state.lowBattEco = true;
+          rates = computeRates(state);
+          if (callbacks && callbacks.onLowBattEco) callbacks.onLowBattEco(true);
+        } else if (state.lowBattEco && curBattPct >= 35) {
+          state.lowBattEco = false;
+          rates = computeRates(state);
+          if (callbacks && callbacks.onLowBattEco) callbacks.onLowBattEco(false);
+        }
+      }
       state.resources.water = clamp((state.resources.water || 0) + (rates.water || 0) * dt, 0, rates.maxWater || BASE_WATER_CAP);
       state.resources.bio += rates.bio * dt;
       state.resources.sprouts = (state.resources.sprouts || 0) + (rates.sprouts || 0) * dt;
@@ -2680,6 +2706,12 @@
 
     function setEcoMode(enabled) {
       state.ecoMode = Boolean(enabled);
+      if (!state.ecoMode && state.lowBattEco) {
+        state.lowBattEco = false;
+        state.lowBattEcoMuted = true;
+      } else if (state.ecoMode) {
+        state.lowBattEcoMuted = false;
+      }
       save();
       if (callbacks.onChange) callbacks.onChange('eco_mode');
     }
