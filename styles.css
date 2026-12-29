@@ -1005,7 +1005,67 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 @media (max-width: 840px) {
   .bench-layout { grid-template-columns: 1fr; }
 }
-@media (max-width: 600px) {
+@media (max-width: 680px) {
+  .cabinet { padding: 6px 8px 20px; gap: 7px; }
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    padding: 6px 9px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+  .lumen-badge { width: 34px; height: 34px; }
+  .brand-title { font-size: 0.98rem; }
+  .icon-btn { width: 36px; height: 36px; }
+  .resource-strip { width: 100%; justify-content: space-between; gap: 4px; }
+  .r-pill { flex: 1 1 auto; justify-content: center; padding: 4px 6px; font-size: 0.76rem; }
+
+  /* Readable unclipped letter right below the 16:9 desk scene on phones */
+  .canvas-wrap { aspect-ratio: auto; }
+  #horizon-canvas { aspect-ratio: 16 / 9; height: auto; }
+  .letter-overlay {
+    position: static;
+    inset: auto;
+    width: 100%;
+    padding: 10px 10px 12px;
+    background: linear-gradient(180deg, #4a3f34 0%, #3a3128 100%);
+    border-top: 2px solid var(--border);
+  }
+  .letter-sheet {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 15px 16px;
+    font-size: 0.96rem;
+    line-height: 1.62;
+    box-shadow: 3px 3px 0 rgba(20, 26, 28, 0.35);
+  }
+
+  /* Single-row horizontal tab bar + thumb-friendly touch targets */
+  .tab-bar {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    flex: 1 0 auto;
+    min-height: 40px;
+    font-size: 0.74rem;
+    padding: 8px 8px;
+    white-space: nowrap;
+  }
   .planter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .planter-act-btn, .chore-btn, .buy-btn, .mode-btn { min-height: 40px; }
+  .crop-pill { min-height: 36px; font-size: 0.95rem; }
+  .dlg-choice-btn { padding: 12px 14px; }
+  .dlg-next-btn { min-height: 36px; padding: 6px 14px; }
   .station-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .r-pill em { display: none; }
+}
+@media (max-width: 390px) {
+  .planter-grid { grid-template-columns: 1fr; }
 }

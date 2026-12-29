@@ -65,8 +65,10 @@
       resSolarRate: document.getElementById('res-solar-rate'),
       resBioVal: document.getElementById('res-bio-val'),
       resBioRate: document.getElementById('res-bio-rate'),
+      pillParts: document.getElementById('pill-parts'),
       resPartsVal: document.getElementById('res-parts-val'),
       resPartsRate: document.getElementById('res-parts-rate'),
+      pillTrust: document.getElementById('pill-trust'),
       resTrustVal: document.getElementById('res-trust-val'),
       resTrustRate: document.getElementById('res-trust-rate'),
       resHarmonyCard: document.getElementById('res-harmony-card'),
@@ -126,10 +128,18 @@
       wipeBtnFill: document.getElementById('wipe-btn-fill'),
       wipeBtnLabel: document.getElementById('wipe-btn-label'),
       partsInlineChip: document.getElementById('parts-inline-chip'),
+      stationSalvage: document.getElementById('station-salvage'),
       salvageSub: document.getElementById('salvage-sub'),
       btnSalvage: document.getElementById('btn-salvage'),
       salvageBtnFill: document.getElementById('salvage-btn-fill'),
       salvageBtnLabel: document.getElementById('salvage-btn-label'),
+
+      lumenTierSection: document.getElementById('lumen-tier-section'),
+      lumenModesSection: document.getElementById('lumen-modes-section'),
+      scanBox: document.getElementById('scan-box'),
+      tabBtnBuild: document.getElementById('tab-btn-build'),
+      tabBtnUpgrades: document.getElementById('tab-btn-upgrades'),
+      tabBtnHarmony: document.getElementById('tab-btn-harmony'),
 
       lumenTierChip: document.getElementById('lumen-tier-chip'),
       lumenTierCard: document.getElementById('lumen-tier-card'),
@@ -566,7 +576,7 @@
           var top = document.createElement('div');
           top.className = 'planter-top';
           var title = document.createElement('span');
-          title.textContent = 'Pot #' + (slotIdx + 1);
+          title.textContent = 'Bay #' + (slotIdx + 1);
           var badge = document.createElement('span');
           badge.textContent = '';
           top.appendChild(title);
@@ -634,7 +644,10 @@
               if (res) {
                 Sunseed.audio.playSunbeam();
                 if (horizon) horizon.triggerHarvestFx();
-                showToast('Harvested ' + res.crop.name + ': +' + res.bio + '🌱' + (res.trust > 0 ? (' +' + fmtNum(res.trust) + '♡') : ''));
+                var parts = ['+' + res.bio + '🌱'];
+                if (res.trust > 0) parts.push('+' + fmtNum(res.trust) + '♡');
+                if (res.scrub > 0) parts.push('-' + fmtNum(res.scrub) + ' CO₂');
+                showToast('Harvested ' + res.crop.name + ': ' + parts.join(' '));
               }
             } else if (cur.moisture < 99) {
               if (engine.waterPlanter(slotIdx)) {
@@ -648,7 +661,7 @@
 
           planterNodes.push({
             card: card, badge: badge, vis: vis, cropBtns: cropBtns,
-            mFill: mFill, mPct: mPct, gFill: gFill, gPct: gPct, actBtn: actBtn
+            mLbl: mLbl, mFill: mFill, mPct: mPct, gFill: gFill, gPct: gPct, actBtn: actBtn
           });
         })(i);
       }
@@ -955,19 +968,32 @@
       el.btnJourneyPanel.disabled = !ready;
       el.btnJourneyPanel.textContent = ready ? ('Advance Era (+' + pending + ' ✿)') : 'Clear to 0%';
 
+      // Progressive unlock stage visibility (calm start -> gradually reveals tools)
+      var uStage = engine.getUnlockStage();
+      el.pillParts.hidden = uStage < 1;
+      el.pillTrust.hidden = uStage < 1 && (st.resources.trust || 0) <= 0;
+      el.stationSalvage.hidden = uStage < 1;
+      el.btnAddPlanter.hidden = uStage < 1;
+      el.tabBtnBuild.hidden = uStage < 1;
+      el.lumenTierSection.hidden = uStage < 2;
+      el.lumenModesSection.hidden = uStage < 3;
+      el.scanBox.hidden = uStage < 3;
+      el.tabBtnUpgrades.hidden = uStage < 3;
+      el.tabBtnHarmony.hidden = !(uStage >= 3 || st.totalHarmonyEarned > 0 || st.harmonySeeds > 0 || engine.canJourney());
+
       // Bench 1-line guide
       el.benchHintLine.textContent = engine.getNextStepHint();
 
-      // Planters
+      // Greenhouse Bays
       rebuildPlanters();
       el.planterCountLabel.textContent = st.planterCount + '/' + Sunseed.MAX_PLANTERS;
       var nextPotCost = engine.getNextPlanterCost();
       if (nextPotCost == null) {
         el.btnAddPlanter.disabled = true;
-        el.btnAddPlanter.textContent = 'All 6 Pots Built';
+        el.btnAddPlanter.textContent = 'All 6 Bays Built';
       } else {
         el.btnAddPlanter.disabled = st.resources.parts < nextPotCost;
-        el.btnAddPlanter.textContent = '+ Add Pot (⚙ ' + nextPotCost + ')';
+        el.btnAddPlanter.textContent = '+ Add Bay (⚙ ' + nextPotCost + ')';
       }
 
       for (var pi = 0; pi < planterNodes.length; pi++) {
@@ -980,10 +1006,13 @@
         pn.card.classList.toggle('is-ripe', isRipe);
         pn.card.classList.toggle('is-dry', isDry);
         pn.badge.textContent = isRipe ? 'Ripe!' : (isDry ? 'Paused' : (crop ? crop.shortName : 'Empty'));
-        pn.vis.textContent = !crop ? '🟫' : (isRipe ? crop.icon : (p.growth >= 50 ? '🌿' : '🌱'));
+        pn.vis.textContent = !crop ? '🟫' : (isRipe ? crop.icon : (crop.id === 'algae' ? '🫧' : (p.growth >= 50 ? '🌿' : '🌱')));
+        pn.mLbl.textContent = crop ? (crop.meterIcon || '💧') : '💧';
 
         Sunseed.CROPS.forEach(function (c) {
-          pn.cropBtns[c.id].classList.toggle('active', p.cropId === c.id);
+          var cb = pn.cropBtns[c.id];
+          cb.hidden = !engine.isCropUnlocked(c.id);
+          cb.classList.toggle('active', p.cropId === c.id);
         });
 
         pn.mFill.style.width = Math.round(p.moisture) + '%';
@@ -995,21 +1024,21 @@
         pn.actBtn.classList.remove('water', 'ripe');
         if (!crop) {
           pn.actBtn.disabled = false;
-          pn.actBtn.textContent = 'Plant Clover';
+          pn.actBtn.textContent = 'Plant Sprouts';
         } else if (isRipe) {
           pn.actBtn.disabled = false;
           pn.actBtn.classList.add('ripe');
           pn.actBtn.textContent = '🌿 Harvest';
         } else if (st.lumenTier >= 1 && p.moisture <= 55) {
           pn.actBtn.disabled = true;
-          pn.actBtn.textContent = 'Auto-Watered';
+          pn.actBtn.textContent = 'Auto-Tended';
         } else if (p.moisture <= 60) {
           pn.actBtn.disabled = false;
           pn.actBtn.classList.add('water');
-          pn.actBtn.textContent = '💧 Water';
+          pn.actBtn.textContent = crop.actionVerb || '💧 Water';
         } else {
           pn.actBtn.disabled = true;
-          pn.actBtn.textContent = st.lumenTier >= 2 ? 'Brass Arm On' : 'Growing…';
+          pn.actBtn.textContent = st.lumenTier >= 2 ? 'Brass Arm On' : (crop.id === 'algae' ? 'Scrubbing CO₂' : 'Growing…');
         }
       }
 
@@ -1425,6 +1454,13 @@
       },
       onAutoTend: function (kind) {
         if (horizon && kind === 'harvest') horizon.triggerArmMistFx();
+      },
+      onUnlockStage: function (stage) {
+        Sunseed.audio.playMilestone();
+        if (stage === 1) showToast('Unlocked: ⚙ Mill Salvage & Build tab!');
+        else if (stage === 2) showToast('Unlocked: 🧪 Algae Photobioreactor & Lumen Upgrades!');
+        else if (stage === 3) showToast('Unlocked: 🍄 Biochar Trays, AI Modes & Site Scanner!');
+        updateNumbers();
       },
       onMilestone: function () {
         Sunseed.audio.playMilestone();

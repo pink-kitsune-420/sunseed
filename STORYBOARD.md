@@ -21,7 +21,7 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
 
 ---
 
-## 2. 12-Beat Opening Storyboard (About You → Elena → Lumen)
+## 2. 13-Beat Opening Storyboard (About You → Elena → Packing → Lumen)
 
 Opening with **About You** keeps the prologue spoiler-free and lets the story use your name and pronouns from the very first scene.
 
@@ -32,6 +32,7 @@ Opening with **About You** keeps the prologue spoiler-free and lets the story us
 | **2** | *One Open Tab* | `assets/prologue-0a.png` | Introduces Elena — warm, scatterbrained, the one person who stayed excited about your solar charts (plus her peppermint-tea message). |
 | **3** | *Four Days* | `assets/prologue-0b.png` — Sealed cream envelope & steaming tea mug (no key yet). | Four nights of silence, a gray offline dot, then a heavy cream envelope with something metallic shifting inside. |
 | **4–5** | *Elena's Letter (p.1–2)* | Cream letter overlay over `assets/prologue-0.png` (antique brass key on tissue revealed) + 3 focused emotional choices. | Opening the envelope reveals the antique brass key; online threats pushed Elena to leave, with permission to use the Smog Valley greenhouse and a P.S. about *"the little one on the bench."* |
+| **5b** | *Next Morning* | `assets/prologue-0.png` | Packing your notebook, salvaged sensor board, and cables before sunrise; locking up before catching the early bus. |
 | **6** | *Dawn Bus* | `assets/prologue-1.png` — Rain-streaked bus window tray POV (zero human figure). | Watching streetlights thin out beside the paper tea cup, letter, and green-ribboned key. |
 | **7** | *Ridge Path* | `assets/prologue-2.png` — First-person gravel path toward the glasshouse. | Mist over the valley, clover in cracked gravel, stone steps up to the arched glasshouse. |
 | **8** | *Glasshouse* | Live Hub Canvas (`explore` stage) — Folded cloth with faint emerald glow + 3 sparkle spots (`mug`, `shelf`, `cloth`). | Optional cozy inspects of Elena's peppermint mug & shelf sketches, or lift the cloth to open the shutter. |
@@ -50,16 +51,19 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 
 ---
 
-## 4. Physical Greenhouse Loop & Lumen Hardware Automation (`Bench` Tab)
+## 4. Progressive Eco-Tech Bench & Lumen Hardware Automation (`Bench` Tab)
 
-- **Physical Meters**: `⚡ Battery (Wh)` (affected by pollution-scaled roof soot), `🌱 Bio-Cultures` (grown in greenhouse planters), `⚙ Salvaged Parts` (reclaimed from mill scrap & Repair Benches), `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`, cleared strictly by outdoor rigs & bots).
-- **Interactive Greenhouse Planters (3→6 pots)**: Plant **Clover Sprouts** (fast `🌱`), **Oyster Mycelium** (rich `🌱`), or **Sunflowers** (`🌱` + `♡ Trust`). Zero plant death—dry soil pauses growth until watered.
-- **Timed Workshop Chores (`2.5s`)**: **Wipe Roof Panels** restores Panel Clarity to `100%` (`×1.5 ⚡`) while soot slows down naturally as smog clears; **Salvage Scrap** yields `⚙ Parts` until Repair Benches automate parts.
+- **Physical Meters**: `⚡ Battery (Wh)` (affected by calm pollution-scaled roof soot, `~4.5%/min` at 0% cleared), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
+- **Progressive Unlocks (zero overwhelm on Minute 0)**:
+  - **Stage 0**: 2 Greenhouse Bays (`Clover & Sunflowers`), Roof Solar, Talk with Lumen.
+  - **Stage 1** *(1st harvest/wipe)*: `⚙ Mill Salvage`, `+ Add Bay`, and the `Build` tab.
+  - **Stage 2** *(1st outdoor rig)*: `🧪 Algae Photobioreactor` bay (live CO₂ scrubbing!) & **Lumen Hardware Upgrades**.
+  - **Stage 3** *(2 outdoor rigs / Tier 1)*: `🍄 Mycelium Biochar Tray`, **Lumen's 3 AI Focus Modes**, **Site Discovery Scanner (`0/4`)**, and `Upgrades` tab.
+- **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot settles calmly over **~11 min**; Site Discoveries take **~3 min** each (one-time `0/4 → 4/4` with 2-choice tactical cards).
 - **Lumen's 3 Visible Hardware Upgrades (on the Bench & Canvas)**:
-  1. **Tier 1 · Wired Greenhouse Bus** — Copper/brass conduit on the bench; auto-waters dry planters & boosts `⚡`/`🌱`.
-  2. **Tier 2 · Articulated Brass Tending Arm** — Extends from Lumen's right flank with animated mist puffs; auto-harvests & replants ripe pots.
+  1. **Tier 1 · Wired Greenhouse Bus** — Copper/brass conduit on the bench; auto-tends dry/unbalanced bays & boosts `⚡`/`🌱`.
+  2. **Tier 2 · Articulated Brass Tending Arm** — Extends from Lumen's right flank with animated mist puffs; auto-harvests & resets ripe bays.
   3. **Tier 3 · Community Mesh Relay** — Golden relay pulse arcs; auto-washes roof panels (`100%` Clarity), boosts all Community Bots (`×1.5`), and lifts Trust (`×1.35`).
-- **Slow One-Time Site Discoveries (`0/4` → `4/4` per Era, ~2 min each)**: Each completed scan opens a crisp 2-choice tactical card from Lumen, then rests calmly at **`4/4 Sites Mapped ✓`**.
 - **Top 16:9 Canvas**: Pure living diorama of Smog Valley clearing & Lumen's visible hardware upgrades (click Lumen to chat — no fake window-scrubbing hotspots!).
 
 ### Trust-Gated Community AI Bots (Consent & Belonging)

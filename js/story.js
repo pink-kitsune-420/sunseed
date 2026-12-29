@@ -140,6 +140,16 @@
       ]
     },
     {
+      id: 'intro_5b',
+      sceneImage: 'assets/prologue-0.png',
+      hubIntroStage: 'sleeping',
+      speaker: 'Next Morning',
+      portrait: 'hub',
+      role: 'narrator',
+      text: 'Before sunrise, you slide your notebook, your salvaged sensor board, and a small tangle of spare cables into your canvas bag. You pocket Elena’s brass key and pull the apartment door shut behind you.',
+      actionLabel: 'Catch the early bus'
+    },
+    {
       id: 'intro_6',
       sceneImage: 'assets/prologue-1.png',
       hubIntroStage: 'sleeping',

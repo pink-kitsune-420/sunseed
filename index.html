@@ -31,10 +31,10 @@
         <div class="r-pill r-bio" title="Bio-Cultures grown in Greenhouse Planters">
           <span>🌱</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
         </div>
-        <div class="r-pill r-parts" title="Salvaged Parts for pots, Lumen upgrades &amp; outdoor rigs">
+        <div class="r-pill r-parts" id="pill-parts" title="Salvaged Parts for bays, Lumen upgrades &amp; outdoor rigs" hidden>
           <span>⚙</span><strong id="res-parts-val">0</strong><em id="res-parts-rate">+0/s</em>
         </div>
-        <div class="r-pill r-trust" title="Community Trust &amp; consent for helper bots">
+        <div class="r-pill r-trust" id="pill-trust" title="Community Trust &amp; consent for helper bots" hidden>
           <span>♡</span><strong id="res-trust-val">0</strong><em id="res-trust-rate">+0/s</em>
         </div>
         <div class="r-pill r-harmony" id="res-harmony-card" hidden title="Permanent Harmony Seeds">
@@ -162,13 +162,13 @@
       <section id="workshop-deck" class="workshop-deck">
         <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
           <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">Bench</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="build" id="tab-btn-build" type="button">
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="build" id="tab-btn-build" type="button" hidden>
             Build <span id="build-badge" class="tab-badge badge-bot" hidden>!</span>
           </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="upgrades" id="tab-btn-upgrades" type="button">
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="upgrades" id="tab-btn-upgrades" type="button" hidden>
             Upgrades <span id="upgrades-badge" class="tab-badge" hidden>0</span>
           </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="harmony" id="tab-btn-harmony" type="button">
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="harmony" id="tab-btn-harmony" type="button" hidden>
             Harmony <span id="harmony-badge" class="tab-badge badge-harmony" hidden>!</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="journal" id="tab-btn-journal" type="button">
@@ -181,14 +181,14 @@
           <div id="bench-hint-line" class="bench-hint">Harvest 🌱 from your greenhouse pots &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
 
           <div class="bench-layout">
-            <!-- Left: Interactive Greenhouse Planter Slots -->
+            <!-- Left: Interactive Greenhouse Bays (Planters, Algae Tubes & Biochar Trays) -->
             <div class="bench-col bench-planters-col">
               <div class="ai-head">
-                <span class="bench-label">Greenhouse Planters (<span id="planter-count-label">3/6</span>)</span>
-                <button id="btn-add-planter" class="buy-btn" type="button">+ Add Pot (⚙ 14)</button>
+                <span class="bench-label">Greenhouse Bays (<span id="planter-count-label">2/6</span>)</span>
+                <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Bay (⚙ 10)</button>
               </div>
               <div id="planters-grid" class="planter-grid"></div>
-              <div class="muted-note tiny-hint">Zero plant death — dry soil pauses growth until watered. Outdoor filters clear valley smog!</div>
+              <div class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
             </div>
 
             <!-- Right: Roof Solar & Salvage Chores + Lumen Hardware / Eco-AI Console -->
@@ -197,15 +197,15 @@
                 <div class="station-card">
                   <div class="station-head">
                     <strong>☀ Roof Solar</strong>
-                    <span id="clarity-pct-chip" class="tiny-chip">78%</span>
+                    <span id="clarity-pct-chip" class="tiny-chip">86%</span>
                   </div>
-                  <div id="clarity-sub" class="station-sub">×1.17 ⚡ · Soot -26%/m</div>
+                  <div id="clarity-sub" class="station-sub">×1.29 ⚡ · Soot -4%/m</div>
                   <button id="btn-wipe-panels" class="chore-btn" type="button">
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
                     <span id="wipe-btn-label" class="chore-label">🧹 Wipe Roof Panels</span>
                   </button>
                 </div>
-                <div class="station-card">
+                <div id="station-salvage" class="station-card" hidden>
                   <div class="station-head">
                     <strong>⚙ Mill Salvage</strong>
                     <span id="parts-inline-chip" class="tiny-chip">6 ⚙</span>
@@ -219,27 +219,31 @@
               </div>
 
               <div class="ai-console">
-                <div class="ai-head">
-                  <span class="bench-label">Lumen · Eco-AI &amp; Upgrades</span>
-                  <span id="lumen-tier-chip" class="tiny-chip">Stage 0/3</span>
+                <div id="lumen-tier-section" class="ai-subsection" hidden>
+                  <div class="ai-head">
+                    <span class="bench-label">Lumen · Hardware Upgrades</span>
+                    <span id="lumen-tier-chip" class="tiny-chip">Stage 0/3</span>
+                  </div>
+                  <div id="lumen-tier-card" class="lumen-tier-card">
+                    <div class="lumen-tier-top">
+                      <strong id="lumen-tier-name">Wired Greenhouse Bus</strong>
+                      <span id="lumen-tier-eff" class="lumen-tier-eff"></span>
+                    </div>
+                    <div id="lumen-tier-desc" class="item-desc"></div>
+                    <div class="item-bottom">
+                      <div id="lumen-tier-costs" class="cost-pills"></div>
+                      <button id="btn-lumen-tier" class="buy-btn" type="button">Build Upgrade</button>
+                    </div>
+                  </div>
                 </div>
 
-                <div id="lumen-tier-card" class="lumen-tier-card">
-                  <div class="lumen-tier-top">
-                    <strong id="lumen-tier-name">Wired Greenhouse Bus</strong>
-                    <span id="lumen-tier-eff" class="lumen-tier-eff"></span>
-                  </div>
-                  <div id="lumen-tier-desc" class="item-desc"></div>
-                  <div class="item-bottom">
-                    <div id="lumen-tier-costs" class="cost-pills"></div>
-                    <button id="btn-lumen-tier" class="buy-btn" type="button">Build Upgrade</button>
-                  </div>
+                <div id="lumen-modes-section" class="ai-subsection" hidden>
+                  <div class="bench-label">Lumen · AI Focus Mode</div>
+                  <div class="mode-row" role="group" aria-label="Lumen AI Focus Mode" id="lumen-mode-row"></div>
+                  <div id="mode-desc-line" class="mode-desc"></div>
                 </div>
 
-                <div class="mode-row" role="group" aria-label="Lumen AI Focus Mode" id="lumen-mode-row"></div>
-                <div id="mode-desc-line" class="mode-desc"></div>
-
-                <div class="scan-box">
+                <div id="scan-box" class="scan-box" hidden>
                   <div class="scan-meta">
                     <strong id="scan-title">Site Discovery (0/4)</strong>
                     <span id="scan-pct">0%</span>

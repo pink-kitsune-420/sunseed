@@ -99,42 +99,57 @@
     }
   ];
 
-  // Greenhouse Planter Crops (cozy & forgiving — zero plant death!)
+  // Greenhouse Bench Bio-Systems (cozy & forgiving — zero plant or algae death!)
   var CROPS = [
     {
       id: 'clover',
-      name: 'Clover Sprouts',
-      shortName: 'Clover',
+      name: 'Clover & Sunflowers',
+      shortName: 'Sprouts',
       icon: '☘',
-      growSec: 18,
-      drainPerSec: 2.2,
-      yield: { bio: 8 },
-      desc: 'Fast-rooting sprouts · quick 🌱'
+      growSec: 90,
+      drainPerSec: 0.36,
+      meterIcon: '💧',
+      meterLabel: 'Water',
+      actionVerb: '💧 Water',
+      yield: { bio: 24, trust: 2.0 },
+      scrubPerSec: 0,
+      unlockStage: 0,
+      desc: 'Native sprouts & blooms (~90s) · +24 🌱 & +2 ♡'
+    },
+    {
+      id: 'algae',
+      name: 'Algae Photobioreactor',
+      shortName: 'Algae',
+      icon: '🧪',
+      growSec: 150,
+      drainPerSec: 0.34,
+      meterIcon: '⚖',
+      meterLabel: 'pH/Light',
+      actionVerb: '⚖ Balance',
+      yield: { bio: 58, scrub: 18 },
+      scrubPerSec: 0.35,
+      unlockStage: 2,
+      desc: 'Bubbling glass algae tube (~2.5m) · +58 🌱 & scrubs CO₂ live!'
     },
     {
       id: 'mycelium',
-      name: 'Oyster Mycelium',
-      shortName: 'Mycelium',
+      name: 'Mycelium Biochar Tray',
+      shortName: 'Biochar',
       icon: '🍄',
-      growSec: 36,
-      drainPerSec: 1.8,
-      yield: { bio: 22 },
-      desc: 'Dense spore tray · rich 🌱 for filters'
-    },
-    {
-      id: 'sunflower',
-      name: 'Sunflowers',
-      shortName: 'Sunflower',
-      icon: '🌻',
-      growSec: 32,
-      drainPerSec: 2.4,
-      yield: { bio: 14, trust: 1.5 },
-      desc: 'Bright valley blooms · 🌱 & ♡ Trust'
+      growSec: 180,
+      drainPerSec: 0.32,
+      meterIcon: '💧',
+      meterLabel: 'Humidity',
+      actionVerb: '💧 Mist',
+      yield: { bio: 78 },
+      scrubPerSec: 0,
+      unlockStage: 3,
+      desc: 'Carbon & spore filter cartridges (~3m) · +78 🌱 for scrubbers'
     }
   ];
 
-  // Cost in Salvaged Parts (⚙) for planter slots 0..5 (slots 0..2 start unlocked)
-  var PLANTER_SLOT_COSTS = [0, 0, 0, 14, 32, 68];
+  // Cost in Salvaged Parts (⚙) for bench bays 0..5 (bays 0..1 start unlocked)
+  var PLANTER_SLOT_COSTS = [0, 0, 10, 22, 46, 85];
 
   // 3 Visible Milestone Hardware Upgrades for Lumen (built right on the Bench!)
   var LUMEN_TIERS = [
@@ -144,8 +159,8 @@
       name: 'Wired Greenhouse Bus',
       shortName: 'Wired Bus',
       cost: { solar: 35, parts: 12 },
-      effectLabel: 'Auto-waters dry planters · +30% ⚡ & 🌱',
-      desc: 'Wire Lumen directly into drip valves and solar controllers so dry pots stay watered automatically.'
+      effectLabel: 'Auto-tends dry/unbalanced bays · +30% ⚡ & 🌱',
+      desc: 'Wire Lumen into drip valves, algae pH sensors & solar controllers—auto-tends dry or unbalanced bench bays.'
     },
     {
       tier: 2,
@@ -153,8 +168,8 @@
       name: 'Articulated Brass Tending Arm',
       shortName: 'Brass Arm',
       cost: { solar: 180, bio: 90, parts: 38 },
-      effectLabel: 'Auto-harvests & replants · ×1.6 planter yield',
-      desc: 'Build a delicate brass gripper & mister arm so Lumen physically tends and harvests pots on the bench.'
+      effectLabel: 'Auto-harvests & resets bays · ×1.6 yield',
+      desc: 'Build a delicate brass tending arm—auto-harvests & resets ripe planters, algae tubes & biochar trays.'
     },
     {
       tier: 3,
@@ -561,11 +576,11 @@
     },
     {
       id: 'mycelium_filter',
-      name: 'Mycelium Air Filter',
+      name: 'Solar CO₂ & Mycelium Scrubber',
       category: 'human',
-      desc: 'Cedar crates seeded with bench-grown mycelium placed outside to catch soot and clear valley smog.',
+      desc: 'Solar-powered outdoor scrubber pulling valley smog & CO₂ through bench-grown biochar & mycelium cartridges.',
       flavor: 'Smells pleasantly like wet cedar after rain.',
-      baseCost: { solar: 24, bio: 12, parts: 6 },
+      baseCost: { solar: 22, bio: 20, parts: 6 },
       costScale: 1.24,
       solarPerSec: 0,
       bioPerSec: 0.35,
@@ -576,9 +591,9 @@
     },
     {
       id: 'reed_bed',
-      name: 'Rainwater Reed Bed',
+      name: 'Algae & Reed Bio-Basin',
       category: 'human',
-      desc: 'Gravel runoff basins lined with native reeds to filter heavy water out past the valley culvert.',
+      desc: 'Sunlit outdoor algae ponds and gravel reed beds filtering heavy runoff & capturing CO₂.',
       flavor: 'Neighbors stop to listen once the tree frogs move in.',
       baseCost: { solar: 85, bio: 40, parts: 18 },
       costScale: 1.24,
