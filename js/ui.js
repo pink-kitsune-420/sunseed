@@ -2394,7 +2394,7 @@
         if (showTuningShortcut) el.btnStewardTuning.textContent = cs.phase === 'review' ? '🧪 Pick Tuning Approach!' : '🧪 Field Tuning Ready';
 
         el.btnStewardBasket.hidden = !showBasketShortcut;
-        if (showBasketShortcut) el.btnStewardBasket.textContent = '🎁 Share Basket (+6 ♡)';
+        if (showBasketShortcut) el.btnStewardBasket.textContent = '🎁 Share Basket (+3 ♡)';
 
         el.btnStewardCoop.hidden = !showCoopShortcut;
 
@@ -2600,7 +2600,7 @@
       var basketBtnLabel = basketInfo.reason === 'done_today'
         ? ('✓ Shared Day ' + weatherNow.dayNumber)
         : (basketInfo.ready
-          ? ('🎁 Share ' + basketInfo.cost + ' ' + basketCropIcon + ' (+6 ♡)')
+          ? ('🎁 Share ' + basketInfo.cost + ' ' + basketCropIcon + ' (+3 ♡)')
           : ('🎁 Need ' + basketInfo.cost + ' ☘'));
       if (el.standingCard) {
         el.standingTierChip.textContent = 'Lv.' + standing.tier.level + ' · ' + standing.tier.name;
@@ -2609,10 +2609,10 @@
           ? (fmtNum(standing.trust) + ' / ' + standing.nextTier.minTrust + ' ♡ to ' + standing.nextTier.name + ' · Never spent')
           : (fmtNum(standing.trust) + ' ♡ · Max Standing · Never spent');
         el.standingPerksLine.textContent = standing.tier.perkSummary;
-        var b1 = (st.welcomedUnits && st.welcomedUnits.lumen_sensor) ? '✓ Tender' : '♡12 Tender';
-        var b2 = (st.welcomedUnits && st.welcomedUnits.wind_loom) ? '✓ Wind' : '♡45 Wind';
-        var b3 = (st.welcomedUnits && st.welcomedUnits.canopy_spire) ? '✓ Canopy' : '♡110 Canopy';
-        el.standingBotsLine.textContent = 'Bot invites: ' + b1 + ' · ' + b2 + ' · ' + b3;
+        var b1 = (st.welcomedUnits && st.welcomedUnits.lumen_sensor) ? '✓ Tender' : '♡50 Tender';
+        var b2 = (st.welcomedUnits && st.welcomedUnits.wind_loom) ? '✓ Wind' : '♡100 Wind';
+        var b3 = (st.welcomedUnits && st.welcomedUnits.canopy_spire) ? '✓ Canopy' : '♡180 Canopy';
+        el.standingBotsLine.textContent = 'Bot invites (needs 3D Printer): ' + b1 + ' · ' + b2 + ' · ' + b3;
         el.btnShareBasket.disabled = !basketInfo.ready;
         el.btnShareBasket.textContent = basketBtnLabel;
       }

@@ -114,14 +114,14 @@
       meterIcon: '💧',
       meterLabel: 'Water',
       actionVerb: '💧 Water',
-      yield: { sprouts: 14, trust: 1.2 },
+      yield: { sprouts: 14 },
       scrubPerSec: 0,
       unlockStage: 0,
       unlockCost: null,
       unlockTitle: null,
       unlockDesc: null,
-      guideLabel: '☘ Sprouts: +14 ☘ & +1.2 ♡ (~1.8m) · 1→1 🌱',
-      desc: 'Native sprouts & blooms (~1.8m) · +14 ☘ & +1.2 ♡'
+      guideLabel: '☘ Sprouts: +14 ☘ (~1.8m) · 1→1 🌱 or share Porch Baskets for ♡',
+      desc: 'Native sprouts & blooms (~1.8m) · +14 ☘'
     },
     {
       id: 'algae',
@@ -329,7 +329,7 @@
           sharpEye: true,
           reply: 'Plain sketches and a quick soil check make sense at a glance—neighbors tuck notes into their pockets right on the porch.',
           boostLabel: '+8% Bay Speed',
-          bonusReward: { trust: 3, credits: 5 }
+          bonusReward: { trust: 2, credits: 5 }
         },
         {
           label: 'Just leave the full charts up on the terminal when people stop by',
@@ -449,7 +449,7 @@
           sharpEye: true,
           reply: 'Lumen saves the neighbor window angle—strong morning charge without blinding the kitchen across the lane.',
           boostLabel: '+8% Green Power',
-          bonusReward: { trust: 3, credits: 5 }
+          bonusReward: { trust: 2, credits: 5 }
         }
       ]
     },
@@ -538,7 +538,7 @@
           sharpEye: true,
           reply: 'Gentle evening pulses keep the lane whisper-quiet and the algae cultures healthier by morning.',
           boostLabel: '+8% Smog Clear',
-          bonusReward: { trust: 3 }
+          bonusReward: { trust: 2 }
         }
       ]
     },
@@ -590,7 +590,7 @@
           sharpEye: true,
           reply: 'Clear icons alongside the numbers get the whole class checking the sky on their walk home.',
           boostLabel: '+8% Smog Clear',
-          bonusReward: { trust: 4 }
+          bonusReward: { trust: 3 }
         },
         {
           label: 'Hide the numbers completely and show only a single status dot',
@@ -739,41 +739,41 @@
       level: 2,
       id: 'familiar',
       name: 'Familiar',
-      minTrust: 12,
+      minTrust: 20,
       barterDiscount: 0.05,
       dropMult: 1.15,
       scrubBonus: 0.08,
-      perkSummary: 'Dew-Drop Tender Bots invited · −5% Co-Op Barter · +8% Smog clear'
+      perkSummary: '−5% Co-Op Barter · +15% Neighbor Drops · +8% Smog clear warmth'
     },
     {
       level: 3,
       id: 'neighbors',
       name: 'Neighbors',
-      minTrust: 35,
+      minTrust: 50,
       barterDiscount: 0.10,
-      dropMult: 1.50,
+      dropMult: 1.40,
       scrubBonus: 0.16,
-      perkSummary: '−10% Co-Op Barter · +50% Neighbor Drops · Wind Looms invited at 45 ♡'
+      perkSummary: 'Dew-Drop Tender Bots invited (with 3D Printer) · −10% Co-Op Barter · +16% Smog clear'
     },
     {
       level: 4,
       id: 'partners',
       name: 'Partners',
-      minTrust: 70,
+      minTrust: 100,
       barterDiscount: 0.15,
       dropMult: 1.75,
       scrubBonus: 0.25,
-      perkSummary: '−15% Co-Op Barter · +75% Neighbor Drops · Canopy Bots invited at 110 ♡'
+      perkSummary: 'Micro-Grid Wind Looms invited (with 3D Printer) · −15% Co-Op Barter · +25% Smog clear'
     },
     {
       level: 5,
       id: 'beloved',
       name: 'Beloved',
-      minTrust: 120,
+      minTrust: 180,
       barterDiscount: 0.20,
       dropMult: 2.00,
       scrubBonus: 0.40,
-      perkSummary: '−20% Co-Op Barter · ×2 Neighbor Drops · +40% Smog clear warmth'
+      perkSummary: 'Civic Canopy Bots invited · −20% Co-Op Barter · ×2 Neighbor Drops · +40% Smog clear'
     }
   ];
 
@@ -841,10 +841,10 @@
       assembleLabel: 'Build & Fit Filter',
       craftLabel: 'Cutting pipe & assembling filter from Lumen’s sketch',
       craftCost: { timber: 3, parts: 3, sprouts: 6 },
-      rewardText: '+40 L Max 💧 Rain Barrel · +25 Eng XP · +10 ♡ Trust · +10 🌱 Bio · +12 🪙',
+      rewardText: '+40 L Max 💧 Rain Barrel · +25 Eng XP · +6 ♡ Standing · +10 🌱 Bio · +12 🪙',
       engXp: 25,
       waterCapBonus: 40,
-      rewards: { trust: 10, bio: 10, credits: 12, water: 25 },
+      rewards: { trust: 6, bio: 10, credits: 12, water: 25 },
       permBuff: null,
       journal: 'Designed and built a rinseable downspout filter with Lumen for Mrs. Chen’s rain barrel—she sent us home with a jar of her rich compost starter and asked for the sketch to share down the lane.'
     },
@@ -863,9 +863,9 @@
       assembleLabel: 'Mount Solar E-Ink Display',
       craftLabel: 'Wiring e-ink screen & mounting porch frame',
       craftCost: { timber: 4, glass: 2, solarCells: 1, parts: 3 },
-      rewardText: '+32 Eng XP · +12 ♡ Standing · +10% Standing gain',
+      rewardText: '+32 Eng XP · +7 ♡ Standing · +10% Standing gain',
       engXp: 32,
-      rewards: { trust: 12 },
+      rewards: { trust: 7 },
       permBuff: { trustMult: 1.10 },
       journal: 'Mounted a small solar e-ink display on the porch post showing today’s air quality and clear walking windows.'
     },
@@ -908,9 +908,9 @@
       assembleLabel: 'Refurbish 3D Printer',
       craftLabel: 'Swapping belt motors & leveling heated bed',
       craftCost: { parts: 16, electronics: 4 },
-      rewardText: 'Unlocks Solar 3D Printer · +40 Eng XP · +10 ♡ Trust',
+      rewardText: 'Unlocks Solar 3D Printer · +40 Eng XP · +6 ♡ Standing',
       engXp: 40,
-      rewards: { trust: 10 },
+      rewards: { trust: 6 },
       permBuff: null,
       unlocksPrinter: true,
       journal: 'Got Elena’s compact solar 3D printer humming again—now Lumen can sketch custom parts and we can print them right on the workbench.'
@@ -952,9 +952,9 @@
       assembleLabel: 'Launch Bamboo Float',
       craftLabel: 'Sealing bamboo float & painted warning flag',
       craftCost: { timber: 8, parts: 8, electronics: 3, bio: 15 },
-      rewardText: '+36 Eng XP · +16 ♡ Trust · +10 ⚙ · +18 🪙 Credits',
+      rewardText: '+36 Eng XP · +9 ♡ Standing · +10 ⚙ · +18 🪙 Credits',
       engXp: 36,
-      rewards: { trust: 16, parts: 10, credits: 18 },
+      rewards: { trust: 9, parts: 10, credits: 18 },
       permBuff: null,
       journal: 'Set a bamboo silt float upstream of the creek reeds with the lock-keeper—he insisted we take a crate of salvaged brass fittings from the boathouse in return.'
     },
@@ -974,11 +974,11 @@
       assembleLabel: 'Build First Compute Blade',
       craftLabel: 'Mounting copper heatsink spine & wiring first node',
       craftCost: { parts: 12, electronics: 5, circuits: 2 },
-      rewardText: 'Unlocks Green Compute Nodes (+1 built · +1 AI Worker) · +48 Eng XP · +10 ♡ Standing',
+      rewardText: 'Unlocks Green Compute Nodes (+1 built · +1 AI Worker) · +48 Eng XP · +6 ♡ Standing',
       engXp: 48,
       unlocksUnit: 'compute_node',
       grantsUnit: true,
-      rewards: { trust: 10 },
+      rewards: { trust: 6 },
       permBuff: null,
       journal: 'Mounted our first fanless Green Compute Node on the Left Power Corner—Lumen can now run parallel research and background valley models cleanly on renewable power.'
     },
@@ -997,10 +997,10 @@
       assembleLabel: 'Set Up Tool Table',
       craftLabel: 'Setting up shared pegboard & repair guides',
       craftCost: { timber: 14, parts: 14, electronics: 4, circuits: 1 },
-      rewardText: 'Unlocks Repair Bench recipe · +46 Eng XP · +14 ♡ Trust · +10% Scrap haul',
+      rewardText: 'Unlocks Repair Bench recipe · +46 Eng XP · +8 ♡ Standing · +10% Scrap haul',
       engXp: 46,
       unlocksUnit: 'repair_bench',
-      rewards: { trust: 14 },
+      rewards: { trust: 8 },
       permBuff: { salvageMult: 1.10 },
       journal: 'Put together a shared porch tool board with labeled bins and sketches—now we have the Community Recycling & Repair Bench recipe ready in Build.'
     },
@@ -1019,9 +1019,9 @@
       assembleLabel: 'Pack Classroom Seed Kits',
       craftLabel: 'Packing cedar window boxes & soil-check sticks',
       craftCost: { timber: 16, parts: 8, sprouts: 20 },
-      rewardText: '+44 Eng XP · +20 ♡ Trust · +24 🌱 Bio · +24 🪙 Credits',
+      rewardText: '+44 Eng XP · +12 ♡ Standing · +24 🌱 Bio · +24 🪙 Credits',
       engXp: 44,
-      rewards: { trust: 20, bio: 24, credits: 24 },
+      rewards: { trust: 12, bio: 24, credits: 24 },
       permBuff: null,
       journal: 'Brought cedar window planters, heirloom seed envelopes, and painted wooden moisture sticks over to the schoolhouse—the class sent back a thank-you basket of heirloom seeds and compost.'
     },
@@ -1061,9 +1061,9 @@
     lumenFinding: '“Just two corroded wires and a dusty glass lens—a few calm minutes at the bench will have it shining like new.”',
     assembleLabel: 'Fix at the Bench',
     craftLabel: 'Repairing & testing at the bench',
-    rewardText: '+18 Eng XP · +4 ♡ · +5 ⚙ · +4 🪵 · +10 🪙',
+    rewardText: '+18 Eng XP · +2.5 ♡ · +5 ⚙ · +4 🪵 · +10 🪙',
     engXp: 18,
-    rewards: { trust: 4, parts: 5, timber: 4, bio: 6, credits: 10 },
+    rewards: { trust: 2.5, parts: 5, timber: 4, bio: 6, credits: 10 },
     permBuff: null,
     journal: 'Spent a quiet few minutes at the bench with Lumen fixing up a neighbor’s porch lamp over tea.'
   };
@@ -1133,9 +1133,9 @@
       baseCost: { parts: 10 },
       costScale: 1.0,
       engXp: 24,
-      effectLabel: '+12 🪙 Credits · +6 ♡ Trust · +18 Eng XP each print',
+      effectLabel: '+12 🪙 Credits · +3 ♡ Standing · +18 Eng XP each print',
       desc: 'Print custom kettle knobs, tool clips, and garden hose fittings for folks down the lane.',
-      repeatableReward: { trust: 6, credits: 12 }
+      repeatableReward: { trust: 3, credits: 12 }
     }
   ];
 
@@ -1686,9 +1686,9 @@
       id: 'lumen_sensor',
       name: 'Dew-Drop Tender Bot',
       category: 'bot',
-      trustGate: 12,
-      trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach Familiar standing (♡ 12) so neighbors welcome roaming garden bots.',
-      welcomeText: 'The valley reached Familiar standing (♡ 12)! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
+      trustGate: 50,
+      trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach Neighbors standing (♡ 50) so neighbors welcome roaming garden bots.',
+      welcomeText: 'The valley reached Neighbors standing (♡ 50)! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
       desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers reclaimed wood, glass, hardware & solar cells.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       buildSec: 28,
@@ -1705,7 +1705,7 @@
       electronicsPerSec: 0.04,
       trustPerSec: 0.05,
       scrubPerSec: 11.0,
-      unlockAt: { scrubbed: 250 }
+      unlockAt: { coopId: 'refurb_3d_printer', scrubbed: 3500 }
     },
     {
       id: 'repair_bench',
@@ -1734,9 +1734,9 @@
       id: 'wind_loom',
       name: 'Micro-Grid Wind Loom',
       category: 'bot',
-      trustGate: 45,
-      trustGateNote: 'Shared power grids need community consent — reach ♡ 45 Standing so neighbors welcome Lumen’s automated load-balancer.',
-      welcomeText: 'The neighborhood reached ♡ 45 Standing and invited Micro-Grid Wind Looms to share surplus clean power across local porches.',
+      trustGate: 100,
+      trustGateNote: 'Shared power grids need community consent — reach Partners standing (♡ 100) so neighbors welcome Lumen’s automated load-balancer.',
+      welcomeText: 'The neighborhood reached Partners standing (♡ 100) and invited Micro-Grid Wind Looms to share surplus clean power across local porches.',
       desc: 'Quiet quilted turbines generating steady clean power through rain, clouds & night (extra +55% on Breezy days) while clearing valley haze.',
       flavor: 'Hums a low soft note when the afternoon breeze rolls in.',
       buildSec: 38,
@@ -1755,15 +1755,15 @@
       circuitsPerSec: 0.09,
       trustPerSec: 0.14,
       scrubPerSec: 52.0,
-      unlockAt: { scrubbed: 8000 }
+      unlockAt: { coopId: 'refurb_3d_printer', scrubbed: 20000 }
     },
     {
       id: 'canopy_spire',
       name: 'Civic Pollinator & Canopy Bot',
       category: 'bot',
-      trustGate: 110,
-      trustGateNote: 'Roaming rooftop helpers only launch by invitation — reach ♡ 110 Standing to earn a full community welcome.',
-      welcomeText: 'At ♡ 110 Standing, the community voted unanimously to welcome Civic Pollinator & Canopy Bots onto every trellis and roof.',
+      trustGate: 180,
+      trustGateNote: 'Roaming rooftop helpers only launch by invitation — reach Beloved standing (♡ 180) to earn a full community welcome.',
+      welcomeText: 'At Beloved standing (♡ 180), the community voted unanimously to welcome Civic Pollinator & Canopy Bots onto every trellis and roof.',
       desc: 'A gentle milliwatt guild of plant-tending bots & canopy towers balancing shade, moisture & wildflowers.',
       flavor: 'Beloved by elders, kids, and sleepy owls alike.',
       buildSec: 45,
@@ -1781,7 +1781,7 @@
       circuitsPerSec: 0.16,
       trustPerSec: 0.25,
       scrubPerSec: 125.0,
-      unlockAt: { scrubbed: 40000 }
+      unlockAt: { coopId: 'refurb_3d_printer', scrubbed: 90000 }
     }
   ];
 
@@ -1865,7 +1865,7 @@
       effectLabel: 'Stronger Standing → Smog clear bonus (+0.15)',
       researchSec: 120,
       cost: { bio: 620, parts: 76, electronics: 12, credits: 24 },
-      unlockAt: { trust: 25 },
+      unlockAt: { trust: 40 },
       effect: { trustSynergyBonus: 0.15 }
     },
     {

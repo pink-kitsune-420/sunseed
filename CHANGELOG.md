@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Grounded Valley Standing (`♡`) & Earned AI Helper Bot Pacing**:
+  - Removed passive `♡` from private greenhouse Sprout harvests — Valley Standing is now earned strictly through real community gestures (**Porch Harvest Baskets** `+3 ♡`, **Team Projects** `+6–12 ♡`, neighbor-friendly **Field Tunings** `+2–3 ♡`, Neighbor Drops, and shared outdoor projects).
+  - Stretched the 5 Standing Tiers to **`Strangers (0) → Familiar (20) → Neighbors (50) → Partners (100) → Beloved (180)`**.
+  - Gated all 3 AI Helper Bots behind **refurbishing Elena’s 3D Printer** AND deeper Standing + Smog milestones (**Dew-Drop Tender Bot** at `3.5K` cleared & `Neighbors ♡ 50`, **Micro-Grid Wind Loom** at `20K` & `Partners ♡ 100`, **Civic Canopy Bot** at `90K` & `Beloved ♡ 180`), keeping early `Build` purely focused on you, Lumen, and human-built eco-tech until you have real fabrication capability.
 - **Clearer Water Naming (`Rain Barrel & Yard Well`) & Backup Hand-Crank Dynamo**:
   - Replaced confusing `"Cistern"` / `"Filter Wellwater"` labels with plain **`💧 Water` / `💧 Rain Barrel & Yard Well`** and **`💧 Pump Well (+18 L)`** (rain refills the barrel automatically; pump the yard hand-well whenever it runs low; renamed `Rainwater Cistern Barrel` to **`Extra Rain Barrel`**).
   - Added a grounded **`⚡ Crank Backup Dynamo (+15 Wh)`** chore inside **Solar, Roof & Glass** — and automatically surfaced it on the **Steward Strip** during Cozy Night or whenever the battery dips below 25% — giving you a reliable, physical emergency power source before building Wind Turbines.

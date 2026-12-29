@@ -1047,10 +1047,20 @@
     if ((state.units[unit.id] || 0) > 0) return true;
     if (state.welcomedUnits && state.welcomedUnits[unit.id]) return true;
     var cond = unit.unlockAt || {};
-    if (cond.coopId != null) return Boolean(state.completedCoopIds && state.completedCoopIds[cond.coopId]);
-    if (cond.cropId != null) return isCropUnlocked(state, cond.cropId);
-    if (cond.scrubbed != null && state.scrubbed >= cond.scrubbed) return true;
-    return false;
+    var hasCond = false;
+    if (cond.coopId != null) {
+      hasCond = true;
+      if (!(state.completedCoopIds && state.completedCoopIds[cond.coopId])) return false;
+    }
+    if (cond.cropId != null) {
+      hasCond = true;
+      if (!isCropUnlocked(state, cond.cropId)) return false;
+    }
+    if (cond.scrubbed != null) {
+      hasCond = true;
+      if (state.scrubbed < cond.scrubbed) return false;
+    }
+    return hasCond;
   }
 
   function isUnitUnlocked(state, unit) {
@@ -1205,8 +1215,8 @@
     if (nextTier && !isBuildKindQueued(state, 'lumen_tier') && (state.engLevel || 1) >= (nextTier.reqEngLevel || 1) && canAfford(state, nextTier.cost)) {
       return 'Open the Lumen tab — you have enough skill & parts to install ' + nextTier.name + '.';
     }
-    if (!state.welcomedUnits.lumen_sensor && state.scrubbed >= 250) {
-      return 'Reach ♡ 12 Trust (Sprouts, Neighbor Trust focus, or chats) so neighbors welcome Dew-Drop Tender Bots!';
+    if (!state.welcomedUnits.lumen_sensor && state.completedCoopIds && state.completedCoopIds.refurb_3d_printer && state.scrubbed >= 3500) {
+      return 'Reach Neighbors standing (♡ 50 via Porch Baskets, Team Projects & Field Tunings) so neighbors welcome Dew-Drop Tender Bots!';
     }
     if ((state.units.repair_bench || 0) === 0 && state.scrubbed >= 1500) {
       if (state.completedCoopIds && state.completedCoopIds.tool_library_bench) {
@@ -1251,7 +1261,7 @@
       var u = Sunseed.UNITS[i];
       if (!u.trustGate) continue;
       if (state.welcomedUnits[u.id]) continue;
-      if ((state.units[u.id] || 0) > 0 || trust >= u.trustGate) {
+      if ((state.units[u.id] || 0) > 0 || (isUnitPreviewVisible(state, u) && trust >= u.trustGate)) {
         state.welcomedUnits[u.id] = true;
         if (u.welcomeText) {
           addJournal(state, 'Community Welcome', 'neighbor', u.welcomeText);
@@ -2404,7 +2414,7 @@
       state.resources[info.cropKey] = Math.max(0, (state.resources[info.cropKey] || 0) - info.cost);
       state.lastPorchGiftDay = Math.max(1, Math.floor(Number(state.dayNumber) || 1));
       var m = computeModifiers(state);
-      var gainedTrust = Math.round(6 * m.trustMult * 10) / 10;
+      var gainedTrust = Math.round(3 * m.trustMult * 10) / 10;
       state.resources.trust = (state.resources.trust || 0) + gainedTrust;
       addEngXp(state, 10, callbacks);
       var cropNames = { sprouts: '☘ Sprouts', algae: '🧪 Algae', biochar: '🍄 Biochar' };
