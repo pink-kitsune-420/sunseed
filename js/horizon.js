@@ -188,15 +188,17 @@
     // Crisp pixel-art compact non-humanoid Tabletop Solar Rover (+ visible Tiers 2 & 3!)
     function drawSolarDeckRover(x, y, t, p, state, reduced) {
       var isSleeping = introStage === 'sleeping' || introStage === 'explore' || !(state && (state.introComplete || introStage === 'waking' || introStage === 'awake'));
+      var isNapping = !isSleeping && Boolean(state && state.lumenNapping);
       var isWaking = introStage === 'waking' && !(state && state.introComplete);
       var mode = (state && state.lumenMode) || 'soil_model';
       var tier = (state && state.lumenTier) || 0;
-      var bob = (!reduced && !isSleeping) ? Math.round(Math.sin(t * 2.2) * 0.9) : 0;
-      var blink = !isSleeping && !isWaking && !reduced && (t % 4.8) > 4.64;
-      var happy = !isSleeping && (p >= 0.72 || hoverTarget === 'lumen');
+      var bob = (!reduced && !isSleeping && !isNapping) ? Math.round(Math.sin(t * 2.2) * 0.9) : 0;
+      var blink = !isSleeping && !isNapping && !isWaking && !reduced && (t % 4.8) > 4.64;
+      var happy = !isSleeping && !isNapping && (p >= 0.72 || hoverTarget === 'lumen');
 
       var deckLift = 0;
       if (isSleeping) deckLift = 0;
+      else if (isNapping) deckLift = 7;
       else if (isWaking) deckLift = 4 + Math.round(Math.sin(t * 1.4) * 1.0);
       else if (mode === 'sun_track') deckLift = 8 + (reduced ? 0 : Math.round(Math.sin(t * 1.2) * 0.8));
       else if (mode === 'telemetry') deckLift = 5;
@@ -368,7 +370,7 @@
       for (var gx = -16; gx <= 16; gx += 11) {
         ctx.fillRect(gx, topY + 2, 1, 7);
       }
-      if (!isSleeping && (mode === 'sun_track' || tier >= 3) && !reduced) {
+      if (!isSleeping && (isNapping || mode === 'sun_track' || tier >= 3) && !reduced) {
         var glintX = -20 + (Math.floor(t * 24) % 36);
         ctx.fillStyle = 'rgba(255, 250, 210, 0.78)';
         ctx.fillRect(glintX, topY + 2, 4, 7);
@@ -394,7 +396,7 @@
 
       // Eyes
       ctx.fillStyle = eyeColor;
-      if (isSleeping || blink) {
+      if (isSleeping || isNapping || blink) {
         ctx.fillRect(-11, 0, 7, 2);
         ctx.fillRect(4, 0, 7, 2);
       } else if (happy) {
@@ -416,6 +418,17 @@
         ctx.fillStyle = '#e88e7e';
         ctx.fillRect(-14, 3, 4, 2);
         ctx.fillRect(10, 3, 4, 2);
+      }
+
+      // Cozy floating pixel 'z' when Lumen is sun-napping to recharge its battery
+      if (isNapping) {
+        var zy = -34 - (reduced ? 0 : Math.floor((t * 8) % 8));
+        ctx.fillStyle = '#fff8dc';
+        ctx.fillRect(20, zy, 5, 1);
+        ctx.fillRect(23, zy + 1, 1, 1);
+        ctx.fillRect(22, zy + 2, 1, 1);
+        ctx.fillRect(21, zy + 3, 1, 1);
+        ctx.fillRect(20, zy + 4, 5, 1);
       }
 
       // Active AI Focus Mode & Tier 3 Mesh Relay arcs

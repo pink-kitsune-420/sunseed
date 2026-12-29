@@ -220,6 +220,25 @@
                 <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Bay (⚙ 10)</button>
               </div>
               <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
+              <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry and bio-processor">
+                <div class="pantry-chips">
+                  <div id="pantry-sprouts" class="pantry-chip">
+                    <span class="pantry-label">☘ <strong id="pantry-sprouts-val">0</strong></span>
+                    <button id="btn-proc-sprouts" class="pantry-proc-btn" type="button" title="Process Sprouts into Bio-Cultures (1→1 🌱)" disabled>→ 1🌱</button>
+                  </div>
+                  <div id="pantry-algae" class="pantry-chip" hidden>
+                    <span class="pantry-label">🧪 <strong id="pantry-algae-val">0</strong></span>
+                    <button id="btn-proc-algae" class="pantry-proc-btn" type="button" title="Process Algae into Bio-Cultures (1→2 🌱)" disabled>→ 2🌱</button>
+                  </div>
+                  <div id="pantry-biochar" class="pantry-chip" hidden>
+                    <span class="pantry-label">🍄 <strong id="pantry-biochar-val">0</strong></span>
+                    <button id="btn-proc-biochar" class="pantry-proc-btn" type="button" title="Process Biochar into Bio-Cultures (1→3 🌱)" disabled>→ 3🌱</button>
+                  </div>
+                </div>
+                <label class="inline-check pantry-auto-check" id="pantry-auto-wrap" hidden>
+                  <input type="checkbox" id="toggle-auto-process"> Auto-process surplus
+                </label>
+              </div>
               <div id="planters-grid" class="planter-grid"></div>
               <div class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
             </div>
@@ -234,6 +253,7 @@
                   </div>
                   <div class="station-explain">Smog soot dims roof sunlight—wipe glass for full ⚡ power.</div>
                   <div id="clarity-sub" class="station-sub">×0.50 ⚡ · Soot -2%/m</div>
+                  <div id="power-balance-line" class="station-sub power-balance-line">Gen +0.4 · Load −0.0 ⚡/s · Grid 100%</div>
                   <button id="btn-wipe-panels" class="chore-btn" type="button">
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
                     <span id="wipe-btn-label" class="chore-label">🧹 Wipe Roof Panels</span>
@@ -266,6 +286,21 @@
         <!-- TAB 2: LUMEN (Dedicated clean tab: Upgrade Lumen + What Lumen Focuses On) -->
         <div id="tab-lumen" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-lumen" hidden>
           <div class="lumen-cards-stack">
+            <!-- Card 0: Lumen Battery (self-recharging solar deck + Sun-Nap + Top Up) -->
+            <div id="lumen-battery-card" class="lumen-card">
+              <div class="ai-head">
+                <span class="bench-label">Lumen Battery</span>
+                <span id="lumen-batt-chip" class="tiny-chip">🔋 100%</span>
+              </div>
+              <div class="meter-track lumen-batt-track">
+                <div id="lumen-batt-fill" class="meter-fill batt" style="width: 100%;"></div>
+              </div>
+              <div class="lumen-batt-foot">
+                <span id="lumen-batt-sub" class="station-sub">Solar deck recharging (+0.5%/s)</span>
+                <button id="btn-charge-lumen" class="buy-btn" type="button">⚡ Top Up (-10 ⚡)</button>
+              </div>
+            </div>
+
             <!-- Card 1: Upgrade Lumen (3-step hardware path) -->
             <div id="lumen-tier-section" class="lumen-card" hidden>
               <div class="ai-head">

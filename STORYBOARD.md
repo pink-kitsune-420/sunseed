@@ -63,10 +63,20 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
   - **Stage 4** *(Unlock Algae, 3rd outdoor rig, or Lumen Tier 2)*: **What Lumen Focuses On** (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`) unlocks inside `Lumen`, and the **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24`) appears inside `Upgrades`.
   - Each unlock triggers a non-intrusive dismissible **Lumen Note banner** and a **`NEW`** dot on the newly unlocked tab until you visit it.
 - **Zero-Hover Bay Guide & Labeled Pills**: Unlocked systems display clearly in a plain-English **Bay Guide** strip above the Greenhouse Bays and as labeled pills (`☘ Sprouts`, `🧪 Algae`, `🍄 Biochar`) on every bay card (spanning neatly across the bottom row on mobile).
-- **Logical Greenhouse-to-Outdoor Progression** *(one shared `🌱 Bio-Cultures` currency)*:
-  - Start (`☘ Sprouts`): `Roof Solar Panel` & **`Clover & Sunflower Bio-Strip`** in `Build`.
-  - Research **`🧪 Algae Photobioreactor Blueprint`** → unlocks `🧪 Algae` bays **and** reveals **`Algae & Reed Bio-Basin`** in `Build`.
-  - Research **`🍄 Mycelium Biochar Blueprint`** → unlocks `🍄 Biochar` bays **and** reveals **`Solar Biochar & Mycelium Scrubber`** in `Build`.
+- **Real Crop Pantry & 1-Click `→ 🌱` Bio-Processor** (`Bench` tab):
+  - Top bar stays sleek (`⚡` Net Power, `🌱` Bio-Cultures, `⚙` Parts, `♡` Trust).
+  - Greenhouse Bays harvest raw **`☘ Sprouts`**, **`🧪 Algae`**, and **`🍄 Biochar`** into a compact **Pantry strip** right above the bays:
+    - **`Clover & Sunflower Bio-Strip`** spends `☘ Sprouts` (passive `0 ⚡/s`).
+    - **`Algae & Reed Bio-Basin`** spends `🧪 Algae` (`−0.35 ⚡/s`).
+    - **`Solar Biochar & Mycelium Scrubber`** spends `🍄 Biochar` (`−0.85 ⚡/s`).
+  - 1-click **`→ 🌱`** buttons process surplus crops into `🌱 Bio-Cultures` (`1 ☘ → 1 🌱`, `1 🧪 → 2 🌱`, `1 🍄 → 3 🌱`). Lumen Tier 1 unlocks an **Auto-Process Surplus** toggle that keeps a comfy reserve and converts overflow automatically.
+- **Live Energy Grid (`+Gen / −Load ⚡/s`) & Cozy Auto-Throttle**:
+  - Solar Panels, Wind Looms, and Canopy Bots generate `+⚡/s`; powered rigs draw `−⚡/s`.
+  - If load exceeds supply and battery reaches `0`, powered rigs gently throttle to match live sunlight (`supply / load`, min `25%`) — never break!
+  - Efficiency upgrades (*Lumen Tier 1*, *MPPT Sun-Angle Firmware*, *8-Bit Quantized Soil Model*, *Milliwatt Sleep Cycles*, *Peak-Shaving Micro-Grid*) visibly cut wattage draw (`−10%` to `−22%` each).
+- **Lumen’s Self-Recharging Battery (`🔋 0–100%`)**:
+  - Shown at the top of the **`Lumen`** tab. Top solar deck naturally recharges Lumen from window sunlight (faster with clean roof glass & `☀ More Power`); auto-tending and active focus modes sip charge gently.
+  - Below `15%`, Lumen raises its deck for a cozy **Sun-Nap** (pausing auto-tend/focus until recharged to `45%`), or you can click **`⚡ Top Up (-10 ⚡)`** anytime to share greenhouse power.
 - **Finite-but-Regenerating Valley Scrap Pile (`♻️ Valley Recycling`)**: Visible `100/100` scrap pile meter with diminishing hauls as you pick the valley clean (`+6 → +4 → +2 → +1 ⚙`, pausing gently at `0`). New scrap accumulates from running mills/townsfolk (`~10/m` at 100% smog → `~3/m` when clear) plus `+4/m` neighbor drop-offs per `Community Recycling & Repair Bench`.
 - **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot arrives dirty at **`20%`** and settles slowly at **`~2%/min`** (~25 min from `100%` to `50%`, never cutting out dead). Valley story milestones supply the 2-choice permanent buffs (separate `Valley Mapping (0/4)` scanner bar removed for simplicity).
 - **Lumen's 3 Visible Hardware Upgrades (on the Bench & Canvas)**:

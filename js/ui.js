@@ -34,13 +34,22 @@
   }
 
   function formatCostLabel(key, val) {
-    var icon = key === 'solar' ? '⚡' : (key === 'bio' ? '🌱' : (key === 'parts' ? '⚙' : '♡'));
+    var icon = key === 'solar' ? '⚡'
+      : (key === 'bio' ? '🌱'
+      : (key === 'sprouts' ? '☘'
+      : (key === 'algae' ? '🧪'
+      : (key === 'biochar' ? '🍄'
+      : (key === 'parts' ? '⚙' : '♡')))));
     return icon + ' ' + fmtNum(val);
   }
 
   function describeUnitOutput(u) {
     var parts = [];
     if (u.solarPerSec > 0) parts.push('+' + u.solarPerSec + '⚡/s');
+    if (u.powerUse > 0) parts.push('−' + u.powerUse + '⚡/s');
+    if (u.sproutsPerSec > 0) parts.push('+' + u.sproutsPerSec + '☘/s');
+    if (u.algaePerSec > 0) parts.push('+' + u.algaePerSec + '🧪/s');
+    if (u.biocharPerSec > 0) parts.push('+' + u.biocharPerSec + '🍄/s');
     if (u.bioPerSec > 0) parts.push('+' + u.bioPerSec + '🌱/s');
     if (u.partsPerSec > 0) parts.push('+' + u.partsPerSec + '⚙/s');
     if (u.trustPerSec > 0) parts.push('+' + u.trustPerSec + '♡/s');
@@ -130,6 +139,17 @@
       planterCountLabel: document.getElementById('planter-count-label'),
       btnAddPlanter: document.getElementById('btn-add-planter'),
       bayGuideBar: document.getElementById('bay-guide-bar'),
+      pantrySprouts: document.getElementById('pantry-sprouts'),
+      pantrySproutsVal: document.getElementById('pantry-sprouts-val'),
+      btnProcSprouts: document.getElementById('btn-proc-sprouts'),
+      pantryAlgae: document.getElementById('pantry-algae'),
+      pantryAlgaeVal: document.getElementById('pantry-algae-val'),
+      btnProcAlgae: document.getElementById('btn-proc-algae'),
+      pantryBiochar: document.getElementById('pantry-biochar'),
+      pantryBiocharVal: document.getElementById('pantry-biochar-val'),
+      btnProcBiochar: document.getElementById('btn-proc-biochar'),
+      pantryAutoWrap: document.getElementById('pantry-auto-wrap'),
+      toggleAutoProcess: document.getElementById('toggle-auto-process'),
       cropUnlockCard: document.getElementById('crop-unlock-card'),
       cropUnlockTitle: document.getElementById('crop-unlock-title'),
       cropUnlockDesc: document.getElementById('crop-unlock-desc'),
@@ -138,6 +158,7 @@
       plantersGrid: document.getElementById('planters-grid'),
       clarityPctChip: document.getElementById('clarity-pct-chip'),
       claritySub: document.getElementById('clarity-sub'),
+      powerBalanceLine: document.getElementById('power-balance-line'),
       btnWipePanels: document.getElementById('btn-wipe-panels'),
       wipeBtnFill: document.getElementById('wipe-btn-fill'),
       wipeBtnLabel: document.getElementById('wipe-btn-label'),
@@ -166,6 +187,10 @@
       btnUnlockBannerGo: document.getElementById('btn-unlock-banner-go'),
       btnUnlockBannerClose: document.getElementById('btn-unlock-banner-close'),
 
+      lumenBattChip: document.getElementById('lumen-batt-chip'),
+      lumenBattFill: document.getElementById('lumen-batt-fill'),
+      lumenBattSub: document.getElementById('lumen-batt-sub'),
+      btnChargeLumen: document.getElementById('btn-charge-lumen'),
       lumenTierChip: document.getElementById('lumen-tier-chip'),
       stepTier1: document.getElementById('step-tier-1'),
       stepTier2: document.getElementById('step-tier-2'),
@@ -733,7 +758,7 @@
               if (res) {
                 Sunseed.audio.playSunbeam();
                 if (horizon) horizon.triggerHarvestFx();
-                var parts = ['+' + res.bio + '🌱'];
+                var parts = ['+' + (res.cropAmount || 0) + ' ' + res.crop.icon];
                 if (res.trust > 0) parts.push('+' + fmtNum(res.trust) + '♡');
                 if (res.scrub > 0) parts.push('-' + fmtNum(res.scrub) + ' CO₂');
                 showToast('Harvested ' + res.crop.name + ': ' + parts.join(' '));
@@ -1028,7 +1053,9 @@
       el.biomeBadge.textContent = biome.eraLabel || biome.name;
       el.seasonBadge.textContent = 'S' + st.season;
       el.resSolarVal.textContent = fmtNum(st.resources.solar);
-      el.resSolarRate.textContent = '+' + fmtNum(rates.solar) + '/s';
+      el.resSolarRate.textContent = (rates.solar >= -0.001 ? '+' : '−') + fmtNum(Math.abs(rates.solar)) + '/s';
+      var solarPillEl = el.resSolarVal.closest('.r-solar');
+      if (solarPillEl) solarPillEl.classList.toggle('rate-deficit', rates.solar < -0.01 || rates.gridThrottle < 0.99);
       el.resBioVal.textContent = fmtNum(st.resources.bio);
       el.resBioRate.textContent = '+' + fmtNum(rates.bio) + '/s';
       el.resPartsVal.textContent = fmtNum(st.resources.parts);
@@ -1091,6 +1118,23 @@
         });
       }
       var unlockedCropCount = unlockedCropsList.length;
+
+      // Bench Crop Pantry & 1-click Bio-Processor
+      var spVal = Math.floor(st.resources.sprouts || 0);
+      var alVal = Math.floor(st.resources.algae || 0);
+      var biVal = Math.floor(st.resources.biochar || 0);
+      el.pantrySproutsVal.textContent = String(spVal);
+      el.btnProcSprouts.disabled = spVal < 1;
+      el.pantryAlgae.hidden = !engine.isCropUnlocked('algae');
+      el.pantryAlgaeVal.textContent = String(alVal);
+      el.btnProcAlgae.disabled = alVal < 1;
+      el.pantryBiochar.hidden = !engine.isCropUnlocked('mycelium');
+      el.pantryBiocharVal.textContent = String(biVal);
+      el.btnProcBiochar.disabled = biVal < 1;
+      el.pantryAutoWrap.hidden = (st.lumenTier || 0) < 1;
+      if (el.toggleAutoProcess.checked !== Boolean(st.autoProcessCrops)) {
+        el.toggleAutoProcess.checked = Boolean(st.autoProcessCrops);
+      }
 
       var nextCrop = engine.getNextCropUnlock();
       if (nextCrop) {
@@ -1169,6 +1213,9 @@
       el.clarityPctChip.textContent = Math.round(clarity) + '%';
       el.clarityPctChip.classList.toggle('soot-warn', clarity < 45);
       el.claritySub.textContent = '×' + engine.getClarityMult().toFixed(2) + ' ⚡ · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
+      var isThrottled = rates.gridThrottle < 0.99;
+      el.powerBalanceLine.textContent = 'Gen +' + fmtNum(rates.solarGen) + ' · Load −' + fmtNum(rates.solarUse) + ' ⚡/s' + (isThrottled ? (' · Throttled ' + Math.round(rates.gridThrottle * 100) + '%') : ' · Grid 100%');
+      el.powerBalanceLine.classList.toggle('is-throttled', isThrottled || rates.solar < -0.01);
       el.partsInlineChip.textContent = fmtNum(st.resources.parts) + ' ⚙';
       var haul = engine.getScrapHaulInfo();
       var refillMin = engine.getScrapRefillPerMin();
@@ -1189,6 +1236,19 @@
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.wipeBtnLabel.textContent = wipeBusy ? 'Wiping roof glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Wipe Roof Panels');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (+' + haul.partsGain + ' ⚙)') : 'Valley Picked Clean…');
+
+      // Card 0: Lumen Battery (self-recharging solar deck + Sun-Nap)
+      var batt = st.lumenBattery != null ? st.lumenBattery : 100;
+      var bRates = engine.getLumenBatteryRates();
+      el.lumenBattChip.textContent = st.lumenNapping ? ('☀ Sun-Nap ' + Math.round(batt) + '%') : ('🔋 ' + Math.round(batt) + '%');
+      el.lumenBattChip.classList.toggle('soot-warn', batt < 25 || Boolean(st.lumenNapping));
+      el.lumenBattFill.style.width = Math.round(batt) + '%';
+      el.lumenBattFill.classList.toggle('low', batt < 25 || Boolean(st.lumenNapping));
+      var netStr = (bRates.netPerSec >= 0 ? '+' : '−') + Math.abs(bRates.netPerSec).toFixed(2) + '%/s';
+      el.lumenBattSub.textContent = st.lumenNapping
+        ? ('Resting in window light until 45% (' + netStr + ')')
+        : ('Solar deck ' + netStr + ' (gen +' + bRates.rechargePerSec.toFixed(2) + ' · use −' + bRates.drainPerSec.toFixed(2) + ')');
+      el.btnChargeLumen.disabled = st.resources.solar < 10 || batt >= 98;
 
       // Card 1: Upgrade Lumen (visual 1→2→3 stepper)
       el.lumenTierChip.textContent = st.lumenTier + '/3';
@@ -1310,6 +1370,31 @@
         renderJournal();
         updateNumbers();
         showToast('Built a new greenhouse planter pot!');
+      }
+    });
+    function wireProcBtn(btn, key, icon) {
+      btn.addEventListener('click', function () {
+        var res = engine.processCrop(key);
+        if (res) {
+          Sunseed.audio.playScrub();
+          updateNumbers();
+          showToast('Processed ' + res.used + ' ' + icon + ' → +' + res.bio + ' 🌱 Bio-Cultures!');
+        }
+      });
+    }
+    wireProcBtn(el.btnProcSprouts, 'sprouts', '☘');
+    wireProcBtn(el.btnProcAlgae, 'algae', '🧪');
+    wireProcBtn(el.btnProcBiochar, 'biochar', '🍄');
+    el.toggleAutoProcess.addEventListener('change', function () {
+      engine.setAutoProcessCrops(el.toggleAutoProcess.checked);
+      showToast(el.toggleAutoProcess.checked ? 'Auto-Process Surplus enabled!' : 'Auto-Process Surplus paused.');
+    });
+    el.btnChargeLumen.addEventListener('click', function () {
+      var res = engine.chargeLumenFromGrid();
+      if (res) {
+        Sunseed.audio.playSunbeam();
+        updateNumbers();
+        showToast('Topped up Lumen’s battery (+35% 🔋)!');
       }
     });
     el.btnUnlockCrop.addEventListener('click', function () {
