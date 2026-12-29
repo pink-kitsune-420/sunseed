@@ -456,13 +456,13 @@
             else if (bSlot.moisture < 95) el.hoverHint.textContent = bCrop.actionVerb + ' ' + bName + ' (' + Math.round(bSlot.moisture) + '%)';
             else el.hoverHint.textContent = bCrop.icon + ' ' + bName + ' · ' + Math.round(bSlot.growth) + '%';
           }
-        } else if (target === 'skylight') {
+        } else if (target === 'ladder') {
           var skSt = engine.getState();
           var skClarity = Math.round(skSt.lumenTier >= 3 ? 100 : skSt.panelClarity);
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = skSt.lumenTier >= 3
-            ? '✨ Roof glass auto-washed (100%)'
-            : ('🧹 Click to wipe roof glass (' + skClarity + '%)');
+            ? '✨ Rooftop solar panels auto-washed (100%)'
+            : ('🪜 Climb ladder to wipe rooftop panels (' + skClarity + '%)');
         } else if (target === 'battery') {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '🔋 Salvaged Battery Bank (Build)';
@@ -475,6 +475,9 @@
         } else if (target === 'printer') {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '🖨 Solar 3D Printer';
+        } else if (target === 'window') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '☀ Peek at Sky & Valley';
         } else {
           el.hoverHint.hidden = true;
         }
@@ -515,18 +518,18 @@
           if (horizon) horizon.spawnBayFeedback(slotIdx, Math.round(slot.growth) + '%', '#e8f5c4');
         }
       },
-      onSkylightClick: function () {
+      onLadderClick: function () {
         var stS = engine.getState();
         if (stS.lumenTier >= 3) {
-          if (horizon) horizon.spawnFloatingText(160, 42, '✨ Auto-Wash Active!', '#9ef5cb');
+          if (horizon) horizon.spawnFloatingText(568, 104, '✨ Auto-Wash Active!', '#9ef5cb');
           return;
         }
         if (engine.startChore('wipe_panels')) {
           Sunseed.audio.playScrub();
-          if (horizon) horizon.spawnFloatingText(160, 42, '🧹 Wiping glass…', '#ffe89c');
+          if (horizon) horizon.spawnFloatingText(576, 108, '🪜 Climbing to roof…', '#ffe89c');
           updateNumbers();
         } else if (stS.activeChore && stS.activeChore.type === 'wipe_panels') {
-          if (horizon) horizon.spawnFloatingText(160, 42, 'Wiping…', '#fff8dc');
+          if (horizon) horizon.spawnFloatingText(576, 108, 'Wiping panels…', '#fff8dc');
         }
       },
       onSceneSpotClick: function (spotId) {
@@ -540,6 +543,13 @@
           if (el.printerCard && el.printerCard.scrollIntoView) {
             el.printerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
+        } else if (spotId === 'window') {
+          var stW = engine.getState();
+          var bW = Sunseed.getBiome(stW.biomeIndex);
+          var wW = engine.getWeatherInfo();
+          var goalW = Sunseed.getBiomeGoal(stW.biomeIndex, stW.season);
+          var smogW = Math.max(0, 100 - (stW.scrubbed / goalW) * 100);
+          showToast(wW.icon + ' ' + wW.label + ' (' + Math.round(wW.sunMult * 100) + '%) · ' + (bW.eraLabel || bW.name) + ': ' + smogW.toFixed(1) + '% Smog remaining');
         }
       },
       isSpotInspected: function (spotId) {
@@ -1459,7 +1469,7 @@
       el.batteryWhLabel.textContent = curWh + '/' + maxWh + ' Wh';
       el.batteryBankFill.style.width = Math.round(rates.batteryPct || 0) + '%';
       el.batteryBankFill.classList.toggle('low', (rates.batteryPct || 0) <= 20 || rates.gridThrottle < 0.99);
-      el.claritySub.textContent = 'Glass ×' + engine.getClarityMult().toFixed(2) + ' · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
+      el.claritySub.textContent = 'Panels ×' + engine.getClarityMult().toFixed(2) + ' · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
       var isThrottled = rates.gridThrottle < 0.99;
       if (isThrottled) {
         el.powerBalanceLine.textContent = 'Throttled ' + Math.round(rates.gridThrottle * 100) + '% · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
@@ -1489,7 +1499,7 @@
       el.btnSalvage.disabled = Boolean(chore) || !haul.canSort;
       el.wipeBtnFill.style.width = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-      el.wipeBtnLabel.textContent = wipeBusy ? 'Wiping roof glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Wipe Roof Panels');
+      el.wipeBtnLabel.textContent = wipeBusy ? 'Wiping roof panels…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Wipe Roof Panels');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (+' + haul.partsGain + ' ⚙)') : 'Valley Picked Clean…');
 
       // Card 0: Partnership (Your Engineering <-> Lumen Battery)
@@ -2211,7 +2221,7 @@
       onChoreComplete: function (res) {
         Sunseed.audio.playSunbeam();
         if (res.type === 'wipe_panels') {
-          if (horizon) horizon.spawnFloatingText(160, 40, '✨ 100% Clean!', '#ffe384');
+          if (horizon) horizon.spawnFloatingText(568, 104, '✨ Roof panels 100%!', '#ffe384');
           showToast(res.solar > 0 ? ('Roof panels wiped to 100%! (+' + res.solar + ' Wh)') : 'Roof panels wiped to 100%! (Battery full)');
         } else if (res.type === 'salvage') {
           showToast('Recycled +' + res.parts + ' ⚙ Parts' + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
