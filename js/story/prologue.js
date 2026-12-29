@@ -78,30 +78,30 @@
       speaker: 'Elena’s Letter · p.2',
       portrait: 'note',
       role: 'inventor',
-      letter: 'I left my half-finished notebooks on the shelf—you were always better with real tools than I am. No pressure at all; if it’s too much, just lock up and head home.\n\nP.S. I tucked the little one under canvas in sleep mode so nobody passing the hill would bother it. Please make sure it gets some morning sun.\n\n— Elena',
+      letter: 'I left my half-finished notebooks on the shelf—you were always better with copper and solder than I am. No pressure at all; if it’s too much, just lock up and head home.\n\nP.S. I tucked the little one under canvas in sleep mode so nobody passing the hill would bother it. Please make sure it gets some morning sun.\n\n— Elena',
       text: 'A faded green ribbon is knotted through the brass key beside your notebook.',
       choices: [
         {
-          label: '“She didn’t deserve any of this.”',
+          label: '“She shouldn’t have had to disappear like this.”',
           reply: [
             {
               speaker: 'Quiet Room',
               portrait: 'hub',
               sceneImage: 'assets/prologue-0.png',
               hubIntroStage: 'sleeping',
-              text: 'You fold the page along its creases and set the key on top. All that noise from people who never even met her.'
+              text: 'You fold the letter along its creases and set the key on top. Whoever chased her off didn’t know a thing about her.'
             }
           ]
         },
         {
-          label: '“…I know why she stepped back.”',
+          label: '“…I’ve kept my own work hidden for the same reason.”',
           reply: [
             {
               speaker: 'Quiet Room',
               portrait: 'hub',
               sceneImage: 'assets/prologue-0.png',
               hubIntroStage: 'sleeping',
-              text: 'You turn the brass key over in your palm. Unlisted folders, muted tabs—it’s exhausting watching good work get buried under shouting.'
+              text: 'You turn the key over in your palm. Closed tabs, unlisted folders—you already know how small the internet can make you feel.'
             }
           ]
         },
