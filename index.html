@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229ai">
+  <link rel="stylesheet" href="styles.css?v=20261229aj">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -829,6 +829,7 @@
                   <strong id="hotspot-active-name" class="coop-title">🌻 Old Mill Runoff Culvert</strong>
                   <span id="hotspot-synergy-chip" class="tiny-chip">1.0× Rate</span>
                 </div>
+                <div id="hotspot-who-line" class="hotspot-who-line">🥾 You (carrying greenhouse trays down the ridge path)</div>
                 <div id="hotspot-active-desc" class="item-desc"></div>
                 <div class="scrap-pile-row">
                   <span id="hotspot-progress-text" class="station-sub">0 / 250 cleared</span>
@@ -838,10 +839,25 @@
                   <div id="hotspot-progress-fill" class="meter-fill grow" style="width: 0%;"></div>
                 </div>
 
-                <!-- Scan / Match Controls -->
+                <!-- Active Greenhouse Batch Delivery (carry harvested crops down the path!) -->
+                <div id="hotspot-deliver-row" class="hotspot-deliver-row">
+                  <span id="hotspot-deliver-sub" class="station-sub">Carry harvested greenhouse crops down to plant &amp; clean this site:</span>
+                  <button id="btn-deliver-batch" class="buy-btn" type="button">🧺 Deliver 12 ☘ (+35 · 6s)</button>
+                </div>
+                <div id="hotspot-deliver-running" class="coop-progress-wrap" hidden>
+                  <div class="scrap-pile-row">
+                    <span id="hotspot-deliver-label">🥾 Walking down the ridge path…</span>
+                    <span id="hotspot-deliver-pct">0%</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="hotspot-deliver-fill" class="meter-fill grow" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <!-- Sample Jar / Radio Sensor Bench Analysis -->
                 <div id="hotspot-scan-idle" class="hotspot-scan-row">
-                  <span class="station-sub">Scrubbers clear at 1.0× — scan with Lumen to unlock up to ×1.8 match synergy!</span>
-                  <button id="btn-scan-hotspot" class="buy-btn" type="button">📡 Scan Site (−1.0W · ~12s)</button>
+                  <span id="hotspot-scan-hint" class="station-sub">Bring a sample jar up to Lumen’s bench to unlock up to ×1.8 cleanup synergy!</span>
+                  <button id="btn-scan-hotspot" class="buy-btn" type="button">🧪 Analyze Sample Jar (−1.0W · ~12s)</button>
                 </div>
                 <div id="hotspot-scan-running" class="coop-progress-wrap" hidden>
                   <div class="scrap-pile-row">
@@ -1081,17 +1097,17 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229ai"></script>
-  <script defer src="js/data.js?v=20261229ai"></script>
-  <script defer src="js/story/prologue.js?v=20261229ai"></script>
-  <script defer src="js/story/chats.js?v=20261229ai"></script>
-  <script defer src="js/story/milestones.js?v=20261229ai"></script>
-  <script defer src="js/story/letters.js?v=20261229ai"></script>
-  <script defer src="js/story.js?v=20261229ai"></script>
-  <script defer src="js/dialogue.js?v=20261229ai"></script>
-  <script defer src="js/audio.js?v=20261229ai"></script>
-  <script defer src="js/engine.js?v=20261229ai"></script>
-  <script defer src="js/horizon.js?v=20261229ai"></script>
-  <script defer src="js/ui.js?v=20261229ai"></script>
+  <script defer src="js/pronouns.js?v=20261229aj"></script>
+  <script defer src="js/data.js?v=20261229aj"></script>
+  <script defer src="js/story/prologue.js?v=20261229aj"></script>
+  <script defer src="js/story/chats.js?v=20261229aj"></script>
+  <script defer src="js/story/milestones.js?v=20261229aj"></script>
+  <script defer src="js/story/letters.js?v=20261229aj"></script>
+  <script defer src="js/story.js?v=20261229aj"></script>
+  <script defer src="js/dialogue.js?v=20261229aj"></script>
+  <script defer src="js/audio.js?v=20261229aj"></script>
+  <script defer src="js/engine.js?v=20261229aj"></script>
+  <script defer src="js/horizon.js?v=20261229aj"></script>
+  <script defer src="js/ui.js?v=20261229aj"></script>
 </body>
 </html>

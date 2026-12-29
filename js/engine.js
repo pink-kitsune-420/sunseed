@@ -150,6 +150,7 @@
       scannedLandmarks: {},
       restoredLandmarks: {},
       activeHotspotScan: null,
+      activeDelivery: null,
       claimedChapters: {},
       codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false },
       solvedTunings: {},
@@ -426,6 +427,60 @@
       readyCount: readyCount,
       totalCount: items.length,
       activeSynergyMult: activeItem ? activeItem.synergyMult : 1.0
+    };
+  }
+
+  function getValleyWhoIsHelping(state) {
+    var units = (state && state.units) || {};
+    var hasBots = ((units.lumen_sensor || 0) + (units.wind_loom || 0) + (units.canopy_spire || 0)) > 0;
+    if (hasBots) return '🤖 You, Valley Neighbors & Invited Outdoor Bots';
+    var trust = (state && state.resources && state.resources.trust) || 0;
+    var coopsDone = Object.keys((state && state.completedCoopIds) || {}).filter(function (k) { return Boolean(state.completedCoopIds[k]); }).length;
+    if (trust >= 20 || coopsDone >= 1 || (units.repair_bench || 0) > 0) {
+      return '🤝 You, Greenhouse Nursery & Valley Neighbors';
+    }
+    return '🥾 You (carrying greenhouse trays down the ridge path)';
+  }
+
+  function getSiteDeliveryInfo(state, landmarkId) {
+    var status = getValleyLandmarksStatus(state);
+    var target = landmarkId
+      ? status.items.find(function (it) { return it.landmark.id === landmarkId; })
+      : status.active;
+    if (!target || target.restored || target.readyToRestore) {
+      return { available: false, canDeliver: false };
+    }
+    var lm = target.landmark;
+    var pref = lm.deliverCrop || 'sprouts';
+    var cropKey = pref;
+    if (cropKey === 'biochar' && !isCropUnlocked(state, 'mycelium')) cropKey = isCropUnlocked(state, 'algae') ? 'algae' : 'sprouts';
+    if (cropKey === 'algae' && !isCropUnlocked(state, 'algae')) cropKey = 'sprouts';
+    var cost = lm.deliverCost || 12;
+    if (cropKey === 'sprouts' && pref !== 'sprouts') cost = 14;
+    var stock = (state && state.resources && state.resources[cropKey]) || 0;
+    var engMult = 1 + Math.max(0, ((state && state.engLevel) || 1) - 1) * 0.08;
+    var pct = lm.deliverPct || 0.08;
+    var scrubGain = Math.max(25, Math.round(target.siteGoal * pct * engMult * (target.synergyMult || 1)));
+    var dur = (Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.deliverySec) || 6;
+    var busy = Boolean(state && state.activeDelivery);
+    var labels = {
+      sprouts: { icon: '☘', name: 'Sprouts' },
+      algae: { icon: '🧪', name: 'Algae' },
+      biochar: { icon: '🍄', name: 'Biochar' }
+    };
+    var meta = labels[cropKey] || labels.sprouts;
+    return {
+      available: true,
+      landmark: lm,
+      cropKey: cropKey,
+      cropIcon: meta.icon,
+      cropName: meta.name,
+      cost: cost,
+      stock: stock,
+      scrubGain: scrubGain,
+      duration: dur,
+      busy: busy,
+      canDeliver: !busy && stock >= cost
     };
   }
 
@@ -2082,6 +2137,20 @@
       } else {
         base.activeHotspotScan = null;
       }
+      if (raw.activeDelivery && typeof raw.activeDelivery === 'object' && raw.activeDelivery.landmarkId) {
+        var dlDur = Math.max(1, Number(raw.activeDelivery.duration) || 6);
+        base.activeDelivery = {
+          landmarkId: String(raw.activeDelivery.landmarkId),
+          cropKey: String(raw.activeDelivery.cropKey || 'sprouts'),
+          cropIcon: String(raw.activeDelivery.cropIcon || '☘'),
+          cropName: String(raw.activeDelivery.cropName || 'Sprouts'),
+          scrubGain: Math.max(1, Number(raw.activeDelivery.scrubGain) || 25),
+          elapsed: clamp(Number(raw.activeDelivery.elapsed) || 0, 0, dlDur),
+          duration: dlDur
+        };
+      } else {
+        base.activeDelivery = null;
+      }
       var maxGoalForSave = Sunseed.getBiomeGoal(base.biomeIndex, base.season);
       base.scrubbed = clamp(Number(raw.scrubbed) || 0, 0, maxGoalForSave);
       base.totalScrubbed = Math.max(0, Number(raw.totalScrubbed) || 0);
@@ -2790,6 +2859,28 @@
           }
           save();
           if (callbacks && callbacks.onHotspotScanned) callbacks.onHotspotScanned(scannedLm);
+        }
+      }
+
+      // Hand-delivery of greenhouse nursery batch down the ridge path (6s walk, works even in Eco Mode!)
+      if (state.activeDelivery) {
+        state.activeDelivery.elapsed += dt;
+        if (state.activeDelivery.elapsed >= state.activeDelivery.duration) {
+          var doneDel = state.activeDelivery;
+          state.activeDelivery = null;
+          var dGoal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
+          var actualAdded = Math.min(Math.max(0, dGoal - state.scrubbed), doneDel.scrubGain);
+          state.scrubbed = Math.min(dGoal, state.scrubbed + actualAdded);
+          state.totalScrubbed += actualAdded;
+          addEngXp(state, 6, callbacks);
+          var delLm = (Sunseed.VALLEY_LANDMARKS || []).find(function (l) { return l.id === doneDel.landmarkId; }) || null;
+          if (delLm) {
+            addJournal(state, 'Valley Delivery', 'you', 'Carried a fresh batch of greenhouse ' + doneDel.cropName.toLowerCase() + ' down to ' + delLm.name + ' (+' + Math.round(actualAdded) + ' cleared).');
+          }
+          save();
+          if (callbacks && callbacks.onSiteDeliveryComplete) {
+            callbacks.onSiteDeliveryComplete({ landmark: delLm, cropName: doneDel.cropName, cropIcon: doneDel.cropIcon, scrubGain: Math.round(actualAdded) });
+          }
         }
       }
 
@@ -3986,6 +4077,24 @@
       return true;
     }
 
+    function startSiteDelivery(landmarkId) {
+      var info = getSiteDeliveryInfo(state, landmarkId);
+      if (!info.available || !info.canDeliver) return null;
+      state.resources[info.cropKey] = Math.max(0, (state.resources[info.cropKey] || 0) - info.cost);
+      state.activeDelivery = {
+        landmarkId: info.landmark.id,
+        cropKey: info.cropKey,
+        cropIcon: info.cropIcon,
+        cropName: info.cropName,
+        scrubGain: info.scrubGain,
+        elapsed: 0,
+        duration: info.duration
+      };
+      save();
+      if (callbacks.onChange) callbacks.onChange('site_delivery_start');
+      return info;
+    }
+
     function restoreLandmark(landmarkId) {
       var status = getValleyLandmarksStatus(state);
       var target = landmarkId
@@ -4100,6 +4209,7 @@
       state.activeTraining = null;
       state.activeCoding = null;
       state.activeHotspotScan = null;
+      state.activeDelivery = null;
       state.scannedLandmarks = {};
       state.restoredLandmarks = {};
       state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
@@ -4174,9 +4284,12 @@
       getCodingSpeedMult: function () { return getCodingSpeedMult(state); },
       getClusterRamStatus: function () { return getClusterRamStatus(state); },
       getValleyLandmarksStatus: function () { return getValleyLandmarksStatus(state); },
+      getValleyWhoIsHelping: function () { return getValleyWhoIsHelping(state); },
+      getSiteDeliveryInfo: function (id) { return getSiteDeliveryInfo(state, id); },
       getElenaMissionStatus: function () { return getElenaMissionStatus(state); },
       startHotspotScan: startHotspotScan,
       cancelHotspotScan: cancelHotspotScan,
+      startSiteDelivery: startSiteDelivery,
       restoreLandmark: restoreLandmark,
       claimMissionChapter: claimMissionChapter,
       toggleModelLoaded: toggleModelLoaded,

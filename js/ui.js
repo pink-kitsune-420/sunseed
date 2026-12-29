@@ -482,11 +482,20 @@
       hotspotActiveBox: document.getElementById('hotspot-active-box'),
       hotspotActiveName: document.getElementById('hotspot-active-name'),
       hotspotSynergyChip: document.getElementById('hotspot-synergy-chip'),
+      hotspotWhoLine: document.getElementById('hotspot-who-line'),
       hotspotActiveDesc: document.getElementById('hotspot-active-desc'),
       hotspotProgressText: document.getElementById('hotspot-progress-text'),
       hotspotProgressPct: document.getElementById('hotspot-progress-pct'),
       hotspotProgressFill: document.getElementById('hotspot-progress-fill'),
+      hotspotDeliverRow: document.getElementById('hotspot-deliver-row'),
+      hotspotDeliverSub: document.getElementById('hotspot-deliver-sub'),
+      btnDeliverBatch: document.getElementById('btn-deliver-batch'),
+      hotspotDeliverRunning: document.getElementById('hotspot-deliver-running'),
+      hotspotDeliverLabel: document.getElementById('hotspot-deliver-label'),
+      hotspotDeliverPct: document.getElementById('hotspot-deliver-pct'),
+      hotspotDeliverFill: document.getElementById('hotspot-deliver-fill'),
       hotspotScanIdle: document.getElementById('hotspot-scan-idle'),
+      hotspotScanHint: document.getElementById('hotspot-scan-hint'),
       btnScanHotspot: document.getElementById('btn-scan-hotspot'),
       hotspotScanRunning: document.getElementById('hotspot-scan-running'),
       hotspotScanLabel: document.getElementById('hotspot-scan-label'),
@@ -1555,7 +1564,31 @@
       unitNodeMap = {};
       el.unitsList.innerHTML = '';
 
-      visible.forEach(function (u) {
+      var groups = [
+        { zone: 'greenhouse', title: '🏠 Greenhouse & Power', sub: 'Installed on or inside Elena’s hilltop glasshouse' },
+        { zone: 'valley', title: '🌿 Deployed in Valley', sub: 'Carried down the path & planted at polluted valley sites' },
+        { zone: 'bot', title: '🤖 Invited Outdoor Bots', sub: 'Rugged outdoor helpers printed & welcomed by neighbors' }
+      ];
+
+      groups.forEach(function (grp) {
+        var list = visible.filter(function (u) {
+          var z = u.zone || (u.category === 'bot' ? 'bot' : (u.scrubPerSec > 0 ? 'valley' : 'greenhouse'));
+          return z === grp.zone;
+        });
+        if (list.length === 0) return;
+        var hdr = document.createElement('div');
+        hdr.className = 'build-section-head';
+        var tEl = document.createElement('span');
+        tEl.className = 'build-section-title';
+        tEl.textContent = grp.title;
+        var sEl = document.createElement('span');
+        sEl.className = 'build-section-sub';
+        sEl.textContent = grp.sub;
+        hdr.appendChild(tEl);
+        hdr.appendChild(sEl);
+        el.unitsList.appendChild(hdr);
+
+        list.forEach(function (u) {
         var welcomed = engine.isUnitWelcomed(u);
         var card = document.createElement('div');
         card.className = 'item-card' + (welcomed ? '' : ' trust-locked');
@@ -1625,6 +1658,7 @@
         el.unitsList.appendChild(card);
 
         unitNodeMap[u.id] = { card: card, count: cnt, costs: costs, btn: btn, gateNote: gateNote, welcomed: welcomed };
+        });
       });
     }
 
@@ -1988,6 +2022,9 @@
         el.hotspotsCountChip.textContent = lmStatus.restoredCount + '/' + lmStatus.totalCount + ' Restored';
       }
       if (el.hotspotActiveBox) {
+        if (el.hotspotWhoLine) {
+          el.hotspotWhoLine.textContent = engine.getValleyWhoIsHelping();
+        }
         if (!activeLm) {
           el.hotspotActiveBox.classList.add('is-ready');
           el.hotspotActiveName.textContent = '☀ All ' + biome.name + ' Landmarks Restored!';
@@ -1996,6 +2033,8 @@
           el.hotspotProgressText.textContent = fmtNum(goal) + ' / ' + fmtNum(goal) + ' cleared';
           el.hotspotProgressPct.textContent = '100%';
           el.hotspotProgressFill.style.width = '100%';
+          if (el.hotspotDeliverRow) el.hotspotDeliverRow.hidden = true;
+          if (el.hotspotDeliverRunning) el.hotspotDeliverRunning.hidden = true;
           el.hotspotScanIdle.hidden = true;
           el.hotspotScanRunning.hidden = true;
           el.hotspotMatchBox.hidden = true;
@@ -2003,17 +2042,37 @@
         } else {
           var lm = activeLm.landmark;
           var activeScan = st.activeHotspotScan;
+          var activeDel = st.activeDelivery;
+          var delInfo = engine.getSiteDeliveryInfo(lm.id);
           var isScanningThis = Boolean(activeScan && activeScan.landmarkId === lm.id);
+          var isJarMode = lm.sampleMode !== 'radio';
           var scanDrawW = (Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.scanPowerDrawW) || 1.0;
           el.hotspotActiveBox.classList.toggle('is-ready', activeLm.readyToRestore);
           el.hotspotActiveName.textContent = lm.icon + ' ' + lm.name + ' (Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ')';
           el.hotspotSynergyChip.textContent = activeLm.scanned
-            ? (activeLm.synergyMult >= 1.79 ? '✨ ×1.8 Full Match!' : (activeLm.synergyMult > 1.01 ? ('✨ ×' + activeLm.synergyMult.toFixed(1) + ' Match') : 'Scanned · 1.0×'))
-            : 'Unscanned · 1.0×';
+            ? (activeLm.synergyMult >= 1.79 ? '✨ ×1.8 Full Match!' : (activeLm.synergyMult > 1.01 ? ('✨ ×' + activeLm.synergyMult.toFixed(1) + ' Match') : 'Analyzed · 1.0×'))
+            : 'Needs Sample · 1.0×';
           el.hotspotActiveDesc.textContent = lm.pollutionNote;
           el.hotspotProgressText.textContent = fmtNum(activeLm.siteDone) + ' / ' + fmtNum(activeLm.siteGoal) + ' cleared · +' + fmtNum(rates.scrub) + '/s';
           el.hotspotProgressPct.textContent = Math.round(activeLm.pct) + '%';
           el.hotspotProgressFill.style.width = activeLm.pct.toFixed(1) + '%';
+
+          if (el.hotspotDeliverRow && el.hotspotDeliverRunning) {
+            el.hotspotDeliverRow.hidden = !delInfo.available || Boolean(activeDel);
+            el.hotspotDeliverRunning.hidden = !Boolean(activeDel);
+            if (delInfo.available && !activeDel) {
+              el.hotspotDeliverSub.textContent = 'Carry harvested greenhouse ' + delInfo.cropName.toLowerCase() + ' down to help clean (+' + fmtNum(delInfo.scrubGain) + ' cleared):';
+              el.btnDeliverBatch.disabled = !delInfo.canDeliver;
+              el.btnDeliverBatch.textContent = '🧺 Deliver ' + delInfo.cost + ' ' + delInfo.cropIcon + ' (+' + fmtNum(delInfo.scrubGain) + ' · ' + delInfo.duration + 's)';
+            }
+            if (activeDel) {
+              var dlPct = Math.min(100, Math.round((activeDel.elapsed / Math.max(1, activeDel.duration)) * 100));
+              var dlLeft = Math.max(0, Math.ceil(activeDel.duration - activeDel.elapsed));
+              el.hotspotDeliverLabel.textContent = '🥾 Carrying ' + activeDel.cropIcon + ' ' + activeDel.cropName.toLowerCase() + ' down to ' + lm.name + '… (' + dlLeft + 's)';
+              el.hotspotDeliverPct.textContent = dlPct + '%';
+              el.hotspotDeliverFill.style.width = dlPct + '%';
+            }
+          }
 
           el.hotspotScanIdle.hidden = activeLm.scanned || isScanningThis || activeLm.readyToRestore;
           el.hotspotScanRunning.hidden = !isScanningThis;
@@ -2024,15 +2083,22 @@
             var scanSpd = engine.getCodingSpeedMult();
             var scanEst = Math.max(1, Math.ceil(((Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.scanSec) || 12) / scanSpd));
             var canScan = !activeScan && engine.canPowerAiLabDraw(scanDrawW);
+            if (el.hotspotScanHint) {
+              el.hotspotScanHint.textContent = isJarMode
+                ? 'Bring a soil/water sample jar up to Lumen’s bench to unlock up to ×1.8 cleanup synergy:'
+                : 'Read valley radio sensor & neighbor logs on Lumen’s bench for up to ×1.8 cleanup synergy:';
+            }
             el.btnScanHotspot.disabled = !canScan;
-            el.btnScanHotspot.textContent = rates.ecoActive ? '🌙 Eco Standby' : ('📡 Scan Site (−' + scanDrawW.toFixed(1) + 'W · ~' + scanEst + 's)');
+            el.btnScanHotspot.textContent = rates.ecoActive
+              ? '🌙 Eco Standby'
+              : ((isJarMode ? '🧪 Analyze Sample Jar' : '📡 Read Valley Sensors') + ' (−' + scanDrawW.toFixed(1) + 'W · ~' + scanEst + 's)');
           }
           if (isScanningThis) {
             var scPct = Math.min(100, Math.round((activeScan.elapsed / Math.max(1, activeScan.duration)) * 100));
             var scLeft = Math.max(0, Math.ceil((activeScan.duration - activeScan.elapsed) / engine.getCodingSpeedMult()));
             el.hotspotScanLabel.textContent = rates.ecoActive
-              ? '🌙 Scan paused in Eco Mode (0W)'
-              : (rates.aiLabPowerPaused ? 'Paused · Battery empty' : ('📡 Lumen scanning ' + lm.name + '… (' + scLeft + 's)'));
+              ? '🌙 Bench analysis paused in Eco Mode (0W)'
+              : (rates.aiLabPowerPaused ? 'Paused · Battery empty' : ((isJarMode ? '🧪 Lumen analyzing sample jar… (' : '📡 Lumen reading valley sensors… (') + scLeft + 's)'));
             el.hotspotScanPct.textContent = scPct + '%';
             el.hotspotScanFill.style.width = scPct + '%';
           }
@@ -4046,11 +4112,20 @@
     };
     if (el.bezelValleyJump) el.bezelValleyJump.addEventListener('click', openValleyTab);
     if (el.bezelTrackJump) el.bezelTrackJump.addEventListener('click', openValleyTab);
+    if (el.btnDeliverBatch) el.btnDeliverBatch.addEventListener('click', function () {
+      var res = engine.startSiteDelivery();
+      if (res) {
+        Sunseed.audio.playScrub();
+        showToast('🥾 Carrying ' + res.cost + ' ' + res.cropIcon + ' down to ' + res.landmark.name + '…');
+        updateNumbers();
+      }
+    });
     if (el.btnScanHotspot) el.btnScanHotspot.addEventListener('click', function () {
       var res = engine.startHotspotScan();
       if (res) {
         Sunseed.audio.playScrub();
-        showToast('📡 Lumen scanning ' + res.landmark.name + ' (−' + res.drawW.toFixed(1) + 'W)…');
+        var isJar = res.landmark.sampleMode !== 'radio';
+        showToast((isJar ? '🧪 Lumen analyzing sample jar for ' : '📡 Lumen reading valley sensors for ') + res.landmark.name + ' (−' + res.drawW.toFixed(1) + 'W)…');
         updateNumbers();
       }
     });
@@ -4439,7 +4514,14 @@
         if (!lm) return;
         lastMatchChipsSig = '';
         Sunseed.audio.playSunbeam();
-        showToast('📡 Scanned ' + lm.name + ' — match ' + lm.matchUnitLabel + ' & ' + lm.matchModelLabel + ' for up to ×1.8 cleanup!');
+        showToast('🧪 Bench analysis done for ' + lm.name + ' — match ' + lm.matchUnitLabel + ' & ' + lm.matchModelLabel + ' for up to ×1.8 cleanup!');
+        renderJournal();
+        updateNumbers();
+      },
+      onSiteDeliveryComplete: function (info) {
+        if (!info || !info.landmark) return;
+        Sunseed.audio.playComplete();
+        showToast('🧺 Planted greenhouse ' + info.cropName.toLowerCase() + ' at ' + info.landmark.name + ' (+' + fmtNum(info.scrubGain) + ' cleared · +6 Eng XP)!');
         renderJournal();
         updateNumbers();
       },
