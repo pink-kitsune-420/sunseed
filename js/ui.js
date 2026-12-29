@@ -197,20 +197,21 @@
       lumenBattSub: document.getElementById('lumen-batt-sub'),
       btnChargeLumen: document.getElementById('btn-charge-lumen'),
       coopCard: document.getElementById('coop-card'),
-      coopBadgeChip: document.getElementById('coop-badge-chip'),
-      coopTitle: document.getElementById('coop-title'),
-      coopPrompt: document.getElementById('coop-prompt'),
+      coopCountChip: document.getElementById('coop-count-chip'),
+      coopActiveBox: document.getElementById('coop-active-box'),
+      coopActiveBadge: document.getElementById('coop-active-badge'),
+      coopActiveTitle: document.getElementById('coop-active-title'),
+      coopActivePrompt: document.getElementById('coop-active-prompt'),
       coopProgressWrap: document.getElementById('coop-progress-wrap'),
       coopPhaseLabel: document.getElementById('coop-phase-label'),
       coopPhasePct: document.getElementById('coop-phase-pct'),
       coopProgressFill: document.getElementById('coop-progress-fill'),
-      coopStartWrap: document.getElementById('coop-start-wrap'),
-      coopCooldownNote: document.getElementById('coop-cooldown-note'),
-      btnCoopStart: document.getElementById('btn-coop-start'),
-      coopChoicesWrap: document.getElementById('coop-choices-wrap'),
+      coopReadyWrap: document.getElementById('coop-ready-wrap'),
       coopFindingLine: document.getElementById('coop-finding-line'),
-      btnCoopChoice0: document.getElementById('btn-coop-choice-0'),
-      btnCoopChoice1: document.getElementById('btn-coop-choice-1'),
+      coopReadyReward: document.getElementById('coop-ready-reward'),
+      btnCoopAssemble: document.getElementById('btn-coop-assemble'),
+      toggleShowCoopDone: document.getElementById('toggle-show-coop-done'),
+      coopChecklist: document.getElementById('coop-checklist'),
       lumenTogglesRow: document.getElementById('lumen-toggles-row'),
       toggleAutoWater: document.getElementById('toggle-auto-water'),
       toggleAutoHarvestWrap: document.getElementById('toggle-autoharvest-wrap'),
@@ -545,11 +546,11 @@
       if (!st.introComplete || dialogue.isOpen() || !st.activeMilestoneId) return;
       var ms = Sunseed.getMilestoneById(st.activeMilestoneId);
       if (!ms) return;
-      dialogue.startMilestone(ms, function (m, idx, ch) {
+      dialogue.startMilestone(ms, function (m, idx) {
         engine.resolveMilestone(m.id, idx);
         renderJournal();
         updateNumbers();
-        showToast('Choice saved · ' + ch.rewardText);
+        showToast('Moment remembered · ' + m.title);
       }, function () {
         syncDeckMode();
         updateNumbers();
@@ -713,7 +714,9 @@
     var lastUnitsSig = '';
     var lastUpgradesSig = '';
     var lastBayGuideSig = '';
-    var lastCoopChoicesSig = '';
+    var lastCoopListSig = '';
+    var showCoopDone = false;
+    var coopBtnMap = {};
     var lastTierShown = -1;
 
     function rebuildPlanters() {
@@ -1299,70 +1302,121 @@
         : ('Solar deck ' + netStr);
       el.btnChargeLumen.disabled = st.resources.solar < 10 || batt >= 98;
 
-      // Card 1: Co-Op Workbench (2-Step Human + AI Handoff)
+      // Card 1: Zero-FOMO Co-Op Project Checklist (single cozy upgrade per project)
       var coop = st.coop || { phase: 'idle', cooldown: 0 };
-      var coopProj = engine.getAvailableCoopProject();
-      if (coop.phase === 'idle' && coop.cooldown > 0) {
-        el.coopBadgeChip.textContent = 'Next Request';
-        el.coopTitle.textContent = 'Bench Quiet Between Projects';
-        el.coopPrompt.textContent = 'Neighbors & Lumen are reviewing notes from your last build.';
-        el.coopProgressWrap.hidden = true;
-        el.coopChoicesWrap.hidden = true;
-        el.coopStartWrap.hidden = false;
-        el.coopCooldownNote.hidden = false;
-        el.coopCooldownNote.textContent = 'New request in ' + Math.ceil(coop.cooldown) + 's';
-        el.btnCoopStart.disabled = true;
-        el.btnCoopStart.textContent = 'Preparing…';
-      } else if (coopProj) {
-        el.coopBadgeChip.textContent = coopProj.badge || 'Co-Op';
-        el.coopTitle.textContent = coopProj.title;
-        el.coopPrompt.textContent = coopProj.prompt;
-        if (coop.phase === 'idle') {
-          el.coopProgressWrap.hidden = true;
-          el.coopChoicesWrap.hidden = true;
-          el.coopStartWrap.hidden = false;
-          el.coopCooldownNote.hidden = !(st.lumenNapping || batt < 16);
-          el.coopCooldownNote.textContent = st.lumenNapping ? 'Lumen is sun-napping…' : 'Needs ≥16% Lumen battery';
-          el.btnCoopStart.disabled = Boolean(st.lumenNapping) || batt < 16;
-          el.btnCoopStart.textContent = '🔍 Analyze with Lumen (−' + (coopProj.lumenEnergyCost || 6) + '% 🔋)';
-        } else if (coop.phase === 'analyzing') {
-          el.coopStartWrap.hidden = true;
-          el.coopChoicesWrap.hidden = true;
+      var unlockedCoop = engine.getUnlockedCoopProjects();
+      var doneTotal = Object.keys(st.completedCoopIds || {}).filter(function (k) { return st.completedCoopIds[k]; }).length;
+      el.coopCountChip.textContent = doneTotal + '/' + Sunseed.COOP_PROJECTS.length + ' Done';
+
+      var activeProj = (coop.phase !== 'idle' && coop.projectId) ? engine.getCoopProjectById(coop.projectId) : null;
+      if (activeProj) {
+        el.coopActiveBox.hidden = false;
+        el.coopActiveBadge.textContent = activeProj.badge || 'Co-Op';
+        el.coopActiveTitle.textContent = activeProj.title;
+        el.coopActivePrompt.textContent = activeProj.prompt;
+        if (coop.phase === 'analyzing') {
           el.coopProgressWrap.hidden = false;
+          el.coopReadyWrap.hidden = true;
+          var aLeft = Math.max(0, Math.ceil(coop.duration - coop.elapsed));
           var apct = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
-          el.coopPhaseLabel.textContent = st.lumenNapping ? 'Paused (Lumen sun-napping)…' : 'Lumen analyzing schematics…';
+          el.coopPhaseLabel.textContent = st.lumenNapping ? 'Paused (Lumen sun-napping)…' : ('Lumen analyzing… ' + aLeft + 's left');
           el.coopPhasePct.textContent = apct + '%';
           el.coopProgressFill.style.width = apct + '%';
-        } else if (coop.phase === 'choosing') {
-          el.coopStartWrap.hidden = true;
+        } else if (coop.phase === 'ready') {
           el.coopProgressWrap.hidden = true;
-          el.coopChoicesWrap.hidden = false;
-          if (lastCoopChoicesSig !== coopProj.id) {
-            lastCoopChoicesSig = coopProj.id;
-            el.coopFindingLine.textContent = coopProj.lumenFinding;
-            [el.btnCoopChoice0, el.btnCoopChoice1].forEach(function (cbtn, ci) {
-              var ch = coopProj.choices[ci];
-              cbtn.innerHTML = '';
-              var lbl = document.createElement('span');
-              lbl.className = 'coop-choice-label';
-              lbl.textContent = ch.label;
-              var rw = document.createElement('span');
-              rw.className = 'coop-choice-reward';
-              rw.textContent = ch.rewardText;
-              cbtn.appendChild(lbl);
-              cbtn.appendChild(rw);
-            });
-          }
+          el.coopReadyWrap.hidden = false;
+          el.coopFindingLine.textContent = activeProj.lumenFinding;
+          el.coopReadyReward.textContent = activeProj.rewardText;
+          el.btnCoopAssemble.textContent = '🛠 ' + (activeProj.assembleLabel || 'Assemble Together') + ' (~' + activeProj.craftSec + 's)';
         } else if (coop.phase === 'crafting') {
-          el.coopStartWrap.hidden = true;
-          el.coopChoicesWrap.hidden = true;
           el.coopProgressWrap.hidden = false;
+          el.coopReadyWrap.hidden = true;
+          var cLeft = Math.max(0, Math.ceil(coop.duration - coop.elapsed));
           var cpct = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
-          el.coopPhaseLabel.textContent = 'Assembling your chosen design…';
+          el.coopPhaseLabel.textContent = 'Assembling together… ' + cLeft + 's left';
           el.coopPhasePct.textContent = cpct + '%';
           el.coopProgressFill.style.width = cpct + '%';
         }
+      } else {
+        el.coopActiveBox.hidden = true;
       }
+
+      var pendingUnlocked = unlockedCoop.filter(function (p) { return !st.completedCoopIds[p.id]; });
+      var listItems = unlockedCoop.filter(function (p) { return showCoopDone || !st.completedCoopIds[p.id]; });
+      if (pendingUnlocked.length === 0 && Sunseed.COOP_DAILY_FAVOR) {
+        listItems = [Sunseed.COOP_DAILY_FAVOR].concat(listItems);
+      }
+      var coopSig = listItems.map(function (p) { return p.id + (st.completedCoopIds[p.id] ? '!' : ''); }).join(',') + '|' + showCoopDone;
+      if (coopSig !== lastCoopListSig) {
+        lastCoopListSig = coopSig;
+        coopBtnMap = {};
+        el.coopChecklist.innerHTML = '';
+        listItems.forEach(function (p) {
+          var isDone = Boolean(p.id !== 'daily_favor' && st.completedCoopIds[p.id]);
+          var item = document.createElement('div');
+          item.className = 'coop-item' + (isDone ? ' is-done' : '');
+
+          var head = document.createElement('div');
+          head.className = 'ai-head';
+          var ttl = document.createElement('strong');
+          ttl.className = 'coop-title';
+          ttl.textContent = p.title;
+          var bd = document.createElement('span');
+          bd.className = 'tiny-chip';
+          bd.textContent = isDone ? '✓ Done' : p.badge;
+          head.appendChild(ttl);
+          head.appendChild(bd);
+          item.appendChild(head);
+
+          var pr = document.createElement('div');
+          pr.className = 'item-desc';
+          pr.textContent = p.prompt;
+          item.appendChild(pr);
+
+          var foot = document.createElement('div');
+          foot.className = 'coop-item-foot';
+          var rw = document.createElement('span');
+          rw.className = 'item-effect';
+          rw.textContent = p.rewardText;
+          foot.appendChild(rw);
+
+          if (!isDone) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'buy-btn';
+            btn.addEventListener('click', function () {
+              if (engine.startCoopAnalyze(p.id)) {
+                Sunseed.audio.playScrub();
+                updateNumbers();
+              }
+            });
+            foot.appendChild(btn);
+            coopBtnMap[p.id] = { btn: btn, proj: p };
+          }
+          item.appendChild(foot);
+          el.coopChecklist.appendChild(item);
+        });
+      }
+
+      var coopBusy = coop.phase !== 'idle';
+      Object.keys(coopBtnMap).forEach(function (pid) {
+        var entry = coopBtnMap[pid];
+        var p = entry.proj;
+        var isFavorCd = pid === 'daily_favor' && coop.cooldown > 0;
+        var blocked = coopBusy || Boolean(st.lumenNapping) || batt < 16 || isFavorCd;
+        entry.btn.disabled = blocked;
+        if (coopBusy) {
+          entry.btn.textContent = coop.projectId === pid ? 'In Progress…' : 'Bench Busy';
+        } else if (isFavorCd) {
+          entry.btn.textContent = 'Next in ' + Math.ceil(coop.cooldown) + 's';
+        } else if (st.lumenNapping) {
+          entry.btn.textContent = 'Lumen Napping…';
+        } else if (batt < 16) {
+          entry.btn.textContent = 'Needs 16% 🔋';
+        } else {
+          entry.btn.textContent = '🔍 Analyze (~' + p.analyzeSec + 's · −' + (p.lumenEnergyCost || 6) + '% 🔋)';
+        }
+      });
 
       // Card 2: Upgrade Lumen (visual 1→2→3 stepper + agency toggles)
       el.lumenTierChip.textContent = st.lumenTier + '/3';
@@ -1527,25 +1581,16 @@
         showToast('Topped up Lumen’s battery (+35% 🔋)!');
       }
     });
-    el.btnCoopStart.addEventListener('click', function () {
-      var proj = engine.startCoopAnalyze();
-      if (proj) {
-        Sunseed.audio.playScrub();
-        lastCoopChoicesSig = '';
-        updateNumbers();
-      }
-    });
-    el.btnCoopChoice0.addEventListener('click', function () {
-      if (engine.chooseCoopDesign(0)) {
+    el.btnCoopAssemble.addEventListener('click', function () {
+      if (engine.startCoopAssemble()) {
         Sunseed.audio.playBuy();
         updateNumbers();
       }
     });
-    el.btnCoopChoice1.addEventListener('click', function () {
-      if (engine.chooseCoopDesign(1)) {
-        Sunseed.audio.playBuy();
-        updateNumbers();
-      }
+    el.toggleShowCoopDone.addEventListener('change', function () {
+      showCoopDone = el.toggleShowCoopDone.checked;
+      lastCoopListSig = '';
+      updateNumbers();
     });
     el.toggleAutoWater.addEventListener('change', function () {
       engine.setAutoWaterEnabled(el.toggleAutoWater.checked);
@@ -1823,10 +1868,10 @@
       },
       onCoopComplete: function (res) {
         Sunseed.audio.playComplete();
-        lastCoopChoicesSig = '';
+        lastCoopListSig = '';
         renderJournal();
         updateNumbers();
-        showToast('Co-Op Complete: ' + res.project.title + ' (+' + res.choice.engXp + ' Eng XP)');
+        showToast('Co-Op Complete: ' + res.project.title + ' (+' + res.project.engXp + ' Eng XP)');
       },
       onUnlockStage: function (stage) {
         Sunseed.audio.playMilestone();

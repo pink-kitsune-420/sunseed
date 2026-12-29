@@ -63,10 +63,10 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
   - **Stage 3** *(**Eng Lv.3**, **1 Co-Op Project**, or **Lumen Tier 1**)*: **`Upgrades`** tab opens with the **🧪 Algae Photobioreactor Blueprint** (`⚡ 45 · 🌱 30 · ⚙ 10`) pinned at the top alongside early tech upgrades.
   - **Stage 4** *(**Eng Lv.4**, **Unlock Algae**, **2 Co-Op Projects**, or **Lumen Tier 2**)*: **What Lumen Focuses On** (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`) unlocks inside `Lumen`, and the **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24`) appears inside `Upgrades`.
   - Each unlock triggers a non-intrusive dismissible **Lumen Note banner** and a **`NEW`** dot on the newly unlocked tab until you visit it.
-- **2-Step Human + AI Co-Op Workbench (`Lumen` Tab)**:
-  - 8 grounded Co-Op Engineering Projects & Neighbor Requests (*Mrs. Chen’s Sooty Cistern*, *Porch Air-Quality Chalkboard*, *Salvaged Cell Battery Refurb*, *Low-Watt Algae Light Curve*, *Old Mill Creek Silt Sensor*, *Weekend Neighborhood Tool Library*, *Schoolhouse Window-Box Seed Kit*, *Quiet Wind-Loom Acoustic Dampers*).
-  - **Step 1**: Lumen analyzes the data/schematics (`~5s`, sipping `6%` of Lumen’s battery) and surfaces 2 real design choices.
-  - **Step 2**: You pick the approach & assemble it (`~4s`) for **Engineering XP**, immediate rewards (`♡`, `⚙`, `🌱`), first-time stacking synergy bonuses, and a Journal entry (`~90s` calm cooldown).
+- **Zero-FOMO Co-Op Project Checklist (`Lumen` Tab)**:
+  - 8 single-upgrade Co-Op Engineering Projects & Neighbor Requests (*Mrs. Chen’s Sooty Cistern*, *Porch Air-Quality Chalkboard*, *Salvaged Cell Battery Refurb*, *Low-Watt Algae Light Curve*, *Old Mill Creek Silt Sensor*, *Weekend Neighborhood Tool Library*, *Schoolhouse Window-Box Seed Kit*, *Quiet Wind-Loom Acoustic Dampers*) — pick any unlocked project from the checklist, plus a repeatable *Daily Neighbor Favor* (`60s` cooldown) once unlocked ones are checked off.
+  - **Thoughtful 2-Step Human + AI Handoff**: Lumen analyzes the data/schematics (`25–45s`, sipping `6%` of Lumen’s battery) and shares a warm finding; then you click ONE **`🛠 Assemble Together`** button (`12–20s`) for the full permanent boost, **Engineering XP**, immediate rewards (`♡`, `⚙`, `🌱`, `⚡`), and a Journal entry.
+  - **Pure Roleplay Story Milestones**: All dialogue choices inside a milestone grant the exact same balanced valley boost (stat labels hidden) so you can respond purely as your character.
 - **Zero-Hover Bay Guide & Labeled Pills**: Unlocked systems display clearly in a plain-English **Bay Guide** strip above the Greenhouse Bays and as labeled pills (`☘ Sprouts`, `🧪 Algae`, `🍄 Biochar`) on every bay card (spanning neatly across the bottom row on mobile).
 - **Real Crop Pantry & 1-Click `→ 🌱` Bio-Processor** (`Bench` tab):
   - Top bar stays sleek (`⚡` Net Power, `🌱` Bio-Cultures, `⚙` Parts, `♡` Trust).

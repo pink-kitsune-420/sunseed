@@ -756,8 +756,8 @@
       choices: [
         {
           label: 'Open the latch and show her the tiny panel & soil map',
-          rewardText: '+20% Trust gain & +10% Scrubbing',
-          buff: { trustMult: 1.2, scrubMult: 1.1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Mara', portrait: 'neighbor', text: 'She squints at the tidy hand-soldered wire and lets out one short breath. “Huh. Runs on less than my porch bulb.”' },
             { speaker: 'Lumen', portrait: 'happy', text: '“I can also mark where the damp soot collects,” Lumen adds softly once Mara turns toward the road.' }
@@ -766,8 +766,8 @@
         },
         {
           label: '“I don’t trust the people who did that either. Just cleaning dirt.”',
-          rewardText: '+25% Bio-Matter & +10% Trust gain',
-          buff: { bioMult: 1.25, trustMult: 1.1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Mara', portrait: 'neighbor', text: 'She studies {name} a beat longer than she meant to, then nods once. “Fair enough. Don’t break the hinge.”' }
           ],
@@ -789,8 +789,8 @@
       choices: [
         {
           label: 'Hang a tiny amber lantern by the dark curve in the lane',
-          rewardText: '+20% Scrubbing & +15% Solar',
-          buff: { scrubMult: 1.2, solarMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: 'By dusk, warm honey light pools across the cracked asphalt. You did not argue—you just made the walk home softer.' }
           ],
@@ -798,8 +798,8 @@
         },
         {
           label: 'Sit down beside Lumen and tell the truth for a minute',
-          rewardText: '+20% Solar & +20% Trust gain',
-          buff: { solarMult: 1.2, trustMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: 'Lumen nudges the chipped blue mug gently closer with one brass edge. “I am glad you kept coming back in here anyway.”' }
           ],
@@ -820,8 +820,8 @@
       choices: [
         {
           label: 'Pin the plain-paper power log & schematic on the porch',
-          rewardText: '+30% Trust gain & +10% Bio-Matter',
-          buff: { trustMult: 1.3, bioMult: 1.1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'By Friday, someone had drawn a tiny green leaf in the corner of the sheet and borrowed two pages to read over lunch.' }
           ],
@@ -829,8 +829,8 @@
         },
         {
           label: 'Set up a sunny little unplug-test table on Saturday morning',
-          rewardText: '+25% Solar & +15% Scrubbing',
-          buff: { solarMult: 1.25, scrubMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Neighbor', portrait: 'neighbor', text: 'Even the guy who wrote the flyer stayed twenty minutes asking how long a single mycelium tray lasts in winter.' }
           ],
@@ -852,8 +852,8 @@
       choices: [
         {
           label: 'Pull up two mismatched stools and share dinner by the arch',
-          rewardText: '+20% All Scrubbing & +1 Bonus Harmony Seed on Journey',
-          buff: { scrubMult: 1.2, bonusSeeds: 1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.2, bioMult: 1.18, trustMult: 1.18, bonusSeeds: 1 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'For the first time in longer than {name} could count, the room felt loud in the good way—tea clinking, real questions, nobody glancing sideways.' }
           ],
@@ -861,8 +861,8 @@
         },
         {
           label: 'Gift the neighborhood its open seed & soil-map almanac',
-          rewardText: '+30% Bio-Matter & +1 Bonus Harmony Seed on Journey',
-          buff: { bioMult: 1.3, bonusSeeds: 1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.2, bioMult: 1.18, trustMult: 1.18, bonusSeeds: 1 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: 'A child’s crayon beetle drawing got tucked right inside the binder cover.' }
           ],
@@ -884,8 +884,8 @@
       choices: [
         {
           label: 'Keep Lumen on tide forecasts only—crews steer & get paid',
-          rewardText: '+25% Trust gain & +15% Scrubbing',
-          buff: { trustMult: 1.25, scrubMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Tomas', portrait: 'neighbor', text: 'He exhales, tossing a dry pair of deck gloves over. “Alright. A compass doesn’t steer the boat.”' }
           ],
@@ -893,8 +893,8 @@
         },
         {
           label: 'Hand the crew the buoy repair wrench & open parts list',
-          rewardText: '+25% Solar & +15% Trust gain',
-          buff: { solarMult: 1.25, trustMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: 'By noon, three dockhands were swapping smarter knot ideas than either of you planned.' }
           ],
@@ -916,8 +916,8 @@
       choices: [
         {
           label: 'Sketch the whole thing happily over two thermoses of ginger tea',
-          rewardText: '+25% Solar & +20% Scrubbing',
-          buff: { solarMult: 1.25, scrubMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'Three hours blinked away like rainclouds. Neither of you noticed the storm stopping until the lighthouse clicked on.' }
           ],
@@ -925,8 +925,8 @@
         },
         {
           label: 'Ask Nadia to co-write the kelp-buoy guide beside you',
-          rewardText: '+30% Bio-Matter & +15% Trust gain',
-          buff: { bioMult: 1.3, trustMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Nadia', portrait: 'neighbor', text: '“Deal—on one condition. We stamp a little solar-deck doodle at the top corner.”' }
           ],
@@ -947,8 +947,8 @@
       choices: [
         {
           label: 'Work the tide line side-by-side following Lumen’s eddy pings',
-          rewardText: '+25% Bio-Matter & +20% Scrubbing',
-          buff: { bioMult: 1.25, scrubMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'When a startled blue heron settled smoothly back into the reeds, someone softly whistled in triumph.' }
           ],
@@ -956,8 +956,8 @@
         },
         {
           label: 'Keep a warm radio channel humming between boats',
-          rewardText: '+30% Trust gain & +15% Solar',
-          buff: { trustMult: 1.3, solarMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Radio', portrait: 'radio', text: 'Halfway through the fog, someone slipped a “thanks, little friend” into the mic without pausing.' }
           ],
@@ -978,8 +978,8 @@
       choices: [
         {
           label: 'Draw a crooked little sailboat right beside Lumen’s wave',
-          rewardText: '+20% All Scrubbing & +1 Bonus Harmony Seed on Journey',
-          buff: { scrubMult: 1.2, bonusSeeds: 1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.2, bioMult: 1.18, trustMult: 1.18, bonusSeeds: 1 },
           after: [
             { speaker: 'Nadia', portrait: 'neighbor', text: 'By sunset the kids had colored in six green fish and signed “come back soon” underneath.' }
           ],
@@ -987,8 +987,8 @@
         },
         {
           label: 'Leave the whole box of chalk out on the pier bollard',
-          rewardText: '+30% Trust gain & +1 Bonus Harmony Seed on Journey',
-          buff: { trustMult: 1.3, bonusSeeds: 1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.2, bioMult: 1.18, trustMult: 1.18, bonusSeeds: 1 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: '“By tomorrow this wall will probably hold the whole ocean.”' }
           ],
@@ -1010,8 +1010,8 @@
       choices: [
         {
           label: 'Follow the elders’ terrace stone lines first; Lumen only tracks dew',
-          rewardText: '+30% Bio-Matter & +15% Trust gain',
-          buff: { bioMult: 1.3, trustMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Samira', portrait: 'neighbor', text: 'She watches {name} set the first stone gently into the slope, then pours two warm cups of mint tea.' }
           ],
@@ -1019,8 +1019,8 @@
         },
         {
           label: 'Leave a plain promise: say the word and we power down & go',
-          rewardText: '+30% Trust gain & +15% Solar',
-          buff: { trustMult: 1.3, solarMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Samira', portrait: 'neighbor', text: '“First person in ten years who didn’t forget the exit door.” She sets a clean patch of sunlight for Lumen.' }
           ],
@@ -1041,8 +1041,8 @@
       choices: [
         {
           label: 'Sit quietly under the Milky Way without filling the silence',
-          rewardText: '+25% Solar & +20% Scrubbing',
-          buff: { solarMult: 1.25, scrubMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: 'Two small quiet minds watching the sky turn gently toward dawn.' }
           ],
@@ -1050,8 +1050,8 @@
         },
         {
           label: 'Trade goofy names for every scarab that walks across the cloth',
-          rewardText: '+25% Bio-Matter & +20% Trust gain',
-          buff: { bioMult: 1.25, trustMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: '“Button II has a shinier shell than my brass rivet. It is not even close.”' }
           ],
@@ -1072,8 +1072,8 @@
       choices: [
         {
           label: 'Carve the terrace hands’ initials into the cool corner stone',
-          rewardText: '+30% Trust gain & +15% Scrubbing',
-          buff: { trustMult: 1.3, scrubMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Samira', portrait: 'neighbor', text: '“Water remembers who made room for it.”' }
           ],
@@ -1081,8 +1081,8 @@
         },
         {
           label: 'Send the hand-drawn contour map down the radio relay',
-          rewardText: '+25% Bio-Matter & +25% Solar',
-          buff: { bioMult: 1.25, solarMult: 1.25 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Radio', portrait: 'radio', text: 'A week later, three dryland towns pinged back with tiny notes of thanks for {name} and Lumen.' }
           ],
@@ -1103,8 +1103,8 @@
       choices: [
         {
           label: 'Press a fallen petal beside her faded note in the journal',
-          rewardText: '+20% All Scrubbing & +1 Bonus Harmony Seed on Journey',
-          buff: { scrubMult: 1.2, bonusSeeds: 1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.2, bioMult: 1.18, trustMult: 1.18, bonusSeeds: 1 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'The page smells faintly of apricot sun and old cedar.' }
           ],
@@ -1112,8 +1112,8 @@
         },
         {
           label: 'Tuck extra seeds into linen pouches for the city skyline ahead',
-          rewardText: '+30% Bio-Matter & +1 Bonus Harmony Seed on Journey',
-          buff: { bioMult: 1.3, bonusSeeds: 1 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.2, bioMult: 1.18, trustMult: 1.18, bonusSeeds: 1 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: '“Even concrete leaves small seams for something patient.”' }
           ],
@@ -1135,8 +1135,8 @@
       choices: [
         {
           label: 'Flip Lumen’s latch open—show the empty antenna & mic bay',
-          rewardText: '+30% Trust gain & +15% Solar',
-          buff: { trustMult: 1.3, solarMult: 1.15 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Organizer', portrait: 'neighbor', text: 'She stares at the literal empty socket, surprised, then laughs once. “Okay. Never saw one built like a toaster with boundaries before.”' }
           ],
@@ -1144,8 +1144,8 @@
         },
         {
           label: 'Keep the rig strictly to roof cooling and planters',
-          rewardText: '+25% Scrubbing & +20% Trust gain',
-          buff: { scrubMult: 1.25, trustMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: '“Shade sails and mint boxes only. Nothing leaves this roof.”' }
           ],
@@ -1167,8 +1167,8 @@
       choices: [
         {
           label: 'Make tea and ask Devon to explain every single wire',
-          rewardText: '+30% Solar & +25% Trust gain',
-          buff: { solarMult: 1.3, trustMult: 1.25 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'Devon’s whole face brightened like a cracked shutter opening. Something old and lonely inside {name} loosened slightly too.' }
           ],
@@ -1176,8 +1176,8 @@
         },
         {
           label: 'Clear one sunny plank on the bench for a Quiet Makers shelf',
-          rewardText: '+25% Scrubbing & +20% Bio-Matter',
-          buff: { scrubMult: 1.25, bioMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: 'Within weeks, three more mismatched little bots arrived—none of them hiding anymore.' }
           ],
@@ -1198,8 +1198,8 @@
       choices: [
         {
           label: 'Unplug the glare billboard and drape jasmine across its frame',
-          rewardText: '+30% Bio-Matter & +20% Scrubbing',
-          buff: { bioMult: 1.3, scrubMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'When a pair of swifts tucked a nest behind the dark metal edge, the block cheered softly so they wouldn’t scatter.' }
           ],
@@ -1207,8 +1207,8 @@
         },
         {
           label: 'Wire a free solar bench & cold-water tap under the sails',
-          rewardText: '+30% Solar & +20% Trust gain',
-          buff: { solarMult: 1.3, trustMult: 1.2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { solarMult: 1.18, bioMult: 1.15, trustMult: 1.18, scrubMult: 1.12 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: 'Night-shift nurses and tired teenagers traded recipes while golden fairy lights blinked overhead.' }
           ],
@@ -1230,8 +1230,8 @@
       choices: [
         {
           label: 'Mail back a photo of Lumen, Devon’s bot, and the smiling roof',
-          rewardText: '+25% All Scrubbing & +2 Bonus Harmony Seeds on Journey',
-          buff: { scrubMult: 1.25, bonusSeeds: 2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.25, bioMult: 1.2, trustMult: 1.25, bonusSeeds: 2 },
           after: [
             { speaker: 'Lumen', portrait: 'happy', text: '“She knows neither of us is alone anymore, {name}.”' }
           ],
@@ -1239,8 +1239,8 @@
         },
         {
           label: 'Tuck the envelope right beside the very first faded note',
-          rewardText: '+35% Trust gain & +2 Bonus Harmony Seeds on Journey',
-          buff: { trustMult: 1.35, bonusSeeds: 2 },
+          rewardText: 'Valley warmth & momentum boosted',
+          buff: { scrubMult: 1.25, bioMult: 1.2, trustMult: 1.25, bonusSeeds: 2 },
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'Two pieces of paper, one quiet greenhouse, and a whole green skyline stretching east.' }
           ],

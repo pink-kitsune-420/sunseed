@@ -303,7 +303,7 @@
           copy.choices = ms.choices.map(function (ch, idx) {
             return {
               label: ch.label,
-              rewardText: ch.rewardText,
+              rewardText: null,
               onPick: function () {
                 if (onResolved) onResolved(ms, idx, ch);
                 if (ch.after && ch.after.length > 0) {

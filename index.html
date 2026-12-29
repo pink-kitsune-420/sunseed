@@ -319,34 +319,42 @@
               </div>
             </div>
 
-            <!-- Card 1: Co-Op Workbench (2-Step Human + AI Projects & Neighbor Requests) -->
+            <!-- Card 1: Co-Op Project Checklist (Zero-FOMO, Single Cozy Upgrade per Project) -->
             <div id="coop-card" class="lumen-card">
               <div class="ai-head">
                 <span class="bench-label">Co-Op Workbench</span>
-                <span id="coop-badge-chip" class="tiny-chip">Neighbor Request</span>
+                <span id="coop-count-chip" class="tiny-chip">0/8 Done</span>
               </div>
-              <strong id="coop-title" class="coop-title">Mrs. Chen’s Sooty Cistern</strong>
-              <div id="coop-prompt" class="item-desc"></div>
-              <div id="coop-progress-wrap" class="coop-progress-wrap" hidden>
-                <div class="scrap-pile-row">
-                  <span id="coop-phase-label">Lumen analyzing…</span>
-                  <span id="coop-phase-pct">0%</span>
+
+              <div id="coop-active-box" class="coop-active-box" hidden>
+                <div class="ai-head">
+                  <span id="coop-active-badge" class="tiny-chip">Neighbor Request</span>
+                  <strong id="coop-active-title" class="coop-title"></strong>
                 </div>
-                <div class="meter-track">
-                  <div id="coop-progress-fill" class="meter-fill grow" style="width: 0%;"></div>
+                <div id="coop-active-prompt" class="item-desc"></div>
+                <div id="coop-progress-wrap" class="coop-progress-wrap" hidden>
+                  <div class="scrap-pile-row">
+                    <span id="coop-phase-label">Lumen thinking…</span>
+                    <span id="coop-phase-pct">0%</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="coop-progress-fill" class="meter-fill grow" style="width: 0%;"></div>
+                  </div>
+                </div>
+                <div id="coop-ready-wrap" class="coop-ready-wrap" hidden>
+                  <div id="coop-finding-line" class="coop-finding"></div>
+                  <div id="coop-ready-reward" class="item-effect"></div>
+                  <button id="btn-coop-assemble" class="buy-btn" type="button">🛠 Assemble Together</button>
                 </div>
               </div>
-              <div id="coop-start-wrap" class="coop-start-wrap">
-                <span id="coop-cooldown-note" class="station-sub" hidden></span>
-                <button id="btn-coop-start" class="buy-btn" type="button">🔍 Analyze with Lumen (−6% 🔋)</button>
+
+              <div id="coop-list-toolbar" class="coop-toolbar">
+                <span class="muted-note">Pick any project — no wrong choices, every build is yours to keep.</span>
+                <label class="inline-check">
+                  <input type="checkbox" id="toggle-show-coop-done"> Show completed
+                </label>
               </div>
-              <div id="coop-choices-wrap" class="coop-choices-wrap" hidden>
-                <div id="coop-finding-line" class="coop-finding"></div>
-                <div class="coop-choice-grid">
-                  <button id="btn-coop-choice-0" class="coop-choice-btn" type="button"></button>
-                  <button id="btn-coop-choice-1" class="coop-choice-btn" type="button"></button>
-                </div>
-              </div>
+              <div id="coop-checklist" class="coop-checklist"></div>
             </div>
 
             <!-- Card 2: Upgrade Lumen (3-step hardware path + agency toggles) -->

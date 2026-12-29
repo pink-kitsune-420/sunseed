@@ -219,17 +219,16 @@
     return leveled;
   }
 
-  function pickNextCoopProject(state) {
+  function getCoopProjectById(projectId) {
+    if (projectId === 'daily_favor') return Sunseed.COOP_DAILY_FAVOR || null;
+    return (Sunseed.COOP_PROJECTS || []).find(function (p) { return p.id === projectId; }) || null;
+  }
+
+  function getUnlockedCoopProjects(state) {
     var list = Sunseed.COOP_PROJECTS || [];
-    if (list.length === 0) return null;
     var eng = state.engLevel || 1;
     var tier = state.lumenTier || 0;
-    var eligible = list.filter(function (p) { return p.minEng <= eng && p.minTier <= tier; });
-    if (eligible.length === 0) eligible = [list[0]];
-    var uncompleted = eligible.filter(function (p) { return !(state.completedCoopIds && state.completedCoopIds[p.id]); });
-    var pool = uncompleted.length > 0 ? uncompleted : eligible;
-    var idx = ((state.stats && state.stats.coopCompleted) || 0) % pool.length;
-    return pool[idx];
+    return list.filter(function (p) { return p.minEng <= eng && p.minTier <= tier; });
   }
 
   function getUnlockStage(state) {
@@ -853,7 +852,8 @@
       base.engLevel = Math.max(1, Math.floor(Number(raw.engLevel) || 1));
       base.engXp = Math.max(0, Number(raw.engXp) || 0);
       if (raw.coop && typeof raw.coop === 'object') {
-        var validPhase = ['idle', 'analyzing', 'choosing', 'crafting'].indexOf(raw.coop.phase) >= 0 ? raw.coop.phase : 'idle';
+        var rawPhase = raw.coop.phase === 'choosing' ? 'ready' : raw.coop.phase;
+        var validPhase = ['idle', 'analyzing', 'ready', 'crafting'].indexOf(rawPhase) >= 0 ? rawPhase : 'idle';
         base.coop = {
           projectId: raw.coop.projectId || null,
           phase: validPhase,
@@ -1166,31 +1166,32 @@
         }
       }
 
-      // 2-Step Co-Op Workbench & Neighbor Requests state machine
+      // Zero-FOMO Co-Op Project Checklist state machine (unhurried thoughtful analyze -> single assemble)
       if (state.coop) {
-        if (state.coop.phase === 'idle' && state.coop.cooldown > 0) {
+        if (state.coop.cooldown > 0) {
           state.coop.cooldown = Math.max(0, state.coop.cooldown - dt);
-        } else if (state.coop.phase === 'analyzing' && !state.lumenNapping) {
+        }
+        if (state.coop.phase === 'analyzing' && !state.lumenNapping) {
           state.coop.elapsed += dt;
           if (state.coop.elapsed >= state.coop.duration) {
-            state.coop.phase = 'choosing';
+            state.coop.phase = 'ready';
             state.coop.elapsed = state.coop.duration;
           }
         } else if (state.coop.phase === 'crafting') {
           state.coop.elapsed += dt;
           if (state.coop.elapsed >= state.coop.duration) {
-            var proj = (Sunseed.COOP_PROJECTS || []).find(function (cp) { return cp.id === state.coop.projectId; });
-            var ch = proj && proj.choices && proj.choices[state.coop.choiceIndex];
-            state.coop = { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 90 };
-            if (proj && ch) {
-              var rw = ch.rewards || {};
+            var proj = getCoopProjectById(state.coop.projectId);
+            var isFavor = Boolean(proj && proj.id === 'daily_favor');
+            state.coop = { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: isFavor ? 60 : 0 };
+            if (proj) {
+              var rw = proj.rewards || {};
               if (rw.solar) state.resources.solar += rw.solar;
               if (rw.bio) state.resources.bio += rw.bio;
               if (rw.parts) state.resources.parts += rw.parts;
               if (rw.trust) state.resources.trust += rw.trust;
-              var isFirst = !state.completedCoopIds[proj.id];
-              if (isFirst && ch.permBuff) {
-                var pb = ch.permBuff;
+              var isFirst = !isFavor && !state.completedCoopIds[proj.id];
+              if (isFirst && proj.permBuff) {
+                var pb = proj.permBuff;
                 if (!state.coopBuffs) state.coopBuffs = { solarMult: 1, bioMult: 1, trustMult: 1, scrubMult: 1, powerUseMult: 1, planterYieldMult: 1, salvageMult: 1 };
                 if (pb.solarMult) state.coopBuffs.solarMult *= pb.solarMult;
                 if (pb.bioMult) state.coopBuffs.bioMult *= pb.bioMult;
@@ -1200,12 +1201,12 @@
                 if (pb.salvageMult) state.coopBuffs.salvageMult *= pb.salvageMult;
                 if (pb.powerUseMult) state.coopBuffs.powerUseMult = Math.max(0.4, state.coopBuffs.powerUseMult * pb.powerUseMult);
               }
-              state.completedCoopIds[proj.id] = true;
+              if (!isFavor) state.completedCoopIds[proj.id] = true;
               state.stats.coopCompleted = (state.stats.coopCompleted || 0) + 1;
-              addEngXp(state, ch.engXp || 25, callbacks);
-              addJournal(state, 'Co-Op · ' + proj.title, 'neighbor', ch.journal);
+              addEngXp(state, proj.engXp || 25, callbacks);
+              addJournal(state, 'Co-Op · ' + proj.title, 'neighbor', proj.journal);
               save();
-              if (callbacks.onCoopComplete) callbacks.onCoopComplete({ project: proj, choice: ch, isFirst: isFirst });
+              if (callbacks.onCoopComplete) callbacks.onCoopComplete({ project: proj, isFavor: isFavor, isFirst: isFirst });
             }
           }
         }
@@ -1264,51 +1265,51 @@
       if (callbacks.onChange) callbacks.onChange('auto_harvest');
     }
 
-    function getAvailableCoopProject() {
-      if (!state.coop) state.coop = { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 0 };
-      if (state.coop.projectId) {
-        var found = (Sunseed.COOP_PROJECTS || []).find(function (p) { return p.id === state.coop.projectId; });
-        if (found) return found;
-      }
-      if (state.coop.phase === 'idle' && state.coop.cooldown <= 0) {
-        var next = pickNextCoopProject(state);
-        if (next) state.coop.projectId = next.id;
-        return next;
-      }
-      return null;
-    }
-
-    function startCoopAnalyze() {
+    function startCoopAnalyze(projectId) {
       if (getUnlockStage(state) < 2) return null;
-      if (!state.coop || state.coop.phase !== 'idle' || state.coop.cooldown > 0) return null;
+      if (!state.coop || state.coop.phase !== 'idle') return null;
       if (state.lumenNapping || (state.lumenBattery != null ? state.lumenBattery : 100) < 16) return null;
-      var proj = getAvailableCoopProject();
+      var targetId = projectId;
+      if (!targetId) {
+        var avail = getUnlockedCoopProjects(state).filter(function (p) { return !state.completedCoopIds[p.id]; });
+        targetId = avail.length > 0 ? avail[0].id : 'daily_favor';
+      }
+      var proj = getCoopProjectById(targetId);
       if (!proj) return null;
+      if (proj.id === 'daily_favor') {
+        if ((state.coop.cooldown || 0) > 0) return null;
+      } else {
+        if (proj.minEng > (state.engLevel || 1) || proj.minTier > (state.lumenTier || 0)) return null;
+        if (state.completedCoopIds && state.completedCoopIds[proj.id]) return null;
+      }
       state.lumenBattery = Math.max(0, (state.lumenBattery != null ? state.lumenBattery : 100) - (proj.lumenEnergyCost || 6));
       state.coop = {
         projectId: proj.id,
         phase: 'analyzing',
         elapsed: 0,
-        duration: proj.analyzeSec || 5,
+        duration: proj.analyzeSec || 25,
         choiceIndex: null,
-        cooldown: 0
+        cooldown: state.coop.cooldown || 0
       };
       save();
       if (callbacks.onChange) callbacks.onChange('coop_start');
       return proj;
     }
 
-    function chooseCoopDesign(choiceIndex) {
-      if (!state.coop || state.coop.phase !== 'choosing') return false;
-      var proj = (Sunseed.COOP_PROJECTS || []).find(function (p) { return p.id === state.coop.projectId; });
-      if (!proj || !proj.choices || !proj.choices[choiceIndex]) return false;
-      state.coop.choiceIndex = choiceIndex;
+    function startCoopAssemble() {
+      if (!state.coop || state.coop.phase !== 'ready') return false;
+      var proj = getCoopProjectById(state.coop.projectId);
+      if (!proj) return false;
       state.coop.phase = 'crafting';
       state.coop.elapsed = 0;
-      state.coop.duration = proj.craftSec || 4;
+      state.coop.duration = proj.craftSec || 12;
       save();
-      if (callbacks.onChange) callbacks.onChange('coop_choice');
+      if (callbacks.onChange) callbacks.onChange('coop_assemble');
       return true;
+    }
+
+    function chooseCoopDesign() {
+      return startCoopAssemble();
     }
 
     function chargeLumenFromGrid() {
@@ -1638,8 +1639,10 @@
       getScrapRefillPerMin: function () { return getScrapRefillPerSec(state) * 60; },
       getLumenBatteryRates: function () { return getLumenBatteryRates(state); },
       getEngXpForNext: function (lv) { return getEngXpForNext(lv != null ? lv : state.engLevel); },
-      getAvailableCoopProject: getAvailableCoopProject,
+      getUnlockedCoopProjects: function () { return getUnlockedCoopProjects(state); },
+      getCoopProjectById: getCoopProjectById,
       startCoopAnalyze: startCoopAnalyze,
+      startCoopAssemble: startCoopAssemble,
       chooseCoopDesign: chooseCoopDesign,
       setAutoWaterEnabled: setAutoWaterEnabled,
       setAutoHarvestEnabled: setAutoHarvestEnabled,
