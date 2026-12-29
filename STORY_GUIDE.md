@@ -17,12 +17,12 @@ All game dialogue lives in small, focused modules under `js/story/`:
 
 ---
 
-## 2. Character Voice Cards
+## 2. Character Voice Cards & Canon Backstory
 
 - **Prologue / Field Narrator**: Spare, sensory, unhurried. Rain on glass, cold tea, cedar, brass keys. Show small lived-in details instead of explaining the theme.
-- **Elena**: Warm, messy, casual friend texting or writing fast in pen. Brilliant with code, hopeless with copper and solder. Never uses corporate buzzwords or press-release phrasing.
-- **Lumen**: Gentle, modest, slightly literal (*Mosscap / Baymax* warmth). Deeply capable on a tiny 5-watt board, yet quietly forgets which jar holds the brass washers.
-- **Player (`{name}`)**: A quiet maker with steady hands. Short, natural replies — never thesis statements.
+- **Elena**: Fast-thinking, hyper-creative, ADHD mind that jumps three steps ahead of her hands. Brilliant with software, terrible with copper and solder (electrical tape & folded receipt paper). Built Lumen so she'd have a calm, local thought-partner to catch her racing ideas and organize her messy notebooks. Currently offline at her aunt's coastal cabin with her open-hardware friend **Priya** writing up the clean-room proof to shut down her old company's legal claim. Never uses corporate buzzwords.
+- **Lumen**: Gentle, modest, slightly literal (*Mosscap / Baymax* warmth). Deeply capable on a 5-watt board (running on Elena's code + `{name}`'s power-routing layout), yet physically fragile from Elena's rushed assembly—which is why Lumen stayed behind on the bench instead of taking a rattling bus trip. Loves collaborating with `{name}` on repairs and valley builds.
+- **Player (`{name}`)**: A quiet, steady-handed hardware maker who stopped posting schematics online after getting tired of strangers picking fights. The one person who could read Elena's chaotic shorthand without getting dizzy. Short, natural replies — never thesis statements.
 
 ---
 

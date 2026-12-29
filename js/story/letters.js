@@ -59,9 +59,9 @@
       id: 'elena_coast_cabin',
       title: 'Postcard from the Coast',
       postmark: 'Coast Cabin · Postmarked Tuesday',
-      letter: 'Dear {name},\n\nDon’t laugh—the valley bus driver is my aunt’s cousin, and he mentioned someone finally propped open the shutter on the old hilltop glasshouse. I’m safe out by the coast, catching up on sleep and drinking way too much peppermint tea.\n\nIf you’ve already opened my drip-valve notebook, I apologize in advance for the bent copper fittings in the drawer. Thank you for looking after the little one.\n\n— Elena',
-      lumenReply: '“She drew a tiny smiling rover in the corner of the envelope! I’m glad she’s finally getting some sleep.”',
-      journal: 'Letter from Elena (Coast Cabin): She’s safe by the sea, heard the glasshouse shutter is open again, and thanked {name} for looking after Lumen.',
+      letter: 'Dear {name},\n\nDon’t laugh—the valley bus driver is my aunt’s cousin, and he mentioned someone finally propped open the shutter on the old hilltop glasshouse. I’m holed up at my aunt’s little cabin by the coast with a stack of notebooks, way too much peppermint tea, and my phone buried in a kitchen drawer so my brain can finally sit still for five minutes.\n\nMy friend Priya from the open-hardware lab drove out yesterday to help me write up the clean-room proof properly—turns out organizing my own chaos without Lumen reminding me where I put page four is genuinely humbling. If you’ve already found the electrical tape holding Lumen’s left bracket together, please don’t judge me too hard. Thank you for looking after the little one.\n\n— Elena',
+      lumenReply: '“She drew a tiny smiling rover in the corner of the envelope! Also… I did try to tell her page four was under the tea tin.”',
+      journal: 'Letter from Elena (Coast Cabin): She’s offline at her aunt’s cabin working on the clean-room proof with her friend Priya, missing Lumen’s help keeping her notes straight.',
       reward: { trust: 6, credits: 10 },
       checkUnlock: function (st, progress) {
         return (st.lumenTier || 0) >= 1 || progress >= 0.06;
@@ -71,7 +71,7 @@
       id: 'elena_printer_paper',
       title: 'The Printer & The Paper',
       postmark: 'Harbor Post · Second Letter',
-      letter: 'Dear {name},\n\nMrs. Chen’s niece sent me a photo of a freshly printed garden bracket from the hill—did you really get my stubborn old 3D printer running?! Mailing you that key might be the smartest thing I did all year.\n\nGood news on my end too: a bunch of independent researchers and local makers actually sat down, tested our little five-watt build, and spoke up together. My old company quietly dropped the legal threat yesterday. Turns out people making real things together are a lot harder to shout down than one tired engineer alone.\n\n— Elena',
+      letter: 'Dear {name},\n\nMrs. Chen’s niece sent me a photo of a freshly printed garden bracket from the hill—did you really get my stubborn old 3D printer running?! Mailing you that key might be the smartest thing I did all year.\n\nHuge news on my end too: Priya and I finished the clean-room write-up, and a whole group of independent researchers and local makers replicated our five-watt build and spoke up together. My old company quietly dropped the legal threat yesterday. Turns out people making real things together are a lot harder to shout down than one scattered engineer alone.\n\n— Elena',
       lumenReply: '“The legal threat is gone! I played my startup chime three times just to celebrate. She sounds so much lighter already.”',
       journal: 'Letter from Elena: Researchers and local makers tested our five-watt build and spoke up together, so her old company quietly dropped the legal threat—and she’s amazed you fixed her 3D printer.',
       reward: { trust: 10, credits: 16 },

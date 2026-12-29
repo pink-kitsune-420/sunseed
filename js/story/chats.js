@@ -36,6 +36,33 @@
       ]
     },
     {
+      id: 'chat_loose_brackets',
+      title: 'Tightening the Frame',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'shy', text: '“If you have a spare minute with that little hex driver, {name}… could we take a look at my left tread housing? I ran a quick vibration check while you were watering, and two of Elena’s brass screws are hanging on by a single thread.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I can pull up my own wiring map on my visor while you work, if that helps. I’m great at spotting where a cable is pinching—I just don’t have thumbs to hold the nut steady.”' }
+      ],
+      choices: [
+        {
+          label: 'Tighten the frame and re-seat the ribbon cable together',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: 'You brace the tiny brass nut while Lumen guides your driver by quarter-turns. When you flip the latch shut, the clicking vanishes completely. “Oh—that feels solid! I think I just gained a few percent efficiency from not rattling my own connectors loose.”' }
+          ],
+          journal: 'Teamed up with Lumen to tighten its frame brackets and re-seat a pinched ribbon cable—no more clicking tread.',
+          reward: { trust: 4, solar: 18 }
+        },
+        {
+          label: 'Tuck a strip of scrap cork under the visor bracket first',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: 'Lumen blinks twice as the visor settles snugly against the soft cork strip. “Shock absorption! Elena used folded receipt paper there. I think I might actually survive a bus ride once we’re done.”' }
+          ],
+          journal: 'Added cork shock-padding and tightened Lumen’s loose visor bracket right at the workbench.',
+          reward: { trust: 4, bio: 14 }
+        }
+      ]
+    },
+    {
       id: 'chat_elena_tier_1',
       title: 'Elena’s Copper Sketch',
       biome: 'any',
@@ -146,24 +173,25 @@
       title: 'Elena’s Notebooks',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“I was looking through Elena’s old notebooks while the kettle warmed up. Folks who peek through the glass usually think I’m just a glorified plant timer on treads.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“I don’t really mind. Between Elena’s work and your board layout, I can track whole storm fronts and soil chemistry from right here beside your mug—it just feels nicer to put all that toward helping you fix a leaky downspout than showing off.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Have you flipped through the back half of Elena’s notebooks yet, {name}? Half the pages jump from soil math to garden sketches to half a grocery list right in the middle of a sentence.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“Her brain just moves faster than her hands can keep up. That’s actually why she built me in the first place—not to be impressive, just to have someone calm on the desk who could catch her racing ideas, sort the scribbles, and help turn the good ones into something real before the next spark pulled her away.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Once she paired that with your five-watt board layout, she didn’t even need a noisy tower to think out loud anymore. Just a sunny sill and a mug of tea.”' }
       ],
       choices: [
         {
-          label: '“I’d rather have a quiet partner than a flashy machine any day.”',
+          label: '“That makes so much sense—her messages always jumped three ideas ahead.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Good. Flashy machines usually have loud fans anyway. They scare the wrens off the sill.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Yes! And you were the one person who could read her shorthand without getting dizzy. Keeping up with her was honestly my favorite job.”' }
           ],
-          journal: 'Talked with Lumen over tea—understated on the outside, quietly brilliant on the inside.',
+          journal: 'Learned why Elena really built Lumen—a quiet thought-partner to help her fast, restless mind turn scattered sparks into real builds.',
           reward: { solar: 20, trust: 2 }
         },
         {
-          label: '“Still feels surreal that our late-night notes ended up running you.”',
+          label: '“It’s nice seeing a tool built around how someone’s mind actually works.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Half your copper routing, half Elena’s late-night math—and neither of you remembered to buy proper screws.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Quiet, patient, and never annoyed when you jump back to page twelve. I try to be that kind of helper for you too.”' }
           ],
-          journal: 'Looked through Elena’s notebooks with Lumen—your old board notes and her math brought Lumen to life.',
+          journal: 'Talked with Lumen over Elena’s chaotic, brilliant notebooks—tools built to support a human mind instead of crowding it.',
           reward: { bio: 18, trust: 2 }
         }
       ]
