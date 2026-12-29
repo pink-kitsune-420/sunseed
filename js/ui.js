@@ -2068,14 +2068,17 @@
                 ? ('✓ Site Setup Complete (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' — nature & outdoor gear are clearing this site!)')
                 : ('Physical Site Setup (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' — required to begin cleanup)');
             }
-            var sSig = lm.id + ':' + activeLm.setupSteps.map(function (s) { return s.step.id + ':' + (s.done ? '1' : '0') + ':' + (s.canAfford ? 'a' : 'n'); }).join('|');
+            var activeInst = st.activeSiteInstall;
+            var buildSpdNow = engine.getBuildSpeedMult();
+            var instPctBucket = activeInst ? Math.floor((activeInst.elapsed / Math.max(1, activeInst.duration)) * 20) : -1;
+            var sSig = lm.id + ':' + activeLm.setupSteps.map(function (s) { return s.step.id + ':' + (s.done ? '1' : (s.installing ? 'i' : '0')) + ':' + (s.canAfford ? 'a' : 'n'); }).join('|') + ':' + instPctBucket;
             if (sSig !== lastSetupStepsSig) {
               lastSetupStepsSig = sSig;
               el.hotspotSetupList.innerHTML = '';
               activeLm.setupSteps.forEach(function (stItem) {
                 var sd = stItem.step;
                 var row = document.createElement('div');
-                row.className = 'site-step-row' + (stItem.done ? ' is-done' : '');
+                row.className = 'site-step-row' + (stItem.done ? ' is-done' : (stItem.installing ? ' is-training' : ''));
                 var top = document.createElement('div');
                 top.className = 'ai-head';
                 var nm = document.createElement('strong');
@@ -2083,7 +2086,8 @@
                 nm.textContent = (stItem.done ? '✓ ' : (sd.icon + ' ')) + sd.label;
                 var stTag = document.createElement('span');
                 stTag.className = 'tiny-chip';
-                stTag.textContent = stItem.done ? 'Installed ✓' : 'Step';
+                var estInstSec = Math.max(1, Math.ceil((stItem.buildSec || 10) / buildSpdNow));
+                stTag.textContent = stItem.done ? 'Installed ✓' : (stItem.installing ? 'Installing…' : ('~' + estInstSec + 's'));
                 top.appendChild(nm);
                 top.appendChild(stTag);
                 row.appendChild(top);
@@ -2093,7 +2097,38 @@
                 ds.textContent = sd.desc;
                 row.appendChild(ds);
 
-                if (!stItem.done) {
+                if (stItem.installing && activeInst) {
+                  var iPct = Math.min(100, Math.round((activeInst.elapsed / Math.max(1, activeInst.duration)) * 100));
+                  var iLeft = Math.max(0, Math.ceil((activeInst.duration - activeInst.elapsed) / buildSpdNow));
+                  var trk = document.createElement('div');
+                  trk.className = 'meter-track';
+                  var fl = document.createElement('div');
+                  fl.className = 'meter-fill build';
+                  fl.style.width = iPct + '%';
+                  trk.appendChild(fl);
+                  row.appendChild(trk);
+
+                  var ftRun = document.createElement('div');
+                  ftRun.className = 'sim-foot-row';
+                  var lblRun = document.createElement('span');
+                  lblRun.className = 'station-sub';
+                  lblRun.textContent = '🛠 Installing on site… ' + iPct + '% (' + iLeft + 's)';
+                  var cBtn = document.createElement('button');
+                  cBtn.type = 'button';
+                  cBtn.className = 'tut-skip-btn';
+                  cBtn.textContent = '✕ Cancel';
+                  cBtn.addEventListener('click', function () {
+                    if (engine.cancelSiteInstall()) {
+                      lastSetupStepsSig = '';
+                      Sunseed.audio.playScrub();
+                      showToast('Canceled install (materials refunded).');
+                      updateNumbers();
+                    }
+                  });
+                  ftRun.appendChild(lblRun);
+                  ftRun.appendChild(cBtn);
+                  row.appendChild(ftRun);
+                } else if (!stItem.done) {
                   var ft = document.createElement('div');
                   ft.className = 'site-step-foot';
                   var cWrap = document.createElement('div');
@@ -2103,17 +2138,13 @@
                   btn.type = 'button';
                   btn.className = 'buy-btn';
                   btn.disabled = !stItem.canAfford;
-                  btn.textContent = '🛠 Install';
+                  btn.textContent = activeInst ? 'Busy…' : ('🛠 Install (~' + estInstSec + 's)');
                   btn.addEventListener('click', function () {
                     var res = engine.installSiteSetupStep(lm.id, sd.id);
                     if (res) {
                       lastSetupStepsSig = '';
-                      lastBezelPipsSig = '';
-                      Sunseed.audio.playComplete();
-                      showToast(res.setupComplete
-                        ? ('🌿 Installed ' + sd.label + ' — ' + lm.name + ' is now actively clearing!')
-                        : ('🛠 Installed ' + sd.label + ' at ' + lm.name + ' (+8 Eng XP)'));
-                      renderJournal();
+                      Sunseed.audio.playScrub();
+                      showToast('🛠 Installing ' + sd.label + ' at ' + lm.name + ' (~' + Math.max(1, Math.ceil(res.duration / engine.getBuildSpeedMult())) + 's)…');
                       updateNumbers();
                     }
                   });
@@ -4559,6 +4590,17 @@
         lastMatchChipsSig = '';
         Sunseed.audio.playSunbeam();
         showToast('🧪 Bench analysis done for ' + lm.name + ' (+40% cleanup · match ' + lm.matchModelLabel + ' for ×1.8)!');
+        renderJournal();
+        updateNumbers();
+      },
+      onSiteStepComplete: function (info) {
+        if (!info || !info.landmark) return;
+        lastSetupStepsSig = '';
+        lastBezelPipsSig = '';
+        Sunseed.audio.playComplete();
+        showToast(info.setupComplete
+          ? ('🌿 Installed ' + info.step.label + ' — ' + info.landmark.name + ' is now actively healing!')
+          : ('🛠 Installed ' + info.step.label + ' at ' + info.landmark.name + ' (+8 Eng XP)'));
         renderJournal();
         updateNumbers();
       },

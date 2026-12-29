@@ -150,6 +150,7 @@
       scannedLandmarks: {},
       restoredLandmarks: {},
       installedSiteSteps: {},
+      activeSiteInstall: null,
       activeHotspotScan: null,
       claimedChapters: {},
       codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false },
@@ -380,13 +381,18 @@
       var restored = Boolean(restoredMap[lm.id]);
       var scanned = Boolean(scannedMap[lm.id]);
       var rawSteps = lm.setupSteps || [];
+      var activeInst = state && state.activeSiteInstall;
       var setupSteps = rawSteps.map(function (stDef) {
         var k = lm.id + ':' + stDef.id;
         var isDone = restored || Boolean(installedSteps[k]);
+        var isInstalling = Boolean(activeInst && activeInst.landmarkId === lm.id && activeInst.stepId === stDef.id);
+        var baseDur = stDef.buildSec || (8 + (lm.order || 1) * 2);
         return {
           step: stDef,
           done: isDone,
-          canAfford: !isDone && canAfford(state, stDef.cost || {})
+          installing: isInstalling,
+          buildSec: baseDur,
+          canAfford: !isDone && !activeInst && canAfford(state, stDef.cost || {})
         };
       });
       var setupDoneCount = setupSteps.filter(function (s) { return s.done; }).length;
@@ -1520,43 +1526,51 @@
     var res = state.resources || {};
     if ((stats.wipes || 0) < 1 && (state.lumenTier || 0) < 3) {
       return {
-        num: 1, total: 6, id: 'rinse',
+        num: 1, total: 7, id: 'rinse',
         text: '“The roof glass is pretty dusty from the mill haze. If you give 🧹 Glass a quick rinse, both my panel and the sprouts will wake right up.”'
       };
     }
     if ((stats.harvests || 0) < 1) {
       return {
-        num: 2, total: 6, id: 'harvest',
+        num: 2, total: 7, id: 'harvest',
         text: '“Look—Elena’s sprouts in Bay #1 are already grown and ready! Go ahead and 🌿 Harvest them whenever you like.”'
       };
     }
     if ((stats.waters || 0) < 1) {
       return {
-        num: 3, total: 6, id: 'water',
+        num: 3, total: 7, id: 'water',
         text: '“The soil in Bay #1 is pretty dry after sitting closed up. Tap 💧 Water to give the new sprouts a drink from our rain barrel.”'
       };
     }
     if ((stats.salvages || 0) < 1) {
       return {
-        num: 4, total: 6, id: 'sort',
+        num: 4, total: 7, id: 'sort',
         text: '“Nice work! When you’re ready, tap ♻️ Sort to pick 🪵 Wood, ⚙ Hardware (and rare finds like 🪟 Glass & ☀️ Solar Cells) out of the valley scrap pile.”'
+      };
+    }
+    var lmStatus = getValleyLandmarksStatus(state);
+    var site1 = lmStatus.items && lmStatus.items[0];
+    if (site1 && !site1.restored && !site1.setupComplete) {
+      return {
+        num: 5, total: 7, id: 'valley_setup',
+        text: '“See that ash-choked ridge ditch right outside? Open Valley (or tap the site bar) to install the Silt Trap & Sunflower Root Mats—once both are in place, the yard starts healing!”'
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
       return {
-        num: 5, total: 6, id: 'build',
-        text: '“We have enough to start helping the valley outside. Open Build and queue our first Clover & Sunflower Bio-Strip!”'
+        num: 6, total: 7, id: 'build',
+        text: '“The yard is healing on its own now! Open Build and deploy a Clover & Sunflower Bio-Strip to speed up valley cleanup even further.”'
       };
     }
     if ((res.bio || 0) < 1 && (res.credits || 0) < 1) {
       return {
-        num: 6, total: 6, id: 'pantry',
+        num: 7, total: 7, id: 'pantry',
         text: '“Extra crops never go to waste here—in the Pantry, →🌱 brews 🌱 Bio-Cultures, and →🪙 trades for 🪙 Credits you can spend in Supplies.”'
       };
     }
     if (Object.keys(state.seenChats || {}).length < 1 && (state.engLevel || 1) < 2) {
       return {
-        num: 6, total: 6, id: 'chat',
+        num: 7, total: 7, id: 'chat',
         text: '“You’ve got the hang of the glasshouse already! Tap 💬 Lumen anytime you’d like to talk—as your Engineering grows, we’ll unlock Team Projects together.”'
       };
     }
@@ -1567,7 +1581,7 @@
     var stage = getUnlockStage(state);
     var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
     if (state.scrubbed >= goal) {
-      return 'Era restored to 0% smog! Open Harmony or click Advance Era ✿ to begin the next district.';
+      return 'Era restored to 0% smog! Open Valley or click Advance Era ✿ to begin the next district.';
     }
     var rates = computeRates(state);
     if (rates.gridThrottle < 0.99) {
@@ -2111,6 +2125,20 @@
       base.scannedLandmarks = raw.scannedLandmarks && typeof raw.scannedLandmarks === 'object' ? Object.assign({}, raw.scannedLandmarks) : {};
       base.restoredLandmarks = raw.restoredLandmarks && typeof raw.restoredLandmarks === 'object' ? Object.assign({}, raw.restoredLandmarks) : {};
       base.installedSiteSteps = raw.installedSiteSteps && typeof raw.installedSiteSteps === 'object' ? Object.assign({}, raw.installedSiteSteps) : {};
+      if (raw.activeSiteInstall && typeof raw.activeSiteInstall === 'object' && raw.activeSiteInstall.landmarkId && raw.activeSiteInstall.stepId && !base.installedSiteSteps[raw.activeSiteInstall.landmarkId + ':' + raw.activeSiteInstall.stepId]) {
+        var siDur = Math.max(1, Number(raw.activeSiteInstall.duration) || 10);
+        base.activeSiteInstall = {
+          landmarkId: String(raw.activeSiteInstall.landmarkId),
+          stepId: String(raw.activeSiteInstall.stepId),
+          label: String(raw.activeSiteInstall.label || 'Installing…'),
+          icon: String(raw.activeSiteInstall.icon || '🛠'),
+          cost: raw.activeSiteInstall.cost && typeof raw.activeSiteInstall.cost === 'object' ? Object.assign({}, raw.activeSiteInstall.cost) : {},
+          elapsed: clamp(Number(raw.activeSiteInstall.elapsed) || 0, 0, siDur),
+          duration: siDur
+        };
+      } else {
+        base.activeSiteInstall = null;
+      }
       base.claimedChapters = raw.claimedChapters && typeof raw.claimedChapters === 'object' ? Object.assign({}, raw.claimedChapters) : {};
       if (raw.activeHotspotScan && typeof raw.activeHotspotScan === 'object' && raw.activeHotspotScan.landmarkId && !base.scannedLandmarks[raw.activeHotspotScan.landmarkId]) {
         var hsDur = Math.max(1, Number(raw.activeHotspotScan.duration) || 12);
@@ -2832,6 +2860,35 @@
           }
           save();
           if (callbacks && callbacks.onHotspotScanned) callbacks.onHotspotScanned(scannedLm);
+        }
+      }
+
+      // Physical site setup installation timer (manual work — runs even in Eco Mode, sped up by Engineering!)
+      if (state.activeSiteInstall) {
+        state.activeSiteInstall.elapsed += dt * getBuildSpeedMult(state);
+        if (state.activeSiteInstall.elapsed >= state.activeSiteInstall.duration) {
+          var doneInst = state.activeSiteInstall;
+          state.activeSiteInstall = null;
+          if (!state.installedSiteSteps) state.installedSiteSteps = {};
+          state.installedSiteSteps[doneInst.landmarkId + ':' + doneInst.stepId] = true;
+          addEngXp(state, 8, callbacks);
+          var instStatus = getValleyLandmarksStatus(state);
+          var instItem = instStatus.items.find(function (it) { return it.landmark.id === doneInst.landmarkId; });
+          var instLm = instItem ? instItem.landmark : ((Sunseed.VALLEY_LANDMARKS || []).find(function (l) { return l.id === doneInst.landmarkId; }) || null);
+          var instStep = instLm && (instLm.setupSteps || []).find(function (s) { return s.id === doneInst.stepId; });
+          var nowComplete = Boolean(instItem && instItem.setupComplete);
+          if (instLm) {
+            addJournal(
+              state,
+              instLm.name,
+              'you',
+              'Installed ' + (instStep ? instStep.label : doneInst.label) + ' at ' + instLm.name + (nowComplete ? ' — ecological cleanup is now underway!' : '.')
+            );
+          }
+          save();
+          if (callbacks && callbacks.onSiteStepComplete) {
+            callbacks.onSiteStepComplete({ landmark: instLm, step: instStep || doneInst, setupComplete: nowComplete });
+          }
         }
       }
 
@@ -4029,6 +4086,7 @@
     }
 
     function installSiteSetupStep(landmarkId, stepId) {
+      if (state.activeSiteInstall) return null;
       var status = getValleyLandmarksStatus(state);
       var target = landmarkId
         ? status.items.find(function (it) { return it.landmark.id === landmarkId; })
@@ -4036,22 +4094,35 @@
       if (!target || target.restored) return null;
       var found = (target.setupSteps || []).find(function (s) { return s.step.id === stepId; });
       if (!found || found.done || !found.canAfford) return null;
-      spend(state, found.step.cost || {});
-      if (!state.installedSiteSteps) state.installedSiteSteps = {};
-      state.installedSiteSteps[target.landmark.id + ':' + found.step.id] = true;
-      addEngXp(state, 8, callbacks);
-      var afterStatus = getValleyLandmarksStatus(state);
-      var afterItem = afterStatus.items.find(function (it) { return it.landmark.id === target.landmark.id; });
-      var nowComplete = Boolean(afterItem && afterItem.setupComplete);
-      addJournal(
-        state,
-        target.landmark.name,
-        'you',
-        'Installed ' + found.step.label + ' at ' + target.landmark.name + (nowComplete ? ' — ecological cleanup is now underway!' : '.')
-      );
+      var costCopy = Object.assign({}, found.step.cost || {});
+      spend(state, costCopy);
+      var dur = found.buildSec || (8 + (target.landmark.order || 1) * 2);
+      state.activeSiteInstall = {
+        landmarkId: target.landmark.id,
+        stepId: found.step.id,
+        label: found.step.label,
+        icon: found.step.icon || '🛠',
+        cost: costCopy,
+        elapsed: 0,
+        duration: dur
+      };
       save();
-      if (callbacks.onChange) callbacks.onChange('site_setup_step');
-      return { landmark: target.landmark, step: found.step, setupComplete: nowComplete };
+      if (callbacks.onChange) callbacks.onChange('site_setup_start');
+      return { landmark: target.landmark, step: found.step, duration: dur };
+    }
+
+    function cancelSiteInstall() {
+      if (!state.activeSiteInstall) return false;
+      var cur = state.activeSiteInstall;
+      state.activeSiteInstall = null;
+      if (cur.cost) {
+        Object.keys(cur.cost).forEach(function (k) {
+          state.resources[k] = (state.resources[k] || 0) + (cur.cost[k] || 0);
+        });
+      }
+      save();
+      if (callbacks.onChange) callbacks.onChange('site_setup_cancel');
+      return true;
     }
 
     function restoreLandmark(landmarkId) {
@@ -4168,6 +4239,7 @@
       state.activeTraining = null;
       state.activeCoding = null;
       state.activeHotspotScan = null;
+      state.activeSiteInstall = null;
       state.scannedLandmarks = {};
       state.restoredLandmarks = {};
       state.installedSiteSteps = {};
@@ -4248,6 +4320,7 @@
       startHotspotScan: startHotspotScan,
       cancelHotspotScan: cancelHotspotScan,
       installSiteSetupStep: installSiteSetupStep,
+      cancelSiteInstall: cancelSiteInstall,
       restoreLandmark: restoreLandmark,
       claimMissionChapter: claimMissionChapter,
       toggleModelLoaded: toggleModelLoaded,
