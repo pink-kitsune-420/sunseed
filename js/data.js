@@ -224,10 +224,10 @@
       assembleLabel: 'Build & Fit Filter',
       craftLabel: 'Cutting pipe & assembling filter from Lumen’s sketch',
       craftCost: { parts: 4, sprouts: 6 },
-      rewardText: '+30 Eng XP · +10 ♡ · +6% Smog clear · +5% Trust',
+      rewardText: '+30 Eng XP · +10 ♡ · +8% Trust · +8% Bay yield',
       engXp: 30,
       rewards: { trust: 10 },
-      permBuff: { scrubMult: 1.06, trustMult: 1.05 },
+      permBuff: { trustMult: 1.08, planterYieldMult: 1.08 },
       journal: 'Designed and built a rinseable downspout filter with Lumen for Mrs. Chen’s rain barrel—catches fine ash without clogging in storms, and she asked for the sketch to share down the lane.'
     },
     {
@@ -333,10 +333,10 @@
       assembleLabel: 'Launch Bamboo Float',
       craftLabel: 'Sealing bamboo float & painted warning flag',
       craftCost: { parts: 18, bio: 15 },
-      rewardText: '+44 Eng XP · +14 ♡ · +7% Smog clear · +8% Bio',
+      rewardText: '+44 Eng XP · +14 ♡ · +8% Bio · +8% Trust',
       engXp: 44,
       rewards: { trust: 14 },
-      permBuff: { scrubMult: 1.07, bioMult: 1.08 },
+      permBuff: { bioMult: 1.08, trustMult: 1.08 },
       journal: 'Set a bamboo silt float upstream of the creek reeds with the lock-keeper so muddy runoff never catches anyone off guard.'
     },
     {
@@ -376,10 +376,10 @@
       assembleLabel: 'Pack Classroom Seed Kits',
       craftLabel: 'Packing cedar window boxes & soil-check sticks',
       craftCost: { parts: 22, sprouts: 20 },
-      rewardText: '+52 Eng XP · +32 🌱 · +18 ♡ · +10% Bay yield · +7% Smog clear',
+      rewardText: '+52 Eng XP · +32 🌱 · +18 ♡ · +10% Bay yield · +10% Trust',
       engXp: 52,
       rewards: { bio: 32, trust: 18 },
-      permBuff: { planterYieldMult: 1.10, scrubMult: 1.07 },
+      permBuff: { planterYieldMult: 1.10, trustMult: 1.10 },
       journal: 'Brought cedar window planters, heirloom seed envelopes, and painted wooden moisture sticks over to the schoolhouse.'
     },
     {

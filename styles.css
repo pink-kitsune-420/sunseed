@@ -1096,6 +1096,14 @@ html, body {
 .item-effect { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.72rem; color: #21573b; font-weight: 700; }
 .item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: auto; }
 .cost-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.cost-prefix {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  align-self: center;
+  margin-right: 2px;
+}
 
 .cost-pill {
   font-family: ui-monospace, SFMono-Regular, monospace;

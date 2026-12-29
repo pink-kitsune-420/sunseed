@@ -1360,9 +1360,13 @@
           el.coopProgressWrap.hidden = true;
           el.coopReadyWrap.hidden = false;
           el.coopFindingLine.textContent = activeProj.lumenFinding;
-          el.coopReadyReward.textContent = activeProj.rewardText;
+          el.coopReadyReward.textContent = 'Reward: ' + activeProj.rewardText;
           var craftCost = engine.getCoopCraftCost(activeProj.id);
           updateCostPills(el.coopReadyCosts, craftCost, st);
+          var costLbl = document.createElement('span');
+          costLbl.className = 'cost-prefix';
+          costLbl.textContent = Object.keys(craftCost).length > 0 ? 'Cost:' : 'Cost: Free';
+          el.coopReadyCosts.insertBefore(costLbl, el.coopReadyCosts.firstChild);
           el.btnCoopAssemble.disabled = !engine.canAfford(craftCost);
           el.btnCoopAssemble.textContent = '🛠 ' + (activeProj.assembleLabel || 'Assemble Together') + ' (~' + activeProj.craftSec + 's)';
         } else if (coop.phase === 'crafting') {
