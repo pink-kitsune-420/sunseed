@@ -6,8 +6,9 @@
   var SAVE_KEY = 'sunseed_save_v1';
   var MAX_OFFLINE_SEC = 86400; // 24 hours
   var MAX_JOURNAL = 80;
-  var BASE_SOLAR_STARTER = 0.90; // W calm starter trickle from Elena's rooftop glass
+  var BASE_SOLAR_STARTER = 0.60; // W calm starter trickle from Elena's rooftop glass
   var BASE_GREENHOUSE_LOAD = 0.45; // W baseline greenhouse lamp/pumps & Lumen standby draw
+  var NIGHT_CLIMATE_LOAD = 0.80; // W cozy night greenhouse lamp & seedling bench warmer
   var BASE_BATTERY_CAP = 120;    // Wh starter greenhouse battery bank
   var BASE_WATER_CAP = 100;      // L starter greenhouse rainwater cistern
   var DAY_LENGTH_SEC = 210;      // cozy 3.5-min Day: Morning 40s -> Day 95s -> Dusk 35s -> Cozy Night 40s
@@ -129,6 +130,14 @@
       printedCounts: {},
       activePrint: null,
       activeResearchList: [],
+      miniModels: {
+        vision: { lv: 0, xp: 0 },
+        botany: { lv: 0, xp: 0 },
+        grid: { lv: 0, xp: 0 }
+      },
+      activeTraining: null,
+      codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [] },
+      activeTuning: null,
       engLevel: 1,
       engXp: 0,
       coop: { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 0 },
@@ -173,6 +182,8 @@
         coopCompleted: 0,
         printsCompleted: 0,
         scansApplied: 0,
+        sprintsCompleted: 0,
+        modelsTrained: 0,
         journeys: 0,
         timePlayedSec: 0
       },
@@ -362,6 +373,7 @@
       }
     }
     maxWh += getPerkLevel(state || {}, 'memory_core') * 60;
+    maxWh += (((state && state.miniModels && state.miniModels.grid && state.miniModels.grid.lv) || 0) * 12);
     return Math.max(BASE_BATTERY_CAP, maxWh);
   }
 
@@ -420,12 +432,12 @@
     var scale = 0.8 + 0.2 * rates.mods.salvageMult;
     var timberGain = baseTimber > 0 ? Math.max(1, Math.round(baseTimber * scale)) : 0;
     var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 0.5) * scale));
-    var luckBoost = 0.90 + 0.10 * rates.mods.salvageMult;
-    var glassChance = clamp(baseGlassChance * luckBoost, 0, 0.75);
-    var solarCellChance = clamp(baseSolarChance * luckBoost, 0, 0.45);
-    var cellChance = (stage >= 2 || eng >= 2) ? clamp(baseCellChance * luckBoost, 0, 0.50) : 0;
-    var electronicsChance = (stage >= 2 || eng >= 2) ? clamp(baseElecChance * luckBoost, 0, 0.55) : 0;
-    var circuitChance = (stage >= 3 || eng >= 3) ? clamp(baseCircChance * luckBoost, 0, 0.35) : 0;
+    var luckBoost = (0.90 + 0.10 * rates.mods.salvageMult) * (rates.mods.rareScrapMult || 1);
+    var glassChance = clamp(baseGlassChance * luckBoost, 0, 0.85);
+    var solarCellChance = clamp(baseSolarChance * luckBoost, 0, 0.65);
+    var cellChance = (stage >= 2 || eng >= 2) ? clamp(baseCellChance * luckBoost, 0, 0.70) : 0;
+    var electronicsChance = (stage >= 2 || eng >= 2) ? clamp(baseElecChance * luckBoost, 0, 0.75) : 0;
+    var circuitChance = (stage >= 3 || eng >= 3) ? clamp(baseCircChance * luckBoost, 0, 0.55) : 0;
     var bonusQty = rates.mods.salvageMult >= 2.4 ? 2 : 1;
     poolCost = Math.min(pool, poolCost);
     return {
@@ -767,6 +779,28 @@
     }
     m.idleWorkers = idleWorkers;
 
+    // Local Mini-Models (Scrap Vision, Soil Botany, Grid Sense) & Active 3m Co-Design Tuning Boost
+    var mm = state.miniModels || {};
+    var visionLv = (mm.vision && mm.vision.lv) || 0;
+    var botanyLv = (mm.botany && mm.botany.lv) || 0;
+    var gridLv = (mm.grid && mm.grid.lv) || 0;
+    m.rareScrapMult = 1 + 0.12 * visionLv;
+    if (botanyLv > 0) {
+      m.planterSpeedMult *= (1 + 0.06 * botanyLv);
+      m.planterYieldMult *= (1 + 0.05 * botanyLv);
+    }
+    if (gridLv > 0) {
+      m.powerUseMult *= Math.max(0.55, 1 - 0.03 * gridLv);
+    }
+    if (state.activeTuning && state.activeTuning.remaining > 0) {
+      var tk = state.activeTuning.kind;
+      var tm = Math.max(1, Number(state.activeTuning.mult) || 1.2);
+      if (tk === 'scrap') m.rareScrapMult *= tm;
+      else if (tk === 'bay') m.planterSpeedMult *= tm;
+      else if (tk === 'power') m.solarMult *= tm;
+      else if (tk === 'scrub') m.scrubMult *= tm;
+    }
+
     m.powerUseMult = Math.max(0.25, m.powerUseMult);
     m.costDiscount = Math.min(m.costDiscount, 0.55);
     m.offlineEfficiency = Math.min(m.offlineEfficiency, 1.0);
@@ -791,7 +825,7 @@
     var rawWindGen = 0;
     var rawHydroGen = 0;
     var rawSolarUse = state && state.introComplete
-      ? (BASE_GREENHOUSE_LOAD + (state.lumenTier || 0) * 0.12)
+      ? (BASE_GREENHOUSE_LOAD + (state.lumenTier || 0) * 0.12 + (weather.isNight ? NIGHT_CLIMATE_LOAD : 0))
       : 0;
     var bio = 0;
     var sprouts = 0;
@@ -1068,7 +1102,7 @@
     if ((stats.salvages || 0) < 1) {
       return {
         num: 4, total: 6, id: 'sort',
-        text: '“Nice work! When you’re ready, tap ♻️ Sort to pick 🪵 Wood/Glass and ⚙ Hardware out of the valley scrap pile.”'
+        text: '“Nice work! When you’re ready, tap ♻️ Sort to pick 🪵 Wood, ⚙ Hardware (and rare finds like 🪟 Glass & ☀️ Solar Cells) out of the valley scrap pile.”'
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
@@ -1315,6 +1349,8 @@
       onBuildComplete: null,
       onCareMoment: null,
       onNewDay: null,
+      onModelTrained: null,
+      onModelLevelUp: null,
       onSave: null,
       onChange: null
     };
@@ -1517,6 +1553,60 @@
             paused: Boolean(rr.paused)
           });
         }
+      }
+      var validModels = ['vision', 'botany', 'grid'];
+      base.miniModels = {
+        vision: { lv: 0, xp: 0 },
+        botany: { lv: 0, xp: 0 },
+        grid: { lv: 0, xp: 0 }
+      };
+      if (raw.miniModels && typeof raw.miniModels === 'object') {
+        for (var mmi = 0; mmi < validModels.length; mmi++) {
+          var mid = validModels[mmi];
+          var rm = raw.miniModels[mid];
+          if (rm && typeof rm === 'object') {
+            base.miniModels[mid] = {
+              lv: clamp(Math.floor(Number(rm.lv) || 0), 0, 10),
+              xp: Math.max(0, Number(rm.xp) || 0)
+            };
+          }
+        }
+      }
+      if (raw.activeTraining && typeof raw.activeTraining === 'object' && validModels.indexOf(raw.activeTraining.modelId) >= 0) {
+        var trDur = Math.max(1, Number(raw.activeTraining.duration) || 12);
+        base.activeTraining = {
+          modelId: raw.activeTraining.modelId,
+          elapsed: clamp(Number(raw.activeTraining.elapsed) || 0, 0, trDur),
+          duration: trDur
+        };
+      } else {
+        base.activeTraining = null;
+      }
+      if (raw.codesign && typeof raw.codesign === 'object') {
+        var csPhase = ['idle', 'simulating', 'review'].indexOf(raw.codesign.phase) >= 0 ? raw.codesign.phase : 'idle';
+        var csDur = Math.max(0, Number(raw.codesign.duration) || 0);
+        base.codesign = {
+          phase: csPhase,
+          sprintId: raw.codesign.sprintId || null,
+          elapsed: Math.max(0, Math.min(csDur || 10, Number(raw.codesign.elapsed) || 0)),
+          duration: csDur,
+          cooldown: Math.max(0, Number(raw.codesign.cooldown) || 0),
+          lastIds: Array.isArray(raw.codesign.lastIds) ? raw.codesign.lastIds.slice(-4) : []
+        };
+        if (base.codesign.phase !== 'idle' && !getCodesignSprintById(base.codesign.sprintId)) {
+          base.codesign.phase = 'idle';
+          base.codesign.sprintId = null;
+        }
+      }
+      if (raw.activeTuning && typeof raw.activeTuning === 'object' && raw.activeTuning.remaining > 0 && ['scrap', 'bay', 'power', 'scrub'].indexOf(raw.activeTuning.kind) >= 0) {
+        base.activeTuning = {
+          kind: raw.activeTuning.kind,
+          label: String(raw.activeTuning.label || 'Tuning Boost'),
+          mult: Math.max(1, Number(raw.activeTuning.mult) || 1.2),
+          remaining: Math.max(0, Number(raw.activeTuning.remaining) || 0)
+        };
+      } else {
+        base.activeTuning = null;
       }
       if (raw.coopBuffs && typeof raw.coopBuffs === 'object') {
         base.coopBuffs = {
@@ -2160,6 +2250,41 @@
         }
       }
 
+      // Local Mini-Model Training progress (sped up +20% per Green Compute Node!)
+      var trSpd = getTrainingSpeedMult(state);
+      if (state.activeTraining && !state.lumenNapping) {
+        state.activeTraining.elapsed += dt * trSpd;
+        if (state.activeTraining.elapsed >= state.activeTraining.duration) {
+          var trId = state.activeTraining.modelId;
+          state.activeTraining = null;
+          var trDef = getMiniModelDef(trId);
+          var leveledInfo = addMiniModelXp(state, trId, 30, callbacks);
+          addEngXp(state, 6, callbacks);
+          state.stats.modelsTrained = (state.stats.modelsTrained || 0) + 1;
+          save();
+          if (trDef && callbacks.onModelTrained) {
+            callbacks.onModelTrained({ model: trDef, xp: 30, lv: leveledInfo.lv, leveled: leveledInfo.leveled });
+          }
+        }
+      }
+
+      // Co-Design Sprint simulation & cooldown + Active 3m Tuning Boost timer
+      if (state.codesign) {
+        if (state.codesign.phase === 'idle' && state.codesign.cooldown > 0) {
+          state.codesign.cooldown = Math.max(0, state.codesign.cooldown - dt);
+        } else if (state.codesign.phase === 'simulating' && !state.lumenNapping) {
+          state.codesign.elapsed += dt * trSpd;
+          if (state.codesign.elapsed >= state.codesign.duration) {
+            state.codesign.phase = 'review';
+            state.codesign.elapsed = state.codesign.duration;
+          }
+        }
+      }
+      if (state.activeTuning) {
+        state.activeTuning.remaining -= dt;
+        if (state.activeTuning.remaining <= 0) state.activeTuning = null;
+      }
+
       state.stats.timePlayedSec += dt;
 
       if (!state.tutorialDone && state.introComplete && !getTutorialStep(state)) {
@@ -2448,6 +2573,140 @@
       save();
       if (callbacks.onChange) callbacks.onChange('worker_policy');
       return true;
+    }
+
+    function getMiniModelDef(modelId) {
+      return (Sunseed.MINI_MODELS || []).find(function (m) { return m.id === modelId; }) || null;
+    }
+
+    function getMiniModelXpNeeded(lv) {
+      return Math.round(30 + Math.max(0, Number(lv) || 0) * 20);
+    }
+
+    function getMiniModelWhCost(modelId) {
+      var def = getMiniModelDef(modelId);
+      if (!def) return 30;
+      var slot = (state.miniModels && state.miniModels[modelId]) || { lv: 0, xp: 0 };
+      return def.baseWh + (slot.lv || 0) * def.whStep;
+    }
+
+    function getTrainingSpeedMult(st) {
+      var nodes = (st && st.units && st.units.compute_node) || 0;
+      return 1 + nodes * 0.20;
+    }
+
+    function addMiniModelXp(st, modelId, xpAmount, cbs) {
+      var def = getMiniModelDef(modelId);
+      if (!def) return { lv: 0, leveled: false };
+      if (!st.miniModels) {
+        st.miniModels = { vision: { lv: 0, xp: 0 }, botany: { lv: 0, xp: 0 }, grid: { lv: 0, xp: 0 } };
+      }
+      if (!st.miniModels[modelId]) st.miniModels[modelId] = { lv: 0, xp: 0 };
+      var slot = st.miniModels[modelId];
+      if (slot.lv >= def.maxLevel) return { lv: slot.lv, leveled: false };
+      slot.xp += Math.max(0, Number(xpAmount) || 0);
+      var leveled = false;
+      while (slot.lv < def.maxLevel && slot.xp >= getMiniModelXpNeeded(slot.lv)) {
+        slot.xp -= getMiniModelXpNeeded(slot.lv);
+        slot.lv += 1;
+        leveled = true;
+        addJournal(st, 'AI Lab', 'lumen', 'Fine-tuned ' + def.name + ' to Lv.' + slot.lv + ' (' + def.effectPerLv + ')!');
+        if (cbs && cbs.onModelLevelUp) cbs.onModelLevelUp(def, slot.lv);
+      }
+      if (slot.lv >= def.maxLevel) slot.xp = 0;
+      return { lv: slot.lv, leveled: leveled };
+    }
+
+    function getCodesignSprintById(sprintId) {
+      return (Sunseed.CODESIGN_SPRINTS || []).find(function (s) { return s.id === sprintId; }) || null;
+    }
+
+    function startModelTraining(modelId) {
+      if (getUnlockStage(state) < 1) return null;
+      if (state.activeTraining || state.lumenNapping) return null;
+      var def = getMiniModelDef(modelId);
+      if (!def) return null;
+      var slot = (state.miniModels && state.miniModels[modelId]) || { lv: 0, xp: 0 };
+      if (slot.lv >= def.maxLevel) return null;
+      var whCost = getMiniModelWhCost(modelId);
+      if ((state.resources.solar || 0) + 1e-6 < whCost) return null;
+      state.resources.solar = Math.max(0, state.resources.solar - whCost);
+      state.activeTraining = { modelId: modelId, elapsed: 0, duration: def.trainSec || 12 };
+      save();
+      if (callbacks.onChange) callbacks.onChange('train_start');
+      return { model: def, whCost: whCost };
+    }
+
+    function startCodesignSprint() {
+      if (getUnlockStage(state) < 1) return null;
+      if (!state.codesign) state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [] };
+      if (state.codesign.phase !== 'idle' || (state.codesign.cooldown || 0) > 0 || state.lumenNapping) return null;
+      var whCost = Sunseed.CODESIGN_WH_COST || 30;
+      if ((state.resources.solar || 0) + 1e-6 < whCost) return null;
+      var all = Sunseed.CODESIGN_SPRINTS || [];
+      if (all.length === 0) return null;
+      var recent = Array.isArray(state.codesign.lastIds) ? state.codesign.lastIds : [];
+      var pool = all.filter(function (s) { return recent.indexOf(s.id) < 0; });
+      if (pool.length === 0) pool = all;
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      state.resources.solar = Math.max(0, state.resources.solar - whCost);
+      state.codesign.phase = 'simulating';
+      state.codesign.sprintId = pick.id;
+      state.codesign.elapsed = 0;
+      state.codesign.duration = Sunseed.CODESIGN_SIM_SEC || 10;
+      save();
+      if (callbacks.onChange) callbacks.onChange('codesign_start');
+      return pick;
+    }
+
+    function pickCodesignChoice(choiceIdx) {
+      if (!state.codesign || state.codesign.phase !== 'review') return null;
+      var sprint = getCodesignSprintById(state.codesign.sprintId);
+      if (!sprint || !sprint.choices || !sprint.choices[choiceIdx]) return null;
+      var choice = sprint.choices[choiceIdx];
+      var isSharp = Boolean(choice.sharpEye);
+      var boostSec = Sunseed.CODESIGN_BOOST_SEC || 180;
+      state.activeTuning = {
+        kind: sprint.boostKind,
+        label: choice.boostLabel,
+        mult: isSharp ? 1.35 : 1.20,
+        remaining: boostSec
+      };
+      var engXp = isSharp ? 14 : 8;
+      var modelXp = isSharp ? 24 : 14;
+      addEngXp(state, engXp, callbacks);
+      var lvlRes = addMiniModelXp(state, sprint.modelId, modelXp, callbacks);
+      if (choice.bonusReward) {
+        var br = choice.bonusReward;
+        if (br.credits) state.resources.credits = (state.resources.credits || 0) + br.credits;
+        if (br.trust) state.resources.trust = (state.resources.trust || 0) + br.trust;
+        if (br.water) state.resources.water = clamp((state.resources.water || 0) + br.water, 0, getMaxWater(state));
+      }
+      state.stats.sprintsCompleted = (state.stats.sprintsCompleted || 0) + 1;
+      var lastIds = Array.isArray(state.codesign.lastIds) ? state.codesign.lastIds.slice() : [];
+      lastIds.push(sprint.id);
+      if (lastIds.length > 4) lastIds = lastIds.slice(-4);
+      state.codesign = {
+        phase: 'idle',
+        sprintId: null,
+        elapsed: 0,
+        duration: 0,
+        cooldown: Sunseed.CODESIGN_COOLDOWN_SEC || 25,
+        lastIds: lastIds
+      };
+      addJournal(state, 'Co-Design · ' + sprint.title, 'you', choice.reply);
+      checkStoryTriggers(state, callbacks);
+      save();
+      if (callbacks.onChange) callbacks.onChange('codesign_pick');
+      return {
+        sprint: sprint,
+        choice: choice,
+        isSharp: isSharp,
+        engXp: engXp,
+        modelXp: modelXp,
+        modelLv: lvlRes.lv,
+        modelLeveled: lvlRes.leveled
+      };
     }
 
     function unlockCropBlueprint(cropId) {
@@ -2919,6 +3178,9 @@
       state.printedCounts = {};
       state.activePrint = null;
       state.activeResearchList = [];
+      state.activeTraining = null;
+      state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [] };
+      state.activeTuning = null;
       state.scanProgress = 0;
       state.scanIndex = 0;
       state.mappedSites = {};
@@ -2982,6 +3244,13 @@
       startResearch: startResearch,
       toggleResearchPause: toggleResearchPause,
       setIdleWorkerPolicy: setIdleWorkerPolicy,
+      getMiniModelXpNeeded: getMiniModelXpNeeded,
+      getMiniModelWhCost: getMiniModelWhCost,
+      getTrainingSpeedMult: function () { return getTrainingSpeedMult(state); },
+      getCodesignSprintById: getCodesignSprintById,
+      startModelTraining: startModelTraining,
+      startCodesignSprint: startCodesignSprint,
+      pickCodesignChoice: pickCodesignChoice,
       getEngXpForNext: function (lv) { return getEngXpForNext(lv != null ? lv : state.engLevel); },
       getUnlockedCoopProjects: function () { return getUnlockedCoopProjects(state); },
       getCoopCraftCost: function (id) { return getCoopCraftCost(state, id); },

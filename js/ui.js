@@ -89,6 +89,7 @@
     var loadRes = engine.load();
     var activeTab = 'bench';
     var activeBenchSub = 'bays';
+    var activeLumenSub = 'lab';
     var buyQty = '1';
     var showBoughtUpgrades = false;
     var hardResetArmed = false;
@@ -217,6 +218,39 @@
       btnBenchSubBays: document.getElementById('btn-bench-sub-bays'),
       btnBenchSubSupply: document.getElementById('btn-bench-sub-supply'),
       supplyAlertDot: document.getElementById('supply-alert-dot'),
+      deskQuickActions: document.getElementById('desk-quick-actions'),
+      btnDeskWipe: document.getElementById('btn-desk-wipe'),
+      deskWipeFill: document.getElementById('desk-wipe-fill'),
+      deskWipeLabel: document.getElementById('desk-wipe-label'),
+      btnDeskSalvage: document.getElementById('btn-desk-salvage'),
+      deskSalvageFill: document.getElementById('desk-salvage-fill'),
+      deskSalvageLabel: document.getElementById('desk-salvage-label'),
+      btnDeskWater: document.getElementById('btn-desk-water'),
+      deskWaterFill: document.getElementById('desk-water-fill'),
+      deskWaterLabel: document.getElementById('desk-water-label'),
+      lumenSubtabs: document.getElementById('lumen-subtabs'),
+      btnLumenSubLab: document.getElementById('btn-lumen-sub-lab'),
+      btnLumenSubGear: document.getElementById('btn-lumen-sub-gear'),
+      labReadyDot: document.getElementById('lab-ready-dot'),
+      gearReadyDot: document.getElementById('gear-ready-dot'),
+      lumenLabCol: document.getElementById('lumen-lab-col'),
+      lumenGearCol: document.getElementById('lumen-gear-col'),
+      lumenGearLockedNote: document.getElementById('lumen-gear-locked-note'),
+      tuningBoostBanner: document.getElementById('tuning-boost-banner'),
+      tuningBoostText: document.getElementById('tuning-boost-text'),
+      codesignStatusChip: document.getElementById('codesign-status-chip'),
+      codesignIdleWrap: document.getElementById('codesign-idle-wrap'),
+      btnStartCodesign: document.getElementById('btn-start-codesign'),
+      codesignSimWrap: document.getElementById('codesign-sim-wrap'),
+      codesignSimTitle: document.getElementById('codesign-sim-title'),
+      codesignSimPct: document.getElementById('codesign-sim-pct'),
+      codesignSimFill: document.getElementById('codesign-sim-fill'),
+      codesignReviewWrap: document.getElementById('codesign-review-wrap'),
+      codesignRevTitle: document.getElementById('codesign-rev-title'),
+      codesignRevPrompt: document.getElementById('codesign-rev-prompt'),
+      codesignChoices: document.getElementById('codesign-choices'),
+      modelsSpeedChip: document.getElementById('models-speed-chip'),
+      modelsList: document.getElementById('models-list'),
       benchLayout: document.getElementById('bench-layout'),
       benchBaysCol: document.getElementById('bench-bays-col'),
       benchSupplyCol: document.getElementById('bench-supply-col'),
@@ -583,6 +617,69 @@
     function setBenchSub(sub) {
       activeBenchSub = sub === 'supply' ? 'supply' : 'bays';
       syncResponsiveBenchPlacement();
+    }
+
+    function setLumenSub(sub) {
+      activeLumenSub = sub === 'gear' ? 'gear' : 'lab';
+      if (el.btnLumenSubLab) el.btnLumenSubLab.classList.toggle('active', activeLumenSub === 'lab');
+      if (el.btnLumenSubGear) el.btnLumenSubGear.classList.toggle('active', activeLumenSub === 'gear');
+      if (el.lumenLabCol) el.lumenLabCol.hidden = activeLumenSub !== 'lab';
+      if (el.lumenGearCol) el.lumenGearCol.hidden = activeLumenSub !== 'gear';
+    }
+
+    var modelRowMap = {};
+    var lastCodesignSprintSig = '';
+    function rebuildMiniModelsList() {
+      if (!el.modelsList) return;
+      modelRowMap = {};
+      el.modelsList.innerHTML = '';
+      (Sunseed.MINI_MODELS || []).forEach(function (def) {
+        var row = document.createElement('div');
+        row.className = 'model-row';
+        var top = document.createElement('div');
+        top.className = 'ai-head';
+        var nm = document.createElement('strong');
+        nm.className = 'coop-title';
+        nm.textContent = def.icon + ' ' + def.name;
+        var chip = document.createElement('span');
+        chip.className = 'tiny-chip';
+        top.appendChild(nm);
+        top.appendChild(chip);
+        row.appendChild(top);
+
+        var ds = document.createElement('div');
+        ds.className = 'item-desc';
+        ds.textContent = def.effectPerLv + ' · ' + def.desc;
+        row.appendChild(ds);
+
+        var trk = document.createElement('div');
+        trk.className = 'meter-track';
+        var fl = document.createElement('div');
+        fl.className = 'meter-fill model';
+        trk.appendChild(fl);
+        row.appendChild(trk);
+
+        var foot = document.createElement('div');
+        foot.className = 'model-foot';
+        var sub = document.createElement('span');
+        sub.className = 'station-sub';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'buy-btn';
+        btn.addEventListener('click', function () {
+          var res = engine.startModelTraining(def.id);
+          if (res) {
+            Sunseed.audio.playScrub();
+            showToast('🧠 Training ' + def.name + ' (−' + res.whCost + ' Wh)…');
+            updateNumbers();
+          }
+        });
+        foot.appendChild(sub);
+        foot.appendChild(btn);
+        row.appendChild(foot);
+        el.modelsList.appendChild(row);
+        modelRowMap[def.id] = { row: row, chip: chip, fl: fl, sub: sub, btn: btn, def: def };
+      });
     }
 
     function syncTerminalHeaderTitle() {
@@ -1736,8 +1833,10 @@
       el.stationSalvage.hidden = uStage < 1;
       el.btnAddPlanter.hidden = uStage < 1;
       el.tabBtnBuild.hidden = uStage < 1;
-      el.tabBtnLumen.hidden = uStage < 2;
+      el.tabBtnLumen.hidden = uStage < 1;
       el.lumenTierSection.hidden = uStage < 2;
+      if (el.lumenGearLockedNote) el.lumenGearLockedNote.hidden = uStage >= 2;
+      if (el.coopCard) el.coopCard.hidden = uStage < 2;
       el.tabBtnUpgrades.hidden = uStage < 3;
       el.lumenModesSection.hidden = uStage < 4;
       el.tabBtnHarmony.hidden = !(progress >= 0.15 || st.totalHarmonyEarned > 0 || st.harmonySeeds > 0 || engine.canJourney());
@@ -1782,8 +1881,10 @@
       // Gentle non-blocking golden pulse on the exact next tutorial action
       var tid = tutStep ? tutStep.id : '';
       el.btnWipePanels.classList.toggle('tut-pulse', tid === 'rinse');
+      el.btnDeskWipe.classList.toggle('tut-pulse', tid === 'rinse');
       el.btnMobWipe.classList.toggle('tut-pulse', tid === 'rinse');
       el.btnSalvage.classList.toggle('tut-pulse', tid === 'sort');
+      el.btnDeskSalvage.classList.toggle('tut-pulse', tid === 'sort');
       el.btnMobSalvage.classList.toggle('tut-pulse', tid === 'sort');
       el.btnBenchSubSupply.classList.toggle('tut-pulse', (tid === 'rinse' || tid === 'sort') && activeBenchSub !== 'supply');
       el.tabBtnBuild.classList.toggle('tut-pulse', tid === 'build' && activeTab !== 'build');
@@ -2187,6 +2288,142 @@
       el.wipeBtnLabel.textContent = wipeBusy ? 'Rinsing roof & glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Rinse Roof & Glass');
       el.waterBtnLabel.textContent = waterBusy ? 'Filtering wellwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Wellwater (+18 L)');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
+
+      // Desktop Bench Quick-Action Bar (mirrors mobile shortcuts right above Bays!)
+      if (el.deskQuickActions) {
+        el.deskQuickActions.classList.toggle('two-col', uStage < 1);
+        el.btnDeskWipe.disabled = el.btnWipePanels.disabled;
+        el.deskWipeFill.style.width = el.wipeBtnFill.style.width;
+        el.deskWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (st.lumenTier >= 3 ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
+        el.btnDeskSalvage.hidden = uStage < 1;
+        el.btnDeskSalvage.disabled = el.btnSalvage.disabled;
+        el.deskSalvageFill.style.width = el.salvageBtnFill.style.width;
+        var deskPilePct = Math.round((haul.pool / haul.maxPool) * 100);
+        el.deskSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort ' + deskPilePct + '%') : '♻️ Pile 0%');
+        el.btnDeskWater.disabled = el.btnFilterWater.disabled;
+        el.deskWaterFill.style.width = el.waterBtnFill.style.width;
+        el.deskWaterLabel.textContent = waterBusy ? 'Filtering…' : (curWater >= maxWater ? 'Cistern ✓' : ('💧 Well ' + curWater + '/' + maxWater + 'L'));
+      }
+
+      // Lumen AI Lab: Active Tuning Banner, Co-Design Sprints & Local Mini-Model Training
+      var cs = st.codesign || { phase: 'idle', cooldown: 0 };
+      var tuning = st.activeTuning && st.activeTuning.remaining > 0 ? st.activeTuning : null;
+      var trainSpd = engine.getTrainingSpeedMult();
+      if (el.tuningBoostBanner) {
+        el.tuningBoostBanner.hidden = !tuning;
+        if (tuning) {
+          el.tuningBoostText.textContent = '✨ Active Tuning: ' + tuning.label + ' · ' + fmtDuration(tuning.remaining) + ' left';
+        }
+      }
+      var csWh = Sunseed.CODESIGN_WH_COST || 30;
+      var csReady = Boolean(uStage >= 1 && cs.phase === 'idle' && (cs.cooldown || 0) <= 0 && !st.lumenNapping && (st.resources.solar || 0) >= csWh);
+      if (el.labReadyDot) {
+        el.labReadyDot.hidden = !(cs.phase === 'review' || (csReady && (st.resources.solar || 0) >= maxWh * 0.75));
+      }
+      if (el.codesignStatusChip) {
+        if (cs.phase === 'simulating') {
+          el.codesignStatusChip.textContent = 'Simulating…';
+        } else if (cs.phase === 'review') {
+          el.codesignStatusChip.textContent = 'Pick a Fix!';
+        } else if ((cs.cooldown || 0) > 0) {
+          el.codesignStatusChip.textContent = 'Cooling ' + Math.ceil(cs.cooldown) + 's';
+        } else {
+          el.codesignStatusChip.textContent = 'Ready · −' + csWh + ' Wh';
+        }
+        el.codesignStatusChip.classList.toggle('soot-warn', cs.phase === 'review');
+      }
+      if (el.codesignIdleWrap) el.codesignIdleWrap.hidden = cs.phase !== 'idle';
+      if (el.codesignSimWrap) el.codesignSimWrap.hidden = cs.phase !== 'simulating';
+      if (el.codesignReviewWrap) el.codesignReviewWrap.hidden = cs.phase !== 'review';
+      if (cs.phase === 'idle' && el.btnStartCodesign) {
+        el.btnStartCodesign.disabled = !csReady;
+        if (st.lumenNapping) {
+          el.btnStartCodesign.textContent = 'Lumen Sun-Napping…';
+        } else if ((cs.cooldown || 0) > 0) {
+          el.btnStartCodesign.textContent = 'Next Sprint in ' + Math.ceil(cs.cooldown) + 's';
+        } else if ((st.resources.solar || 0) < csWh) {
+          el.btnStartCodesign.textContent = 'Needs ' + csWh + ' Wh (have ' + curWh + ')';
+        } else {
+          var estSim = Math.max(1, Math.ceil((Sunseed.CODESIGN_SIM_SEC || 10) / trainSpd));
+          el.btnStartCodesign.textContent = '⚡ Start Co-Design Sprint (−' + csWh + ' Wh · ~' + estSim + 's)';
+        }
+      } else if (cs.phase === 'simulating') {
+        var simSp = engine.getCodesignSprintById(cs.sprintId);
+        var simPct = Math.min(100, Math.round((cs.elapsed / Math.max(1, cs.duration)) * 100));
+        var simLeft = Math.max(0, Math.ceil((cs.duration - cs.elapsed) / trainSpd));
+        el.codesignSimTitle.textContent = 'Simulating: ' + (simSp ? simSp.title : 'Prototype') + ' · ' + simLeft + 's';
+        el.codesignSimPct.textContent = simPct + '%';
+        el.codesignSimFill.style.width = simPct + '%';
+      } else if (cs.phase === 'review') {
+        var revSp = engine.getCodesignSprintById(cs.sprintId);
+        if (revSp && lastCodesignSprintSig !== revSp.id) {
+          lastCodesignSprintSig = revSp.id;
+          el.codesignRevTitle.textContent = revSp.title;
+          el.codesignRevPrompt.textContent = revSp.prompt;
+          el.codesignChoices.innerHTML = '';
+          revSp.choices.forEach(function (ch, idx) {
+            var cb = document.createElement('button');
+            cb.type = 'button';
+            cb.className = 'codesign-choice-btn';
+            cb.textContent = ch.label;
+            cb.addEventListener('click', function () {
+              var picked = engine.pickCodesignChoice(idx);
+              if (picked) {
+                lastCodesignSprintSig = '';
+                if (picked.isSharp) {
+                  Sunseed.audio.playComplete();
+                  showToast('✨ Sharp Eye! ' + picked.choice.boostLabel + ' (+' + picked.engXp + ' Eng XP · +' + picked.modelXp + ' Model XP)');
+                } else {
+                  Sunseed.audio.playSunbeam();
+                  showToast('Applied: ' + picked.choice.boostLabel + ' (+' + picked.engXp + ' Eng XP · +' + picked.modelXp + ' Model XP)');
+                }
+                renderJournal();
+                updateNumbers();
+              }
+            });
+            el.codesignChoices.appendChild(cb);
+          });
+        }
+      }
+      if (cs.phase !== 'review' && lastCodesignSprintSig !== '') {
+        lastCodesignSprintSig = '';
+      }
+
+      if (el.modelsSpeedChip) {
+        el.modelsSpeedChip.textContent = trainSpd.toFixed(1) + '× Speed';
+      }
+      var activeTr = st.activeTraining;
+      Object.keys(modelRowMap).forEach(function (mid) {
+        var mr = modelRowMap[mid];
+        var def = mr.def;
+        var slot = (st.miniModels && st.miniModels[mid]) || { lv: 0, xp: 0 };
+        var needXp = engine.getMiniModelXpNeeded(slot.lv);
+        var maxed = slot.lv >= def.maxLevel;
+        var whCost = engine.getMiniModelWhCost(mid);
+        var isThisTr = Boolean(activeTr && activeTr.modelId === mid);
+        mr.row.classList.toggle('is-training', isThisTr);
+        mr.row.classList.toggle('is-maxed', maxed);
+        mr.chip.textContent = 'Lv.' + slot.lv + '/' + def.maxLevel;
+        if (isThisTr) {
+          var trPct = Math.min(100, Math.round((activeTr.elapsed / Math.max(1, activeTr.duration)) * 100));
+          var trLeft = Math.max(0, Math.ceil((activeTr.duration - activeTr.elapsed) / trainSpd));
+          mr.fl.style.width = trPct + '%';
+          mr.sub.textContent = 'Training… ' + trPct + '% (' + trLeft + 's left)';
+          mr.btn.disabled = true;
+          mr.btn.textContent = 'Training…';
+        } else if (maxed) {
+          mr.fl.style.width = '100%';
+          mr.sub.textContent = 'Maxed out ✓';
+          mr.btn.disabled = true;
+          mr.btn.textContent = 'Maxed ✓';
+        } else {
+          mr.fl.style.width = Math.min(100, Math.round((slot.xp / Math.max(1, needXp)) * 100)) + '%';
+          mr.sub.textContent = 'XP ' + Math.floor(slot.xp) + '/' + needXp;
+          var canTr = !activeTr && !st.lumenNapping && (st.resources.solar || 0) >= whCost;
+          mr.btn.disabled = !canTr;
+          mr.btn.textContent = activeTr ? 'Busy…' : ('⚡ Train (−' + whCost + ' Wh)');
+        }
+      });
 
       // Card 0: Partnership (Your Engineering <-> Lumen Battery)
       var engLv = st.engLevel || 1;
@@ -3012,6 +3249,34 @@
     el.btnSkipTutMob.addEventListener('click', handleSkipTutorial);
     el.btnBenchSubBays.addEventListener('click', function () { setBenchSub('bays'); });
     el.btnBenchSubSupply.addEventListener('click', function () { setBenchSub('supply'); });
+    if (el.btnLumenSubLab) el.btnLumenSubLab.addEventListener('click', function () { setLumenSub('lab'); });
+    if (el.btnLumenSubGear) el.btnLumenSubGear.addEventListener('click', function () { setLumenSub('gear'); });
+    if (el.btnDeskWipe) el.btnDeskWipe.addEventListener('click', function () {
+      if (engine.startChore('wipe_panels')) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
+    });
+    if (el.btnDeskSalvage) el.btnDeskSalvage.addEventListener('click', function () {
+      if (engine.startChore('salvage')) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
+    });
+    if (el.btnDeskWater) el.btnDeskWater.addEventListener('click', function () {
+      if (engine.startChore('filter_water')) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
+    });
+    if (el.btnStartCodesign) el.btnStartCodesign.addEventListener('click', function () {
+      var sp = engine.startCodesignSprint();
+      if (sp) {
+        Sunseed.audio.playScrub();
+        showToast('🧪 Simulating “' + sp.title + '” (−' + (Sunseed.CODESIGN_WH_COST || 30) + ' Wh)…');
+        updateNumbers();
+      }
+    });
     el.btnTabletMinimize.addEventListener('click', function () {
       setMobileTabletOpen(false);
     });
@@ -3323,6 +3588,17 @@
         showToast('🌅 Day ' + weather.dayNumber + ' · ' + weather.weatherIcon + ' ' + weather.label + ' — ' + weather.tip);
         updateNumbers();
       },
+      onModelTrained: function (info) {
+        if (!info || !info.model) return;
+        Sunseed.audio.playSunbeam();
+        showToast('🧠 ' + info.model.name + ' +' + info.xp + ' XP' + (info.leveled ? (' → Lv.' + info.lv + '!') : ''));
+        updateNumbers();
+      },
+      onModelLevelUp: function (def, lv) {
+        Sunseed.audio.playComplete();
+        renderJournal();
+        showToast('✨ ' + def.name + ' reached Lv.' + lv + ' (' + def.effectPerLv + ')!');
+      },
       onBuildComplete: function (completedList) {
         lastBuildQueueSig = '';
         var hasTier = false;
@@ -3415,17 +3691,19 @@
         Sunseed.audio.playMilestone();
         if (stage === 1) {
           unseenTabs.build = true;
+          unseenTabs.lumen = true;
           showUnlockBanner(
-            'Unlocked: Recycling & Build Tab',
-            'Sort mill e-waste into ⚙ Parts on the Bench, then open Build to deploy your first outdoor filter.',
-            'build',
-            'Open Build →'
+            'Unlocked: Build, Recycling & AI Lab',
+            'Sort scrap, build your first outdoor rig, or open Lumen → AI Lab to spend surplus solar ⚡ Wh on Co-Design Sprints & Mini-Model training!',
+            'lumen',
+            'Open AI Lab →'
           );
         } else if (stage === 2) {
           unseenTabs.lumen = true;
+          if (el.gearReadyDot) el.gearReadyDot.hidden = false;
           showUnlockBanner(
-            'Unlocked: Lumen & Co-Op Workbench',
-            'Your hands-on Engineering skill opened the Lumen tab! Team up on Co-Op Projects & Neighbor Requests, and wire Lumen for optional Auto-Water.',
+            'Unlocked: Lumen → Projects & Gear',
+            'Your hands-on Engineering skill opened Team Projects & Upgrade Lumen inside the Lumen tab!',
             'lumen',
             'Open Lumen →'
           );
@@ -3477,6 +3755,7 @@
     syncPrologueClass(null);
     syncResponsiveBenchPlacement();
     rebuildPlanters();
+    rebuildMiniModelsList();
     rebuildPerksList();
     rebuildUnitsList();
     rebuildUpgradesList();

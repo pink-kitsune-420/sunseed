@@ -1295,8 +1295,8 @@
       if (!isSleeping && !isWaking) {
         if (isNapping) workState = 'napping';
         else if ((state && state.coop && state.coop.phase === 'crafting') || (state && state.buildQueue && state.buildQueue[0] && state.buildQueue[0].kind === 'lumen_tier')) workState = 'crafting';
-        else if (state && state.coop && state.coop.phase === 'analyzing') workState = 'analyzing';
-        else if (activeResObj) workState = 'researching';
+        else if ((state && state.coop && state.coop.phase === 'analyzing') || (state && state.codesign && state.codesign.phase === 'simulating')) workState = 'analyzing';
+        else if (activeResObj || (state && state.activeTraining)) workState = 'researching';
         else if (state && state.printerUnlocked && state.activePrint) workState = 'printing';
       }
       var bob = (!reduced && !isSleeping && !isNapping)
@@ -1412,7 +1412,9 @@
           ctx.fillStyle = '#6de6dc'; ctx.fillRect(wx, 1 - wh, 2, wh);
           ctx.fillStyle = '#ffe384'; ctx.fillRect(wx, 1 - wh, 2, 1);
         }
-        var resPct = activeResObj ? clamp(activeResObj.elapsed / Math.max(1, activeResObj.duration), 0, 1) : 0;
+        var resPct = activeResObj
+          ? clamp(activeResObj.elapsed / Math.max(1, activeResObj.duration), 0, 1)
+          : ((state && state.activeTraining) ? clamp(state.activeTraining.elapsed / Math.max(1, state.activeTraining.duration), 0, 1) : 0);
         var resFillW = Math.round(resPct * 26);
         ctx.fillStyle = '#0f2226'; ctx.fillRect(-13, 3, 26, 3);
         if (resFillW > 0) {

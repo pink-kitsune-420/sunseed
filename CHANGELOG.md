@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Lumen AI Lab (Co-Design Sprints + Local Mini-Model Training), Night Power Rebalance & Desktop Quick-Action Bar**:
+  - Unlocked the **`Lumen`** tab at Stage 1 with a clean 2-pill split (**`🧪 AI Lab`** | **`🛠 Projects & Gear`**) so you always have creative AI work while waiting on scrap or bays.
+  - Added **10 Human+AI Co-Design Sprints** (`−30 Wh`, `10s` sim, `25s` cooldown) with 3 concrete prototype options and realistic AI blind spots; every pick grants a 3-minute Tuning Boost (`+20%`) + XP, and catching the human insight triggers **`✨ Sharp Eye!`** (`+35%`, bonus XP & `🪙`/`♡`/`💧`).
+  - Added **3 Local Mini-Models** (**🔍 Scrap Vision**, **🌱 Soil Botany**, **⚡ Grid Sense**, Lv.0 → Lv.10) trained directly with surplus stored **`⚡ Wh`** (`30 + lv × 5 Wh`, `+20%` speed per Green Compute Node, persistent across Eras).
+  - Rebalanced power (`0.60W` starter solar, `+1.1W` Roof Solar Panel, **`+0.80W` Cozy Night lamp/heater load**) and added live `analyzing`/`researching` animations on Lumen during Sprints & Model Training.
+  - Added a compact **Desktop Bench Quick-Action Bar** (`🧹 Glass`, `♻️ Sort`, `💧 Well`) right above Sunlit Bays (mirroring mobile's shortcuts, hidden on phones) and updated the 3D Printer card readout to `−1.4W`.
 - **7 Believable Crafting Materials, Weather-Synergy Green Energy Trio & Modular Green Compute Nodes**:
   - Split `🪵 Wood & Glass` into separate **`🪵 Wood`** and **`🪟 Glass`**, and added **`☀️ Solar Cells`**; sorting valley scrap now gives lean, grounded base hauls (`+1🪵 +2⚙` when Cluttered, slower `+5.5/m` pile refill) with genuinely rare, exciting bonus rolls for intact **`🪟 Glass`** (`45%`), **`☀️ Solar Cells`** (`18%`), **`🔋 Battery Cells`** (`20%`), **`🔌 Electronics`** (`24%`), and **`💾 Circuit Boards`** (`10%`).
   - Added **`🌬 Small Rooftop Wind Turbine`** (Stage 1, steady at Night & Rain, `+55%` on Breezy Days, animated outside the left eaves) and **`💧 Rainwater Micro-Hydro Wheel`** (Stage 2, surges to `+2.6W` on Rainy Days, animated along the copper downpipe) alongside **`☀ Roof Solar Panel`**.
