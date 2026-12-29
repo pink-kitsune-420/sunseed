@@ -950,6 +950,7 @@ html, body {
 }
 
 .ai-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.head-chips { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 
 .tiny-chip {
   font-family: ui-monospace, SFMono-Regular, monospace;
@@ -1529,6 +1530,34 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   background: var(--bg-card-soft);
 }
 .meter-fill.print { background: linear-gradient(90deg, #c9863a, #e2a94b); }
+.meter-fill.research { background: linear-gradient(90deg, #327ea8, #58b4c9); }
+
+.research-active-card {
+  background: #f2f9fb;
+  border: 2px solid #3c7e96;
+  border-radius: 9px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.research-active-card[hidden] { display: none; }
+
+.coop-busy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--solar-soft);
+  border: 1.5px solid var(--brass-dark);
+  font-size: 0.74rem;
+  color: #5c3a0b;
+}
+.coop-busy-bar[hidden] { display: none; }
 
 @media (max-width: 640px) {
   .partnership-grid, .printer-list { grid-template-columns: 1fr; }

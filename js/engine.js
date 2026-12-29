@@ -98,6 +98,7 @@
       printerUnlocked: false,
       printedCounts: {},
       activePrint: null,
+      activeResearch: null,
       engLevel: 1,
       engXp: 0,
       coop: { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 0 },
@@ -349,6 +350,25 @@
     return Math.max(0.45, scale);
   }
 
+  function getLumenTaskCapacity(state) {
+    return (state && state.lumenTier || 0) >= 1 ? 2 : 1;
+  }
+
+  function getLumenResearchSpeedMult(state) {
+    return (state && state.lumenTier || 0) >= 2 ? 1.3 : 1.0;
+  }
+
+  function getLumenActiveTaskCount(state) {
+    var count = 0;
+    if (state && state.coop && state.coop.phase === 'analyzing') count += 1;
+    if (state && state.activeResearch && !state.activeResearch.paused) count += 1;
+    return count;
+  }
+
+  function hasFreeLumenTaskSlot(state) {
+    return getLumenActiveTaskCount(state) < getLumenTaskCapacity(state);
+  }
+
   function getLumenBatteryRates(state) {
     var clarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
     var clarityFactor = 0.45 + 0.55 * (clarity / 100);
@@ -512,6 +532,9 @@
     }
     if (state.coop && state.coop.phase === 'analyzing' && !state.lumenNapping) {
       rawSolarUse += Sunseed.COOP_ANALYZE_POWER_DRAW || 0.4;
+    }
+    if (state.activeResearch && !state.activeResearch.paused && !state.lumenNapping) {
+      rawSolarUse += Sunseed.RESEARCH_POWER_DRAW || 0.5;
     }
 
     var sunGen = rawSunGen * m.solarMult * m.clarityMult * weather.sunMult * m.journeyBonus;
@@ -891,6 +914,7 @@
       onEngLevelUp: null,
       onCoopComplete: null,
       onPrintComplete: null,
+      onResearchComplete: null,
       onSave: null,
       onChange: null
     };
@@ -999,6 +1023,20 @@
         };
       } else {
         base.activePrint = null;
+      }
+      if (raw.activeResearch && typeof raw.activeResearch === 'object' && raw.activeResearch.id && (raw.activeResearch.kind === 'crop' || raw.activeResearch.kind === 'upgrade')) {
+        var rDone = raw.activeResearch.kind === 'crop'
+          ? Boolean(base.unlockedCrops[raw.activeResearch.id])
+          : Boolean(raw.upgrades && raw.upgrades[raw.activeResearch.id]);
+        if (!rDone) {
+          base.activeResearch = {
+            kind: raw.activeResearch.kind,
+            id: raw.activeResearch.id,
+            elapsed: Math.max(0, Number(raw.activeResearch.elapsed) || 0),
+            duration: Math.max(1, Number(raw.activeResearch.duration) || 60),
+            paused: Boolean(raw.activeResearch.paused)
+          };
+        }
       }
       if (raw.coopBuffs && typeof raw.coopBuffs === 'object') {
         base.coopBuffs = {
@@ -1109,6 +1147,13 @@
         state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
       }
       state.scrapPool = Math.min(MAX_SCRAP_POOL, (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) + getScrapRefillPerSec(state) * clamped * 0.6);
+      var researchCompleted = null;
+      if (state.activeResearch && !state.activeResearch.paused) {
+        state.activeResearch.elapsed += clamped * eff * getLumenResearchSpeedMult(state);
+        if (state.activeResearch.elapsed >= state.activeResearch.duration) {
+          researchCompleted = completeActiveResearch(true);
+        }
+      }
       checkStoryTriggers(state, callbacks);
 
       return {
@@ -1121,7 +1166,8 @@
         biochar: dBiochar,
         parts: dParts,
         trust: dTrust,
-        scrub: dScrub
+        scrub: dScrub,
+        researchCompleted: researchCompleted
       };
     }
 
@@ -1193,6 +1239,36 @@
       }
       save();
       if (callbacks.onChange) callbacks.onChange('reset');
+    }
+
+    function completeActiveResearch(silent) {
+      var res = state.activeResearch;
+      if (!res) return null;
+      state.activeResearch = null;
+      var item = null;
+      if (res.kind === 'crop') {
+        item = Sunseed.CROPS.find(function (c) { return c.id === res.id; }) || null;
+        if (item) {
+          if (!state.unlockedCrops) state.unlockedCrops = { clover: true, algae: false, mycelium: false };
+          state.unlockedCrops[item.id] = true;
+          addEngXp(state, 20, callbacks);
+          addJournal(state, 'Greenhouse Blueprint', 'you', 'Lumen finished researching ' + item.name + ' for your greenhouse bays.');
+        }
+      } else if (res.kind === 'upgrade') {
+        item = Sunseed.UPGRADES.find(function (u) { return u.id === res.id; }) || null;
+        if (item) {
+          state.upgrades[item.id] = true;
+          addEngXp(state, 15, callbacks);
+          addJournal(state, 'Research Complete', 'lumen', 'Finished researching: ' + item.name + ' (' + item.effectLabel + ').');
+        }
+      }
+      notifyUnlockStage();
+      checkStoryTriggers(state, callbacks);
+      if (!silent) {
+        save();
+        if (item && callbacks.onResearchComplete) callbacks.onResearchComplete({ kind: res.kind, item: item });
+      }
+      return item ? { kind: res.kind, item: item } : null;
     }
 
     function completeActiveChore() {
@@ -1381,6 +1457,14 @@
         }
       }
 
+      // Lumen Deep Research progress (throttles gently with battery; pauses cleanly when paused or sun-napping)
+      if (state.activeResearch && !state.activeResearch.paused && !state.lumenNapping) {
+        state.activeResearch.elapsed += dt * rates.gridThrottle * getLumenResearchSpeedMult(state);
+        if (state.activeResearch.elapsed >= state.activeResearch.duration) {
+          completeActiveResearch(false);
+        }
+      }
+
       state.stats.timePlayedSec += dt;
 
       notifyUnlockStage();
@@ -1437,6 +1521,7 @@
     function startCoopAnalyze(projectId) {
       if (getUnlockStage(state) < 2) return null;
       if (!state.coop || state.coop.phase !== 'idle') return null;
+      if (!hasFreeLumenTaskSlot(state)) return null;
       if (state.lumenNapping || (state.lumenBattery != null ? state.lumenBattery : 100) < 16) return null;
       var targetId = projectId;
       if (!targetId) {
@@ -1522,18 +1607,47 @@
       return { spent: 10, battery: state.lumenBattery };
     }
 
-    function unlockCropBlueprint(cropId) {
-      var next = getNextCropUnlock(state);
-      if (!next || next.id !== cropId || !canAfford(state, next.unlockCost)) return null;
-      spend(state, next.unlockCost);
-      if (!state.unlockedCrops) state.unlockedCrops = { clover: true, algae: false, mycelium: false };
-      state.unlockedCrops[cropId] = true;
-      addEngXp(state, 20, callbacks);
-      addJournal(state, 'Greenhouse Blueprint', 'you', 'Unlocked ' + next.name + ' for your greenhouse bays.');
-      notifyUnlockStage();
+    function startResearch(kind, id) {
+      if (state.activeResearch) return null;
+      if (!hasFreeLumenTaskSlot(state)) return null;
+      if (state.lumenNapping) return null;
+      if (kind === 'crop') {
+        var next = getNextCropUnlock(state);
+        if (!next || next.id !== id || !canAfford(state, next.unlockCost)) return null;
+        spend(state, next.unlockCost);
+        state.activeResearch = { kind: 'crop', id: next.id, elapsed: 0, duration: next.researchSec || 90, paused: false };
+        save();
+        if (callbacks.onChange) callbacks.onChange('research_start');
+        return next;
+      }
+      if (kind === 'upgrade') {
+        if (state.upgrades[id]) return null;
+        var up = Sunseed.UPGRADES.find(function (x) { return x.id === id; });
+        if (!up || !isUpgradeUnlocked(state, up) || !canAfford(state, up.cost)) return null;
+        spend(state, up.cost);
+        state.activeResearch = { kind: 'upgrade', id: up.id, elapsed: 0, duration: up.researchSec || 60, paused: false };
+        save();
+        if (callbacks.onChange) callbacks.onChange('research_start');
+        return up;
+      }
+      return null;
+    }
+
+    function toggleResearchPause() {
+      if (!state.activeResearch) return false;
+      if (state.activeResearch.paused) {
+        if (!hasFreeLumenTaskSlot(state)) return false;
+        state.activeResearch.paused = false;
+      } else {
+        state.activeResearch.paused = true;
+      }
       save();
-      if (callbacks.onChange) callbacks.onChange('crop_unlock');
-      return next;
+      if (callbacks.onChange) callbacks.onChange('research_pause');
+      return true;
+    }
+
+    function unlockCropBlueprint(cropId) {
+      return startResearch('crop', cropId);
     }
 
     function waterPlanter(slotIdx) {
@@ -1661,18 +1775,7 @@
     }
 
     function buyUpgrade(upgradeId) {
-      if (state.upgrades[upgradeId]) return false;
-      var up = Sunseed.UPGRADES.find(function (x) { return x.id === upgradeId; });
-      if (!up || !canAfford(state, up.cost)) return false;
-
-      spend(state, up.cost);
-      state.upgrades[upgradeId] = true;
-      addEngXp(state, 15, callbacks);
-      addJournal(state, 'Upgrade', 'you', 'Completed: ' + up.name + ' (' + up.effectLabel + ').');
-      notifyUnlockStage();
-      save();
-      if (callbacks.onChange) callbacks.onChange('upgrade');
-      return true;
+      return Boolean(startResearch('upgrade', upgradeId));
     }
 
     function buyPerk(perkId) {
@@ -1805,6 +1908,7 @@
       state.coopBuffs = { solarMult: 1, bioMult: 1, trustMult: 1, scrubMult: 1, powerUseMult: 1, planterYieldMult: 1, salvageMult: 1 };
       state.printedCounts = {};
       state.activePrint = null;
+      state.activeResearch = null;
       state.scanProgress = 0;
       state.scanIndex = 0;
       state.mappedSites = {};
@@ -1844,6 +1948,12 @@
       getScrapHaulInfo: function () { return getScrapHaulInfo(state); },
       getScrapRefillPerMin: function () { return getScrapRefillPerSec(state) * 60; },
       getLumenBatteryRates: function () { return getLumenBatteryRates(state); },
+      getLumenTaskCapacity: function () { return getLumenTaskCapacity(state); },
+      getLumenActiveTaskCount: function () { return getLumenActiveTaskCount(state); },
+      hasFreeLumenTaskSlot: function () { return hasFreeLumenTaskSlot(state); },
+      getLumenResearchSpeedMult: function () { return getLumenResearchSpeedMult(state); },
+      startResearch: startResearch,
+      toggleResearchPause: toggleResearchPause,
       getEngXpForNext: function (lv) { return getEngXpForNext(lv != null ? lv : state.engLevel); },
       getUnlockedCoopProjects: function () { return getUnlockedCoopProjects(state); },
       getCoopCraftCost: function (id) { return getCoopCraftCost(state, id); },

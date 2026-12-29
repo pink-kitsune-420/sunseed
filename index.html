@@ -313,7 +313,10 @@
                 <div class="partner-box">
                   <div class="ai-head">
                     <span class="bench-label">Lumen</span>
-                    <span id="lumen-batt-chip" class="tiny-chip">🔋 100%</span>
+                    <span class="head-chips">
+                      <span id="lumen-tasks-chip" class="tiny-chip">Tasks 0/1</span>
+                      <span id="lumen-batt-chip" class="tiny-chip">🔋 100%</span>
+                    </span>
                   </div>
                   <div class="meter-track lumen-batt-track">
                     <div id="lumen-batt-fill" class="meter-fill batt" style="width: 100%;"></div>
@@ -361,6 +364,10 @@
                 </div>
               </div>
 
+              <div id="coop-busy-research-bar" class="coop-busy-bar" hidden>
+                <span id="coop-busy-research-text">Lumen is busy researching — pause it to start a Co-Op project.</span>
+                <button id="btn-coop-pause-research" class="btn btn-ghost btn-sm" type="button">⏸ Pause Research</button>
+              </div>
               <div id="coop-list-toolbar" class="coop-toolbar">
                 <span class="muted-note">Pick any project to work on together.</span>
                 <label class="inline-check">
@@ -446,8 +453,25 @@
           <div id="units-list" class="item-grid"></div>
         </div>
 
-        <!-- TAB 4: UPGRADES (Pinned Bay Blueprints + efficiency tech upgrades) -->
+        <!-- TAB 4: UPGRADES (Active Research + Pinned Bay Blueprints + Tech Upgrades) -->
         <div id="tab-upgrades" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-upgrades" hidden>
+          <div id="research-active-card" class="research-active-card" hidden>
+            <div class="ai-head">
+              <strong id="research-active-title" class="coop-title">🔬 Researching…</strong>
+              <span id="research-power-chip" class="tiny-chip">−0.50W</span>
+            </div>
+            <div class="scrap-pile-row">
+              <span id="research-phase-label">Studying…</span>
+              <span id="research-phase-pct">0%</span>
+            </div>
+            <div class="meter-track">
+              <div id="research-progress-fill" class="meter-fill research" style="width: 0%;"></div>
+            </div>
+            <div class="coop-ready-foot">
+              <span class="muted-note" id="research-task-hint">Uses 1 Lumen task slot · continues offline when active.</span>
+              <button id="btn-research-pause" class="btn btn-ghost btn-sm" type="button">⏸ Pause</button>
+            </div>
+          </div>
           <div id="crop-unlock-card" class="crop-unlock-card" hidden>
             <div class="crop-unlock-head">
               <span class="crop-unlock-kicker">New Bay Blueprint</span>

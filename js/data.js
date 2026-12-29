@@ -137,6 +137,7 @@
       yield: { algae: 24, scrub: 18 },
       scrubPerSec: 0.35,
       unlockStage: 2,
+      researchSec: 90,
       unlockCost: { bio: 30, parts: 12 },
       unlockTitle: '🧪 Algae Photobioreactor Blueprint',
       unlockDesc: 'Bubbling glass algae tube that scrubs CO₂ live while growing 🧪 Algae (1→2 🌱). Also unlocks the Algae & Reed Bio-Basin in Build!',
@@ -158,6 +159,7 @@
       yield: { biochar: 26 },
       scrubPerSec: 0,
       unlockStage: 3,
+      researchSec: 150,
       unlockCost: { bio: 85, parts: 26 },
       unlockTitle: '🍄 Mycelium Biochar Blueprint',
       unlockDesc: 'Charcoal & oyster-mushroom tray growing 🍄 Biochar (1→3 🌱). Also unlocks the Solar Biochar & Mycelium Scrubber in Build!',
@@ -179,8 +181,8 @@
       stepLabel: '1. Auto-Water',
       reqEngLevel: 2,
       cost: { parts: 14 },
-      effectLabel: 'Auto-waters bays · −15% ⚡ draw · Auto-Process Pantry',
-      desc: 'Connects Lumen to drip valves & pantry composter—auto-waters bays, trims power draw by 15%, and unlocks Auto-Process Surplus.'
+      effectLabel: '2 Lumen tasks · Auto-waters bays · −15% ⚡ draw · Auto-Process',
+      desc: 'Wires Lumen into drip valves, pantry composter & a second compute channel—auto-waters bays, lets Lumen run 2 tasks at once, and trims draw by 15%.'
     },
     {
       tier: 2,
@@ -190,8 +192,8 @@
       stepLabel: '2. Brass Arm',
       reqEngLevel: 3,
       cost: { bio: 90, parts: 38 },
-      effectLabel: 'Auto-harvests & resets bays · ×1.6 yield',
-      desc: 'Mounts a delicate brass tending arm so Lumen harvests & resets ripe bays automatically (×1.6 yield).'
+      effectLabel: 'Auto-harvests bays · ×1.6 yield · +30% Research speed',
+      desc: 'Mounts a delicate brass tending arm and faster co-processor—auto-harvests ripe bays (×1.6 yield) and speeds up Deep Research by 30%.'
     },
     {
       tier: 3,
@@ -1034,12 +1036,14 @@
   ];
 
   // 14 Run Upgrades — focused on greenhouse planters, solar tuning, parts salvage & local-AI efficiency
+  var RESEARCH_POWER_DRAW = 0.5;
   var UPGRADES = [
     {
       id: 'clean_glass',
       name: 'Rainwater Deck Polish',
       desc: 'Wipe baked soot off Lumen’s top solar panel and polish roof glass edges.',
       effectLabel: '×1.5 ⚡ Solar & +25% Planter speed',
+      researchSec: 45,
       cost: { parts: 12 },
       unlockAt: { unitId: 'solar_panel', count: 1 },
       effect: { solarMult: 1.5, planterSpeedMult: 1.25 }
@@ -1049,6 +1053,7 @@
       name: 'MPPT Sun-Angle Firmware',
       desc: 'Tiny open algorithm angles roof panels toward cloud gaps to raise power input.',
       effectLabel: '×1.8 Roof Solar output · −10% ⚡ draw',
+      researchSec: 60,
       cost: { bio: 25, parts: 16 },
       unlockAt: { unitId: 'solar_panel', count: 2 },
       effect: { unitMult: { solar_panel: 1.8 }, powerUseMult: 0.90 }
@@ -1058,6 +1063,7 @@
       name: 'Compost Clover Tea',
       desc: 'Warm brewed compost tea helps greenhouse trays and outdoor Clover & Sunflower Bio-Strips thrive.',
       effectLabel: '×1.8 Bio-Strip output & ×1.35 Harvest yield',
+      researchSec: 70,
       cost: { bio: 65, parts: 18 },
       unlockAt: { unitId: 'mycelium_filter', count: 2 },
       effect: { unitMult: { mycelium_filter: 1.8 }, planterYieldMult: 1.35 }
@@ -1067,6 +1073,7 @@
       name: 'Porch Chalkboard Logs',
       desc: 'Show exact wattage, pH & open schematics right on the greenhouse gate chalkboard.',
       effectLabel: '+25% Trust gain & +15% Smog clear',
+      researchSec: 75,
       cost: { bio: 95, parts: 20 },
       unlockAt: { unitId: 'reed_bed', count: 1 },
       effect: { trustMult: 1.25, scrubMult: 1.15 }
@@ -1076,6 +1083,7 @@
       name: '8-Bit Quantized Soil Model',
       desc: 'Distills frontier ecological models down to compact 8-bit local weights—faster bay growth & cleanup on tiny watts.',
       effectLabel: '+30% Bay speed · +20% Smog clear · −18% ⚡ draw',
+      researchSec: 110,
       cost: { bio: 160, parts: 35, trust: 5 },
       unlockAt: { scrubbed: 400 },
       effect: { planterSpeedMult: 1.3, scrubMult: 1.2, powerUseMult: 0.82 }
@@ -1085,6 +1093,7 @@
       name: 'Watershed Pollinator Strips',
       desc: 'Native milkweed & mint around every reed basin calm runoff and welcome bees.',
       effectLabel: '×1.85 Reed Bed output',
+      researchSec: 95,
       cost: { bio: 260, parts: 48, trust: 10 },
       unlockAt: { unitId: 'reed_bed', count: 2 },
       effect: { unitMult: { reed_bed: 1.85 } }
@@ -1094,6 +1103,7 @@
       name: 'Milliwatt Sleep Cycles',
       desc: 'Dew-Drop Tender Bots nap between mistings, trimming energy use down to scraps.',
       effectLabel: '×1.85 Tender Bots · +15% ♡ · −20% ⚡ draw',
+      researchSec: 120,
       cost: { bio: 420, parts: 72, trust: 18 },
       unlockAt: { unitId: 'lumen_sensor', count: 2 },
       effect: { unitMult: { lumen_sensor: 1.85 }, trustMult: 1.15, powerUseMult: 0.80 }
@@ -1103,6 +1113,7 @@
       name: 'Open Hardware Listening Circle',
       desc: 'When people actually get to inspect and guide the tools, valley healing moves faster.',
       effectLabel: 'Stronger Trust → Smog clear bonus (+0.15)',
+      researchSec: 120,
       cost: { bio: 620, parts: 90, trust: 30 },
       unlockAt: { trust: 25 },
       effect: { trustSynergyBonus: 0.15 }
@@ -1112,6 +1123,7 @@
       name: 'Optical E-Waste Sorting Net',
       desc: 'Distilled local vision model spots copper, glass & reusable boards in scrap piles—boosting automated recycling & parts.',
       effectLabel: '×1.6 ⚡ Solar, 🌱 Bio & ⚙ Recycling',
+      researchSec: 150,
       cost: { bio: 1100, parts: 120, trust: 45 },
       unlockAt: { unitId: 'repair_bench', count: 2 },
       effect: { solarMult: 1.6, bioMult: 1.6, salvageMult: 1.6 }
@@ -1121,6 +1133,7 @@
       name: 'Sunday Repair Potluck',
       desc: 'Neighbors bring kettles, old boards & warm bread—learning to sort e-waste and build small bots together.',
       effectLabel: '×2 Recycling Bench output',
+      researchSec: 150,
       cost: { bio: 1750, parts: 180, trust: 70 },
       unlockAt: { unitId: 'repair_bench', count: 3 },
       effect: { unitMult: { repair_bench: 2.0 } }
@@ -1130,6 +1143,7 @@
       name: 'Peak-Shaving Micro-Grid',
       desc: 'Lumen routes midday wind surplus straight to trickle chargers so nothing goes unused.',
       effectLabel: '×1.9 Wind Looms · −22% ⚡ draw',
+      researchSec: 180,
       cost: { bio: 3100, parts: 280, trust: 105 },
       unlockAt: { unitId: 'wind_loom', count: 2 },
       effect: { unitMult: { wind_loom: 1.9 }, powerUseMult: 0.78 }
@@ -1139,6 +1153,7 @@
       name: 'Gentle Gripper & Dew Nozzles',
       desc: 'Better fine nozzles let plant-tending bots save water while keeping every sprout lush.',
       effectLabel: '×1.5 Smog clearing & ×1.5 Planter yield',
+      researchSec: 180,
       cost: { bio: 5200, parts: 420, trust: 160 },
       unlockAt: { scrubbed: 60000 },
       effect: { scrubMult: 1.5, planterYieldMult: 1.5 }
@@ -1148,6 +1163,7 @@
       name: 'Community Bot Paint Day',
       desc: 'Kids paint daisies and names on every rooftop bot—turns machines into neighbors.',
       effectLabel: '×2 Civic Pollinator Bot output',
+      researchSec: 210,
       cost: { bio: 9000, parts: 680, trust: 240 },
       unlockAt: { unitId: 'canopy_spire', count: 2 },
       effect: { unitMult: { canopy_spire: 2.0 } }
@@ -1157,6 +1173,7 @@
       name: 'Open-Source Horizon Charter',
       desc: 'Publish every distilled weight, circuit & clean-grid plan free so big and small research alike stay open and green.',
       effectLabel: '×1.5 Smog clearing & ×1.4 Trust',
+      researchSec: 240,
       cost: { bio: 14500, parts: 980, trust: 340 },
       unlockAt: { scrubbed: 180000 },
       effect: { scrubMult: 1.5, trustMult: 1.4 }
@@ -1287,6 +1304,7 @@
   Sunseed.LUMEN_MODES = LUMEN_MODES;
   Sunseed.SCAN_FINDINGS = SCAN_FINDINGS;
   Sunseed.UNITS = UNITS;
+  Sunseed.RESEARCH_POWER_DRAW = RESEARCH_POWER_DRAW;
   Sunseed.UPGRADES = UPGRADES;
   Sunseed.PERKS = PERKS;
   Sunseed.getBiome = getBiome;

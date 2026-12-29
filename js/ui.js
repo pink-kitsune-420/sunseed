@@ -196,6 +196,7 @@
       engLevelChip: document.getElementById('eng-level-chip'),
       engXpFill: document.getElementById('eng-xp-fill'),
       engBonusSub: document.getElementById('eng-bonus-sub'),
+      lumenTasksChip: document.getElementById('lumen-tasks-chip'),
       lumenBattChip: document.getElementById('lumen-batt-chip'),
       lumenBattFill: document.getElementById('lumen-batt-fill'),
       lumenBattSub: document.getElementById('lumen-batt-sub'),
@@ -216,6 +217,16 @@
       coopReadyCosts: document.getElementById('coop-ready-costs'),
       btnCoopCancel: document.getElementById('btn-coop-cancel'),
       btnCoopAssemble: document.getElementById('btn-coop-assemble'),
+      coopBusyResearchBar: document.getElementById('coop-busy-research-bar'),
+      coopBusyResearchText: document.getElementById('coop-busy-research-text'),
+      btnCoopPauseResearch: document.getElementById('btn-coop-pause-research'),
+      researchActiveCard: document.getElementById('research-active-card'),
+      researchActiveTitle: document.getElementById('research-active-title'),
+      researchPowerChip: document.getElementById('research-power-chip'),
+      researchPhaseLabel: document.getElementById('research-phase-label'),
+      researchPhasePct: document.getElementById('research-phase-pct'),
+      researchProgressFill: document.getElementById('research-progress-fill'),
+      btnResearchPause: document.getElementById('btn-research-pause'),
       toggleShowCoopDone: document.getElementById('toggle-show-coop-done'),
       coopChecklist: document.getElementById('coop-checklist'),
       printerCard: document.getElementById('printer-card'),
@@ -1000,10 +1011,8 @@
         btn.disabled = bought;
         btn.addEventListener('click', function () {
           if (engine.buyUpgrade(up.id)) {
-            Sunseed.audio.playBuy();
-            showToast('Unlocked: ' + up.name);
-            rebuildUpgradesList();
-            renderJournal();
+            Sunseed.audio.playScrub();
+            showToast('🔬 Lumen started researching ' + up.name + ' (~' + fmtDuration(up.researchSec || 60) + ')');
             updateNumbers();
           }
         });
@@ -1201,15 +1210,47 @@
       }
 
       var nextCrop = engine.getNextCropUnlock();
-      if (nextCrop) {
+      var ar = st.activeResearch;
+      var hasTaskSlot = engine.hasFreeLumenTaskSlot();
+      var activeTasks = engine.getLumenActiveTaskCount();
+      var maxTasks = engine.getLumenTaskCapacity();
+      var researchSpd = engine.getLumenResearchSpeedMult();
+      if (nextCrop && !(ar && ar.kind === 'crop' && ar.id === nextCrop.id)) {
         el.cropUnlockCard.hidden = false;
         el.cropUnlockTitle.textContent = nextCrop.unlockTitle || (nextCrop.icon + ' ' + nextCrop.name);
         el.cropUnlockDesc.textContent = nextCrop.unlockDesc || nextCrop.desc;
         updateCostPills(el.cropUnlockCosts, nextCrop.unlockCost, st);
-        el.btnUnlockCrop.disabled = !engine.canAfford(nextCrop.unlockCost);
-        el.btnUnlockCrop.textContent = 'Unlock ' + nextCrop.shortName;
+        var cropCanStart = !ar && hasTaskSlot && !st.lumenNapping && engine.canAfford(nextCrop.unlockCost);
+        el.btnUnlockCrop.disabled = !cropCanStart;
+        if (ar) el.btnUnlockCrop.textContent = ar.paused ? 'Research Paused' : 'Lab Busy';
+        else if (!hasTaskSlot) el.btnUnlockCrop.textContent = 'Lumen Busy (' + activeTasks + '/' + maxTasks + ')';
+        else el.btnUnlockCrop.textContent = '🔬 Research (~' + fmtDuration((nextCrop.researchSec || 90) / researchSpd) + ')';
       } else {
         el.cropUnlockCard.hidden = true;
+      }
+
+      // Active Research banner on Upgrades tab
+      if (ar) {
+        var rItem = ar.kind === 'crop'
+          ? Sunseed.CROPS.find(function (c) { return c.id === ar.id; })
+          : Sunseed.UPGRADES.find(function (u) { return u.id === ar.id; });
+        var rDrawW = ((Sunseed.RESEARCH_POWER_DRAW || 0.5) * (rates.mods.powerUseMult || 1)).toFixed(2);
+        var rRate = Math.max(0.25, rates.gridThrottle) * researchSpd;
+        var rLeft = Math.max(0, Math.ceil((ar.duration - ar.elapsed) / rRate));
+        var rPct = Math.min(100, Math.round((ar.elapsed / Math.max(1, ar.duration)) * 100));
+        el.researchActiveCard.hidden = false;
+        el.researchActiveTitle.textContent = '🔬 ' + (rItem ? rItem.name : ar.id);
+        el.researchPowerChip.textContent = ar.paused ? 'Paused · 0W' : ('−' + rDrawW + 'W');
+        el.researchPowerChip.classList.toggle('soot-warn', Boolean(ar.paused || rates.gridThrottle < 0.99));
+        el.researchPhaseLabel.textContent = ar.paused
+          ? 'Paused — progress saved'
+          : (st.lumenNapping ? 'Paused (Lumen sun-napping)…' : ('Researching… ' + fmtDuration(rLeft) + ' left'));
+        el.researchPhasePct.textContent = rPct + '%';
+        el.researchProgressFill.style.width = rPct + '%';
+        el.btnResearchPause.textContent = ar.paused ? '▶ Resume' : '⏸ Pause';
+        el.btnResearchPause.disabled = Boolean(ar.paused && !hasTaskSlot);
+      } else {
+        el.researchActiveCard.hidden = true;
       }
 
       // Greenhouse Bays
@@ -1325,6 +1366,8 @@
 
       var batt = st.lumenBattery != null ? st.lumenBattery : 100;
       var bRates = engine.getLumenBatteryRates();
+      el.lumenTasksChip.textContent = 'Tasks ' + activeTasks + '/' + maxTasks;
+      el.lumenTasksChip.classList.toggle('soot-warn', activeTasks >= maxTasks);
       el.lumenBattChip.textContent = st.lumenNapping ? ('☀ Sun-Nap ' + Math.round(batt) + '%') : ('🔋 ' + Math.round(batt) + '%');
       el.lumenBattChip.classList.toggle('soot-warn', batt < 25 || Boolean(st.lumenNapping));
       el.lumenBattFill.style.width = Math.round(batt) + '%';
@@ -1445,11 +1488,19 @@
       }
 
       var coopBusy = coop.phase !== 'idle';
+      var researchBlockingCoop = Boolean(ar && !ar.paused && !hasTaskSlot && !coopBusy);
+      el.coopBusyResearchBar.hidden = !researchBlockingCoop;
+      if (researchBlockingCoop) {
+        var brItem = ar.kind === 'crop'
+          ? Sunseed.CROPS.find(function (c) { return c.id === ar.id; })
+          : Sunseed.UPGRADES.find(function (u) { return u.id === ar.id; });
+        el.coopBusyResearchText.textContent = 'Lumen (' + activeTasks + '/' + maxTasks + ') is researching ' + (brItem ? brItem.name : 'a blueprint') + '. Pause it to analyze a Co-Op project.';
+      }
       Object.keys(coopBtnMap).forEach(function (pid) {
         var entry = coopBtnMap[pid];
         var p = entry.proj;
         var isFavorCd = pid === 'daily_favor' && coop.cooldown > 0;
-        var blocked = coopBusy || Boolean(st.lumenNapping) || batt < 16 || isFavorCd;
+        var blocked = coopBusy || !hasTaskSlot || Boolean(st.lumenNapping) || batt < 16 || isFavorCd;
         entry.btn.disabled = blocked;
         if (coopBusy) {
           entry.btn.textContent = coop.projectId === pid ? 'In Progress…' : 'Bench Busy';
@@ -1457,6 +1508,8 @@
           entry.btn.textContent = 'Next in ' + Math.ceil(coop.cooldown) + 's';
         } else if (st.lumenNapping) {
           entry.btn.textContent = 'Lumen Napping…';
+        } else if (!hasTaskSlot) {
+          entry.btn.textContent = 'Lumen Busy (' + activeTasks + '/' + maxTasks + ')';
         } else if (batt < 16) {
           entry.btn.textContent = 'Needs 16% 🔋';
         } else {
@@ -1652,16 +1705,21 @@
 
       // Upgrades (include affordable Bay Blueprint)
       rebuildUpgradesList();
-      var availUpgrades = (nextCrop && engine.canAfford(nextCrop.unlockCost)) ? 1 : 0;
+      var availUpgrades = (nextCrop && !ar && hasTaskSlot && engine.canAfford(nextCrop.unlockCost)) ? 1 : 0;
       var boughtUpgrades = 0;
       Sunseed.UPGRADES.forEach(function (up) {
         if (st.upgrades[up.id]) boughtUpgrades += 1;
-        else if (engine.isUpgradeUnlocked(up) && engine.canAfford(up.cost)) availUpgrades += 1;
+        else if (!ar && hasTaskSlot && engine.isUpgradeUnlocked(up) && engine.canAfford(up.cost)) availUpgrades += 1;
         var refs = upgradeNodeMap[up.id];
         if (!refs || refs.bought) return;
-        var ok = engine.canAfford(up.cost);
+        var isThisActive = Boolean(ar && ar.kind === 'upgrade' && ar.id === up.id);
+        var ok = !ar && hasTaskSlot && !st.lumenNapping && engine.canAfford(up.cost);
         refs.card.classList.toggle('affordable', ok);
         refs.btn.disabled = !ok;
+        if (isThisActive) refs.btn.textContent = ar.paused ? 'Paused…' : 'Researching…';
+        else if (ar) refs.btn.textContent = 'Lab Busy';
+        else if (!hasTaskSlot) refs.btn.textContent = 'Lumen Busy';
+        else refs.btn.textContent = '🔬 ~' + fmtDuration((up.researchSec || 60) / researchSpd);
         updateCostPills(refs.costs, up.cost, st);
       });
       el.upgradesBadge.hidden = Boolean(unseenTabs.upgrades) || availUpgrades <= 0;
@@ -1749,22 +1807,28 @@
       engine.setAutoHarvestEnabled(el.toggleAutoHarvest.checked);
       showToast(el.toggleAutoHarvest.checked ? 'Lumen Auto-Harvest enabled.' : 'Auto-Harvest paused — manual harvest active.');
     });
+    el.btnResearchPause.addEventListener('click', function () {
+      if (engine.toggleResearchPause()) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
+    });
+    el.btnCoopPauseResearch.addEventListener('click', function () {
+      var arNow = engine.getState().activeResearch;
+      if (arNow && !arNow.paused && engine.toggleResearchPause()) {
+        Sunseed.audio.playScrub();
+        showToast('Paused research — Lumen is free for a Co-Op project!');
+        updateNumbers();
+      }
+    });
     el.btnUnlockCrop.addEventListener('click', function () {
       var nextCrop = engine.getNextCropUnlock();
       if (!nextCrop) return;
-      var unlocked = engine.unlockCropBlueprint(nextCrop.id);
-      if (unlocked) {
-        Sunseed.audio.playComplete();
-        unseenTabs.build = true;
-        rebuildUnitsList();
-        renderJournal();
+      var started = engine.unlockCropBlueprint(nextCrop.id);
+      if (started) {
+        Sunseed.audio.playScrub();
         updateNumbers();
-        var unitMsg = unlocked.id === 'algae'
-          ? 'Unlocked 🧪 Algae bays & Algae & Reed Bio-Basin in Build!'
-          : (unlocked.id === 'mycelium'
-            ? 'Unlocked 🍄 Biochar bays & Solar Biochar & Mycelium Scrubber in Build!'
-            : ('Unlocked ' + unlocked.icon + ' ' + unlocked.name + ' for your bays!'));
-        showToast(unitMsg);
+        showToast('🔬 Lumen started researching ' + started.icon + ' ' + started.name + ' (~' + fmtDuration(started.researchSec || 90) + ')');
       }
     });
     el.btnWipePanels.addEventListener('click', function () {
@@ -2050,6 +2114,25 @@
         renderJournal();
         updateNumbers();
         showToast('🖨 Printed ' + res.design.name + ' (+' + res.design.engXp + ' Eng XP)');
+      },
+      onResearchComplete: function (res) {
+        Sunseed.audio.playComplete();
+        if (res.kind === 'crop') {
+          unseenTabs.build = true;
+          rebuildUnitsList();
+          var cMsg = res.item.id === 'algae'
+            ? '🔬 Researched 🧪 Algae bays & Algae & Reed Bio-Basin in Build!'
+            : (res.item.id === 'mycelium'
+              ? '🔬 Researched 🍄 Biochar bays & Solar Biochar & Mycelium Scrubber in Build!'
+              : ('🔬 Researched ' + res.item.icon + ' ' + res.item.name + '!'));
+          showToast(cMsg);
+        } else {
+          lastUpgradesSig = '';
+          rebuildUpgradesList();
+          showToast('🔬 Research Complete: ' + res.item.name + '!');
+        }
+        renderJournal();
+        updateNumbers();
       },
       onUnlockStage: function (stage) {
         Sunseed.audio.playMilestone();
