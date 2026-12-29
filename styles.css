@@ -54,6 +54,11 @@ html, body {
 .cabinet.mode-dialogue {
   max-width: 1120px;
 }
+@media (min-width: 681px) {
+  .cabinet.mode-dialogue {
+    max-width: clamp(680px, calc((100dvh - 390px) * 16 / 9), 1060px);
+  }
+}
 
 .stage-grid {
   display: grid;
@@ -381,7 +386,7 @@ html, body {
   display: grid;
   grid-template-columns: 118px minmax(0, 1fr);
   gap: 15px;
-  padding: 16px;
+  padding: 13px 15px;
   background: linear-gradient(180deg, #fffaf0 0%, #f1e5ca 100%);
   border: 3px solid var(--border);
   border-radius: 14px;
@@ -426,7 +431,7 @@ html, body {
   white-space: nowrap;
 }
 
-.dlg-content { display: flex; flex-direction: column; gap: 8px; min-height: 102px; cursor: pointer; }
+.dlg-content { display: flex; flex-direction: column; gap: 6px; min-height: 86px; cursor: pointer; }
 .dlg-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 .dlg-tag {
@@ -455,11 +460,11 @@ html, body {
 }
 
 .dlg-text { margin: 0; font-size: 0.96rem; color: #203128; white-space: pre-line; line-height: 1.55; }
-.dlg-choices { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+.dlg-choices { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
 
 .dlg-choice-btn {
   text-align: left;
-  padding: 9px 13px;
+  padding: 8px 12px;
   border-radius: 8px;
   border: 2.5px solid var(--border);
   background: #fffdf7;

@@ -602,6 +602,7 @@
         drawCanvasCloth(LUMEN_POS.x, LUMEN_POS.y, time, reduced);
         if (introStage === 'explore') {
           for (var es = 0; es < EXPLORE_SPOTS.length; es++) {
+            if (opts.isSpotInspected && opts.isSpotInspected(EXPLORE_SPOTS[es].id)) continue;
             drawExploreBeacon(EXPLORE_SPOTS[es], time, reduced);
           }
         }
@@ -645,6 +646,7 @@
       if (introStage === 'explore') {
         for (var e = 0; e < EXPLORE_SPOTS.length; e++) {
           var es = EXPLORE_SPOTS[e];
+          if (opts.isSpotInspected && opts.isSpotInspected(es.id)) continue;
           var edx = pt.x - es.x, edy = pt.y - es.y;
           if (edx * edx + edy * edy <= es.r * es.r) { hoverTarget = es.id; break; }
         }
@@ -669,6 +671,7 @@
       if (introStage === 'explore') {
         for (var e = 0; e < EXPLORE_SPOTS.length; e++) {
           var es = EXPLORE_SPOTS[e];
+          if (opts.isSpotInspected && opts.isSpotInspected(es.id)) continue;
           var edx = pt.x - es.x, edy = pt.y - es.y;
           if (edx * edx + edy * edy <= es.r * es.r) {
             spawnBurst(es.x, es.y - 12, '#ffe89c', 10);

@@ -57,6 +57,7 @@
     var hardResetArmed = false;
     var moodTick = 0;
     var lastMoodSeed = -1;
+    var inspectedExplore = {};
 
     var el = {
       cabinetRoot: document.getElementById('cabinet-root'),
@@ -306,20 +307,32 @@
           el.hoverHint.hidden = true;
         }
       },
+      isSpotInspected: function (spotId) {
+        return Boolean(inspectedExplore[spotId]);
+      },
       onIntroInspect: function (spotId) {
         if (spotId === 'cloth') {
           Sunseed.audio.playMilestone();
           dialogue.advance();
           return;
         }
-        var info = Sunseed.INTRO_EXPLORE_FLAVOR && Sunseed.INTRO_EXPLORE_FLAVOR[spotId];
-        if (info) {
-          Sunseed.audio.playScrub();
-          dialogue.setTemporaryLine(info.speaker, info.portrait, info.text);
-        }
+        markExploreSpot(spotId);
       },
       onLumenClick: function () { openChatWithLumen(); }
     });
+
+    function markExploreSpot(spotId) {
+      if (inspectedExplore[spotId]) return;
+      inspectedExplore[spotId] = true;
+      el.hoverHint.hidden = true;
+      var btn = el.dlgChoices.querySelector('[data-explore-spot="' + spotId + '"]');
+      if (btn) btn.hidden = true;
+      var info = Sunseed.INTRO_EXPLORE_FLAVOR && Sunseed.INTRO_EXPLORE_FLAVOR[spotId];
+      if (info) {
+        Sunseed.audio.playScrub();
+        dialogue.setTemporaryLine(info.speaker, info.portrait, info.text);
+      }
+    }
 
     var dialogue = Sunseed.createDialogueController({
       box: el.dlgBox,
@@ -367,6 +380,7 @@
         el.stageLabel.hidden = Boolean(activeQueue && activeQueue.mode === 'intro');
         horizon.setSceneImage(step.sceneImage || null);
         if (step.hubIntroStage) horizon.setIntroStage(step.hubIntroStage);
+        if (step.exploreMode) inspectedExplore = {};
         if (step.letter) {
           el.letterBody.textContent = Sunseed.formatText(step.letter, engine.getState().profile);
           el.letterOverlay.hidden = false;
@@ -375,10 +389,11 @@
         }
       },
       onExploreRender: function (container, onLiftCloth) {
-        var makeBtn = function (label, isPrimary, onClick) {
+        var makeBtn = function (label, isPrimary, spotId, onClick) {
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'dlg-choice-btn' + (isPrimary ? ' dlg-action-btn' : '');
+          if (spotId) b.dataset.exploreSpot = spotId;
           b.textContent = label;
           b.addEventListener('click', function (ev) {
             ev.stopPropagation();
@@ -386,17 +401,17 @@
           });
           container.appendChild(b);
         };
-        makeBtn('☕ Check the chipped mug & brass wrench', false, function () {
-          Sunseed.audio.playScrub();
-          var info = Sunseed.INTRO_EXPLORE_FLAVOR.mug;
-          dialogue.setTemporaryLine(info.speaker, info.portrait, info.text);
-        });
-        makeBtn('📜 Look at the rolled shelf blueprints', false, function () {
-          Sunseed.audio.playScrub();
-          var info = Sunseed.INTRO_EXPLORE_FLAVOR.shelf;
-          dialogue.setTemporaryLine(info.speaker, info.portrait, info.text);
-        });
-        makeBtn('▸ Lift the folded cloth & prop open the shutter', true, function () {
+        if (!inspectedExplore.mug) {
+          makeBtn('☕ Check the chipped mug & brass wrench', false, 'mug', function () {
+            markExploreSpot('mug');
+          });
+        }
+        if (!inspectedExplore.shelf) {
+          makeBtn('📜 Look at the rolled shelf blueprints', false, 'shelf', function () {
+            markExploreSpot('shelf');
+          });
+        }
+        makeBtn('▸ Lift the folded cloth & prop open the shutter', true, null, function () {
           Sunseed.audio.playMilestone();
           onLiftCloth();
         });
@@ -453,6 +468,7 @@
     }
 
     function startPrologue() {
+      inspectedExplore = {};
       dialogue.startIntro(function () {
         engine.completeIntro();
         syncDeckMode();
