@@ -14,7 +14,7 @@
       beats: [
         { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t bring me along, {name}. I didn’t want you thinking she just walked out and left me behind.”' },
         { speaker: 'Lumen', portrait: 'shy', text: '“She packed her raw notebooks in a hurry and caught a bus out to her aunt’s cabin on the coast—somewhere quiet and offline where she and a researcher friend can write up the clean-room proof and shut her old company’s claim down. She did try to pack me first, wrapped in a wool sweater inside her duffel bag.”' },
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Then one of my side brackets rattled loose just from lifting the bag. Elena is brilliant with code, {name}, truly—but my casing is mostly electrical tape and stubbornness. One bumpy bus ride would have cracked my visor and shaken half my solder joints apart. Leaving me on the bench and mailing you the key was the safest way to keep me in one piece.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Then one of my side brackets shifted loose just from lifting the bag. Elena is brilliant with code, {name}, truly—and she actually got me assembled at all by letting an AI talk her through every wire and schematic step by step. She’s just never had steady hands for tiny screws and solder, so one bumpy bus ride would have cracked my visor or rattled a joint loose. Leaving me on the bench and mailing you the key was the safest way to keep me in one piece.”' }
       ],
       choices: [
         {
@@ -22,7 +22,7 @@
           reply: [
             { speaker: 'Lumen', portrait: 'happy', text: 'The dark visor warms to gold. “I was quietly hoping you’d say that. My left tread has been clicking since Tuesday, and I didn’t want to stress her out by mentioning it.”' }
           ],
-          journal: 'Lumen explained why Elena couldn’t take a fragile homemade rover on a rushed bus trip to the coast—and we agreed to reinforce its shaky hardware together.',
+          journal: 'Lumen explained how Elena assembled its prototype frame with AI guidance despite unsteady hands—too fragile for a bus trip—and we agreed to reinforce the hardware together.',
           reward: { trust: 3, solar: 14 }
         },
         {
@@ -55,7 +55,7 @@
         {
           label: 'Tuck a strip of scrap cork under the visor bracket first',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: 'Lumen blinks twice as the visor settles snugly against the soft cork strip. “Shock absorption! Elena used folded receipt paper there. I think I might actually survive a bus ride once we’re done.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: 'Lumen blinks twice as the visor settles snugly against the soft cork strip. “Proper shock absorption! Elena followed a guide to shim it with folded cardstock, which worked fine on a quiet desk—just not for potholes. I think I might actually survive a bus ride once we’re done.”' }
           ],
           journal: 'Added cork shock-padding and tightened Lumen’s loose visor bracket right at the workbench.',
           reward: { trust: 4, bio: 14 }
