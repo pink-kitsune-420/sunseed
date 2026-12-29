@@ -416,26 +416,38 @@
         ctx.fillRect(-11, 0, 7, 2);
         ctx.fillRect(4, 0, 7, 2);
       } else if (workState === 'analyzing') {
-        var scanShift = reduced ? 0 : Math.round(Math.sin(t * 2.8) * 3);
-        ctx.fillStyle = '#9bf4ea';
-        ctx.fillRect(-10 + scanShift, -3, 5, 5);
-        ctx.fillRect(5 + scanShift, -3, 5, 5);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-9 + scanShift, -2, 2, 2);
-        ctx.fillRect(6 + scanShift, -2, 2, 2);
+        // Crisp 8-dot retro pixel loading ring centered inside Lumen's 32x16 LED visor
+        var ringDots = [[-1, -7], [3, -6], [4, -2], [3, 2], [-1, 3], [-5, 2], [-6, -2], [-5, -6]];
+        var ringColors = ['#fffef0', '#ffe384', '#8ceee2', '#4caea8', '#295257', '#295257', '#295257', '#295257'];
+        var head = reduced ? 0 : (Math.floor(t * 7.5) % 8);
+        for (var rd = 0; rd < 8; rd++) {
+          var trail = (head - rd + 8) % 8;
+          ctx.fillStyle = ringColors[trail];
+          ctx.fillRect(ringDots[rd][0], ringDots[rd][1], 2, 2);
+        }
       } else if (workState === 'researching') {
-        var readShift = reduced ? 0 : Math.round(Math.sin(t * 2.1) * 2);
-        ctx.fillRect(-10 + readShift, -3, 5, 4);
-        ctx.fillRect(5 + readShift, -3, 5, 4);
-        ctx.fillStyle = '#fffdf0';
-        ctx.fillRect(-9 + readShift, -2, 2, 1);
-        ctx.fillRect(6 + readShift, -2, 2, 1);
-        // Scrolling cyan pixel data-strip along lower visor
-        var dataX = -14 + (reduced ? 4 : Math.floor((t * 18) % 18));
-        ctx.fillStyle = '#53d1c8';
-        ctx.fillRect(dataX, 4, 8, 2);
-        ctx.fillStyle = '#b4fff7';
-        ctx.fillRect(dataX + 2, 4, 3, 2);
+        // Animated pixel waveform above a live mini progress bar inside the LED visor
+        for (var wi = 0; wi < 7; wi++) {
+          var wx = -12 + wi * 4;
+          var waveVal = reduced ? (wi % 2 === 0 ? 0.8 : 0.4) : (0.5 + 0.5 * Math.sin(t * 5.2 + wi * 0.95));
+          var wh = 2 + Math.round(waveVal * 5);
+          ctx.fillStyle = '#6de6dc';
+          ctx.fillRect(wx, 1 - wh, 2, wh);
+          ctx.fillStyle = '#ffe384';
+          ctx.fillRect(wx, 1 - wh, 2, 1);
+        }
+        var resPct = (state && state.activeResearch)
+          ? clamp(state.activeResearch.elapsed / Math.max(1, state.activeResearch.duration), 0, 1)
+          : 0;
+        var resFillW = Math.round(resPct * 26);
+        ctx.fillStyle = '#0f2226';
+        ctx.fillRect(-13, 3, 26, 3);
+        if (resFillW > 0) {
+          ctx.fillStyle = '#ffe384';
+          ctx.fillRect(-13, 3, resFillW, 3);
+          ctx.fillStyle = '#fff8d6';
+          ctx.fillRect(-13, 3, resFillW, 1);
+        }
       } else if (workState === 'printing') {
         // Calm curious side-glance toward the humming 3D printer on the right bench
         ctx.fillRect(-7, -4, 5, 7);
@@ -458,7 +470,7 @@
         ctx.fillRect(6, -3, 2, 2);
       }
 
-      if (!isSleeping) {
+      if (!isSleeping && workState !== 'analyzing' && workState !== 'researching') {
         ctx.fillStyle = '#e88e7e';
         ctx.fillRect(-14, 3, 4, 2);
         ctx.fillRect(10, 3, 4, 2);
@@ -475,24 +487,9 @@
         ctx.fillRect(20, zy + 4, 5, 1);
       }
 
-      // Focused work cues (zero always-on idle green light!)
+      // Focused work cues (zero always-on idle green light or empty-plank beam!)
       if (!isSleeping && !isWaking && !reduced) {
-        if (workState === 'analyzing') {
-          var beamAlpha = 0.14 + 0.10 * Math.sin(t * 4.5);
-          ctx.fillStyle = 'rgba(116, 224, 212, ' + beamAlpha.toFixed(2) + ')';
-          ctx.beginPath();
-          ctx.moveTo(17, -15);
-          ctx.lineTo(29, 20);
-          ctx.lineTo(49, 20);
-          ctx.closePath();
-          ctx.fill();
-          // Animated tiny thinking dots above visor
-          var dotPhase = Math.floor(t * 3.5) % 4;
-          for (var d = 0; d < 3; d++) {
-            ctx.fillStyle = dotPhase > d ? '#fff2b0' : 'rgba(255, 242, 176, 0.28)';
-            ctx.fillRect(-8 + d * 6, topY - 11, 3, 3);
-          }
-        } else if (workState === 'crafting') {
+        if (workState === 'crafting') {
           var sparkY = topY - 12 - Math.round(Math.abs(Math.sin(t * 4.6)) * 5);
           ctx.fillStyle = '#ffe585';
           ctx.fillRect(-20, sparkY, 2, 6);
