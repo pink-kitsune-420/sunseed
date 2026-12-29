@@ -460,7 +460,7 @@
         customPronouns: readSubPronouns(fields)
       };
       var template = mode === 'intro'
-        ? 'Preview: “{name} keeps {their} notes in local folders—{they} {is} careful with what {they} build{s}, even when few people understand {them}.”'
+        ? 'Preview: “{name} keeps {their} garden sketches beside the lamp—{they} {is} careful with what {they} build{s}, even when few people understand {them}.”'
         : 'Lumen: “{name}? {They} {is} the friend Elena trusted—I kept {their} bench tidy and saved a spot for {them}.”';
       return Sunseed.formatText(template, mock);
     }

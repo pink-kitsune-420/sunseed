@@ -54,16 +54,16 @@
     },
     {
       id: 'intro_1',
-      sceneImage: 'assets/prologue-0.png',
+      sceneImage: 'assets/prologue-0a.png',
       hubIntroStage: 'sleeping',
       speaker: 'Late Evening',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Rain taps against your apartment glass. Your eco-sensor notes stay in local folders now—it has been months since you bothered posting anything where strangers could yell about it.'
+      text: 'Rain taps against your apartment glass while a small soil-sensor graph hums on your screen—tiny ecological AI tools you tinker with at night, mostly for yourself now. You stopped posting your work months ago after too many people treated even harmless garden code like something ugly.'
     },
     {
       id: 'intro_2',
-      sceneImage: 'assets/prologue-0.png',
+      sceneImage: 'assets/prologue-0a.png',
       hubIntroStage: 'sleeping',
       speaker: 'One Open Tab',
       portrait: 'radio',

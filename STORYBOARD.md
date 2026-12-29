@@ -27,10 +27,10 @@ Opening with **About You** keeps the prologue spoiler-free and lets the story us
 | Beat | Title | Visual | Story Beat |
 | --- | --- | --- | --- |
 | **0** | *About You* | `assets/prologue-2.png` + inline identity form (`▸ Begin Story`). | Optional name, gender, pronouns, and live sub-pronoun strip with a spoiler-free preview (zero mention of Lumen or Elena). |
-| **1** | *Late Evening* | `assets/prologue-0.png` — Rain-lit desk POV. | Your eco-sensor notes stay in local folders now, away from hostile threads. |
-| **2** | *One Open Tab* | `assets/prologue-0.png` | Introduces Elena — warm, scatterbrained, the one person who stayed excited about your solar charts (plus her peppermint-tea message). |
-| **3** | *Four Quiet Days* | `assets/prologue-0.png` | Four nights of silence, a gray offline dot, then a cream envelope and brass key in your mailbox. |
-| **4–5** | *Elena's Letter (p.1–2)* | Cream letter overlay over `prologue-0.png` + 3 focused emotional choices. | Online threats pushed Elena to leave; permission to use the Smog Valley greenhouse and a P.S. about *"the little one on the bench."* |
+| **1** | *Late Evening* | `assets/prologue-0a.png` — Rain-lit desk POV with soil-sensor breadboard, mini solar cell & tea mug (no envelope or key yet). | Tiny ecological AI tools you tinker with at night, mostly kept private after hostile reactions online. |
+| **2** | *One Open Tab* | `assets/prologue-0a.png` | Introduces Elena — warm, scatterbrained, the one person who stayed excited about your solar charts (plus her peppermint-tea message). |
+| **3** | *Four Quiet Days* | `assets/prologue-0.png` — Cream envelope & antique brass greenhouse key on folded tissue revealed. | Four nights of silence, a gray offline dot, then a cream envelope and antique brass key in your mailbox. |
+| **4–5** | *Elena's Letter (p.1–2)* | Cream letter overlay over `assets/prologue-0.png` + 3 focused emotional choices. | Online threats pushed Elena to leave; permission to use the Smog Valley greenhouse and a P.S. about *"the little one on the bench."* |
 | **6** | *Dawn Bus* | `assets/prologue-1.png` — Rain-streaked bus window tray POV (zero human figure). | Watching streetlights thin out beside the paper tea cup, letter, and green-ribboned key. |
 | **7** | *Ridge Path* | `assets/prologue-2.png` — First-person gravel path toward the glasshouse. | Mist over the valley, clover in cracked gravel, stone steps up to the arched glasshouse. |
 | **8** | *Glasshouse* | Live Hub Canvas (`explore` stage) — Folded cloth with faint emerald glow + 3 sparkle spots (`mug`, `shelf`, `cloth`). | Optional cozy inspects of Elena's peppermint mug & shelf sketches, or lift the cloth to open the shutter. |
