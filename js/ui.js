@@ -76,6 +76,16 @@
       cabinetRoot: document.getElementById('cabinet-root'),
       workshopShell: document.getElementById('workshop-shell'),
       lumenQuickBar: document.getElementById('lumen-quick-bar'),
+      dockLumenImg: document.getElementById('dock-lumen-img'),
+      dockWorkChip: document.getElementById('dock-work-chip'),
+      dockWeatherChip: document.getElementById('dock-weather-chip'),
+      dockBattChip: document.getElementById('dock-batt-chip'),
+      dockTaskRow: document.getElementById('dock-task-row'),
+      dockTaskLabel: document.getElementById('dock-task-label'),
+      dockTaskFill: document.getElementById('dock-task-fill'),
+      dockTaskPct: document.getElementById('dock-task-pct'),
+      termLed: document.getElementById('term-led'),
+      termStatusReadout: document.getElementById('term-status-readout'),
       biomeBadge: document.getElementById('biome-badge'),
       seasonBadge: document.getElementById('season-badge'),
       resSolarVal: document.getElementById('res-solar-val'),
@@ -1814,14 +1824,66 @@
       });
       el.modeDescLine.textContent = mode.desc + ' (' + mode.effectLabel + ')';
 
-      // Chat button
+      // Chat button & Live Lumen Companion Dock + Field Terminal Bezel
       var nextChat = Sunseed.getNextChat(biome.id, st.seenChats);
-      el.chatUnreadDot.hidden = !(st.introComplete && (nextChat.hasUnread || st.activeMilestoneId));
+      var hasUnread = Boolean(st.introComplete && (nextChat.hasUnread || st.activeMilestoneId));
+      el.chatUnreadDot.hidden = !hasUnread;
       var nextSeed = Math.floor(moodTick / 16);
       if (nextSeed !== lastMoodSeed) {
         lastMoodSeed = nextSeed;
         el.lumenMoodLine.textContent = Sunseed.getMoodLine(progress, nextSeed, st.profile);
       }
+
+      var dockPortraitSrc = st.lumenNapping
+        ? 'assets/lumen-sleepy.png'
+        : ((coop.phase === 'crafting' || hasUnread || progress >= 0.72) ? 'assets/lumen-happy.png' : 'assets/lumen-neutral.png');
+      if (el.dockLumenImg && el.dockLumenImg.getAttribute('src') !== dockPortraitSrc) {
+        el.dockLumenImg.setAttribute('src', dockPortraitSrc);
+      }
+
+      var dockChipText = 'Idle · Watching valley';
+      var dockTaskText = '';
+      var dockTaskPctVal = -1;
+      if (coop.phase === 'crafting' && activeProj) {
+        dockChipText = '🛠 Crafting together';
+        dockTaskText = activeProj.title;
+        dockTaskPctVal = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
+      } else if (coop.phase === 'analyzing' && activeProj) {
+        dockChipText = '🔍 Analyzing Co-Op';
+        dockTaskText = activeProj.title;
+        dockTaskPctVal = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
+      } else if (ar) {
+        var drItem = ar.kind === 'crop'
+          ? Sunseed.CROPS.find(function (c) { return c.id === ar.id; })
+          : Sunseed.UPGRADES.find(function (u) { return u.id === ar.id; });
+        dockChipText = ar.paused ? '⏸ Research paused' : '🔬 Researching';
+        dockTaskText = drItem ? drItem.name : ar.id;
+        dockTaskPctVal = Math.min(100, Math.round((ar.elapsed / Math.max(1, ar.duration)) * 100));
+      } else if (st.printerUnlocked && st.activePrint) {
+        var dpDesign = (Sunseed.PRINTER_DESIGNS || []).find(function (d) { return d.id === st.activePrint.designId; });
+        dockChipText = '🖨 Supervising print';
+        dockTaskText = dpDesign ? dpDesign.name : '3D Print';
+        dockTaskPctVal = Math.min(100, Math.round((st.activePrint.elapsed / Math.max(1, st.activePrint.duration)) * 100));
+      } else if (st.lumenNapping) {
+        dockChipText = '☀ Sun-Napping';
+      }
+      el.dockWorkChip.textContent = dockChipText;
+      el.dockWeatherChip.textContent = weather.icon + ' ' + weather.label + ' · Panels ' + Math.round(clarity) + '%';
+      el.dockWeatherChip.classList.toggle('soot-warn', clarity < 45);
+      el.dockBattChip.textContent = st.lumenNapping ? ('☀ Sun-Nap ' + Math.round(batt) + '%') : ('🔋 ' + Math.round(batt) + '%');
+      el.dockBattChip.classList.toggle('soot-warn', batt < 25 || Boolean(st.lumenNapping));
+      if (dockTaskPctVal >= 0) {
+        el.dockTaskRow.hidden = false;
+        el.dockTaskLabel.textContent = dockTaskText;
+        el.dockTaskFill.style.width = dockTaskPctVal + '%';
+        el.dockTaskPct.textContent = dockTaskPctVal + '%';
+      } else {
+        el.dockTaskRow.hidden = true;
+      }
+      el.termLed.classList.toggle('is-warn', Boolean(st.lumenNapping || rates.gridThrottle < 0.99));
+      el.termStatusReadout.textContent = rates.gridThrottle < 0.99
+        ? '5W LOCAL · THROTTLED'
+        : ('5W LOCAL · TASKS ' + activeTasks + '/' + maxTasks);
 
       // Build list
       rebuildUnitsList();
@@ -2361,6 +2423,7 @@
       startPrologue();
     } else {
       horizon.setIntroStage('awake');
+      syncDeckMode();
       checkAndShowPendingMilestone();
       if (loadRes.offline) {
         var off = loadRes.offline;

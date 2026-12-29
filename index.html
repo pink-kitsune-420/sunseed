@@ -94,14 +94,31 @@
       </div>
     </section>
 
-      <!-- Always-available Lumen quick chat bar (balances space below larger CG screen & works from any tab!) -->
+      <!-- Live Lumen Companion & Telemetry Dock (eliminates left letterbox bars; stays slim on mobile) -->
       <div id="lumen-quick-bar" class="lumen-quick-bar" hidden>
+        <div class="dock-portrait" title="Lumen — Tabletop Solar Rover">
+          <img id="dock-lumen-img" src="assets/lumen-neutral.png" alt="Lumen">
+        </div>
+        <div class="dock-info">
+          <div class="dock-chips">
+            <span id="dock-work-chip" class="tiny-chip">Idle · Watching valley</span>
+            <span id="dock-weather-chip" class="tiny-chip">☀ Bright Sun · Panels 20%</span>
+            <span id="dock-batt-chip" class="tiny-chip">🔋 100%</span>
+          </div>
+          <span id="lumen-mood-line" class="btn-chat-sub">“Take your time, Rowan.”</span>
+          <div id="dock-task-row" class="dock-task-row" hidden>
+            <span id="dock-task-label" class="dock-task-label">Working…</span>
+            <div class="meter-track">
+              <div id="dock-task-fill" class="meter-fill grow" style="width: 0%;"></div>
+            </div>
+            <span id="dock-task-pct" class="dock-task-pct">0%</span>
+          </div>
+        </div>
         <button id="btn-chat-lumen" class="btn-chat btn-chat-dock" type="button">
           <span class="btn-chat-main">
             💬 Talk with Lumen
             <span id="chat-unread-dot" class="chat-dot" hidden></span>
           </span>
-          <span id="lumen-mood-line" class="btn-chat-sub">“Take your time, Rowan.”</span>
         </button>
       </div>
 
@@ -177,8 +194,15 @@
       </section>
       </div>
 
-      <!-- MODE B: Unified Workshop Deck (right column on desktop, below screen on mobile) -->
-      <main class="bottom-deck" id="workshop-shell">
+      <!-- MODE B: Warm Solarpunk E-Ink Field Terminal Monitor (right column on desktop, tablet below on mobile) -->
+      <main class="bottom-deck terminal-chassis" id="workshop-shell">
+        <div class="terminal-bezel-top" aria-hidden="true">
+          <span class="term-brand-group">
+            <span id="term-led" class="term-led"></span>
+            <span class="term-brand">LUMEN-OS · FIELD TERMINAL</span>
+          </span>
+          <span id="term-status-readout" class="term-readout">5W LOCAL · TASKS 0/1</span>
+        </div>
         <section id="workshop-deck" class="workshop-deck">
         <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
           <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">Bench</button>
@@ -529,6 +553,10 @@
           <div id="journal-feed" class="journal-feed" role="log" aria-live="polite"></div>
         </div>
       </section>
+      <div class="terminal-bezel-foot" aria-hidden="true">
+        <span class="term-vents"><i></i><i></i><i></i><i></i></span>
+        <span class="term-stencil">SUNSEED MK.I</span>
+      </div>
     </main>
     </div>
 

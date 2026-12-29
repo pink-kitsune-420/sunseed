@@ -192,21 +192,177 @@ html, body {
 
 .lumen-quick-bar {
   width: 100%;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #fbf5e8 0%, #f1e6ce 100%);
+  border: 3px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--px-shadow);
+  overflow: hidden;
+}
+.dock-portrait {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  border: 2.5px solid var(--brass-dark);
+  outline: 2px solid var(--border);
+  background: #2f5747;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: var(--px-shadow-sm);
+}
+.dock-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  display: block;
+}
+.dock-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dock-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.dock-task-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+.dock-task-label {
+  font-weight: 700;
+  color: #214a35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+.dock-task-pct {
+  font-weight: 800;
+  color: var(--accent-strong);
+  min-width: 30px;
+  text-align: right;
 }
 .btn-chat-dock {
-  width: 100%;
+  flex: 0 0 auto;
+  width: auto;
   flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 10px 14px;
+  gap: 6px;
+}
+.lumen-quick-bar .btn-chat-sub {
+  margin-top: 0;
+  text-align: left;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Warm Solarpunk E-Ink / Paper-LCD Field Terminal Monitor */
+.terminal-chassis {
+  background: linear-gradient(180deg, #2f4a3d 0%, #23392f 100%);
+  border: 3.5px solid #1b2c24;
+  border-radius: 15px;
+  padding: 7px 9px 7px;
+  box-shadow: inset 0 1px 0 rgba(232, 194, 108, 0.36), var(--px-shadow);
+  gap: 0;
+}
+.terminal-bezel-top {
+  flex: 0 0 auto;
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  text-align: left;
-  padding: 10px 14px;
-  gap: 12px;
-  flex: 0 0 auto;
+  gap: 8px;
+  padding: 1px 4px 6px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
 }
-.btn-chat-dock .btn-chat-sub {
-  margin-top: 0;
-  text-align: right;
+.term-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d6e6d8;
+}
+.term-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7ee8ad;
+  border: 1.5px solid #15241c;
+  box-shadow: 0 0 6px rgba(126, 232, 173, 0.72);
+}
+.term-led.is-warn {
+  background: #f2b857;
+  box-shadow: 0 0 6px rgba(242, 184, 87, 0.72);
+}
+.term-readout {
+  color: #e8c26c;
+  white-space: nowrap;
+}
+.terminal-chassis .workshop-deck {
+  background-color: #faf4e6;
+  background-image: radial-gradient(rgba(38, 67, 54, 0.045) 1px, transparent 1px);
+  background-size: 8px 8px;
+  border: 2.5px solid #1a2b23;
+  border-radius: 9px;
+  box-shadow: inset 0 2px 6px rgba(24, 40, 32, 0.14);
+}
+.terminal-chassis .tab-bar {
+  background: #e3dac3;
+  border: 2px solid #264336;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.terminal-chassis .tab-btn.active {
+  background: #fbf6e9;
+  border-color: #1e352a;
+  box-shadow: inset 0 -3px 0 var(--accent), 2px 2px 0 rgba(34, 53, 44, 0.16);
+}
+.terminal-bezel-foot {
+  flex: 0 0 auto;
+  height: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 0;
+}
+.term-vents {
+  display: inline-flex;
+  gap: 5px;
+}
+.term-vents i {
+  display: block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #17271f;
+  box-shadow: 0 1px 0 rgba(232, 194, 108, 0.14);
+}
+.term-stencil {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(214, 230, 216, 0.48);
 }
 
 @media (min-width: 681px) and (max-width: 859px) {
@@ -229,7 +385,7 @@ html, body {
 
 @media (min-width: 860px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.3fr) minmax(370px, 1fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(380px, 1fr);
     grid-template-rows: minmax(0, 1fr);
     gap: 12px;
     align-items: stretch;
@@ -240,29 +396,28 @@ html, body {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     justify-content: flex-start;
   }
   .cabinet:not(.mode-dialogue) .screen-frame {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
   .cabinet:not(.mode-dialogue) .canvas-wrap {
-    flex: 1 1 0;
-    min-height: 0;
-    aspect-ratio: auto;
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 9;
     width: 100%;
+    max-height: calc(100dvh - 280px);
     display: grid;
     place-items: center;
-    background: #263830;
-    container-type: size;
+    background: #2f2117;
   }
   .cabinet:not(.mode-dialogue) #horizon-canvas {
-    width: min(100cqw, calc(100cqh * 16 / 9));
-    height: min(100cqh, calc(100cqw * 9 / 16));
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
   .cabinet:not(.mode-dialogue) .bezel-progress {
     flex: 0 0 auto;
@@ -293,7 +448,7 @@ html, body {
 
 @media (min-width: 1180px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.52fr) minmax(440px, 1fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(460px, 1fr);
     gap: 14px;
   }
 }
@@ -1842,13 +1997,19 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     height: 100%;
     object-fit: cover;
   }
-  .btn-chat-dock { padding: 7px 10px; }
-  .btn-chat-dock .btn-chat-sub {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .lumen-quick-bar {
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    gap: 8px;
+    border-radius: 10px;
   }
+  .dock-portrait, .dock-chips, .dock-task-row { display: none; }
+  .lumen-quick-bar .btn-chat-sub { font-size: 0.74rem; }
+  .btn-chat-dock { padding: 6px 10px; font-size: 0.76rem; }
+  .btn-chat-dock .btn-chat-main { font-size: 0.76rem; }
+  .terminal-chassis { padding: 4px 5px 5px; border-radius: 11px; }
+  .terminal-bezel-top { font-size: 0.62rem; padding: 1px 3px 4px; }
+  .terminal-bezel-foot { display: none; }
 
   /* Single-row horizontal tab bar + thumb-friendly touch targets */
   .tab-bar {
