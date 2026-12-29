@@ -687,7 +687,7 @@
 
     var codingGb = 0;
     var activeCodingSpec = null;
-    if (state && state.activeCoding && state.activeCoding.phase === 'coding' && state.activeCoding.specId) {
+    if (state && state.activeCoding && (state.activeCoding.phase === 'coding' || state.activeCoding.phase === 'patching') && state.activeCoding.specId) {
       activeCodingSpec = Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(state.activeCoding.specId) : null;
       if (activeCodingSpec) codingGb = activeCodingSpec.codeRamGb || 2;
     }
@@ -737,8 +737,7 @@
   function getLumenResearchSpeedMult(state) {
     var mult = (state && state.lumenTier || 0) >= 2 ? 1.3 : 1.0;
     if (isWorkerModelRunning(state, 'sw_coder_worker')) {
-      var clean = Boolean(state.shippedSoftware.sw_coder_worker && state.shippedSoftware.sw_coder_worker.cleanCommit);
-      mult *= (clean ? 1.45 : 1.35);
+      mult *= 1.40;
     }
     return mult;
   }
@@ -921,20 +920,20 @@
       m.powerUseMult *= Math.max(0.55, 1 - 0.03 * gridLv);
     }
 
-    // Elena's Shipped Firmware Patches (0 GB / permanent) & Loaded Local Worker Models (Eco-aware)
+    // Elena's Shipped Firmware Patches (0 GB / permanent) & Loaded Local Worker Models (full strength, zero FOMO!)
     var sw = state.shippedSoftware || {};
     if (sw.sw_adaptive_drip) {
-      m.planterSpeedMult *= (sw.sw_adaptive_drip.cleanCommit ? 1.15 : 1.10);
+      m.planterSpeedMult *= 1.12;
     }
     if (sw.sw_dynamo_mppt) {
-      m.solarMult *= (sw.sw_dynamo_mppt.cleanCommit ? 1.20 : 1.15);
+      m.solarMult *= 1.18;
     }
     if (isWorkerModelRunning(state, 'sw_grid_forecaster')) {
       m.solarMult *= 1.25;
-      m.powerUseMult *= (sw.sw_grid_forecaster.cleanCommit ? 0.77 : 0.82);
+      m.powerUseMult *= 0.80;
     }
     if (isWorkerModelRunning(state, 'sw_valley_reasoner')) {
-      m.scrubMult *= (sw.sw_valley_reasoner.cleanCommit ? 1.38 : 1.30);
+      m.scrubMult *= 1.35;
       m.bioMult *= 1.25;
       m.trustMult *= 1.20;
     }
@@ -1031,7 +1030,7 @@
       if (state.activeTraining && !state.lumenNapping) {
         rawAiLabLoad += Sunseed.MODEL_TRAIN_POWER_DRAW || 1.8;
       }
-      if (state.activeCoding && state.activeCoding.phase === 'coding' && !state.lumenNapping) {
+      if (state.activeCoding && (state.activeCoding.phase === 'coding' || state.activeCoding.phase === 'patching') && !state.lumenNapping) {
         rawAiLabLoad += (Sunseed.CLUSTER_RAM_CONFIG && Sunseed.CLUSTER_RAM_CONFIG.codingPowerDrawW) || 2.0;
       }
       if (ramStatus.standbyW > 0 && !state.lumenNapping) {
@@ -1803,13 +1802,16 @@
         });
       }
       if (raw.activeCoding && typeof raw.activeCoding === 'object' && Sunseed.getSoftwareSpec && Sunseed.getSoftwareSpec(raw.activeCoding.specId) && !base.shippedSoftware[raw.activeCoding.specId]) {
-        var cPhase = raw.activeCoding.phase === 'review' ? 'review' : 'coding';
-        var cDur = Math.max(1, Number(raw.activeCoding.duration) || 20);
+        var cPhase = ['coding', 'review', 'patching'].indexOf(raw.activeCoding.phase) >= 0 ? raw.activeCoding.phase : 'coding';
+        var cDur = Math.max(1, Number(raw.activeCoding.duration) || 35);
         base.activeCoding = {
           specId: raw.activeCoding.specId,
           phase: cPhase,
           elapsed: clamp(Number(raw.activeCoding.elapsed) || 0, 0, cDur),
-          duration: cDur
+          duration: cDur,
+          sharpDebug: Boolean(raw.activeCoding.sharpDebug),
+          choiceIndex: raw.activeCoding.choiceIndex != null ? Number(raw.activeCoding.choiceIndex) : null,
+          patchNote: raw.activeCoding.patchNote ? String(raw.activeCoding.patchNote) : ''
         };
       } else {
         base.activeCoding = null;
@@ -2525,13 +2527,17 @@
         }
       }
 
-      // Elena's Software Designs · Agentic Coding progress (live −2.0W draw + reserved RAM)
-      if (state.activeCoding && state.activeCoding.phase === 'coding' && !state.lumenNapping && !rates.aiLabPowerPaused) {
+      // Elena's Software Designs · Agentic Coding & Post-Debug Patching (live −2.0W draw + reserved RAM)
+      if (state.activeCoding && (state.activeCoding.phase === 'coding' || state.activeCoding.phase === 'patching') && !state.lumenNapping && !rates.aiLabPowerPaused) {
         state.activeCoding.elapsed += dt * getCodingSpeedMult(state);
         if (state.activeCoding.elapsed >= state.activeCoding.duration) {
-          state.activeCoding.phase = 'review';
-          state.activeCoding.elapsed = state.activeCoding.duration;
-          save();
+          if (state.activeCoding.phase === 'coding') {
+            state.activeCoding.phase = 'review';
+            state.activeCoding.elapsed = state.activeCoding.duration;
+            save();
+          } else if (state.activeCoding.phase === 'patching') {
+            finishSoftwarePatch();
+          }
         }
       }
 
@@ -2856,10 +2862,10 @@
       var nodes = (st && st.units && st.units.compute_node) || 0;
       var mult = 1 + nodes * 0.25;
       if (st && st.shippedSoftware && st.shippedSoftware.sw_quant_weights) {
-        mult *= (st.shippedSoftware.sw_quant_weights.cleanCommit ? 1.35 : 1.25);
+        mult *= 1.30;
       }
       if (isWorkerModelRunning(st, 'sw_coder_worker')) {
-        mult *= 1.35;
+        mult *= 1.40;
       }
       return mult;
     }
@@ -3009,17 +3015,18 @@
       return true;
     }
 
-    function pickCodingReviewChoice(choiceIndex) {
-      if (!state.activeCoding || state.activeCoding.phase !== 'review') return null;
+    function finishSoftwarePatch() {
+      if (!state.activeCoding || state.activeCoding.phase !== 'patching') return null;
       var spec = Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(state.activeCoding.specId) : null;
-      if (!spec || !spec.choices || !spec.choices[choiceIndex]) return null;
-      var ch = spec.choices[choiceIndex];
+      var sharpDebug = Boolean(state.activeCoding.sharpDebug);
+      var choiceIndex = state.activeCoding.choiceIndex != null ? state.activeCoding.choiceIndex : 0;
+      state.activeCoding = null;
+      if (!spec) return null;
       if (!state.shippedSoftware) state.shippedSoftware = {};
       state.shippedSoftware[spec.id] = {
-        cleanCommit: Boolean(ch.cleanCommit),
+        cleanCommit: sharpDebug,
         choiceIndex: choiceIndex
       };
-      state.activeCoding = null;
       var autoLoaded = false;
       if (spec.kind === 'worker') {
         if (!state.loadedModels) state.loadedModels = { vision: true, botany: true, grid: true };
@@ -3031,17 +3038,40 @@
           state.loadedModels[spec.id] = false;
         }
       }
-      addEngXp(state, ch.cleanCommit ? 15 : 10, callbacks);
+      addEngXp(state, sharpDebug ? 15 : 12, callbacks);
       state.resources.trust = (state.resources.trust || 0) + 3;
       addJournal(
         state,
         'Software Bench',
         'lumen',
-        'Shipped Elena’s ' + spec.name + (ch.cleanCommit ? ' (✨ Clean Fix: ' + ch.bonusLabel + ')' : '') + ' — ' + spec.effectSummary + '.'
+        'Shipped Elena’s ' + spec.name + ' — ' + spec.effectSummary + '.'
       );
       save();
+      var payload = { spec: spec, sharpDebug: sharpDebug, autoLoaded: autoLoaded };
+      if (callbacks.onSoftwareShipped) callbacks.onSoftwareShipped(payload);
       if (callbacks.onChange) callbacks.onChange('coding_shipped');
-      return { spec: spec, choice: ch, cleanCommit: Boolean(ch.cleanCommit), autoLoaded: autoLoaded };
+      return payload;
+    }
+
+    function pickCodingReviewChoice(choiceIndex) {
+      if (!state.activeCoding || state.activeCoding.phase !== 'review') return null;
+      var spec = Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(state.activeCoding.specId) : null;
+      if (!spec || !spec.choices || !spec.choices[choiceIndex]) return null;
+      var ch = spec.choices[choiceIndex];
+      var isSharp = Boolean(ch.cleanCommit);
+      var patchSec = isSharp ? 10 : Math.max(28, Math.round((spec.codeSec || 40) * 0.85));
+      state.activeCoding = {
+        specId: spec.id,
+        phase: 'patching',
+        elapsed: 0,
+        duration: patchSec,
+        sharpDebug: isSharp,
+        choiceIndex: choiceIndex,
+        patchNote: ch.reply || ''
+      };
+      save();
+      if (callbacks.onChange) callbacks.onChange('coding_patching');
+      return { spec: spec, choice: ch, sharpDebug: isSharp, patchSec: patchSec };
     }
 
     function getCodesignSprintById(sprintId) {
