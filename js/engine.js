@@ -6,7 +6,14 @@
   var SAVE_KEY = 'sunseed_save_v1';
   var MAX_OFFLINE_SEC = 86400; // 24 hours
   var MAX_JOURNAL = 80;
-  var BASE_SCAN_RATE = 2.2; // ~45s per field scan idle, faster with hands-on clicks
+  var BASE_SOLAR_STARTER = 1.2; // Wh/s from Elena's existing rooftop glass before buying more
+  var BASE_SCAN_RATE = 0.84;    // ~119s per one-time Site Discovery passively
+  var MAX_PLANTERS = 6;
+  var CHORE_DURATION = 2.5;     // seconds for manual Wipe Panels or Salvage Scrap chore
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
 
   function createEmptyUnits() {
     var map = {};
@@ -16,9 +23,30 @@
     return map;
   }
 
+  function createStarterPlanters() {
+    return [
+      { cropId: 'clover', growth: 35, moisture: 68 },
+      { cropId: null, growth: 0, moisture: 100 },
+      { cropId: null, growth: 0, moisture: 100 },
+      { cropId: null, growth: 0, moisture: 100 },
+      { cropId: null, growth: 0, moisture: 100 },
+      { cropId: null, growth: 0, moisture: 100 }
+    ];
+  }
+
+  function createDefaultFindingBuffs() {
+    return {
+      solarMult: 1,
+      bioMult: 1,
+      trustMult: 1,
+      scrubMult: 1,
+      unitMult: {}
+    };
+  }
+
   function createDefaultState() {
     return {
-      version: 3,
+      version: 4,
       profile: {
         created: false,
         name: '',
@@ -36,15 +64,23 @@
       introComplete: false,
       seenChats: {},
       lumenMode: 'soil_model',
+      lumenTier: 0,
+      panelClarity: 78,
+      planterCount: 3,
+      planters: createStarterPlanters(),
+      activeChore: null,
       scanProgress: 0,
       scanIndex: 0,
+      mappedSites: {},
+      findingBuffs: createDefaultFindingBuffs(),
       insightsApplied: 0,
       welcomedUnits: {},
       biomeIndex: 0,
       season: 1,
       resources: {
-        solar: 0,
+        solar: 12,
         bio: 0,
+        parts: 6,
         trust: 0
       },
       scrubbed: 0,
@@ -68,8 +104,10 @@
       biomeAnnouncedComplete: false,
       journal: [],
       stats: {
-        clicks: 0,
-        sunbeams: 0,
+        harvests: 0,
+        waters: 0,
+        wipes: 0,
+        salvages: 0,
         scansApplied: 0,
         journeys: 0,
         timePlayedSec: 0
@@ -86,26 +124,62 @@
     return (state.perks && state.perks[perkId]) || 0;
   }
 
+  function getClarityMult(panelClarity) {
+    var c = clamp(panelClarity, 50, 100);
+    return 0.75 + ((c - 50) / 50) * 0.75; // 0.75x at 50% soot, 1.50x at 100% spotless
+  }
+
+  function getRemainingPollution(state) {
+    var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
+    return clamp(1 - (state.scrubbed / goal), 0, 1);
+  }
+
+  function getSootRatePerSec(state) {
+    if ((state.lumenTier || 0) >= 3) return 0; // Mesh Relay rainwater self-wash
+    return 0.55 * getRemainingPollution(state);
+  }
+
   function computeModifiers(state) {
     var mode = Sunseed.getLumenMode(state.lumenMode);
+    var fb = state.findingBuffs || createDefaultFindingBuffs();
     var m = {
-      solarMult: ((state.storyBuffs && state.storyBuffs.solarMult) || 1) * mode.solarMult,
-      bioMult: ((state.storyBuffs && state.storyBuffs.bioMult) || 1) * mode.bioMult,
-      trustMult: ((state.storyBuffs && state.storyBuffs.trustMult) || 1) * mode.trustMult,
-      scrubMult: ((state.storyBuffs && state.storyBuffs.scrubMult) || 1) * mode.scrubMult,
+      solarMult: ((state.storyBuffs && state.storyBuffs.solarMult) || 1) * (fb.solarMult || 1) * mode.solarMult,
+      bioMult: ((state.storyBuffs && state.storyBuffs.bioMult) || 1) * (fb.bioMult || 1) * mode.bioMult,
+      trustMult: ((state.storyBuffs && state.storyBuffs.trustMult) || 1) * (fb.trustMult || 1) * mode.trustMult,
+      scrubMult: ((state.storyBuffs && state.storyBuffs.scrubMult) || 1) * (fb.scrubMult || 1) * mode.scrubMult,
       scanMult: mode.scanMult,
-      clickMult: 1,
-      sunbeamMult: 1,
+      planterSpeedMult: 1,
+      planterYieldMult: 1,
+      salvageMult: 1,
+      botMult: 1,
       trustSynergySlope: 0.25,
       costDiscount: 0,
       offlineEfficiency: 0.55,
       unitMult: {}
     };
 
-    // Insight efficiency bonus from applying Lumen's concrete ecological findings (+4% each, up to +40%)
-    var insightBonus = 1 + Math.min((state.insightsApplied || 0) * 0.04, 0.40);
-    m.scrubMult *= insightBonus;
-    m.insightBonus = insightBonus;
+    // Copy site-discovery unit multipliers
+    if (fb.unitMult) {
+      var fKeys = Object.keys(fb.unitMult);
+      for (var fk = 0; fk < fKeys.length; fk++) {
+        m.unitMult[fKeys[fk]] = fb.unitMult[fKeys[fk]];
+      }
+    }
+
+    // Lumen 3-Tier visible hardware bonuses
+    var lt = state.lumenTier || 0;
+    if (lt >= 1) {
+      m.solarMult *= 1.3;
+      m.bioMult *= 1.3;
+    }
+    if (lt >= 2) {
+      m.planterYieldMult *= 1.6;
+      m.bioMult *= 1.25;
+    }
+    if (lt >= 3) {
+      m.botMult *= 1.5;
+      m.trustMult *= 1.35;
+    }
 
     // Upgrades
     for (var i = 0; i < Sunseed.UPGRADES.length; i++) {
@@ -116,9 +190,10 @@
       if (ef.bioMult) m.bioMult *= ef.bioMult;
       if (ef.trustMult) m.trustMult *= ef.trustMult;
       if (ef.scrubMult) m.scrubMult *= ef.scrubMult;
-      if (ef.clickMult) m.clickMult *= ef.clickMult;
-      if (ef.sunbeamMult) m.sunbeamMult *= ef.sunbeamMult;
       if (ef.scanMult) m.scanMult *= ef.scanMult;
+      if (ef.planterSpeedMult) m.planterSpeedMult *= ef.planterSpeedMult;
+      if (ef.planterYieldMult) m.planterYieldMult *= ef.planterYieldMult;
+      if (ef.salvageMult) m.salvageMult *= ef.salvageMult;
       if (ef.trustSynergyBonus) m.trustSynergySlope += ef.trustSynergyBonus;
       if (ef.unitMult) {
         var uIds = Object.keys(ef.unitMult);
@@ -140,10 +215,7 @@
       if (pe.bioPct) m.bioMult *= 1 + pe.bioPct * lvl;
       if (pe.trustPct) m.trustMult *= 1 + pe.trustPct * lvl;
       if (pe.scanPct) m.scanMult *= 1 + pe.scanPct * lvl;
-      if (pe.clickPct) {
-        m.clickMult *= 1 + pe.clickPct * lvl;
-        m.sunbeamMult *= 1 + pe.clickPct * lvl;
-      }
+      if (pe.planterSpeedPct) m.planterSpeedMult *= 1 + pe.planterSpeedPct * lvl;
       if (pe.costDiscount) m.costDiscount += pe.costDiscount * lvl;
       if (pe.offlineBonus) m.offlineEfficiency += pe.offlineBonus * lvl;
     }
@@ -154,14 +226,16 @@
     var trust = Math.max(0, state.resources.trust || 0);
     m.trustSynergy = 1 + Math.log10(1 + trust) * m.trustSynergySlope;
     m.journeyBonus = 1 + Math.min((state.stats.journeys || 0) * 0.08, 0.8);
+    m.clarityMult = getClarityMult((state.lumenTier || 0) >= 3 ? 100 : state.panelClarity);
 
     return m;
   }
 
   function computeRates(state) {
     var m = computeModifiers(state);
-    var solar = 0;
+    var solar = BASE_SOLAR_STARTER;
     var bio = 0;
+    var parts = 0;
     var trust = 0;
     var scrub = 0;
 
@@ -169,16 +243,18 @@
       var u = Sunseed.UNITS[i];
       var count = state.units[u.id] || 0;
       if (count <= 0) continue;
-      var uMult = m.unitMult[u.id] || 1;
-      solar += u.solarPerSec * count * uMult;
-      bio += u.bioPerSec * count * uMult;
-      trust += u.trustPerSec * count * uMult;
-      scrub += u.scrubPerSec * count * uMult;
+      var uMult = (m.unitMult[u.id] || 1) * (u.category === 'bot' ? m.botMult : 1);
+      solar += (u.solarPerSec || 0) * count * uMult;
+      bio += (u.bioPerSec || 0) * count * uMult;
+      parts += (u.partsPerSec || 0) * count * uMult;
+      trust += (u.trustPerSec || 0) * count * uMult;
+      scrub += (u.scrubPerSec || 0) * count * uMult;
     }
 
     return {
-      solar: solar * m.solarMult * m.journeyBonus,
+      solar: solar * m.solarMult * m.clarityMult * m.journeyBonus,
       bio: bio * m.bioMult * m.journeyBonus,
+      parts: parts * m.salvageMult * m.journeyBonus,
       trust: trust * m.trustMult,
       scrub: scrub * m.scrubMult * m.trustSynergy * m.journeyBonus,
       trustSynergy: m.trustSynergy,
@@ -212,6 +288,14 @@
     return true;
   }
 
+  function spend(state, costObj) {
+    var keys = Object.keys(costObj || {});
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      state.resources[k] = Math.max(0, (state.resources[k] || 0) - costObj[k]);
+    }
+  }
+
   function getMaxAffordable(state, unitId) {
     var u = Sunseed.UNITS.find(function (x) { return x.id === unitId; });
     if (!u) return 0;
@@ -222,11 +306,8 @@
     }
     while (low < high) {
       var mid = Math.ceil((low + high) / 2);
-      if (canAfford(state, getUnitBulkCost(state, unitId, mid))) {
-        low = mid;
-      } else {
-        high = mid - 1;
-      }
+      if (canAfford(state, getUnitBulkCost(state, unitId, mid))) low = mid;
+      else high = mid - 1;
     }
     return low;
   }
@@ -239,42 +320,19 @@
     return perk.baseCost + lvl * perk.costStep;
   }
 
-  function getClickGain(state) {
-    var rates = computeRates(state);
-    var m = rates.mods;
-    return {
-      solar: Math.max(2, Math.round((2 + rates.solar * 0.14) * m.clickMult)),
-      bio: Math.max(1, Math.round((1 + rates.bio * 0.14) * m.clickMult)),
-      scrub: Math.max(1, Math.round((1.5 + rates.scrub * 0.12) * m.clickMult))
-    };
+  function getFindingsList(state) {
+    var biome = Sunseed.getBiome(state.biomeIndex);
+    return Sunseed.getFindingsForBiome(biome.id);
   }
 
-  function getSunbeamGain(state) {
-    var rates = computeRates(state);
-    var m = rates.mods;
-    return {
-      solar: Math.max(15, Math.round((15 + rates.solar * 12) * m.sunbeamMult)),
-      bio: Math.max(8, Math.round((8 + rates.bio * 12) * m.sunbeamMult)),
-      trust: Math.max(1, Math.round((1 + rates.trust * 6) * m.trustMult)),
-      scrub: Math.max(12, Math.round((12 + rates.scrub * 10) * m.sunbeamMult))
-    };
-  }
-
-  function getScanReward(state) {
-    var rates = computeRates(state);
-    var m = rates.mods;
-    return {
-      solar: Math.max(16, Math.round((16 + rates.solar * 8) * m.solarMult * 0.7)),
-      bio: Math.max(10, Math.round((10 + rates.bio * 8) * m.bioMult * 0.7)),
-      trust: Math.max(2, Math.round((2 + rates.trust * 5) * m.trustMult)),
-      scrub: Math.max(20, Math.round((20 + rates.scrub * 12)))
-    };
+  function isAllSitesMapped(state) {
+    return (state.scanIndex || 0) >= getFindingsList(state).length;
   }
 
   function getCurrentFinding(state) {
-    var biome = Sunseed.getBiome(state.biomeIndex);
-    var list = Sunseed.getFindingsForBiome(biome.id);
-    return list[(state.scanIndex || 0) % list.length];
+    var list = getFindingsList(state);
+    if ((state.scanIndex || 0) >= list.length) return null;
+    return list[state.scanIndex || 0];
   }
 
   function isUnitWelcomed(state, unit) {
@@ -305,18 +363,72 @@
     return false;
   }
 
+  function getNextPlanterCost(state) {
+    if ((state.planterCount || 3) >= MAX_PLANTERS) return null;
+    return Sunseed.PLANTER_SLOT_COSTS[state.planterCount] || 68;
+  }
+
+  function getNextLumenTier(state) {
+    var nextTierNum = (state.lumenTier || 0) + 1;
+    return Sunseed.LUMEN_TIERS.find(function (t) { return t.tier === nextTierNum; }) || null;
+  }
+
+  function getNextStepHint(state) {
+    var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
+    if (state.scrubbed >= goal) {
+      return 'Era restored to 0% smog! Open Harmony or click Advance Era ✿ to begin the next district.';
+    }
+    if (!isAllSitesMapped(state) && state.scanProgress >= 100) {
+      return 'Lumen finished a Site Discovery! Click “Review Finding” on the scanner to choose how to act on it.';
+    }
+    var ripeIdx = -1;
+    var dryIdx = -1;
+    var emptyCount = 0;
+    for (var i = 0; i < state.planterCount; i++) {
+      var p = state.planters[i];
+      if (!p.cropId) emptyCount += 1;
+      else if (p.growth >= 100) ripeIdx = i;
+      else if (p.moisture <= 10) dryIdx = i;
+    }
+    if (ripeIdx >= 0 && state.lumenTier < 2) {
+      return 'Pot #' + (ripeIdx + 1) + ' is ready to harvest! Click 🌿 Harvest to gather Bio-Cultures (🌱).';
+    }
+    if (dryIdx >= 0 && state.lumenTier < 1) {
+      return 'Pot #' + (dryIdx + 1) + ' is dry (growth paused). Click 💧 Water to keep it growing.';
+    }
+    if (emptyCount === state.planterCount) {
+      return 'Choose a crop in your empty greenhouse pots to grow Bio-Cultures (🌱) for outdoor filters.';
+    }
+    if ((state.units.mycelium_filter || 0) === 0) {
+      return 'Harvest 🌱 from your pots & salvage ⚙ scrap to deploy your first Mycelium Air Filter in Build — outdoor filters clear Smog!';
+    }
+    if (state.panelClarity < 65 && state.lumenTier < 3) {
+      return 'Soot has dimmed the roof panels (' + Math.round(state.panelClarity) + '%). Step out & wipe them back to 100% for ×1.5 ⚡.';
+    }
+    var nextTier = getNextLumenTier(state);
+    if (nextTier && (state.units.mycelium_filter || 0) >= 1 && state.resources.parts >= nextTier.cost.parts) {
+      return 'You have enough ⚙ Parts to plan Lumen’s next upgrade: ' + nextTier.name + '.';
+    }
+    if (!state.welcomedUnits.lumen_sensor && state.scrubbed >= 250) {
+      return 'Reach ♡ 12 Trust (Sunflowers, Telemetry, or chats) so neighbors welcome Dew-Drop Tender Bots!';
+    }
+    if ((state.units.repair_bench || 0) === 0 && state.scrubbed >= 1500) {
+      return 'Build an Open-Source Repair Bench in Build to gather ⚙ Parts automatically.';
+    }
+    return 'Deploy outdoor filters & invited bots in Build to drive valley smog down to 0.0%.';
+  }
+
   function addJournal(state, speaker, role, text) {
+    var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
     var entry = {
       id: Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
       speaker: speaker,
       role: role || 'lumen',
       text: text,
-      pct: Math.floor((state.scrubbed / Sunseed.getBiomeGoal(state.biomeIndex, state.season)) * 100)
+      pct: Math.floor((state.scrubbed / goal) * 100)
     };
     state.journal.unshift(entry);
-    if (state.journal.length > MAX_JOURNAL) {
-      state.journal.length = MAX_JOURNAL;
-    }
+    if (state.journal.length > MAX_JOURNAL) state.journal.length = MAX_JOURNAL;
     return entry;
   }
 
@@ -358,7 +470,6 @@
 
     checkCommunityWelcomes(state, callbacks);
 
-    // Ambient notes
     for (var i = 0; i < Sunseed.AMBIENT_NOTES.length; i++) {
       var note = Sunseed.AMBIENT_NOTES[i];
       if (note.biomeId !== biome.id) continue;
@@ -370,7 +481,6 @@
       }
     }
 
-    // Milestone conversation (one active at a time)
     if (!state.activeMilestoneId) {
       var list = Sunseed.getMilestonesForBiome(biome.id);
       for (var m = 0; m < list.length; m++) {
@@ -391,10 +501,30 @@
         state,
         'Lumen',
         'lumen',
-        biome.name + ' is breathing freely again! Whenever {name} is ready, we can open the shutter on the next road.'
+        biome.name + ' is clear! Whenever you are ready, we can step into the next restoration era.'
       );
       if (callbacks && callbacks.onBiomeComplete) callbacks.onBiomeComplete(biome);
     }
+  }
+
+  function harvestSlotInternal(state, idx, isAuto, callbacks) {
+    var p = state.planters[idx];
+    if (!p || !p.cropId || p.growth < 100) return null;
+    var crop = Sunseed.getCrop(p.cropId);
+    var rates = computeRates(state);
+    var m = rates.mods;
+    var gainedBio = Math.max(1, Math.round((crop.yield.bio || 0) * m.planterYieldMult * m.bioMult * 0.65 + (crop.yield.bio || 0) * 0.35 * m.planterYieldMult));
+    var gainedTrust = (crop.yield.trust || 0) * m.trustMult;
+    state.resources.bio += gainedBio;
+    state.resources.trust += gainedTrust;
+    p.growth = 0;
+    if (!isAllSitesMapped(state)) {
+      state.scanProgress = Math.min(100, state.scanProgress + 2);
+    }
+    state.stats.harvests = (state.stats.harvests || 0) + 1;
+    checkStoryTriggers(state, callbacks);
+    if (isAuto && callbacks && callbacks.onAutoTend) callbacks.onAutoTend('harvest', idx, { bio: gainedBio, trust: gainedTrust });
+    return { crop: crop, bio: gainedBio, trust: gainedTrust };
   }
 
   function createEngine(options) {
@@ -408,6 +538,8 @@
       onMilestone: null,
       onWelcome: null,
       onBiomeComplete: null,
+      onChoreComplete: null,
+      onAutoTend: null,
       onSave: null,
       onChange: null
     };
@@ -418,17 +550,43 @@
       if (raw.profile && typeof raw.profile === 'object') {
         base.profile = Object.assign(base.profile, raw.profile);
         if (raw.profile.customPronouns) {
-          base.profile.customPronouns = Object.assign(
-            base.profile.customPronouns,
-            raw.profile.customPronouns
-          );
+          base.profile.customPronouns = Object.assign(base.profile.customPronouns, raw.profile.customPronouns);
         }
       }
       base.introComplete = Boolean(raw.introComplete != null ? raw.introComplete : (base.profile && base.profile.created));
       base.seenChats = raw.seenChats && typeof raw.seenChats === 'object' ? Object.assign({}, raw.seenChats) : {};
       base.lumenMode = ['sun_track', 'soil_model', 'telemetry'].indexOf(raw.lumenMode) >= 0 ? raw.lumenMode : 'soil_model';
-      base.scanProgress = Math.max(0, Math.min(100, Number(raw.scanProgress) || 0));
+      base.lumenTier = Math.max(0, Math.min(3, Math.floor(Number(raw.lumenTier) || 0)));
+      base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 50, 100) : 78;
+      base.planterCount = Math.max(3, Math.min(MAX_PLANTERS, Math.floor(Number(raw.planterCount) || 3)));
+      if (Array.isArray(raw.planters)) {
+        for (var pi = 0; pi < MAX_PLANTERS; pi++) {
+          var rp = raw.planters[pi];
+          if (rp && typeof rp === 'object') {
+            var validCrop = rp.cropId && Sunseed.CROPS.some(function (c) { return c.id === rp.cropId; }) ? rp.cropId : null;
+            base.planters[pi] = {
+              cropId: validCrop,
+              growth: clamp(Number(rp.growth) || 0, 0, 100),
+              moisture: clamp(rp.moisture != null ? Number(rp.moisture) : 100, 0, 100)
+            };
+          }
+        }
+      }
+      base.activeChore = null;
+      base.scanProgress = clamp(Number(raw.scanProgress) || 0, 0, 100);
       base.scanIndex = Math.max(0, Math.floor(Number(raw.scanIndex) || 0));
+      base.mappedSites = raw.mappedSites && typeof raw.mappedSites === 'object' ? Object.assign({}, raw.mappedSites) : {};
+      if (raw.findingBuffs && typeof raw.findingBuffs === 'object') {
+        base.findingBuffs = {
+          solarMult: Math.max(1, Number(raw.findingBuffs.solarMult) || 1),
+          bioMult: Math.max(1, Number(raw.findingBuffs.bioMult) || 1),
+          trustMult: Math.max(1, Number(raw.findingBuffs.trustMult) || 1),
+          scrubMult: Math.max(1, Number(raw.findingBuffs.scrubMult) || 1),
+          unitMult: raw.findingBuffs.unitMult && typeof raw.findingBuffs.unitMult === 'object'
+            ? Object.assign({}, raw.findingBuffs.unitMult)
+            : {}
+        };
+      }
       base.insightsApplied = Math.max(0, Math.floor(Number(raw.insightsApplied) || 0));
       base.welcomedUnits = raw.welcomedUnits && typeof raw.welcomedUnits === 'object' ? Object.assign({}, raw.welcomedUnits) : {};
 
@@ -437,7 +595,14 @@
       if (raw.resources && typeof raw.resources === 'object') {
         base.resources.solar = Math.max(0, Number(raw.resources.solar) || 0);
         base.resources.bio = Math.max(0, Number(raw.resources.bio) || 0);
+        base.resources.parts = raw.resources.parts != null ? Math.max(0, Number(raw.resources.parts) || 0) : 6;
         base.resources.trust = Math.max(0, Number(raw.resources.trust) || 0);
+      }
+      // Migrate older v1-v3 saves smoothly
+      if (raw.version && raw.version < 4) {
+        if (base.resources.solar < 12 && base.scrubbed === 0) base.resources.solar = 12;
+        if (base.resources.parts < 6 && base.scrubbed === 0) base.resources.parts = 6;
+        base.scanIndex = Math.min(base.scanIndex, getFindingsList(base).length);
       }
       base.scrubbed = Math.max(0, Number(raw.scrubbed) || 0);
       base.totalScrubbed = Math.max(0, Number(raw.totalScrubbed) || 0);
@@ -448,9 +613,7 @@
         for (var i = 0; i < Sunseed.UNITS.length; i++) {
           var uid = Sunseed.UNITS[i].id;
           base.units[uid] = Math.max(0, Math.floor(Number(raw.units[uid]) || 0));
-          if (base.units[uid] > 0 && Sunseed.UNITS[i].trustGate) {
-            base.welcomedUnits[uid] = true;
-          }
+          if (base.units[uid] > 0 && Sunseed.UNITS[i].trustGate) base.welcomedUnits[uid] = true;
         }
       }
       base.upgrades = raw.upgrades && typeof raw.upgrades === 'object' ? Object.assign({}, raw.upgrades) : {};
@@ -485,17 +648,37 @@
       var eff = rates.mods.offlineEfficiency;
       var dSolar = rates.solar * clamped * eff;
       var dBio = rates.bio * clamped * eff;
+      var dParts = rates.parts * clamped * eff;
       var dTrust = rates.trust * clamped * eff;
       var dScrub = rates.scrub * clamped * eff;
-      if (dSolar + dBio + dTrust + dScrub <= 0) return null;
+
+      // If Lumen has the Articulated Brass Tending Arm (Tier 2+), planters auto-harvest while away!
+      if ((state.lumenTier || 0) >= 2) {
+        for (var i = 0; i < state.planterCount; i++) {
+          var p = state.planters[i];
+          if (!p.cropId) continue;
+          var crop = Sunseed.getCrop(p.cropId);
+          var cycles = (clamped * eff * rates.mods.planterSpeedMult) / crop.growSec;
+          dBio += cycles * (crop.yield.bio || 0) * rates.mods.planterYieldMult;
+          dTrust += cycles * (crop.yield.trust || 0) * rates.mods.trustMult;
+        }
+      }
+
+      if (dSolar + dBio + dParts + dTrust + dScrub <= 0) return null;
 
       var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
       state.resources.solar += dSolar;
       state.resources.bio += dBio;
+      state.resources.parts += dParts;
       state.resources.trust += dTrust;
       state.scrubbed = Math.min(goal, state.scrubbed + dScrub);
       state.totalScrubbed += dScrub;
-      state.scanProgress = Math.min(100, state.scanProgress + clamped * 2);
+      if ((state.lumenTier || 0) < 3) {
+        state.panelClarity = Math.max(50, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
+      }
+      if (!isAllSitesMapped(state)) {
+        state.scanProgress = Math.min(100, state.scanProgress + clamped * BASE_SCAN_RATE * 0.5);
+      }
       checkStoryTriggers(state, callbacks);
 
       return {
@@ -503,6 +686,7 @@
         efficiency: eff,
         solar: dSolar,
         bio: dBio,
+        parts: dParts,
         trust: dTrust,
         scrub: dScrub
       };
@@ -540,13 +724,9 @@
     function exportSave() {
       var json = JSON.stringify(state);
       try {
-        if (typeof btoa === 'function') {
-          return btoa(unescape(encodeURIComponent(json)));
-        }
+        if (typeof btoa === 'function') return btoa(unescape(encodeURIComponent(json)));
       } catch (e) {}
-      if (typeof Buffer !== 'undefined') {
-        return Buffer.from(json, 'utf8').toString('base64');
-      }
+      if (typeof Buffer !== 'undefined') return Buffer.from(json, 'utf8').toString('base64');
       return json;
     }
 
@@ -556,11 +736,8 @@
       var json = str;
       try {
         if (str.charAt(0) !== '{') {
-          if (typeof atob === 'function') {
-            json = decodeURIComponent(escape(atob(str)));
-          } else if (typeof Buffer !== 'undefined') {
-            json = Buffer.from(str, 'base64').toString('utf8');
-          }
+          if (typeof atob === 'function') json = decodeURIComponent(escape(atob(str)));
+          else if (typeof Buffer !== 'undefined') json = Buffer.from(str, 'base64').toString('utf8');
         }
         var parsed = JSON.parse(json);
         if (!parsed || typeof parsed !== 'object' || !parsed.resources) {
@@ -585,6 +762,29 @@
       if (callbacks.onChange) callbacks.onChange('reset');
     }
 
+    function completeActiveChore() {
+      var chore = state.activeChore;
+      if (!chore) return;
+      state.activeChore = null;
+      var rates = computeRates(state);
+      var m = rates.mods;
+      if (chore.type === 'wipe_panels') {
+        state.panelClarity = 100;
+        var solarGain = Math.max(10, Math.round(10 + rates.solar * 5));
+        state.resources.solar += solarGain;
+        if (!isAllSitesMapped(state)) state.scanProgress = Math.min(100, state.scanProgress + 4);
+        state.stats.wipes = (state.stats.wipes || 0) + 1;
+        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', solar: solarGain });
+      } else if (chore.type === 'salvage') {
+        var partsGain = Math.max(5, Math.round((5 + rates.parts * 4) * m.salvageMult));
+        state.resources.parts += partsGain;
+        if (!isAllSitesMapped(state)) state.scanProgress = Math.min(100, state.scanProgress + 3);
+        state.stats.salvages = (state.stats.salvages || 0) + 1;
+        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'salvage', parts: partsGain });
+      }
+      checkStoryTriggers(state, callbacks);
+    }
+
     function tick(dtSec) {
       var dt = Math.max(0, Math.min(dtSec, 5));
       var rates = computeRates(state);
@@ -592,13 +792,49 @@
 
       state.resources.solar += rates.solar * dt;
       state.resources.bio += rates.bio * dt;
+      state.resources.parts += rates.parts * dt;
       state.resources.trust += rates.trust * dt;
       if (state.scrubbed < goal) {
         var added = Math.min(goal - state.scrubbed, rates.scrub * dt);
         state.scrubbed += added;
         state.totalScrubbed += added;
       }
-      if (state.scanProgress < 100) {
+
+      // Pollution-scaled roof solar soot (or auto-wash at Lumen Tier 3)
+      if ((state.lumenTier || 0) >= 3) {
+        state.panelClarity = 100;
+      } else {
+        state.panelClarity = Math.max(50, state.panelClarity - getSootRatePerSec(state) * dt);
+      }
+
+      // Timed physical workshop chore (2.5s)
+      if (state.activeChore) {
+        state.activeChore.elapsed += dt;
+        if (state.activeChore.elapsed >= state.activeChore.duration) {
+          completeActiveChore();
+        }
+      }
+
+      // Greenhouse Planters
+      for (var i = 0; i < state.planterCount; i++) {
+        var p = state.planters[i];
+        if (!p || !p.cropId) continue;
+        var crop = Sunseed.getCrop(p.cropId);
+        if ((state.lumenTier || 0) >= 1 && p.moisture <= 35) {
+          p.moisture = 100;
+          if (callbacks.onAutoTend) callbacks.onAutoTend('water', i);
+        }
+        if (p.moisture > 0 && p.growth < 100) {
+          p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * dt);
+          p.moisture = Math.max(0, p.moisture - crop.drainPerSec * dt);
+        }
+        if ((state.lumenTier || 0) >= 2 && p.growth >= 100) {
+          harvestSlotInternal(state, i, true, callbacks);
+        }
+      }
+
+      // Slow one-time Site Discovery scanner (~2 min per site)
+      if (!isAllSitesMapped(state) && state.scanProgress < 100) {
         state.scanProgress = Math.min(100, state.scanProgress + BASE_SCAN_RATE * rates.mods.scanMult * dt);
       }
       state.stats.timePlayedSec += dt;
@@ -606,31 +842,69 @@
       checkStoryTriggers(state, callbacks);
     }
 
-    function scrubClick() {
-      var gain = getClickGain(state);
-      var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-      state.resources.solar += gain.solar;
-      state.resources.bio += gain.bio;
-      state.scrubbed = Math.min(goal, state.scrubbed + gain.scrub);
-      state.totalScrubbed += gain.scrub;
-      state.scanProgress = Math.min(100, state.scanProgress + 6);
-      state.stats.clicks += 1;
-      checkStoryTriggers(state, callbacks);
-      return gain;
+    function plantCrop(slotIdx, cropId) {
+      if (slotIdx < 0 || slotIdx >= state.planterCount) return false;
+      if (!Sunseed.CROPS.some(function (c) { return c.id === cropId; })) return false;
+      var p = state.planters[slotIdx];
+      p.cropId = cropId;
+      p.growth = 0;
+      p.moisture = 100;
+      save();
+      if (callbacks.onChange) callbacks.onChange('plant');
+      return true;
     }
 
-    function collectSunbeam() {
-      var gain = getSunbeamGain(state);
-      var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-      state.resources.solar += gain.solar;
-      state.resources.bio += gain.bio;
-      state.resources.trust += gain.trust;
-      state.scrubbed = Math.min(goal, state.scrubbed + gain.scrub);
-      state.totalScrubbed += gain.scrub;
-      state.scanProgress = Math.min(100, state.scanProgress + 20);
-      state.stats.sunbeams += 1;
-      checkStoryTriggers(state, callbacks);
-      return gain;
+    function waterPlanter(slotIdx) {
+      if (slotIdx < 0 || slotIdx >= state.planterCount) return false;
+      var p = state.planters[slotIdx];
+      if (!p || !p.cropId || p.moisture >= 99) return false;
+      p.moisture = 100;
+      state.stats.waters = (state.stats.waters || 0) + 1;
+      if (!isAllSitesMapped(state)) state.scanProgress = Math.min(100, state.scanProgress + 1.5);
+      if (callbacks.onChange) callbacks.onChange('water');
+      return true;
+    }
+
+    function harvestPlanter(slotIdx) {
+      if (slotIdx < 0 || slotIdx >= state.planterCount) return null;
+      var res = harvestSlotInternal(state, slotIdx, false, callbacks);
+      if (res) {
+        save();
+        if (callbacks.onChange) callbacks.onChange('harvest');
+      }
+      return res;
+    }
+
+    function buyPlanterSlot() {
+      var cost = getNextPlanterCost(state);
+      if (cost == null || (state.resources.parts || 0) < cost) return false;
+      state.resources.parts -= cost;
+      state.planterCount += 1;
+      state.planters[state.planterCount - 1] = { cropId: 'clover', growth: 0, moisture: 100 };
+      addJournal(state, 'Workbench', 'you', 'Built Planter Pot #' + state.planterCount + ' out of spare cedar scraps.');
+      save();
+      if (callbacks.onChange) callbacks.onChange('planter');
+      return true;
+    }
+
+    function startChore(type) {
+      if (type !== 'wipe_panels' && type !== 'salvage') return false;
+      if (state.activeChore) return false;
+      state.activeChore = { type: type, elapsed: 0, duration: CHORE_DURATION };
+      if (callbacks.onChange) callbacks.onChange('chore');
+      return true;
+    }
+
+    function buyLumenTier() {
+      var next = getNextLumenTier(state);
+      if (!next || !canAfford(state, next.cost)) return null;
+      spend(state, next.cost);
+      state.lumenTier = next.tier;
+      if (next.tier >= 3) state.panelClarity = 100;
+      addJournal(state, 'Lumen Upgrade', 'lumen', 'Installed Tier ' + next.tier + ': ' + next.name + ' (' + next.effectLabel + ').');
+      save();
+      if (callbacks.onChange) callbacks.onChange('lumen_tier');
+      return next;
     }
 
     function setLumenMode(modeId) {
@@ -641,28 +915,36 @@
       return true;
     }
 
-    function applyFieldScan() {
-      if (state.scanProgress < 100) return null;
+    function resolveSiteFinding(choiceIndex) {
+      if (isAllSitesMapped(state) || state.scanProgress < 100) return null;
       var finding = getCurrentFinding(state);
-      var gain = getScanReward(state);
-      var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-
-      state.resources.solar += gain.solar;
-      state.resources.bio += gain.bio;
-      state.resources.trust += gain.trust;
-      state.scrubbed = Math.min(goal, state.scrubbed + gain.scrub);
-      state.totalScrubbed += gain.scrub;
-
-      state.scanProgress = 0;
+      if (!finding || !finding.choices || !finding.choices[choiceIndex]) return null;
+      var ch = finding.choices[choiceIndex];
+      var bf = ch.buff || {};
+      var fb = state.findingBuffs || createDefaultFindingBuffs();
+      if (bf.solarMult) fb.solarMult *= bf.solarMult;
+      if (bf.bioMult) fb.bioMult *= bf.bioMult;
+      if (bf.trustMult) fb.trustMult *= bf.trustMult;
+      if (bf.scrubMult) fb.scrubMult *= bf.scrubMult;
+      if (bf.unitMult) {
+        var uks = Object.keys(bf.unitMult);
+        for (var i = 0; i < uks.length; i++) {
+          var uid = uks[i];
+          fb.unitMult[uid] = (fb.unitMult[uid] || 1) * bf.unitMult[uid];
+        }
+      }
+      state.findingBuffs = fb;
+      state.mappedSites[finding.id] = true;
       state.scanIndex = (state.scanIndex || 0) + 1;
+      state.scanProgress = 0;
       state.insightsApplied = (state.insightsApplied || 0) + 1;
       state.stats.scansApplied = (state.stats.scansApplied || 0) + 1;
 
-      addJournal(state, 'Field Scan · ' + finding.title, 'lumen', finding.detail);
+      addJournal(state, 'Site Discovery · ' + finding.title, 'lumen', ch.journal);
       checkStoryTriggers(state, callbacks);
       save();
       if (callbacks.onChange) callbacks.onChange('scan');
-      return { finding: finding, gain: gain };
+      return { finding: finding, choice: ch };
     }
 
     function buyUnit(unitId, qtyMode) {
@@ -679,10 +961,7 @@
       var cost = getUnitBulkCost(state, unitId, qty);
       if (!canAfford(state, cost)) return { ok: false, qty: 0 };
 
-      var keys = Object.keys(cost);
-      for (var i = 0; i < keys.length; i++) {
-        state.resources[keys[i]] -= cost[keys[i]];
-      }
+      spend(state, cost);
       state.units[unitId] = (state.units[unitId] || 0) + qty;
       if (u.trustGate) state.welcomedUnits[unitId] = true;
       save();
@@ -695,10 +974,7 @@
       var up = Sunseed.UPGRADES.find(function (x) { return x.id === upgradeId; });
       if (!up || !canAfford(state, up.cost)) return false;
 
-      var keys = Object.keys(up.cost);
-      for (var i = 0; i < keys.length; i++) {
-        state.resources[keys[i]] -= up.cost[keys[i]];
-      }
+      spend(state, up.cost);
       state.upgrades[upgradeId] = true;
       addJournal(state, 'Upgrade', 'you', 'Completed: ' + up.name + ' (' + up.effectLabel + ').');
       save();
@@ -724,9 +1000,7 @@
 
       var mKey = ms.id + '_s' + state.season;
       state.seenMilestones[mKey] = true;
-      if (state.activeMilestoneId === ms.id) {
-        state.activeMilestoneId = null;
-      }
+      if (state.activeMilestoneId === ms.id) state.activeMilestoneId = null;
 
       var bf = choice.buff || {};
       if (bf.solarMult) state.storyBuffs.solarMult *= bf.solarMult;
@@ -756,6 +1030,7 @@
         var r = choiceObj.reward;
         if (r.solar) state.resources.solar += r.solar;
         if (r.bio) state.resources.bio += r.bio;
+        if (r.parts) state.resources.parts += r.parts;
         if (r.trust) state.resources.trust += r.trust;
       }
       if (choiceObj && choiceObj.journal) {
@@ -787,8 +1062,7 @@
     }
 
     function getPendingSeeds() {
-      var base = Sunseed.getBiomeSeedReward(state.biomeIndex, state.season);
-      return base + (state.pendingBonusSeeds || 0);
+      return Sunseed.getBiomeSeedReward(state.biomeIndex, state.season) + (state.pendingBonusSeeds || 0);
     }
 
     function canJourney() {
@@ -812,13 +1086,21 @@
 
       var memLvl = getPerkLevel(state, 'memory_core');
       state.resources = {
-        solar: memLvl * 40,
+        solar: 12 + memLvl * 40,
         bio: memLvl * 20,
+        parts: 6 + memLvl * 12,
         trust: 0
       };
       state.scrubbed = 0;
+      state.panelClarity = 78;
+      state.lumenTier = 0;
+      state.planterCount = 3;
+      state.planters = createStarterPlanters();
+      state.activeChore = null;
       state.scanProgress = 0;
       state.scanIndex = 0;
+      state.mappedSites = {};
+      state.findingBuffs = createDefaultFindingBuffs();
       state.insightsApplied = 0;
       state.welcomedUnits = {};
       state.units = createEmptyUnits();
@@ -831,7 +1113,7 @@
         state,
         'Lumen',
         'lumen',
-        'We left ' + prevBiome.name + ' smiling behind us (+' + reward + ' Harmony Seeds). Now ' + nextBiome.name + ' awaits, {name}.'
+        prevBiome.name + ' is breathing clearly (+' + reward + ' Harmony Seeds). Opening our notes onto ' + nextBiome.name + '.'
       );
       save();
       if (callbacks.onChange) callbacks.onChange('journey');
@@ -848,11 +1130,14 @@
       canAfford: function (costObj) { return canAfford(state, costObj); },
       getPerkLevel: function (perkId) { return getPerkLevel(state, perkId); },
       getPerkCost: function (perkId) { return getPerkCost(state, perkId); },
-      getClickGain: function () { return getClickGain(state); },
-      getSunbeamGain: function () { return getSunbeamGain(state); },
-      getScanReward: function () { return getScanReward(state); },
+      getClarityMult: function () { return getClarityMult((state.lumenTier || 0) >= 3 ? 100 : state.panelClarity); },
+      getSootRatePerMin: function () { return getSootRatePerSec(state) * 60; },
       getCurrentFinding: function () { return getCurrentFinding(state); },
-      isScanReady: function () { return state.scanProgress >= 100; },
+      isAllSitesMapped: function () { return isAllSitesMapped(state); },
+      isScanReady: function () { return !isAllSitesMapped(state) && state.scanProgress >= 100; },
+      getNextPlanterCost: function () { return getNextPlanterCost(state); },
+      getNextLumenTier: function () { return getNextLumenTier(state); },
+      getNextStepHint: function () { return getNextStepHint(state); },
       isUnitWelcomed: function (unit) { return isUnitWelcomed(state, unit); },
       isUnitPreviewVisible: function (unit) { return isUnitPreviewVisible(state, unit); },
       isUnitUnlocked: function (unit) { return isUnitUnlocked(state, unit); },
@@ -860,10 +1145,14 @@
       getPendingSeeds: getPendingSeeds,
       canJourney: canJourney,
       tick: tick,
-      scrubClick: scrubClick,
-      collectSunbeam: collectSunbeam,
+      plantCrop: plantCrop,
+      waterPlanter: waterPlanter,
+      harvestPlanter: harvestPlanter,
+      buyPlanterSlot: buyPlanterSlot,
+      startChore: startChore,
+      buyLumenTier: buyLumenTier,
       setLumenMode: setLumenMode,
-      applyFieldScan: applyFieldScan,
+      resolveSiteFinding: resolveSiteFinding,
       buyUnit: buyUnit,
       buyUpgrade: buyUpgrade,
       buyPerk: buyPerk,
@@ -883,5 +1172,7 @@
 
   Sunseed.SAVE_KEY = SAVE_KEY;
   Sunseed.MAX_OFFLINE_SEC = MAX_OFFLINE_SEC;
+  Sunseed.MAX_PLANTERS = MAX_PLANTERS;
+  Sunseed.CHORE_DURATION = CHORE_DURATION;
   Sunseed.createEngine = createEngine;
 })();

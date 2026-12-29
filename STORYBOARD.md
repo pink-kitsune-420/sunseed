@@ -39,34 +39,28 @@ Opening with **About You** keeps the prologue spoiler-free and lets the story us
 
 ---
 
-## 3. Biome Transition Postcards & Ecological AI Roles
+## 3. Staying Rooted in Smog Valley · 4 Restoration Eras
 
-Each region shows a concrete, believable reason **human craft + tiny ecological AI** work better together than either alone:
+You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog Valley** from the glasshouse hub:
 
-1. **Smog Valley** (`hub-blooming.png`)
-   - *Problem*: Soot and heavy metals collect in invisible wind-eddy traps and buried runoff seams. Guessing wastes years and kills seedlings.
-   - *Lumen's Help*: Maps wind-eddy soot traps, matches oyster-mycelium strains to hydrocarbons & sunflowers to lead, trims model wattage down to ~5W.
-2. **Rust Harbor** (`postcard-harbor.png` → `hub-harbor.png`)
-   - *Problem*: Oil sheen and microplastic plumes shift constantly with wind and tide; crews miss them when rowing to yesterday's spot.
-   - *Lumen's Help*: Forecasts tidal pinch points 30 minutes ahead so human skiffs intercept safely; models salinity & depth curves for kelp and mussel rafts.
-3. **Ash Steppe** (`postcard-steppe.png` → `hub-steppe.png`)
-   - *Problem*: Rare rain flashes off hardpan slopes in minutes; terraces dug slightly off-angle erode into gullies.
-   - *Lumen's Help*: Calculates exact 12° micro-contour swales to soak rain underground and predicts frost-safe moisture windows for young orchards.
-4. **Hollow Spire** (`postcard-spire.png` → `hub-spire.png`)
-   - *Problem*: Concrete heat islands punish summer streets while older roofs have tight weight limits; residents are exhausted by invasive corporate AI.
-   - *Lumen's Help*: Maps street-canyon thermal airflow & lightweight moss-box loads with **zero cameras/mics**, optimizes cream solar shade sails, and balances local micro-grid peak shaving.
+1. **Era I · Mill Basin** (`hub-blooming.png`) — *Soot & heavy metals settle in wind-eddy traps; distilled leaf-and-soil models guide mycelium trays & rooftop power.*
+2. **Era II · Creek Locks** (`hub-harbor.png`) — *Oil sheen & runoff shift with creek surges; local tide-curve forecasts guide human crews placing straw booms.*
+3. **Era III · Quarry Ridge** (`hub-steppe.png`) — *Rare rain flashes off mined slopes; 12° contour calculations line up stone swales & frost-safe sapling windows.*
+4. **Era IV · Valley Commons** (`hub-spire.png`) — *Heat-island towers & cautious neighbors; offline airflow strips angle shade sails & rooftop moss boxes with zero cameras.*
 
 ---
 
-## 4. Human + AI Gameplay Loop (`Bench` Tab)
+## 4. Physical Greenhouse Loop & Lumen Hardware Automation (`Bench` Tab)
 
-- **What YOU do (`Gather & Tend`)**: Hands-on stewardship — collecting soil/water samples, weaving filter crates, digging swales, planting seedlings, and tending the bench. Every click gathers resources AND feeds real sample data into Lumen's Field Scan.
-- **What LUMEN does (3 Switchable AI Focus Modes)**:
-  1. **☀ Sun-Track & Grid** — Raises the top solar deck toward sunlight & balances MPPT micro-grid input (`×1.45 Solar`, `×1.15 Scan speed`).
-  2. **🔬 Soil & Strain Model** — Runs 5W TinyML spatial mapping & bioremediation matching (`×1.40 Bio-Matter`, `×1.45 Scrubbing`).
-  3. **📡 Open Telemetry** — Posts plain-language offline readings to the porch chalkboard (`×1.55 Trust`, `×1.15 Scrubbing`).
-- **Lumen's Field Scans**: Quietly fills to 100% as you work. Clicking **Apply Finding** deploys a concrete biome insight (e.g., *North Culvert Wind-Trap Mapped*), giving a satisfying restoration burst and a gentle stacking local efficiency bonus.
-- **Plant-Tending Micro-Bots**: Once unlocked, you and Lumen build **Dew-Drop Tender Bots** and eventually the **Autonomous Tender Guild** — milliwatt, camera-free open-source garden rovers that mist fragile sprouts at dawn and trim waste so the landscape recovers faster without draining the grid.
+- **Physical Meters**: `⚡ Battery (Wh)` (affected by pollution-scaled roof soot), `🌱 Bio-Cultures` (grown in greenhouse planters), `⚙ Salvaged Parts` (reclaimed from mill scrap & Repair Benches), `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`, cleared strictly by outdoor rigs & bots).
+- **Interactive Greenhouse Planters (3→6 pots)**: Plant **Clover Sprouts** (fast `🌱`), **Oyster Mycelium** (rich `🌱`), or **Sunflowers** (`🌱` + `♡ Trust`). Zero plant death—dry soil pauses growth until watered.
+- **Timed Workshop Chores (`2.5s`)**: **Wipe Roof Panels** restores Panel Clarity to `100%` (`×1.5 ⚡`) while soot slows down naturally as smog clears; **Salvage Scrap** yields `⚙ Parts` until Repair Benches automate parts.
+- **Lumen's 3 Visible Hardware Upgrades (on the Bench & Canvas)**:
+  1. **Tier 1 · Wired Greenhouse Bus** — Copper/brass conduit on the bench; auto-waters dry planters & boosts `⚡`/`🌱`.
+  2. **Tier 2 · Articulated Brass Tending Arm** — Extends from Lumen's right flank with animated mist puffs; auto-harvests & replants ripe pots.
+  3. **Tier 3 · Community Mesh Relay** — Golden relay pulse arcs; auto-washes roof panels (`100%` Clarity), boosts all Community Bots (`×1.5`), and lifts Trust (`×1.35`).
+- **Slow One-Time Site Discoveries (`0/4` → `4/4` per Era, ~2 min each)**: Each completed scan opens a crisp 2-choice tactical card from Lumen, then rests calmly at **`4/4 Sites Mapped ✓`**.
+- **Top 16:9 Canvas**: Pure living diorama of Smog Valley clearing & Lumen's visible hardware upgrades (click Lumen to chat — no fake window-scrubbing hotspots!).
 
 ### Trust-Gated Community AI Bots (Consent & Belonging)
 

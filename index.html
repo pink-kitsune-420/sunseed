@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sunseed — A cozy 16-bit solarpunk game about healing polluted worlds alongside Lumen, a 5-watt Folding Solar-Wing Rover.">
+  <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar-deck rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,7 +12,7 @@
     <!-- 1. SLIM UNIFIED TOP BAR (Brand + Inline Resources + Controls) -->
     <header class="top-bar">
       <div class="brand-group">
-        <div class="lumen-badge" title="Lumen — 5W Folding Solar-Wing Rover">
+        <div class="lumen-badge" title="Lumen — Tabletop Solar-Deck Rover">
           <img src="assets/lumen-neutral.png" alt="Lumen" class="header-lumen-img">
         </div>
         <div class="brand-text">
@@ -25,13 +25,16 @@
       </div>
 
       <div class="resource-strip" aria-label="Resources">
-        <div class="r-pill r-solar" title="Clean solar power input">
-          <span>☀</span><strong id="res-solar-val">0</strong><em id="res-solar-rate">+0/s</em>
+        <div class="r-pill r-solar" title="Battery Charge (Wh) from Roof Solar Panels">
+          <span>⚡</span><strong id="res-solar-val">0</strong><em id="res-solar-rate">+0/s</em>
         </div>
-        <div class="r-pill r-bio" title="Living soil, spores &amp; clean water">
-          <span>✦</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
+        <div class="r-pill r-bio" title="Bio-Cultures grown in Greenhouse Planters">
+          <span>🌱</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
         </div>
-        <div class="r-pill r-trust" title="Community trust &amp; consent for helper bots">
+        <div class="r-pill r-parts" title="Salvaged Parts for pots, Lumen upgrades &amp; outdoor rigs">
+          <span>⚙</span><strong id="res-parts-val">0</strong><em id="res-parts-rate">+0/s</em>
+        </div>
+        <div class="r-pill r-trust" title="Community Trust &amp; consent for helper bots">
           <span>♡</span><strong id="res-trust-val">0</strong><em id="res-trust-rate">+0/s</em>
         </div>
         <div class="r-pill r-harmony" id="res-harmony-card" hidden title="Permanent Harmony Seeds">
@@ -64,25 +67,24 @@
           </div>
         </div>
         <div class="screen-overlays">
-          <span id="stage-label" class="overlay-chip">Heavy Smog · Rover awakening</span>
+          <span id="stage-label" class="overlay-chip">Heavy Smog · Mill Basin</span>
           <span id="hover-hint" class="overlay-chip overlay-hover" hidden></span>
-          <span id="sunbeam-hint" class="overlay-chip overlay-sun" hidden>✦ Click drifting sunbeam!</span>
         </div>
       </div>
 
       <!-- Integrated Slim Progress Bezel -->
       <div class="bezel-progress">
         <div class="bezel-meta">
-          <span id="biome-title-text" class="bezel-title">Smog Valley</span>
-          <span id="pollution-counter" class="bezel-sub">0 / 1.60M scrubbed</span>
+          <span id="biome-title-text" class="bezel-title">Smog Valley · Mill Basin</span>
+          <span id="pollution-counter" class="bezel-sub">0 / 6.50M cleared</span>
         </div>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="restoration-progressbar">
           <div id="restoration-fill" class="progress-fill" style="width: 0%;"></div>
         </div>
         <div class="bezel-right">
-          <span id="restoration-pct" class="bezel-pct">0.0%</span>
+          <span id="restoration-pct" class="bezel-pct">100.0% Smog</span>
           <span id="scrub-rate" class="bezel-rate">0/s</span>
-          <button id="btn-journey-open" class="btn btn-harmony btn-sm" type="button" hidden>Journey ✿</button>
+          <button id="btn-journey-open" class="btn btn-harmony btn-sm" type="button" hidden>Advance Era ✿</button>
         </div>
       </div>
     </section>
@@ -174,46 +176,90 @@
           </button>
         </div>
 
-        <!-- TAB 1: BENCH (Human Action + Lumen 3 AI Modes + Ecological Field Scan + Chat) -->
+        <!-- TAB 1: BENCH (Interactive Greenhouse Planters + Roof Solar/Salvage Chores + Lumen Upgrades & Eco-AI) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
-          <div class="bench-grid">
-            <!-- Left: Human Hands-on Stewardship + Talk -->
-            <div class="bench-col">
-              <div class="bench-label">Your Hands-On Work</div>
-              <button id="btn-scrub" class="btn-scrub" type="button">
-                <span class="btn-scrub-main">✋ Gather &amp; Tend</span>
-                <span id="scrub-click-info" class="btn-scrub-sub">+2 ☀ · +1 ✦ · +1 scrub · +6% scan</span>
-              </button>
-              <button id="btn-chat-lumen" class="btn-chat" type="button">
-                <span class="btn-chat-main">
-                  💬 Talk with Lumen
-                  <span id="chat-unread-dot" class="chat-dot" hidden></span>
-                </span>
-                <span id="lumen-mood-line" class="btn-chat-sub">“Five watts goes a long way.”</span>
-              </button>
+          <div id="bench-hint-line" class="bench-hint">Harvest 🌱 from your greenhouse pots &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
+
+          <div class="bench-layout">
+            <!-- Left: Interactive Greenhouse Planter Slots -->
+            <div class="bench-col bench-planters-col">
+              <div class="ai-head">
+                <span class="bench-label">Greenhouse Planters (<span id="planter-count-label">3/6</span>)</span>
+                <button id="btn-add-planter" class="buy-btn" type="button">+ Add Pot (⚙ 14)</button>
+              </div>
+              <div id="planters-grid" class="planter-grid"></div>
+              <div class="muted-note tiny-hint">Zero plant death — dry soil pauses growth until watered. Outdoor filters clear valley smog!</div>
             </div>
 
-            <!-- Right: Lumen's 5W Ecological AI Console -->
-            <div class="bench-col ai-console">
-              <div class="ai-head">
-                <span class="bench-label">Lumen · 5W Ecological AI</span>
-                <span id="insight-bonus-chip" class="tiny-chip">Insights +0%</span>
+            <!-- Right: Roof Solar & Salvage Chores + Lumen Hardware / Eco-AI Console -->
+            <div class="bench-col bench-side-col">
+              <div class="station-row">
+                <div class="station-card">
+                  <div class="station-head">
+                    <strong>☀ Roof Solar</strong>
+                    <span id="clarity-pct-chip" class="tiny-chip">78%</span>
+                  </div>
+                  <div id="clarity-sub" class="station-sub">×1.17 ⚡ · Soot -26%/m</div>
+                  <button id="btn-wipe-panels" class="chore-btn" type="button">
+                    <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
+                    <span id="wipe-btn-label" class="chore-label">🧹 Wipe Roof Panels</span>
+                  </button>
+                </div>
+                <div class="station-card">
+                  <div class="station-head">
+                    <strong>⚙ Mill Salvage</strong>
+                    <span id="parts-inline-chip" class="tiny-chip">6 ⚙</span>
+                  </div>
+                  <div id="salvage-sub" class="station-sub">Reclaim scrap parts</div>
+                  <button id="btn-salvage" class="chore-btn chore-salvage" type="button">
+                    <span id="salvage-btn-fill" class="chore-fill" style="width: 0%;"></span>
+                    <span id="salvage-btn-label" class="chore-label">🔧 Salvage Scrap</span>
+                  </button>
+                </div>
               </div>
-              <div class="mode-row" role="group" aria-label="Lumen AI Focus Mode" id="lumen-mode-row"></div>
-              <div id="mode-desc-line" class="mode-desc"></div>
 
-              <div class="scan-box">
-                <div class="scan-meta">
-                  <strong id="scan-title">Field Scan</strong>
-                  <span id="scan-pct">0%</span>
+              <div class="ai-console">
+                <div class="ai-head">
+                  <span class="bench-label">Lumen · Eco-AI &amp; Upgrades</span>
+                  <span id="lumen-tier-chip" class="tiny-chip">Stage 0/3</span>
                 </div>
-                <div class="scan-track">
-                  <div id="scan-fill" class="scan-fill" style="width: 0%;"></div>
+
+                <div id="lumen-tier-card" class="lumen-tier-card">
+                  <div class="lumen-tier-top">
+                    <strong id="lumen-tier-name">Wired Greenhouse Bus</strong>
+                    <span id="lumen-tier-eff" class="lumen-tier-eff"></span>
+                  </div>
+                  <div id="lumen-tier-desc" class="item-desc"></div>
+                  <div class="item-bottom">
+                    <div id="lumen-tier-costs" class="cost-pills"></div>
+                    <button id="btn-lumen-tier" class="buy-btn" type="button">Build Upgrade</button>
+                  </div>
                 </div>
-                <div class="scan-foot">
-                  <span id="scan-detail" class="scan-detail">Mapping local pollution hotspots…</span>
-                  <button id="btn-apply-scan" class="buy-btn scan-btn" type="button" disabled>Scanning…</button>
+
+                <div class="mode-row" role="group" aria-label="Lumen AI Focus Mode" id="lumen-mode-row"></div>
+                <div id="mode-desc-line" class="mode-desc"></div>
+
+                <div class="scan-box">
+                  <div class="scan-meta">
+                    <strong id="scan-title">Site Discovery (0/4)</strong>
+                    <span id="scan-pct">0%</span>
+                  </div>
+                  <div class="scan-track">
+                    <div id="scan-fill" class="scan-fill" style="width: 0%;"></div>
+                  </div>
+                  <div class="scan-foot">
+                    <span id="scan-detail" class="scan-detail">Mapping local valley hotspots…</span>
+                    <button id="btn-apply-scan" class="buy-btn scan-btn" type="button" disabled>Scanning…</button>
+                  </div>
                 </div>
+
+                <button id="btn-chat-lumen" class="btn-chat btn-chat-compact" type="button">
+                  <span class="btn-chat-main">
+                    💬 Talk with Lumen
+                    <span id="chat-unread-dot" class="chat-dot" hidden></span>
+                  </span>
+                  <span id="lumen-mood-line" class="btn-chat-sub">“Take your time, Rowan.”</span>
+                </button>
               </div>
             </div>
           </div>
@@ -252,18 +298,18 @@
                 <div id="harmony-seeds-big" class="harmony-big">✿ 0</div>
               </div>
               <div class="harmony-next">
-                <div class="harmony-label">Next Journey</div>
-                <div id="harmony-pending" class="harmony-pending">Heal to 100%</div>
+                <div class="harmony-label">Next Era</div>
+                <div id="harmony-pending" class="harmony-pending">Clear to 0% smog</div>
               </div>
               <button id="btn-journey-panel" class="btn btn-harmony" type="button" disabled>
-                Reach 100%
+                Clear to 0%
               </button>
             </div>
             <p class="harmony-desc" id="biome-ai-summary"></p>
           </div>
           <h3 class="sub-heading">Permanent Harmony Perks</h3>
           <div id="perks-list" class="item-grid"></div>
-          <h3 class="sub-heading">Journey Atlas</h3>
+          <h3 class="sub-heading">Smog Valley Eras</h3>
           <div id="atlas-list" class="atlas-grid"></div>
         </div>
 
@@ -344,21 +390,21 @@
     </div>
   </div>
 
-  <!-- Modal: Journey Onward Prestige -->
+  <!-- Modal: Advance Era Prestige -->
   <div id="modal-journey" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="journey-modal-title">
     <div class="modal-card">
-      <span class="modal-kicker" id="journey-modal-kicker">Biome Complete · 100%</span>
-      <h2 id="journey-modal-title">Ready to Journey Onward?</h2>
+      <span class="modal-kicker" id="journey-modal-kicker">Era Complete · 0.0% Smog</span>
+      <h2 id="journey-modal-title">Ready for the Next Era?</h2>
       <p id="journey-modal-body" class="modal-story"></p>
       <div class="journey-preview-box">
-        <div><span>Next Window View</span><strong id="journey-next-name">Rust Harbor</strong></div>
+        <div><span>Next District</span><strong id="journey-next-name">Smog Valley · Creek Locks</strong></div>
         <div><span>Harmony Seeds Earned</span><strong id="journey-reward-seeds">+3 ✿</strong></div>
         <div><span>Kept Forever</span><strong>Journal, Chats &amp; Harmony Perks</strong></div>
-        <div><span>Left for the Town</span><strong>Local Rig &amp; Welcomed Bots</strong></div>
+        <div><span>Left in Place</span><strong>District Rigs &amp; Welcomed Bots</strong></div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" id="btn-journey-cancel">Stay Here Longer</button>
-        <button type="button" class="btn btn-harmony" id="btn-journey-confirm">Pack Up &amp; Travel ✿</button>
+        <button type="button" class="btn btn-ghost" id="btn-journey-cancel">Stay in Era</button>
+        <button type="button" class="btn btn-harmony" id="btn-journey-confirm">Advance Era ✿</button>
       </div>
     </div>
   </div>

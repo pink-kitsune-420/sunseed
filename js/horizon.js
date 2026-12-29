@@ -30,7 +30,8 @@
     var rafId = null;
     var hoverTarget = null;
     var sceneImageSrc = null;
-    var introStage = 'awake'; // 'sleeping' | 'waking' | 'awake'
+    var introStage = 'awake'; // 'sleeping' | 'explore' | 'waking' | 'awake'
+    var armMistTimer = 0;
 
     var LUMEN_POS = { x: 280, y: 294, hitR: 52 };
     var MUG_POS = { x: 89, y: 294 };
@@ -52,6 +53,8 @@
     }
 
     loadImg('polluted', 'assets/hub-polluted.png');
+    loadImg('assets/prologue-0a.png', 'assets/prologue-0a.png');
+    loadImg('assets/prologue-0b.png', 'assets/prologue-0b.png');
     loadImg('assets/prologue-0.png', 'assets/prologue-0.png');
     loadImg('assets/prologue-1.png', 'assets/prologue-1.png');
     loadImg('assets/prologue-2.png', 'assets/prologue-2.png');
@@ -78,10 +81,7 @@
     ];
 
     var steamPuffs = [];
-    var sunbeams = [];
     var particles = [];
-    var floats = [];
-    var nextBeamIn = 6.5;
     var steamTimer = 0;
 
     function toCanvasCoords(ev) {
@@ -90,19 +90,6 @@
         x: (ev.clientX - rect.left) * (W / rect.width),
         y: (ev.clientY - rect.top) * (H / rect.height)
       };
-    }
-
-    function spawnSunbeam() {
-      if (sunbeams.length >= 2) return;
-      sunbeams.push({
-        x: 165 + Math.random() * 310,
-        y: 78 + Math.random() * 115,
-        vx: (Math.random() - 0.5) * 12,
-        age: 0,
-        life: 16,
-        kind: Math.random() < 0.6 ? 'sun' : 'spore'
-      });
-      if (opts.onSunbeamChange) opts.onSunbeamChange(sunbeams.length);
     }
 
     function spawnBurst(x, y, color, count) {
@@ -122,26 +109,13 @@
       }
     }
 
-    function addFloatText(x, y, text, color) {
-      floats.push({
-        x: Math.round(x),
-        y: Math.round(y),
-        text: text,
-        color: color || '#fff8d1',
-        age: 0,
-        life: 1.45
-      });
-    }
-
     // Soft folded canvas cloth hiding Lumen before you lift it inside the dim glasshouse
     function drawCanvasCloth(x, y, t, reduced) {
       var px = Math.round(x);
       var py = Math.round(y);
-      // Soft shadow on workbench
       ctx.fillStyle = 'rgba(22, 18, 14, 0.42)';
       ctx.fillRect(px - 38, py + 23, 76, 8);
       ctx.fillRect(px - 34, py + 31, 68, 3);
-      // Draped muted-canvas cloth mound
       ctx.fillStyle = '#332c24';
       ctx.fillRect(px - 36, py - 12, 72, 36);
       ctx.fillRect(px - 30, py - 18, 60, 10);
@@ -150,7 +124,6 @@
       ctx.fillRect(px - 34, py - 10, 68, 32);
       ctx.fillRect(px - 28, py - 16, 56, 10);
       ctx.fillRect(px - 20, py - 20, 40, 6);
-      // Soft top highlight fold & drape lines
       ctx.fillStyle = '#bfb6a2';
       ctx.fillRect(px - 18, py - 19, 36, 4);
       ctx.fillRect(px - 26, py - 13, 24, 3);
@@ -158,7 +131,6 @@
       ctx.fillRect(px - 12, py - 8, 3, 28);
       ctx.fillRect(px + 10, py - 6, 3, 26);
       ctx.fillRect(px - 32, py + 15, 64, 5);
-      // Faint slow emerald standby pinprick peeking under the front fold
       var glow = reduced ? 0.55 : (0.35 + 0.55 * Math.max(0, Math.sin(t * 2.0)));
       ctx.fillStyle = 'rgba(98, 232, 174, ' + glow.toFixed(2) + ')';
       ctx.fillRect(px - 2, py + 18, 4, 3);
@@ -180,28 +152,55 @@
       ctx.restore();
     }
 
-    // Crisp pixel-art compact non-humanoid Tabletop Solar Rover (matches native 64x64 portrait!)
-    function drawSolarWingRover(x, y, t, p, state, reduced) {
+    // Tier 1 upgrade visual: copper/brass Wired Greenhouse Bus conduit linking Lumen to the pots
+    function drawWiredBusConduit(t, reduced) {
+      var y = LUMEN_POS.y + 18;
+      // Dark cable shadow on bench
+      ctx.fillStyle = 'rgba(24, 18, 12, 0.42)';
+      ctx.fillRect(LUMEN_POS.x + 25, y + 3, 124, 4);
+      // Braided copper/brass bus line
+      ctx.fillStyle = '#2d2621';
+      ctx.fillRect(LUMEN_POS.x + 24, y - 2, 126, 6);
+      ctx.fillStyle = '#b47c3e';
+      ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 4);
+      ctx.fillStyle = '#e5be6d';
+      ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 1);
+      // Small brass terminal bus box on right bench
+      var bx = LUMEN_POS.x + 124;
+      ctx.fillStyle = '#2d2621';
+      ctx.fillRect(bx, y - 10, 18, 16);
+      ctx.fillStyle = '#385c4e';
+      ctx.fillRect(bx + 2, y - 8, 14, 12);
+      ctx.fillStyle = '#c49442';
+      ctx.fillRect(bx + 2, y - 8, 14, 2);
+      var pulse = reduced ? 0.8 : (0.45 + 0.55 * Math.sin(t * 3.4));
+      ctx.fillStyle = 'rgba(110, 242, 186, ' + pulse.toFixed(2) + ')';
+      ctx.fillRect(bx + 5, y - 3, 4, 4);
+      ctx.fillRect(bx + 11, y - 3, 3, 3);
+      // Tiny travelling signal dot along conduit
+      if (!reduced) {
+        var sx = LUMEN_POS.x + 28 + Math.floor((t * 42) % 92);
+        ctx.fillStyle = '#9ef5cb';
+        ctx.fillRect(sx, y, 4, 2);
+      }
+    }
+
+    // Crisp pixel-art compact non-humanoid Tabletop Solar Rover (+ visible Tiers 2 & 3!)
+    function drawSolarDeckRover(x, y, t, p, state, reduced) {
       var isSleeping = introStage === 'sleeping' || introStage === 'explore' || !(state && (state.introComplete || introStage === 'waking' || introStage === 'awake'));
       var isWaking = introStage === 'waking' && !(state && state.introComplete);
       var mode = (state && state.lumenMode) || 'soil_model';
+      var tier = (state && state.lumenTier) || 0;
       var bob = (!reduced && !isSleeping) ? Math.round(Math.sin(t * 2.2) * 0.9) : 0;
       var blink = !isSleeping && !isWaking && !reduced && (t % 4.8) > 4.64;
       var happy = !isSleeping && (p >= 0.72 || hoverTarget === 'lumen');
 
-      // Realistic top solar-deck lift height based on state & active AI Focus Mode
       var deckLift = 0;
-      if (isSleeping) {
-        deckLift = 0; // lowered flat against chassis roof
-      } else if (isWaking) {
-        deckLift = 4 + Math.round(Math.sin(t * 1.4) * 1.0);
-      } else if (mode === 'sun_track') {
-        deckLift = 8 + (reduced ? 0 : Math.round(Math.sin(t * 1.2) * 0.8)); // raised high toward sun
-      } else if (mode === 'telemetry') {
-        deckLift = 5;
-      } else {
-        deckLift = 6;
-      }
+      if (isSleeping) deckLift = 0;
+      else if (isWaking) deckLift = 4 + Math.round(Math.sin(t * 1.4) * 1.0);
+      else if (mode === 'sun_track') deckLift = 8 + (reduced ? 0 : Math.round(Math.sin(t * 1.2) * 0.8));
+      else if (mode === 'telemetry') deckLift = 5;
+      else deckLift = 6;
 
       var px = Math.round(x);
       var py = Math.round(y + bob);
@@ -241,7 +240,7 @@
       ctx.fillRect(-23, 22, 9, 2);
       ctx.fillRect(14, 22, 9, 2);
 
-      // Boxy-cute solid cream-and-brass tabletop rover body (NO humanoid neck/arms/plant!)
+      // Boxy-cute solid cream-and-brass tabletop rover body
       ctx.fillStyle = outline;
       ctx.fillRect(-25, -18, 50, 38);
       ctx.fillRect(-27, -14, 54, 30);
@@ -287,6 +286,46 @@
       ctx.fillRect(-15, -18, 6, 3);
       ctx.fillRect(9, -18, 6, 3);
 
+      // Tier 2 upgrade visual: Articulated Brass Tending Arm on Lumen's right flank!
+      if (!isSleeping && tier >= 2) {
+        var nod = reduced ? 0 : (armMistTimer > 0 ? Math.round(Math.sin(t * 14) * 2) : Math.round(Math.sin(t * 1.6) * 2));
+        // Base mount on right side
+        ctx.fillStyle = outline;
+        ctx.fillRect(24, -6, 8, 10);
+        ctx.fillStyle = brassDark;
+        ctx.fillRect(25, -5, 6, 8);
+        // Upper arm segment
+        ctx.fillStyle = outline;
+        ctx.fillRect(30, -14 + nod, 14, 6);
+        ctx.fillStyle = brass;
+        ctx.fillRect(31, -13 + nod, 12, 4);
+        ctx.fillStyle = brassHi;
+        ctx.fillRect(31, -13 + nod, 12, 1);
+        // Elbow joint
+        ctx.fillStyle = outline;
+        ctx.fillRect(42, -16 + nod, 7, 8);
+        ctx.fillStyle = brassHi;
+        ctx.fillRect(43, -15 + nod, 5, 6);
+        // Forearm dipping toward bench planters
+        ctx.fillStyle = outline;
+        ctx.fillRect(47, -12 + nod, 11, 5);
+        ctx.fillStyle = brass;
+        ctx.fillRect(48, -11 + nod, 9, 3);
+        // Tiny mister nozzle tip
+        ctx.fillStyle = outline;
+        ctx.fillRect(56, -10 + nod, 6, 7);
+        ctx.fillStyle = '#5eb8be';
+        ctx.fillRect(57, -9 + nod, 4, 5);
+        // Mist droplets when auto-tending or every few seconds
+        if (!reduced && (armMistTimer > 0 || (t % 5.5) < 0.7)) {
+          var mt = armMistTimer > 0 ? (1 - armMistTimer / 1.1) : ((t % 5.5) / 0.7);
+          ctx.fillStyle = 'rgba(162, 238, 245, ' + (0.85 * (1 - mt * 0.65)).toFixed(2) + ')';
+          ctx.fillRect(62 + Math.round(mt * 10), -6 + nod + Math.round(mt * 12), 3, 3);
+          ctx.fillRect(64 + Math.round(mt * 16), -4 + nod + Math.round(mt * 8), 2, 2);
+          ctx.fillRect(60 + Math.round(mt * 6), -2 + nod + Math.round(mt * 16), 2, 2);
+        }
+      }
+
       // Realistic angled top deep-teal solar-panel deck/canopy
       var topW = 28;
       var botW = 34;
@@ -329,7 +368,7 @@
       for (var gx = -16; gx <= 16; gx += 11) {
         ctx.fillRect(gx, topY + 2, 1, 7);
       }
-      if (!isSleeping && mode === 'sun_track' && !reduced) {
+      if (!isSleeping && (mode === 'sun_track' || tier >= 3) && !reduced) {
         var glintX = -20 + (Math.floor(t * 24) % 36);
         ctx.fillStyle = 'rgba(255, 250, 210, 0.78)';
         ctx.fillRect(glintX, topY + 2, 4, 7);
@@ -379,7 +418,7 @@
         ctx.fillRect(10, 3, 4, 2);
       }
 
-      // Active AI Focus Mode visual cue
+      // Active AI Focus Mode & Tier 3 Mesh Relay arcs
       if (!isSleeping && !isWaking && !reduced) {
         if (mode === 'soil_model') {
           ctx.fillStyle = '#8b6a4b';
@@ -394,10 +433,13 @@
           ctx.lineTo(47, 18);
           ctx.closePath();
           ctx.fill();
-        } else if (mode === 'telemetry') {
+        }
+        if (mode === 'telemetry' || tier >= 3) {
           var ring = (t * 0.7) % 1;
-          var rR = 12 + ring * 26;
-          ctx.strokeStyle = 'rgba(255, 226, 138, ' + ((1 - ring) * 0.55).toFixed(2) + ')';
+          var rR = (tier >= 3 ? 16 : 12) + ring * (tier >= 3 ? 34 : 24);
+          ctx.strokeStyle = tier >= 3
+            ? 'rgba(130, 238, 202, ' + ((1 - ring) * 0.62).toFixed(2) + ')'
+            : 'rgba(255, 226, 138, ' + ((1 - ring) * 0.52).toFixed(2) + ')';
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(0, topY - 4, rR, Math.PI * 1.15, Math.PI * 1.85);
@@ -439,8 +481,6 @@
       var py = Math.round(y);
       ctx.fillStyle = 'rgba(28, 22, 18, 0.32)';
       ctx.fillRect(px - 14, py + 12, 28, 4);
-
-      // Tiny treaded body
       ctx.fillStyle = '#2c2520';
       ctx.fillRect(px - 10, py + 4, 7, 8);
       ctx.fillRect(px + 3, py + 4, 7, 8);
@@ -448,46 +488,21 @@
       ctx.fillRect(px - 11, py - 9, 22, 15);
       ctx.fillStyle = '#eef2df';
       ctx.fillRect(px - 9, py - 7, 18, 11);
-      // Tiny clover sticker painted by kids!
       ctx.fillStyle = '#5eb86c';
       ctx.fillRect(px + 4, py - 3, 3, 3);
-      // Mini solar roof hat
       ctx.fillStyle = '#296c7a';
       ctx.fillRect(px - 12, py - 12, 24, 4);
-      // Cute dark screen with glowing dots
       ctx.fillStyle = '#182f33';
       ctx.fillRect(px - 7, py - 5, 10, 6);
       ctx.fillStyle = '#ffe384';
       ctx.fillRect(px - 5, py - 3, 2, 2);
       ctx.fillRect(px - 1, py - 3, 2, 2);
-
-      // Tiny dew mist puff every few seconds
       if (!reduced && (t % 3.4) < 0.7) {
         var mr = Math.round((t % 3.4) * 14);
         ctx.fillStyle = 'rgba(182, 244, 240, 0.75)';
         ctx.fillRect(px + 12 + mr, py - 10 - Math.round(mr * 0.3), 3, 3);
         ctx.fillRect(px + 15 + mr, py - 6, 2, 2);
       }
-    }
-
-    function drawPixelSunbeam(sb, t, reduced) {
-      var fade = sb.age < 0.7 ? sb.age / 0.7 : (sb.life - sb.age < 1.2 ? (sb.life - sb.age) / 1.2 : 1);
-      var x = Math.round(sb.x);
-      var y = Math.round(sb.y);
-      var pulse = reduced ? 0 : Math.round(Math.sin(t * 4.5) * 1.5);
-      var r = 8 + pulse;
-
-      ctx.save();
-      ctx.globalAlpha = fade;
-      ctx.fillStyle = sb.kind === 'sun' ? 'rgba(255, 241, 150, 0.34)' : 'rgba(155, 245, 190, 0.34)';
-      ctx.fillRect(x - r - 4, y - r - 4, (r + 4) * 2, (r + 4) * 2);
-      ctx.fillStyle = sb.kind === 'sun' ? '#ffe878' : '#96f0b3';
-      ctx.fillRect(x - 2, y - r, 4, r * 2);
-      ctx.fillRect(x - r, y - 2, r * 2, 4);
-      ctx.fillRect(x - 4, y - 4, 8, 8);
-      ctx.fillStyle = '#fffdf0';
-      ctx.fillRect(x - 2, y - 2, 4, 4);
-      ctx.restore();
     }
 
     function draw(dt, state) {
@@ -497,9 +512,9 @@
       var p = state ? clamp(state.scrubbed / goal, 0, 1) : 0;
 
       time += dt;
+      if (armMistTimer > 0) armMistTimer = Math.max(0, armMistTimer - dt);
       ctx.imageSmoothingEnabled = false;
 
-      // Storyboard / Postcard full-frame image override
       if (sceneImageSrc) {
         var sImg = loadImg(sceneImageSrc, sceneImageSrc);
         ctx.fillStyle = '#2c3d35';
@@ -591,36 +606,15 @@
           }
         }
       } else {
-        drawSolarWingRover(LUMEN_POS.x, LUMEN_POS.y, time, p, state, reduced);
+        if (state && state.introComplete && (state.lumenTier || 0) >= 1) {
+          drawWiredBusConduit(time, reduced);
+        }
+        drawSolarDeckRover(LUMEN_POS.x, LUMEN_POS.y, time, p, state, reduced);
       }
 
       // Community-welcomed Dew-Drop Tender Bot joins the right side of the workbench!
       if (state && state.units && (state.units.lumen_sensor || 0) >= 1) {
         drawTenderMiniBot(TENDER_BOT_POS.x, TENDER_BOT_POS.y, time, reduced);
-      }
-
-      // Drifting clickable sunbeams
-      if (state && state.introComplete) {
-        nextBeamIn -= dt;
-        if (nextBeamIn <= 0) {
-          spawnSunbeam();
-          nextBeamIn = 18 + Math.random() * 14;
-        }
-      }
-      for (var s = sunbeams.length - 1; s >= 0; s--) {
-        var sb = sunbeams[s];
-        sb.age += dt;
-        if (!reduced) {
-          sb.x += sb.vx * dt;
-          sb.y += Math.sin(time * 1.4 + s) * 6 * dt;
-        }
-        if (sb.x < 130 || sb.x > 510) sb.vx *= -1;
-        if (sb.age >= sb.life) {
-          sunbeams.splice(s, 1);
-          if (opts.onSunbeamChange) opts.onSunbeamChange(sunbeams.length);
-          continue;
-        }
-        drawPixelSunbeam(sb, time, reduced);
       }
 
       // Burst particles
@@ -635,23 +629,6 @@
         ctx.globalAlpha = 1 - par.age / par.life;
         ctx.fillStyle = par.color;
         ctx.fillRect(Math.round(par.x), Math.round(par.y), par.size, par.size);
-        ctx.restore();
-      }
-
-      // Floating gain text
-      for (var fv = floats.length - 1; fv >= 0; fv--) {
-        var ft = floats[fv];
-        ft.age += dt;
-        if (ft.age >= ft.life) { floats.splice(fv, 1); continue; }
-        ft.y -= 26 * dt;
-        ctx.save();
-        ctx.globalAlpha = 1 - ft.age / ft.life;
-        ctx.font = 'bold 14px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#1f2e26';
-        ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
         ctx.restore();
       }
     }
@@ -675,17 +652,13 @@
         canvas.style.cursor = hoverTarget ? 'pointer' : 'default';
         return;
       }
-      for (var i = sunbeams.length - 1; i >= 0; i--) {
-        var sb = sunbeams[i];
-        var dx = pt.x - sb.x, dy = pt.y - sb.y;
-        if (dx * dx + dy * dy <= 28 * 28) { hoverTarget = 'sunbeam'; break; }
-      }
-      if (!hoverTarget) {
+      var state = opts.getState ? opts.getState() : null;
+      if (state && state.introComplete) {
         var ldx = pt.x - LUMEN_POS.x, ldy = pt.y - LUMEN_POS.y;
         if (ldx * ldx + ldy * ldy <= LUMEN_POS.hitR * LUMEN_POS.hitR) hoverTarget = 'lumen';
       }
       if (hoverTarget !== prev && opts.onHoverChange) opts.onHoverChange(hoverTarget);
-      canvas.style.cursor = hoverTarget ? 'pointer' : 'crosshair';
+      canvas.style.cursor = hoverTarget ? 'pointer' : 'default';
     }
 
     function handleClick(ev) {
@@ -706,32 +679,10 @@
         return;
       }
 
-      for (var i = sunbeams.length - 1; i >= 0; i--) {
-        var sb = sunbeams[i];
-        var dx = pt.x - sb.x, dy = pt.y - sb.y;
-        if (dx * dx + dy * dy <= 30 * 30) {
-          sunbeams.splice(i, 1);
-          if (opts.onSunbeamChange) opts.onSunbeamChange(sunbeams.length);
-          spawnBurst(sb.x, sb.y, sb.kind === 'sun' ? '#ffe878' : '#96f0b3', 14);
-          var label = opts.onSunbeamClick ? opts.onSunbeamClick() : '+Sunbeam!';
-          addFloatText(sb.x, sb.y - 8, label || '+Sunbeam!', '#fff8c4');
-          return;
-        }
-      }
-
       var ldx = pt.x - LUMEN_POS.x, ldy = pt.y - LUMEN_POS.y;
       if (ldx * ldx + ldy * ldy <= LUMEN_POS.hitR * LUMEN_POS.hitR) {
         spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 16, '#ffe89c', 8);
         if (state && state.introComplete && opts.onLumenClick) opts.onLumenClick();
-        return;
-      }
-
-      if (state && state.introComplete) {
-        spawnBurst(pt.x, pt.y, '#c8f5cb', 6);
-        if (opts.onCanvasTap) {
-          var msg = opts.onCanvasTap();
-          if (msg) addFloatText(pt.x, pt.y - 8, msg, '#f6fff0');
-        }
       }
     }
 
@@ -754,7 +705,12 @@
     return {
       setSceneImage: function (src) { sceneImageSrc = src || null; },
       setIntroStage: function (stage) { introStage = stage || 'awake'; },
-      triggerScrubFx: function () { spawnBurst(LUMEN_POS.x + 8, LUMEN_POS.y - 10, '#9cf0b4', 8); },
+      triggerHarvestFx: function () { spawnBurst(LUMEN_POS.x + 56, LUMEN_POS.y + 4, '#9cf0b4', 10); },
+      triggerArmMistFx: function () {
+        armMistTimer = 1.1;
+        spawnBurst(LUMEN_POS.x + 62, LUMEN_POS.y - 4, '#9eeef5', 8);
+      },
+      triggerUpgradeFx: function () { spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 12, '#ffe89c', 16); },
       triggerScanFx: function () { spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 18, '#8be8ff', 14); },
       destroy: function () {
         if (rafId) window.cancelAnimationFrame(rafId);

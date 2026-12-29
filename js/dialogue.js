@@ -378,11 +378,36 @@
       });
     }
 
+    function startFinding(finding, onPickChoice, onFinish) {
+      startSequence({
+        mode: 'finding',
+        id: finding.id,
+        tag: 'Site Discovery',
+        steps: [{
+          speaker: 'Lumen · ' + finding.title,
+          portrait: 'happy',
+          text: finding.summary,
+          choices: finding.choices.map(function (ch, idx) {
+            return {
+              label: ch.label,
+              rewardText: ch.rewardText,
+              onPick: function () {
+                if (onPickChoice) onPickChoice(finding, idx, ch);
+                advance();
+              }
+            };
+          })
+        }],
+        onFinish: onFinish
+      });
+    }
+
     return {
       isOpen: function () { return Boolean(activeQueue); },
       getMode: function () { return activeQueue ? activeQueue.mode : null; },
       startIntro: startIntro,
       startPostcard: startPostcard,
+      startFinding: startFinding,
       startChat: startChat,
       startMilestone: startMilestone,
       advance: advance,

@@ -3,59 +3,66 @@
 
   var Sunseed = (window.Sunseed = window.Sunseed || {});
 
+  // 4 Smog Valley Restoration Eras (IDs kept for save & milestone compatibility)
   var BIOMES = [
     {
       id: 'smog_valley',
-      name: 'Smog Valley',
-      subtitle: 'Old factory basin · Abandoned glasshouse',
-      goal: 1600000,
+      name: 'Smog Valley · Mill Basin',
+      eraLabel: 'Era I · Mill Basin',
+      shortName: 'Era I',
+      subtitle: 'Elena’s glasshouse · Old factory basin',
+      goal: 6500000,
       baseSeeds: 3,
-      aiProblem: 'Soot & heavy metals hide in wind-eddy traps and buried runoff seams; guessing kills seedlings.',
-      aiRole: 'Lumen maps invisible hotspots & matches native bioremediators on ~5W of sunlight.',
+      aiProblem: 'Soot & heavy metals settle in wind-eddy traps and buried runoff seams; guessing kills seedlings.',
+      aiRole: 'Distilled leaf-and-soil models map invisible hotspots & keep roof power efficient on ~5W.',
       stages: [
-        'Heavy Smog · Rover awakening',
+        'Heavy Smog · Mill Basin',
         'Thinning Haze · First moss returning',
-        'Filtered Light · Greenhouses humming',
-        'Clear Valley · Meadows & wind looms'
+        'Filtered Light · Valley filters humming',
+        'Clear Basin · Meadows & wind looms'
       ],
       palette: {
         accent: '#2e8459',
         accentStrong: '#1f6140',
         accentSoft: '#d2edd9'
       },
-      blurb: 'Smog hangs low over shuttered smokestacks. Inside a cracked greenhouse, a folded solar-deck rover waits beside a brass bolt.'
+      blurb: 'Smog hangs low over the old mill basin outside Elena’s glasshouse. A quiet solar-deck rover waits beside the workbench.'
     },
     {
       id: 'rust_harbor',
-      name: 'Rust Harbor',
-      subtitle: 'Oil-slicked shipping coast · Old drydock',
-      goal: 3800000,
+      name: 'Smog Valley · Creek Locks',
+      eraLabel: 'Era II · Creek Locks',
+      shortName: 'Era II',
+      subtitle: 'Downriver canal locks · Old boathouse reach',
+      goal: 16000000,
       baseSeeds: 5,
-      aiProblem: 'Oil sheen and microplastic plumes shift constantly with wind and tide before boats arrive.',
-      aiRole: 'Lumen forecasts tidal pinch points 30 min ahead so human skiffs intercept slicks safely.',
+      aiProblem: 'Oil sheen and runoff plumes shift with every storm surge down the creek locks.',
+      aiRole: 'Local tide-curve forecasts warn crews ahead of time so straw booms land in the right bend.',
       stages: [
-        'Iridescent Slick · Quiet docks',
-        'Booms Deployed · Tide beginning to clear',
-        'Kelp Beds · Herons circling back',
-        'Turquoise Cove · Sailboats & bright water'
+        'Iridescent Runoff · Quiet locks',
+        'Booms Deployed · Creek clearing',
+        'Reed & Kelp Beds · Herons circling back',
+        'Clear Basin · Bright water & wooden skiffs'
       ],
       palette: {
         accent: '#2b7d8a',
         accentStrong: '#1b5a64',
         accentSoft: '#d5edf0'
       },
-      blurb: 'Salt fog drifts past rusted cranes. Dockworkers watch warily from the pier, wondering if a tiny solar rover is truly on their side.'
+      blurb: 'Downstream from Elena’s hill, salt fog and oil sheen linger along the old canal locks. Dockworkers watch closely to see if your small solar tools truly help.'
     },
     {
       id: 'ash_steppe',
-      name: 'Ash Steppe',
-      subtitle: 'Strip-mined drylands · Cracked cisterns',
-      goal: 8500000,
+      name: 'Smog Valley · Quarry Ridge',
+      eraLabel: 'Era III · Quarry Ridge',
+      shortName: 'Era III',
+      subtitle: 'Upper valley slopes · Cracked cisterns',
+      goal: 38000000,
       baseSeeds: 8,
-      aiProblem: 'Rare rain flashes off hardpan slopes in minutes; off-contour terraces erode into gullies.',
-      aiRole: 'Lumen calculates exact 12° micro-contour swales & frost-safe moisture windows for saplings.',
+      aiProblem: 'Rare rain rushes straight off the mined quarry slopes; off-angle terraces erode into gullies.',
+      aiRole: 'Slope-contour readings align 12° stone swales & frost-safe planting windows for saplings.',
       stages: [
-        'Dry Ash · Silent wind',
+        'Dry Quarry · Silent ridge',
         'Cisterns Sealed · First terraces dug',
         'Dew Catchers · Saplings taking root',
         'Sunlit Orchards · Clear aquifers & bees'
@@ -65,28 +72,98 @@
         accentStrong: '#4f6122',
         accentSoft: '#e6eed0'
       },
-      blurb: 'Mining companies left chalky craters behind. Out here the sky is wide and quiet—somewhere you and Lumen can finally breathe.'
+      blurb: 'Above the glasshouse lie chalky quarry benches left by old mining crews. Out here the sky opens wide over the valley.'
     },
     {
       id: 'hollow_spire',
-      name: 'Hollow Spire',
-      subtitle: 'Heat-island concrete city · Rooftop commons',
-      goal: 18000000,
+      name: 'Smog Valley · Valley Commons',
+      eraLabel: 'Era IV · Valley Commons',
+      shortName: 'Era IV',
+      subtitle: 'Old mill towers · Rooftop commons',
+      goal: 85000000,
       baseSeeds: 12,
-      aiProblem: 'Concrete traps brutal heat while older roofs have strict weight limits for gardens.',
-      aiRole: 'Zero-tracking thermal airflow strips optimize shade-sail angles & cut micro-grid peak waste.',
+      aiProblem: 'Brick & concrete towers trap brutal summer glare while older roofs have strict weight limits.',
+      aiRole: 'Offline thermal airflow strips angle shade sails & balance neighborhood micro-grids cleanly.',
       stages: [
-        'Heat Mirage · Concrete & glare',
+        'Heat Mirage · Brick & glare',
         'Shade Sails · First rooftop planters',
         'Sky Terraces · Swifts returning',
-        'Living Spire · Hanging gardens in the clouds'
+        'Living Valley · Gardens across the skyline'
       ],
       palette: {
         accent: '#3e7878',
         accentStrong: '#285252',
         accentSoft: '#d5eae9'
       },
-      blurb: 'Billboards glare above warm towers. People are tired of invasive corporate AI—so Lumen stays offline, camera-free, and open on a chalkboard.'
+      blurb: 'Downtown across the valley bridge, tired neighbors are wary of loud corporate AI. Lumen stays quiet, offline, and open on a porch chalkboard.'
+    }
+  ];
+
+  // Greenhouse Planter Crops (cozy & forgiving — zero plant death!)
+  var CROPS = [
+    {
+      id: 'clover',
+      name: 'Clover Sprouts',
+      shortName: 'Clover',
+      icon: '☘',
+      growSec: 18,
+      drainPerSec: 2.2,
+      yield: { bio: 8 },
+      desc: 'Fast-rooting sprouts · quick 🌱'
+    },
+    {
+      id: 'mycelium',
+      name: 'Oyster Mycelium',
+      shortName: 'Mycelium',
+      icon: '🍄',
+      growSec: 36,
+      drainPerSec: 1.8,
+      yield: { bio: 22 },
+      desc: 'Dense spore tray · rich 🌱 for filters'
+    },
+    {
+      id: 'sunflower',
+      name: 'Sunflowers',
+      shortName: 'Sunflower',
+      icon: '🌻',
+      growSec: 32,
+      drainPerSec: 2.4,
+      yield: { bio: 14, trust: 1.5 },
+      desc: 'Bright valley blooms · 🌱 & ♡ Trust'
+    }
+  ];
+
+  // Cost in Salvaged Parts (⚙) for planter slots 0..5 (slots 0..2 start unlocked)
+  var PLANTER_SLOT_COSTS = [0, 0, 0, 14, 32, 68];
+
+  // 3 Visible Milestone Hardware Upgrades for Lumen (built right on the Bench!)
+  var LUMEN_TIERS = [
+    {
+      tier: 1,
+      id: 'wired_bus',
+      name: 'Wired Greenhouse Bus',
+      shortName: 'Wired Bus',
+      cost: { solar: 35, parts: 12 },
+      effectLabel: 'Auto-waters dry planters · +30% ⚡ & 🌱',
+      desc: 'Wire Lumen directly into drip valves and solar controllers so dry pots stay watered automatically.'
+    },
+    {
+      tier: 2,
+      id: 'brass_arm',
+      name: 'Articulated Brass Tending Arm',
+      shortName: 'Brass Arm',
+      cost: { solar: 180, bio: 90, parts: 38 },
+      effectLabel: 'Auto-harvests & replants · ×1.6 planter yield',
+      desc: 'Build a delicate brass gripper & mister arm so Lumen physically tends and harvests pots on the bench.'
+    },
+    {
+      tier: 3,
+      id: 'mesh_relay',
+      name: 'Community Mesh Relay',
+      shortName: 'Mesh Relay',
+      cost: { solar: 750, bio: 380, parts: 110, trust: 20 },
+      effectLabel: 'Auto-washes roof panels (100%) · ×1.5 Bots & ×1.35 ♡',
+      desc: 'Automates rainwater roof-panel washing and links Lumen with every invited community bot in Smog Valley.'
     }
   ];
 
@@ -98,7 +175,7 @@
       shortName: 'Sun-Track',
       icon: '☀',
       desc: 'Tilts the top solar deck & runs MPPT balancing to boost clean power input.',
-      effectLabel: '×1.45 Solar · ×1.15 Scan speed',
+      effectLabel: '×1.45 ⚡ · ×1.15 Scan speed',
       solarMult: 1.45,
       bioMult: 1.0,
       trustMult: 1.0,
@@ -111,7 +188,7 @@
       shortName: 'Soil Model',
       icon: '🔬',
       desc: 'Runs distilled leaf-and-soil TinyML nets on Lumen’s local board to multiply cleanup.',
-      effectLabel: '×1.40 Bio · ×1.45 Scrubbing',
+      effectLabel: '×1.40 🌱 · ×1.45 Smog clear',
       solarMult: 1.0,
       bioMult: 1.40,
       trustMult: 1.0,
@@ -124,7 +201,7 @@
       shortName: 'Telemetry',
       icon: '📡',
       desc: 'Posts plain-language offline air, water & watt logs on the porch chalkboard.',
-      effectLabel: '×1.55 Trust · ×1.15 Scrubbing',
+      effectLabel: '×1.55 ♡ · ×1.15 Smog clear',
       solarMult: 1.0,
       bioMult: 1.0,
       trustMult: 1.55,
@@ -133,126 +210,384 @@
     }
   ];
 
-  // Concrete biome-specific ecological findings produced by Lumen's Field Scans (4 per biome)
+  // 4 One-Time Site Discoveries per Era (~2 min each), each with a 2-option tactical choice!
   var SCAN_FINDINGS = {
     smog_valley: [
       {
-        title: 'North Culvert Wind-Trap Mapped',
-        detail: 'Soot piles up in a quiet leeward eddy—shifting mycelium trays catches 2× airborne ash.'
+        id: 'sv_culvert',
+        title: 'North Culvert Wind-Trap',
+        detail: 'Low leeward eddy collects heavy ash along the old culvert wall.',
+        summary: '“I finished mapping the air currents around the north culvert. Soot settles in one quiet pocket before reaching the road—how would you like to use this?”',
+        choices: [
+          {
+            label: 'Shift extra mycelium crates into the wind-trap',
+            rewardText: '×1.35 Mycelium Air Filters & +10% Smog clear',
+            buff: { scrubMult: 1.1, unitMult: { mycelium_filter: 1.35 } },
+            journal: 'Positioned mycelium crates in the north culvert eddy for faster ash capture.'
+          },
+          {
+            label: 'Pin the wind map openly on the valley porch board',
+            rewardText: '+30% Trust gain & +10% Bio-Cultures',
+            buff: { trustMult: 1.3, bioMult: 1.1 },
+            journal: 'Shared the culvert soot-eddy map openly so neighbors could steer walks around it.'
+          }
+        ]
       },
       {
-        title: 'Oyster Mycelium Strain Matched',
-        detail: 'Distilled enzyme-matching weights pair hydrocarbon pockets with fast-growing local spawn.'
+        id: 'sv_strain',
+        title: 'Oyster Mycelium Strain Match',
+        detail: 'Distilled enzyme weights matched local spawn to basin hydrocarbons.',
+        summary: '“Our distilled enzyme model found a local oyster strain that handles old mill residue cleanly without solvents. Where should we focus it?”',
+        choices: [
+          {
+            label: 'Propagate denser spore trays on the bench',
+            rewardText: '+30% Bio-Cultures & +15% Smog clear',
+            buff: { bioMult: 1.3, scrubMult: 1.15 },
+            journal: 'Started propagating the matched local oyster strain for valley filters.'
+          },
+          {
+            label: 'Print a plain-paper spawn recipe for gardeners',
+            rewardText: '+35% Trust gain & +15% Filter output',
+            buff: { trustMult: 1.35, unitMult: { mycelium_filter: 1.15 } },
+            journal: 'Passed out simple oyster-spawn sheets to curious neighbors down the hill.'
+          }
+        ]
       },
       {
-        title: '5W Quantized Model Power Trim',
-        detail: 'Pruned unused weights so Lumen sips less power than a porch night-light.'
+        id: 'sv_trim',
+        title: 'Low-Watt Model Trim',
+        detail: 'Pruning unused weights frees headroom on salvaged solar boards.',
+        summary: '“I pruned the unused branches from our sensor net. We have spare daylight margin on the battery now.”',
+        choices: [
+          {
+            label: 'Tune MPPT controllers for overcast morning light',
+            rewardText: '+35% Solar Battery charge',
+            buff: { solarMult: 1.35 },
+            journal: 'Put the pruned power margin toward better overcast solar harvesting.'
+          },
+          {
+            label: 'Route extra battery steadiness to valley reed beds',
+            rewardText: '×1.35 Rainwater Reed Beds & +12% Smog clear',
+            buff: { scrubMult: 1.12, unitMult: { reed_bed: 1.35 } },
+            journal: 'Shared spare low-watt capacity with the valley reed-bed pumps.'
+          }
+        ]
       },
       {
-        title: 'Sunflower & Mustard Lead Seam',
-        detail: 'Conductivity probes flagged a buried runoff seam ready for phytoremediation planting.'
+        id: 'sv_seam',
+        title: 'Sunflower & Mustard Seam',
+        detail: 'Conductivity probes flagged a buried runoff seam ready for phytoremediation.',
+        summary: '“Soil probes traced a narrow strip of old metal runoff beneath the gravel. Sunflowers and wild mustard can pull it out slowly.”',
+        choices: [
+          {
+            label: 'Seed the whole seam before the next warm rain',
+            rewardText: '+25% All Smog clearing',
+            buff: { scrubMult: 1.25 },
+            journal: 'Seeded the buried runoff seam with native mustard and sunflowers.'
+          },
+          {
+            label: 'Invite townsfolk for a quiet Saturday planting',
+            rewardText: '+35% Trust gain & +15% Bio-Cultures',
+            buff: { trustMult: 1.35, bioMult: 1.15 },
+            journal: 'Planted the sunflower seam alongside neighbors carrying folding stools and tea.'
+          }
+        ]
       }
     ],
     rust_harbor: [
       {
+        id: 'rh_pinch',
         title: 'Tidal Pinch Point Forecast',
-        detail: 'East jetty current gathers oil sheen in 25 min—human skiffs can intercept cleanly.'
+        detail: 'East lock current gathers oil sheen 25 minutes before slack tide.',
+        summary: '“The creek bend pinches drift oil toward the east pier twenty-five minutes ahead of slack tide. How should we coordinate?”',
+        choices: [
+          {
+            label: 'Radio exact drop windows to the straw-boom crews',
+            rewardText: '+25% All Smog clearing',
+            buff: { scrubMult: 1.25 },
+            journal: 'Guided creek crews cleanly into the east-pier pinch window.'
+          },
+          {
+            label: 'Post plain chalkboard tide cards beside the drydock',
+            rewardText: '+35% Trust gain & +15% Solar',
+            buff: { trustMult: 1.35, solarMult: 1.15 },
+            journal: 'Left chalk tide cards out so every boat could read the forecast without apps.'
+          }
+        ]
       },
       {
-        title: 'Kelp Salinity Depth Curve',
-        detail: 'Mapped the cool sheltered shelf where native kelp anchors thrive fastest.'
+        id: 'rh_kelp',
+        title: 'Sheltered Kelp Depth Curve',
+        detail: 'Cooler eddy shelves anchor native reeds and freshwater kelp faster.',
+        summary: '“Salinity and depth readings lined up along a sheltered shelf by lock two—ideal for new reed and kelp rafts.”',
+        choices: [
+          {
+            label: 'Anchor extra rafts along the cool shelf',
+            rewardText: '×1.40 Reed Beds & +20% Bio-Cultures',
+            buff: { bioMult: 1.2, unitMult: { reed_bed: 1.4 } },
+            journal: 'Anchored new reed and kelp rafts along the sheltered creek shelf.'
+          },
+          {
+            label: 'Share the depth curve with local dock mechanics',
+            rewardText: '+30% Trust gain & ×1.25 Repair Benches',
+            buff: { trustMult: 1.3, unitMult: { repair_bench: 1.25 } },
+            journal: 'Co-wrote the creek depth log with Nadia and the dock mechanics.'
+          }
+        ]
       },
       {
-        title: 'Low-Draw Buoy Sleep Cycle',
-        detail: 'Buoys nap between tide checks, extending battery life through three foggy days.'
+        id: 'rh_sleep',
+        title: 'Fog-Safe Buoy Sleep Cycle',
+        detail: 'Pausing buoy checks between tides stretches battery through fog.',
+        summary: '“When dense creek fog lasts three days, napping the buoys between tide turns preserves almost half their charge.”',
+        choices: [
+          {
+            label: 'Roll out the sleep firmware to every solar rig',
+            rewardText: '+35% Solar Battery charge',
+            buff: { solarMult: 1.35 },
+            journal: 'Saved foggy-morning charge across the creek solar network.'
+          },
+          {
+            label: 'Share spare charge with nearby Dew-Drop Tender Bots',
+            rewardText: '×1.35 Tender Bots & +12% Smog clear',
+            buff: { scrubMult: 1.12, unitMult: { lumen_sensor: 1.35 } },
+            journal: 'Kept the dockside garden bots misty through three gray days.'
+          }
+        ]
       },
       {
-        title: 'Marsh Reed Buffer Alignment',
-        detail: 'Wave-angle logs pinpoint where woven straw mats protect nesting herons.'
+        id: 'rh_reeds',
+        title: 'Heron Nest Buffer Alignment',
+        detail: 'Wave-angle logs pinpoint where straw mats shelter nesting reeds.',
+        summary: '“Wakes from the lock gates clip one quiet patch where herons tried nesting last spring. A curved straw buffer calms it.”',
+        choices: [
+          {
+            label: 'Weave dense reed buffers along the outer curve',
+            rewardText: '+25% Bio-Cultures & +15% Smog clear',
+            buff: { bioMult: 1.25, scrubMult: 1.15 },
+            journal: 'Built calm straw wave-breakers around the nesting reeds.'
+          },
+          {
+            label: 'Mark a quiet boat lane with painted wooden buoys',
+            rewardText: '+40% Trust gain',
+            buff: { trustMult: 1.4 },
+            journal: 'Boaters adopted the gentle painted lane around the heron corner.'
+          }
+        ]
       }
     ],
     ash_steppe: [
       {
-        title: '12° Contour Swale Calculation',
-        detail: 'Tilt readings line up stone channels so rare rain soaks down instead of gullies.'
+        id: 'as_swale',
+        title: '12° Contour Swale Line',
+        detail: 'Tilt math aligns stone terraces so rare rain soaks straight down.',
+        summary: '“Slope readings point to a 12-degree contour curve across the quarry bench. Rain will soak gently instead of carving gullies.”',
+        choices: [
+          {
+            label: 'Lay heavy stone checks along the full curve',
+            rewardText: '+25% All Smog clearing',
+            buff: { scrubMult: 1.25 },
+            journal: 'Set the first stone check-dams along Lumen’s 12° quarry contour.'
+          },
+          {
+            label: 'Check the contour line alongside Elder Samira',
+            rewardText: '+35% Trust gain & +15% Bio-Cultures',
+            buff: { trustMult: 1.35, bioMult: 1.15 },
+            journal: 'Matched Lumen’s slope lines against Elder Samira’s family cistern notes.'
+          }
+        ]
       },
       {
-        title: 'Overnight Dew-Cloth Yield Peak',
-        detail: 'Humidity timing harvests clean pre-dawn water along the shaded ridge.'
+        id: 'as_dew',
+        title: 'Pre-Dawn Dew Cloth Peak',
+        detail: 'Humidity timing catches clean morning water on shaded mesh.',
+        summary: '“Air cools fastest just before sunrise along the north rim. Hanging shade cloth at that angle doubles clean dew yield.”',
+        choices: [
+          {
+            label: 'Route extra dew straight to valley nursery trays',
+            rewardText: '+35% Bio-Cultures',
+            buff: { bioMult: 1.35 },
+            journal: 'Piped clean pre-dawn dew into the quarry sapling trays.'
+          },
+          {
+            label: 'Use the rinse water to keep ridge panels spotless',
+            rewardText: '+35% Solar Battery charge',
+            buff: { solarMult: 1.35 },
+            journal: 'Kept the ridge solar glass clear with captured dawn dew.'
+          }
+        ]
       },
       {
+        id: 'as_frost',
         title: 'Frost-Safe Apricot Window',
-        detail: 'Predicted seven calm nights so fragile saplings root safely before wind picks up.'
+        detail: 'Seven calm nights ahead let fragile saplings root deeply.',
+        summary: '“Local barometer trends show seven calm, frost-free nights ahead on the middle terrace.”',
+        choices: [
+          {
+            label: 'Set out every hardy sapling tray tonight',
+            rewardText: '×1.35 Reed Beds & +15% Smog clear',
+            buff: { scrubMult: 1.15, unitMult: { reed_bed: 1.35 } },
+            journal: 'Planted young apricot saplings inside the seven-night calm window.'
+          },
+          {
+            label: 'Send the weather note down the valley relay',
+            rewardText: '+35% Trust gain & +15% Solar',
+            buff: { trustMult: 1.35, solarMult: 1.15 },
+            journal: 'Shared the calm-night forecast across neighboring ridge orchards.'
+          }
+        ]
       },
       {
+        id: 'as_weir',
         title: 'Cistern Silt-Trap Geometry',
-        detail: 'Simple stepped gravel weir settles chalk dust before it reaches the aquifer.'
+        detail: 'Stepped gravel weir settles chalk dust before it reaches the aquifer.',
+        summary: '“A simple two-step gravel weir below the quarry cut traps chalk dust cleanly without motors.”',
+        choices: [
+          {
+            label: 'Build the gravel weir with salvaged iron slats',
+            rewardText: '+20% Smog clear & ×1.30 Repair Benches',
+            buff: { scrubMult: 1.2, unitMult: { repair_bench: 1.3 } },
+            journal: 'Assembled the stepped gravel weir to filter quarry runoff.'
+          },
+          {
+            label: 'Leave open diagrams inside the cistern shelter',
+            rewardText: '+35% Trust gain & +15% Bio-Cultures',
+            buff: { trustMult: 1.35, bioMult: 1.15 },
+            journal: 'Tucked open weir sketches inside the shelter for future repairs.'
+          }
+        ]
       }
     ],
     hollow_spire: [
       {
-        title: 'Street-Canyon Thermal Airflow',
-        detail: 'Heat-strip logs show two breeze corridors that drop plaza heat dramatically.'
+        id: 'hs_airflow',
+        title: 'Street-Canyon Breeze Map',
+        detail: 'Heat strips pinpoint two cool corridors through the old mill towers.',
+        summary: '“Thermal readings show two narrow alleyways that act like natural chimneys once dusk hits.”',
+        choices: [
+          {
+            label: 'Hang pale shade sails to pull cool air across the block',
+            rewardText: '+25% All Smog clearing',
+            buff: { scrubMult: 1.25 },
+            journal: 'Angled cream shade sails to funnel dusk breeze across the towers.'
+          },
+          {
+            label: 'Share the heat map with rooftop cooling organizers',
+            rewardText: '+40% Trust gain',
+            buff: { trustMult: 1.4 },
+            journal: 'Shared the street-canyon breeze map openly at the stairwell meeting.'
+          }
+        ]
       },
       {
-        title: 'Zero-Camera Shade Sail Angle',
-        detail: 'Sun-path math cools Stairwell Seven benches while keeping skylight bright.'
+        id: 'hs_sails',
+        title: 'Zero-Camera Shade Angles',
+        detail: 'Simple sun-path math cools benches while keeping skylights bright.',
+        summary: '“Using only a brass gnomon and local sun tables cools the stairwell benches by ten degrees—zero cameras needed.”',
+        choices: [
+          {
+            label: 'Pair the sail frames with thin solar fabric strips',
+            rewardText: '+35% Solar Battery charge',
+            buff: { solarMult: 1.35 },
+            journal: 'Threaded light solar strips into the coolest stairwell sails.'
+          },
+          {
+            label: 'Double-layer jasmine trellises beneath the sails',
+            rewardText: '+35% Bio-Cultures',
+            buff: { bioMult: 1.35 },
+            journal: 'Trained jasmine vines underneath the shaded tower walkways.'
+          }
+        ]
       },
       {
+        id: 'hs_peak',
         title: 'Micro-Grid Peak Shaving',
-        detail: 'Shifts battery trickle to midday surplus, trimming waste across shared porches.'
+        detail: 'Shifts battery trickle to midday surplus across shared porches.',
+        summary: '“By balancing midday wind looms into shared porch batteries, nobody hits brownout during heatwaves.”',
+        choices: [
+          {
+            label: 'Optimize wind-loom balancing across the commons',
+            rewardText: '×1.40 Wind Looms & +20% Solar',
+            buff: { solarMult: 1.2, unitMult: { wind_loom: 1.4 } },
+            journal: 'Shaved evening peaks with Lumen’s quiet wind-loom balancer.'
+          },
+          {
+            label: 'Post plain savings reports on the lobby board',
+            rewardText: '+35% Trust gain & +15% Smog clear',
+            buff: { trustMult: 1.35, scrubMult: 1.15 },
+            journal: 'Neighbors cheered seeing evening grid draw drop on the lobby board.'
+          }
+        ]
       },
       {
+        id: 'hs_load',
         title: 'Lightweight Moss-Box Load Map',
-        detail: 'Places soil weight strictly above roof beams so elders’ ceilings stay safe.'
+        detail: 'Places soil weight strictly above older structural beams.',
+        summary: '“Beam spacing puts heavy planters strictly above steel ribs, keeping older apartment ceilings safe.”',
+        choices: [
+          {
+            label: 'Deploy extra canopy & moss boxes along safe beams',
+            rewardText: '×1.40 Canopy Bots & +18% Smog clear',
+            buff: { scrubMult: 1.18, unitMult: { canopy_spire: 1.4 } },
+            journal: 'Placed lightweight moss boxes cleanly along structural tower beams.'
+          },
+          {
+            label: 'Help neighbors map their own safe roof corners',
+            rewardText: '+40% Trust gain & +15% Bio-Cultures',
+            buff: { trustMult: 1.4, bioMult: 1.15 },
+            journal: 'Helped six neighboring rooftops plan their own safe community gardens.'
+          }
+        ]
       }
     ]
   };
 
-  // 7 Restoration Units — explicit Human Craft + Ecological AI partnership,
-  // with Trust-Gated Community AI Bots (neighbors welcome bots only once Trust is earned!)
+  // 7 Outdoor Restoration Units (only outdoor units clear Smog Valley pollution!)
   var UNITS = [
     {
       id: 'solar_panel',
-      name: 'Salvaged Solar Panel',
+      name: 'Roof Solar Panel',
       category: 'human',
-      desc: 'You clean & wire glass cells; Lumen tracks cloud breaks to boost clean power input.',
+      desc: 'Salvaged glass cells mounted on the glasshouse roof to expand ⚡ Battery charge (affected by soot).',
       flavor: 'First thing Lumen’s solar deck helped you angle.',
-      baseCost: { solar: 15 },
-      costScale: 1.25,
-      solarPerSec: 0.56,
+      baseCost: { solar: 12, parts: 8 },
+      costScale: 1.24,
+      solarPerSec: 0.85,
       bioPerSec: 0,
+      partsPerSec: 0,
       trustPerSec: 0,
-      scrubPerSec: 0.18,
+      scrubPerSec: 0,
       unlockAt: { scrubbed: 0 }
     },
     {
       id: 'mycelium_filter',
       name: 'Mycelium Air Filter',
       category: 'human',
-      desc: 'You weave cedar crates & spores; Lumen maps wind eddies so each box catches peak soot.',
+      desc: 'Cedar crates seeded with bench-grown mycelium placed outside to catch soot and clear valley smog.',
       flavor: 'Smells pleasantly like wet cedar after rain.',
-      baseCost: { solar: 28, bio: 12 },
-      costScale: 1.25,
+      baseCost: { solar: 24, bio: 12, parts: 6 },
+      costScale: 1.24,
       solarPerSec: 0,
-      bioPerSec: 0.64,
+      bioPerSec: 0.35,
+      partsPerSec: 0,
       trustPerSec: 0,
-      scrubPerSec: 0.70,
-      unlockAt: { scrubbed: 15 }
+      scrubPerSec: 1.6,
+      unlockAt: { scrubbed: 0 }
     },
     {
       id: 'reed_bed',
       name: 'Rainwater Reed Bed',
       category: 'human',
-      desc: 'You dig gravel basins; Lumen tracks runoff pH so native reeds clean water without shock.',
+      desc: 'Gravel runoff basins lined with native reeds to filter heavy water out past the valley culvert.',
       flavor: 'Neighbors stop to listen once the tree frogs move in.',
-      baseCost: { solar: 95, bio: 45 },
-      costScale: 1.25,
-      solarPerSec: 0.24,
-      bioPerSec: 1.6,
-      trustPerSec: 0.14,
-      scrubPerSec: 1.7,
-      unlockAt: { scrubbed: 120 }
+      baseCost: { solar: 85, bio: 40, parts: 18 },
+      costScale: 1.24,
+      solarPerSec: 0.2,
+      bioPerSec: 0.9,
+      partsPerSec: 0,
+      trustPerSec: 0.12,
+      scrubPerSec: 4.5,
+      unlockAt: { scrubbed: 60 }
     },
     {
       id: 'lumen_sensor',
@@ -260,30 +595,32 @@
       category: 'bot',
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach ♡ 12 Trust so neighbors welcome roaming garden bots.',
-      welcomeText: 'The town reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-deck plant-tending bot that mists seedlings at dawn & checks leaf moisture (local sensor only, zero recording).',
+      welcomeText: 'The valley reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
+      desc: 'A tiny solar-deck plant-tending bot that mists seedlings at dawn & checks leaf moisture outdoors.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
-      baseCost: { solar: 240, bio: 110, trust: 4 },
+      baseCost: { solar: 220, bio: 95, parts: 42, trust: 4 },
       costScale: 1.25,
-      solarPerSec: 0.88,
-      bioPerSec: 1.4,
-      trustPerSec: 0.26,
-      scrubPerSec: 3.6,
-      unlockAt: { scrubbed: 200 }
+      solarPerSec: 0.7,
+      bioPerSec: 1.2,
+      partsPerSec: 0,
+      trustPerSec: 0.24,
+      scrubPerSec: 11.0,
+      unlockAt: { scrubbed: 250 }
     },
     {
       id: 'repair_bench',
       name: 'Open-Source Repair Bench',
       category: 'human',
-      desc: 'A shaded workshop table where neighbors mend tools, trim power waste & read Lumen’s open code.',
+      desc: 'A shaded yard table where neighbors mend tools, reclaim ⚙ Parts passively, and read Lumen’s open notes.',
       flavor: 'Two cups of herbal tea usually sit beside the soldering iron.',
-      baseCost: { solar: 680, bio: 340, trust: 16 },
+      baseCost: { solar: 560, bio: 240, parts: 85, trust: 14 },
       costScale: 1.25,
-      solarPerSec: 1.8,
-      bioPerSec: 3.6,
-      trustPerSec: 0.65,
-      scrubPerSec: 8.0,
-      unlockAt: { scrubbed: 1400 }
+      solarPerSec: 1.4,
+      bioPerSec: 1.8,
+      partsPerSec: 0.55,
+      trustPerSec: 0.58,
+      scrubPerSec: 22.0,
+      unlockAt: { scrubbed: 1500 }
     },
     {
       id: 'wind_loom',
@@ -292,15 +629,16 @@
       trustGate: 45,
       trustGateNote: 'Shared power grids need community consent — reach ♡ 45 Trust so neighbors welcome Lumen’s automated load-balancer.',
       welcomeText: 'The neighborhood reached ♡ 45 Trust and invited Micro-Grid Wind Looms to share surplus clean power across local porches.',
-      desc: 'Quiet quilted turbines paired with Lumen’s power optimizer to grow clean input with zero waste.',
+      desc: 'Quiet quilted turbines paired with Lumen’s power optimizer to grow clean input & clear valley haze.',
       flavor: 'Hums a low soft note when the afternoon breeze rolls in.',
-      baseCost: { solar: 2100, bio: 1050, trust: 38 },
+      baseCost: { solar: 1800, bio: 850, parts: 220, trust: 36 },
       costScale: 1.25,
-      solarPerSec: 6.4,
-      bioPerSec: 7.2,
-      trustPerSec: 1.15,
-      scrubPerSec: 18.0,
-      unlockAt: { scrubbed: 4500 }
+      solarPerSec: 5.8,
+      bioPerSec: 4.5,
+      partsPerSec: 0.9,
+      trustPerSec: 1.05,
+      scrubPerSec: 52.0,
+      unlockAt: { scrubbed: 8000 }
     },
     {
       id: 'canopy_spire',
@@ -311,51 +649,52 @@
       welcomeText: 'At ♡ 110 Trust, the community voted unanimously to welcome Civic Pollinator & Canopy Bots onto every trellis and roof.',
       desc: 'A gentle milliwatt guild of plant-tending bots & canopy towers balancing shade, moisture & wildflowers.',
       flavor: 'Beloved by elders, kids, and sleepy owls alike.',
-      baseCost: { solar: 6500, bio: 3200, trust: 95 },
+      baseCost: { solar: 5500, bio: 2600, parts: 580, trust: 90 },
       costScale: 1.25,
-      solarPerSec: 15.2,
-      bioPerSec: 18.0,
-      trustPerSec: 2.2,
-      scrubPerSec: 44.0,
-      unlockAt: { scrubbed: 15000 }
+      solarPerSec: 14.0,
+      bioPerSec: 14.0,
+      partsPerSec: 1.5,
+      trustPerSec: 2.1,
+      scrubPerSec: 125.0,
+      unlockAt: { scrubbed: 40000 }
     }
   ];
 
-  // 14 Run Upgrades — focused on power optimization, reduced draw, solar input & gentle plant-tending bots
+  // 14 Run Upgrades — focused on greenhouse planters, solar tuning, parts salvage & local-AI efficiency
   var UPGRADES = [
     {
       id: 'clean_glass',
       name: 'Rainwater Deck Polish',
-      desc: 'Wipe baked soot off Lumen’s top solar deck so every click harvests brighter.',
-      effectLabel: '×2 Gather & Tend clicks',
-      cost: { solar: 35 },
+      desc: 'Wipe baked soot off Lumen’s top solar deck and polish roof glass edges.',
+      effectLabel: '×1.5 ⚡ Solar & +25% Planter speed',
+      cost: { solar: 40, parts: 10 },
       unlockAt: { unitId: 'solar_panel', count: 1 },
-      effect: { clickMult: 2 }
+      effect: { solarMult: 1.5, planterSpeedMult: 1.25 }
     },
     {
       id: 'tilt_brackets',
       name: 'MPPT Sun-Angle Firmware',
-      desc: 'Tiny open algorithm angles every panel toward cloud gaps to raise power input.',
-      effectLabel: '×1.75 Solar Panel output',
-      cost: { solar: 85, bio: 20 },
-      unlockAt: { unitId: 'solar_panel', count: 3 },
-      effect: { unitMult: { solar_panel: 1.75 } }
+      desc: 'Tiny open algorithm angles roof panels toward cloud gaps to raise power input.',
+      effectLabel: '×1.8 Roof Solar Panel output',
+      cost: { solar: 95, bio: 25, parts: 16 },
+      unlockAt: { unitId: 'solar_panel', count: 2 },
+      effect: { unitMult: { solar_panel: 1.8 } }
     },
     {
       id: 'spore_tea',
       name: 'Compost Spore Tea',
-      desc: 'Warm brewed scraps help the mapped mycelium trays drink soot twice as fast.',
-      effectLabel: '×1.8 Mycelium Filter output',
-      cost: { solar: 140, bio: 65 },
+      desc: 'Warm brewed scraps help greenhouse trays and outdoor mycelium filters thrive.',
+      effectLabel: '×1.8 Filter output & ×1.35 Harvest yield',
+      cost: { solar: 140, bio: 65, parts: 18 },
       unlockAt: { unitId: 'mycelium_filter', count: 2 },
-      effect: { unitMult: { mycelium_filter: 1.8 } }
+      effect: { unitMult: { mycelium_filter: 1.8 }, planterYieldMult: 1.35 }
     },
     {
       id: 'chalk_diagrams',
       name: 'Porch Chalkboard Logs',
-      desc: 'Show exact wattage, pH & zero-cloud design openly on the gate chalkboard.',
-      effectLabel: '+25% Trust gain & +15% Scrub',
-      cost: { solar: 220, bio: 95 },
+      desc: 'Show exact wattage, pH & open schematics right on the greenhouse gate chalkboard.',
+      effectLabel: '+25% Trust gain & +15% Smog clear',
+      cost: { solar: 220, bio: 95, parts: 20 },
       unlockAt: { unitId: 'reed_bed', count: 1 },
       effect: { trustMult: 1.25, scrubMult: 1.15 }
     },
@@ -363,18 +702,18 @@
       id: 'sunbeam_lens',
       name: '8-Bit Quantized Soil Model',
       desc: 'Distills frontier ecological models down to compact 8-bit local weights—faster scans on less sunlight.',
-      effectLabel: '×2.5 Sunbeam/click & +30% Scan speed',
-      cost: { solar: 380, bio: 160, trust: 5 },
-      unlockAt: { scrubbed: 600 },
-      effect: { sunbeamMult: 2.5, clickMult: 2.5, scanMult: 1.3 }
+      effectLabel: '+45% Scan speed & +30% Planter speed',
+      cost: { solar: 360, bio: 160, parts: 35, trust: 5 },
+      unlockAt: { scrubbed: 400 },
+      effect: { scanMult: 1.45, planterSpeedMult: 1.3 }
     },
     {
       id: 'reed_guild',
       name: 'Watershed Pollinator Strips',
       desc: 'Native milkweed & mint around every reed basin calm runoff and welcome bees.',
       effectLabel: '×1.85 Reed Bed output',
-      cost: { solar: 520, bio: 260, trust: 10 },
-      unlockAt: { unitId: 'reed_bed', count: 3 },
+      cost: { solar: 520, bio: 260, parts: 48, trust: 10 },
+      unlockAt: { unitId: 'reed_bed', count: 2 },
       effect: { unitMult: { reed_bed: 1.85 } }
     },
     {
@@ -382,35 +721,35 @@
       name: 'Milliwatt Sleep Cycles',
       desc: 'Dew-Drop Tender Bots nap between mistings, trimming energy use down to scraps.',
       effectLabel: '×1.85 Tender Bot output & +15% Trust',
-      cost: { solar: 900, bio: 420, trust: 18 },
+      cost: { solar: 900, bio: 420, parts: 72, trust: 18 },
       unlockAt: { unitId: 'lumen_sensor', count: 2 },
       effect: { unitMult: { lumen_sensor: 1.85 }, trustMult: 1.15 }
     },
     {
       id: 'trust_resonance',
       name: 'Open Hardware Listening Circle',
-      desc: 'When people actually get to inspect and guide the tools, healing moves faster.',
-      effectLabel: 'Stronger Trust → Scrub bonus (+0.15)',
-      cost: { solar: 1300, bio: 620, trust: 30 },
+      desc: 'When people actually get to inspect and guide the tools, valley healing moves faster.',
+      effectLabel: 'Stronger Trust → Smog clear bonus (+0.15)',
+      cost: { solar: 1300, bio: 620, parts: 90, trust: 30 },
       unlockAt: { trust: 25 },
       effect: { trustSynergyBonus: 0.15 }
     },
     {
       id: 'copper_reclaim',
       name: 'Gentle Copper & Cell Salvage',
-      desc: 'Lower-loss salvaged cabling cuts waste across every bench and battery pack.',
-      effectLabel: '×1.6 Solar & Bio-Matter',
-      cost: { solar: 2200, bio: 1100, trust: 45 },
+      desc: 'Better sorting bins and low-loss cabling boost salvage yields & battery flow.',
+      effectLabel: '×1.6 ⚡ Solar, 🌱 Bio & ⚙ Salvage',
+      cost: { solar: 2200, bio: 1100, parts: 120, trust: 45 },
       unlockAt: { unitId: 'repair_bench', count: 2 },
-      effect: { solarMult: 1.6, bioMult: 1.6 }
+      effect: { solarMult: 1.6, bioMult: 1.6, salvageMult: 1.6 }
     },
     {
       id: 'repair_cafe',
       name: 'Sunday Repair Potluck',
       desc: 'Neighbors bring kettles, curiosity & warm bread—learning to build small bots together.',
       effectLabel: '×2 Repair Bench output',
-      cost: { solar: 3600, bio: 1750, trust: 70 },
-      unlockAt: { unitId: 'repair_bench', count: 4 },
+      cost: { solar: 3600, bio: 1750, parts: 180, trust: 70 },
+      unlockAt: { unitId: 'repair_bench', count: 3 },
       effect: { unitMult: { repair_bench: 2.0 } }
     },
     {
@@ -418,7 +757,7 @@
       name: 'Peak-Shaving Micro-Grid',
       desc: 'Lumen routes midday wind surplus straight to trickle chargers so nothing goes unused.',
       effectLabel: '×1.9 Wind Loom output',
-      cost: { solar: 6200, bio: 3100, trust: 105 },
+      cost: { solar: 6200, bio: 3100, parts: 280, trust: 105 },
       unlockAt: { unitId: 'wind_loom', count: 2 },
       effect: { unitMult: { wind_loom: 1.9 } }
     },
@@ -426,17 +765,17 @@
       id: 'lumen_chime_net',
       name: 'Gentle Gripper & Dew Nozzles',
       desc: 'Better fine nozzles let plant-tending bots save water while keeping every sprout lush.',
-      effectLabel: '×1.5 All Scrubbing',
-      cost: { solar: 10500, bio: 5200, trust: 160 },
-      unlockAt: { scrubbed: 18000 },
-      effect: { scrubMult: 1.5 }
+      effectLabel: '×1.5 Smog clearing & ×1.5 Planter yield',
+      cost: { solar: 10500, bio: 5200, parts: 420, trust: 160 },
+      unlockAt: { scrubbed: 60000 },
+      effect: { scrubMult: 1.5, planterYieldMult: 1.5 }
     },
     {
       id: 'heirloom_grafts',
       name: 'Community Bot Paint Day',
       desc: 'Kids paint daisies and names on every rooftop bot—turns machines into neighbors.',
       effectLabel: '×2 Civic Pollinator Bot output',
-      cost: { solar: 18000, bio: 9000, trust: 240 },
+      cost: { solar: 18000, bio: 9000, parts: 680, trust: 240 },
       unlockAt: { unitId: 'canopy_spire', count: 2 },
       effect: { unitMult: { canopy_spire: 2.0 } }
     },
@@ -444,20 +783,20 @@
       id: 'open_horizon',
       name: 'Open-Source Horizon Charter',
       desc: 'Publish every distilled weight, circuit & clean-grid plan free so big and small research alike stay open and green.',
-      effectLabel: '×1.5 Scrubbing & ×1.4 Trust',
-      cost: { solar: 30000, bio: 14500, trust: 340 },
-      unlockAt: { scrubbed: 36000 },
+      effectLabel: '×1.5 Smog clearing & ×1.4 Trust',
+      cost: { solar: 30000, bio: 14500, parts: 980, trust: 340 },
+      unlockAt: { scrubbed: 180000 },
       effect: { scrubMult: 1.5, trustMult: 1.4 }
     }
   ];
 
-  // 8 Permanent Harmony Seed Perks (kept across all Journeys & Seasons)
+  // 8 Permanent Harmony Seed Perks (kept across all Smog Valley Eras & Seasons)
   var PERKS = [
     {
       id: 'inventor_schematics',
       name: 'Elena’s Schematics',
-      desc: 'Notes on distilling big ecological models onto low-watt solar boards guide every new biome.',
-      effectLabel: '+30% Scrubbing per level',
+      desc: 'Notes on distilling big ecological models onto low-watt solar boards guide every new Era.',
+      effectLabel: '+30% Smog clearing per level',
       baseCost: 1,
       costStep: 2,
       maxLevel: 5,
@@ -467,7 +806,7 @@
       id: 'gentle_solar',
       name: 'High-Efficiency Solar Deck',
       desc: 'Refined low-glare cells sip even diffuse overcast light effortlessly.',
-      effectLabel: '+35% Solar output per level',
+      effectLabel: '+35% Solar Battery output per level',
       baseCost: 1,
       costStep: 2,
       maxLevel: 5,
@@ -477,7 +816,7 @@
       id: 'seed_library',
       name: 'Travelling Seed Library',
       desc: 'Labeled envelopes of hardy clover, moss, and native wildflowers.',
-      effectLabel: '+35% Bio-Matter output per level',
+      effectLabel: '+35% Bio-Cultures output per level',
       baseCost: 1,
       costStep: 2,
       maxLevel: 5,
@@ -486,7 +825,7 @@
     {
       id: 'word_of_mouth',
       name: 'Warm Word of Mouth',
-      desc: 'Letters from the last town arrive ahead—folks welcome Lumen sooner.',
+      desc: 'Notes from the last valley district arrive ahead—neighbors welcome Lumen sooner.',
       effectLabel: '+30% Trust gain per level',
       baseCost: 2,
       costStep: 2,
@@ -495,23 +834,23 @@
     },
     {
       id: 'memory_core',
-      name: 'Rover Battery Reserve',
-      desc: 'Start each new biome with warm baseline charge & spare compost.',
-      effectLabel: '+40 starting Solar & +20 Bio per level',
+      name: 'Workshop Reserve Crate',
+      desc: 'Begin each new Era with warm battery charge, starter cultures & reclaimed parts.',
+      effectLabel: '+40 ⚡, +20 🌱 & +12 ⚙ per level',
       baseCost: 2,
       costStep: 2,
       maxLevel: 4,
-      effectPerLevel: { startSolar: 40, startBio: 20 }
+      effectPerLevel: { startSolar: 40, startBio: 20, startParts: 12 }
     },
     {
       id: 'sunlit_spores',
-      name: 'Faster Field Scans',
-      desc: 'Carry distilled spatial weights forward so Lumen finishes scans sooner.',
-      effectLabel: '+40% click/sunbeam & +25% scan speed/lvl',
+      name: 'Faster Bench & Scans',
+      desc: 'Carry distilled spatial weights forward so planters grow & scans finish sooner.',
+      effectLabel: '+25% Planter speed & +25% Scan speed/lvl',
       baseCost: 2,
       costStep: 3,
       maxLevel: 4,
-      effectPerLevel: { clickPct: 0.40, scanPct: 0.25 }
+      effectPerLevel: { planterSpeedPct: 0.25, scanPct: 0.25 }
     },
     {
       id: 'shared_toolbox',
@@ -542,13 +881,17 @@
   function getBiomeGoal(biomeIndex, season) {
     var b = getBiome(biomeIndex);
     var s = Math.max(1, season || 1);
-    return Math.round(b.goal * Math.pow(3.5, s - 1));
+    return Math.round(b.goal * Math.pow(3.2, s - 1));
   }
 
   function getBiomeSeedReward(biomeIndex, season) {
     var b = getBiome(biomeIndex);
     var s = Math.max(1, season || 1);
     return b.baseSeeds * s;
+  }
+
+  function getCrop(cropId) {
+    return CROPS.find(function (c) { return c.id === cropId; }) || CROPS[0];
   }
 
   function getLumenMode(modeId) {
@@ -560,6 +903,9 @@
   }
 
   Sunseed.BIOMES = BIOMES;
+  Sunseed.CROPS = CROPS;
+  Sunseed.PLANTER_SLOT_COSTS = PLANTER_SLOT_COSTS;
+  Sunseed.LUMEN_TIERS = LUMEN_TIERS;
   Sunseed.LUMEN_MODES = LUMEN_MODES;
   Sunseed.SCAN_FINDINGS = SCAN_FINDINGS;
   Sunseed.UNITS = UNITS;
@@ -568,6 +914,7 @@
   Sunseed.getBiome = getBiome;
   Sunseed.getBiomeGoal = getBiomeGoal;
   Sunseed.getBiomeSeedReward = getBiomeSeedReward;
+  Sunseed.getCrop = getCrop;
   Sunseed.getLumenMode = getLumenMode;
   Sunseed.getFindingsForBiome = getFindingsForBiome;
 })();

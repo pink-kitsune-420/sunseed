@@ -884,3 +884,128 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .dlg-portrait-frame { width: 68px; height: 68px; }
   .mode-row { grid-template-columns: 1fr; }
 }
+
+/* Interactive Greenhouse Bench (Planters, Stations & Lumen Hardware Tiers) */
+.r-parts { border-color: #9f8a6e; background: #f5eee2; color: #544128; }
+.bench-hint {
+  margin-bottom: 10px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #eaf6ed;
+  border: 1.5px solid #80b394;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #1f4c34;
+}
+.bench-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.planter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.planter-card {
+  background: #fffdf7;
+  border: 2px solid #b5aa91;
+  border-radius: 9px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.planter-card.is-dry { border-color: #d4964c; background: #fff6e8; }
+.planter-card.is-ripe { border-color: #2e8459; background: #e8f7ec; box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.16); }
+.planter-top { display: flex; justify-content: space-between; align-items: center; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.7rem; font-weight: 800; color: var(--ink-muted); }
+.planter-visual {
+  height: 46px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #eff6ef 0%, #dbead8 62%, #a67652 62%, #87593a 100%);
+  border: 1.5px solid #96876f;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+}
+.planter-crop-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.crop-pill {
+  border: 1.5px solid #b5aa91;
+  background: #f8f3e6;
+  border-radius: 5px;
+  padding: 2px 0;
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+.crop-pill.active { border-color: var(--border); background: var(--accent-soft); }
+.planter-meters { display: flex; flex-direction: column; gap: 4px; }
+.meter-row { display: flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.65rem; color: var(--ink-muted); }
+.meter-track { flex: 1; height: 6px; border-radius: 3px; background: #e0dad0; border: 1px solid #8a8374; overflow: hidden; }
+.meter-fill { height: 100%; transition: width 0.15s linear; }
+.meter-fill.moist { background: #46a0be; }
+.meter-fill.moist.low { background: #d48938; }
+.meter-fill.grow { background: #3b9c64; }
+.planter-act-btn { width: 100%; padding: 5px 6px; font-size: 0.71rem; }
+.planter-act-btn.water { background: #2b8294; }
+.planter-act-btn.ripe { background: #2e8459; animation: dotPulse 1.8s ease-in-out infinite; }
+.tiny-hint { font-size: 0.71rem; }
+
+.station-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.station-card {
+  background: #fffdf7;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.station-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.78rem; }
+.station-sub { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.67rem; color: var(--ink-muted); }
+.chore-btn {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: #f5ecd6;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 6px 8px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.14);
+}
+.chore-btn.chore-salvage { background: #efe6d5; }
+.chore-btn:disabled { cursor: wait; opacity: 0.9; }
+.chore-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(65, 155, 106, 0.34);
+  pointer-events: none;
+}
+.chore-label { position: relative; z-index: 1; }
+
+.lumen-tier-card {
+  background: #fffdf7;
+  border: 2px solid #9ab4a2;
+  border-radius: 8px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.lumen-tier-card.done { background: #e8f5ea; border-color: #2e8459; }
+.lumen-tier-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 0.8rem; }
+.lumen-tier-eff { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.67rem; color: #21573b; font-weight: 700; }
+.btn-chat-compact { padding: 8px 11px; flex: 0 0 auto; }
+
+@media (max-width: 840px) {
+  .bench-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .planter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .station-row { grid-template-columns: 1fr; }
+}

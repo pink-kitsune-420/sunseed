@@ -239,31 +239,31 @@
     }
   };
 
-  // Biome Transition Postcards (shown inside the 16:9 cabinet frame after Journey Onward)
+  // Era Transition Postcards (staying rooted at Elena's greenhouse across Smog Valley's 4 districts)
   var BIOME_POSTCARDS = {
     rust_harbor: {
       image: 'assets/hub-harbor.png',
-      speaker: 'Arrival · Rust Harbor',
-      title: 'Tides & Salt Mist',
-      text: 'Oil sheen shifts too fast for a crew rowing blind. Lumen watches the tide curves ahead of time, so people know where to lay the straw booms.'
+      speaker: 'Era II · Creek Locks',
+      title: 'Downriver Below the Hill',
+      text: 'With the mill basin breathing easier, word reaches the canal locks below Elena’s hill. Oil sheen shifts fast there—Lumen’s tide curves help local crews place straw booms ahead of each surge.'
     },
     ash_steppe: {
       image: 'assets/hub-steppe.png',
-      speaker: 'Arrival · Ash Steppe',
-      title: 'Wide Dryland Sky',
-      text: 'Rare rain rushes off hardpan craters in minutes. Lumen traces gentle contour lines so every stone terrace holds water instead of washing out.'
+      speaker: 'Era III · Quarry Ridge',
+      title: 'Above the Glasshouse',
+      text: 'Rare rain rushes straight off the mined quarry slopes above Smog Valley. Lumen traces gentle contour lines from the bench so every stone terrace holds water instead of washing out.'
     },
     hollow_spire: {
       image: 'assets/hub-spire.png',
-      speaker: 'Arrival · Hollow Spire',
-      title: 'Above the Heat Island',
-      text: 'Concrete towers hold exhausting glare, and people here are weary of invasive machines. Lumen stays quiet on the roof—just shade sails, airflow notes, and moss boxes.'
+      speaker: 'Era IV · Valley Commons',
+      title: 'Across the Valley Bridge',
+      text: 'The old towers downtown hold exhausting summer glare, and neighbors there are weary of loud corporate AI. From Elena’s greenhouse, Lumen quietly maps shade sails, airflow, and rooftop moss boxes.'
     },
     smog_valley: {
       image: 'assets/hub-blooming.png',
-      speaker: 'Return · Smog Valley',
+      speaker: 'Season Return · Mill Basin',
       title: 'A Deeper Season',
-      text: 'News travels softly down the valley road. Returning to the first arched window with a better-tuned solar deck and full notebooks feels like coming home.'
+      text: 'The whole valley remembers your open notebooks. Opening a fresh season over the mill basin with stronger seed stocks and refined notes feels like stepping into morning sun.'
     }
   };
 
