@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Unified Desktop & Mobile Room + Live Bench Layout & Adaptive Full-Width Bays**:
+  - Docked one shared **Greenhouse Care & Live Bays Tray** (`#greenhouse-bench-tray`) directly beneath the `16:9` room on **both desktop and mobile** (hidden cleanly during Prologue & Story Dialogue), eliminating the old desktop-vs-mobile DOM reparenting hack and filling desktop left-stage height cleanly with zero empty margins.
+  - Unified the **LUMEN-OS Field Terminal** tabs identically on desktop and mobile: **`Supplies` · `Lumen` · `Build` · `Upgrades` · `Harmony` · `Journal`** (Tab 1 opens **Supplies** directly — no `Bench` tab or `Bays | Supplies` sub-tabs).
+  - Replaced separate desktop/mobile chore bars with one symmetrical **3-Chore Bar** (`🧹 Glass` · `♻️ Sort` · `💧 Well`, `2-col` at Stage 0) and kept **`💬 Lumen`** + glowing **`✉ Elena`** on the room’s Smog bezel on **both** devices (compact mobile bezel layout keeps Smog `%` unclipped).
+  - Consolidated Lumen’s First-Day Guide into a single shared **`LUMEN · 1/6`** strip right above the Quick-Care Bar so tutorial pulses highlight only the single target button needed (no duplicate `Sort` + `Supplies` pulse).
+  - Upgraded Greenhouse Bay cards to a count-aware adaptive flex grid (`flex-wrap: wrap` with `data-count` tuning across narrow phones, tablets, desktop, and `>= 1560px` ultrawide) so unlocked bays fill 100% width with zero vertical 1-by-1 stacking or awkward orphan columns.
+
 ### Added
 - **Lumen AI Lab (Co-Design Sprints + Local Mini-Model Training), Night Power Rebalance & Desktop Quick-Action Bar**:
   - Unlocked the **`Lumen`** tab at Stage 1 with a clean 2-pill split (**`🧪 AI Lab`** | **`🛠 Projects & Gear`**) so you always have creative AI work while waiting on scrap or bays.

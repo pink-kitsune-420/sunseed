@@ -43,7 +43,7 @@ html, body {
 }
 
 /* Warm solarpunk thin internal scrollbars */
-.tab-pane, .dialogue-box, .letter-sheet, .modal-card, .canvas-wrap {
+.tab-pane, .dialogue-box, .letter-sheet, .modal-card, .canvas-wrap, .greenhouse-bench-tray {
   scrollbar-width: thin;
   scrollbar-color: #8ea896 #efe6d1;
 }
@@ -51,7 +51,8 @@ html, body {
 .dialogue-box::-webkit-scrollbar,
 .letter-sheet::-webkit-scrollbar,
 .modal-card::-webkit-scrollbar,
-.canvas-wrap::-webkit-scrollbar {
+.canvas-wrap::-webkit-scrollbar,
+.greenhouse-bench-tray::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
@@ -59,7 +60,8 @@ html, body {
 .dialogue-box::-webkit-scrollbar-track,
 .letter-sheet::-webkit-scrollbar-track,
 .modal-card::-webkit-scrollbar-track,
-.canvas-wrap::-webkit-scrollbar-track {
+.canvas-wrap::-webkit-scrollbar-track,
+.greenhouse-bench-tray::-webkit-scrollbar-track {
   background: #efe6d1;
   border-radius: 4px;
 }
@@ -67,7 +69,8 @@ html, body {
 .dialogue-box::-webkit-scrollbar-thumb,
 .letter-sheet::-webkit-scrollbar-thumb,
 .modal-card::-webkit-scrollbar-thumb,
-.canvas-wrap::-webkit-scrollbar-thumb {
+.canvas-wrap::-webkit-scrollbar-thumb,
+.greenhouse-bench-tray::-webkit-scrollbar-thumb {
   background: #8ea896;
   border-radius: 4px;
   border: 1.5px solid #efe6d1;
@@ -76,12 +79,13 @@ html, body {
 .dialogue-box::-webkit-scrollbar-thumb:hover,
 .letter-sheet::-webkit-scrollbar-thumb:hover,
 .modal-card::-webkit-scrollbar-thumb:hover,
-.canvas-wrap::-webkit-scrollbar-thumb:hover {
+.canvas-wrap::-webkit-scrollbar-thumb:hover,
+.greenhouse-bench-tray::-webkit-scrollbar-thumb:hover {
   background: #6c8f78;
 }
 
 .cabinet {
-  max-width: 1860px;
+  max-width: 1680px;
   width: 100%;
   height: 100dvh;
   margin: 0 auto;
@@ -212,7 +216,6 @@ html, body {
 .btn-bezel-chat:active { transform: translate(1px, 1px); }
 
 /* Mobile-only controls (hidden on desktop/tablet >= 681px) */
-.mobile-quick-card,
 .mobile-tablet-dock,
 .btn-tablet-minimize,
 .term-drag-pill {
@@ -292,14 +295,19 @@ html, body {
 
 @media (min-width: 681px) and (max-width: 859px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 10px;
+    grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cabinet:not(.mode-dialogue) .stage-left {
+    min-height: 0;
+    overflow: hidden;
+    gap: 7px;
   }
   .cabinet:not(.mode-dialogue) .canvas-wrap {
     flex: 0 0 auto;
     width: 100%;
     aspect-ratio: 16 / 9;
-    max-height: 34dvh;
+    max-height: 28dvh;
     display: grid;
     place-items: center;
     background: #2f2117;
@@ -309,11 +317,14 @@ html, body {
     height: 100%;
     object-fit: contain;
   }
+  .cabinet:not(.mode-dialogue) .greenhouse-bench-tray {
+    flex: 1 1 0;
+  }
 }
 
 @media (min-width: 860px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.55fr) minmax(360px, 460px);
+    grid-template-columns: minmax(0, 1.5fr) clamp(380px, 34vw, 500px);
     grid-template-rows: minmax(0, 1fr);
     gap: 12px;
     align-items: stretch;
@@ -324,61 +335,60 @@ html, body {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: stretch;
-    gap: 0;
+    gap: 8px;
   }
   .cabinet:not(.mode-dialogue) .screen-frame {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-height: 240px;
     width: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
   .cabinet:not(.mode-dialogue) .canvas-wrap {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-height: 0;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    max-height: calc(100dvh - 148px);
+    aspect-ratio: auto;
+    max-height: none;
     display: grid;
     place-items: center;
     background: #2f2117;
+    container-type: size;
   }
   .cabinet:not(.mode-dialogue) #horizon-canvas {
-    width: 100%;
-    height: 100%;
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    height: min(100cqh, calc(100cqw * 9 / 16));
     object-fit: contain;
   }
   .cabinet:not(.mode-dialogue) .bezel-progress {
     flex: 0 0 auto;
+  }
+  .cabinet:not(.mode-dialogue) .greenhouse-bench-tray {
+    flex: 0 1 auto;
+    max-height: 48%;
+    min-height: 0;
   }
   .cabinet:not(.mode-dialogue) .bench-layout {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
-  .cabinet:not(.mode-dialogue) .planter-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cabinet:not(.mode-dialogue) .greenhouse-bench-tray .planter-visual {
+    height: 30px;
+    font-size: 1.15rem;
   }
-  .cabinet:not(.mode-dialogue) .planter-visual {
-    height: 36px;
-    font-size: 1.3rem;
-  }
-  .cabinet:not(.mode-dialogue) .planter-card {
-    padding: 7px;
-    gap: 5px;
-  }
-}
-
-@media (min-width: 1040px) {
-  .cabinet:not(.mode-dialogue) .planter-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .cabinet:not(.mode-dialogue) .greenhouse-bench-tray .planter-card {
+    padding: 6px 7px;
+    gap: 4px;
   }
 }
 
 @media (min-width: 1180px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.9fr) clamp(410px, 34vw, 520px);
+    grid-template-columns: minmax(0, 1.65fr) clamp(410px, 34vw, 540px);
     gap: 14px;
   }
 }
@@ -700,28 +710,7 @@ html, body {
 }
 .btn-bezel-letter:hover { filter: brightness(1.04); }
 .btn-bezel-letter[hidden] { display: none; }
-.mob-letter-banner {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 2px solid #8a6427;
-  background: linear-gradient(180deg, #fff9e3 0%, #f6df9e 100%);
-  color: #4f3309;
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.72rem;
-  font-weight: 900;
-  cursor: pointer;
-  box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.18);
-  animation: readyGlow 2.1s ease-in-out infinite;
-  flex: 0 0 auto;
-}
-.mob-letter-banner[hidden] { display: none; }
-body.reduced-motion .btn-bezel-letter,
-body.reduced-motion .mob-letter-banner { animation: none; }
+body.reduced-motion .btn-bezel-letter { animation: none; }
 
 /* Integrated Slim Bezel Progress Bar */
 .bezel-progress {
@@ -1644,30 +1633,77 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .mode-row { grid-template-columns: 1fr; }
 }
 
-/* Interactive Greenhouse Bench (Planters, Stations & Lumen Hardware Tiers) */
+/* Unified Greenhouse Care & Live Bays Tray (Desktop & Mobile) */
 .r-parts { border-color: #9f8a6e; background: #f5eee2; color: #544128; }
-.bench-hint {
+.greenhouse-bench-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: var(--bg-card);
+  border: 2.5px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px 10px;
+  box-shadow: var(--px-shadow-sm);
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.cabinet.mode-dialogue .greenhouse-bench-tray,
+.cabinet.mode-prologue .greenhouse-bench-tray {
+  display: none;
+}
+.lumen-guide-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
-  padding: 7px 11px;
+  padding: 6px 10px;
   border-radius: 8px;
   background: #eaf6ed;
   border: 1.5px solid #80b394;
-  font-size: 0.79rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: #1f4c34;
+  line-height: 1.3;
+  flex: 0 0 auto;
 }
-.bench-hint.is-tutorial,
-.mob-hint-line.is-tutorial {
+.lumen-guide-strip.is-tutorial {
   background: #fff9e3;
   border-color: #c9923d;
   color: #4f3309;
 }
-.bench-hint[hidden],
-.mob-hint-line[hidden] { display: none; }
+.lumen-guide-strip[hidden] { display: none; }
+.quick-care-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.quick-care-actions.two-col {
+  grid-template-columns: 1fr 1fr;
+}
+.quick-care-btn {
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 0.72rem;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quick-care-btn[hidden] { display: none; }
+.quick-btn-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.12;
+}
+.quick-btn-stack small {
+  font-size: 0.59rem;
+  font-weight: 800;
+  color: #544128;
+}
 .tut-lumen-avatar {
   width: 34px;
   height: 34px;
@@ -1741,9 +1777,9 @@ body.reduced-motion .tut-pulse { animation: none; }
   align-items: start;
 }
 .planter-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 .shade-rack-section {
   display: flex;
@@ -1775,6 +1811,8 @@ body.reduced-motion .tut-pulse { animation: none; }
   background: #e9f5e8;
 }
 .planter-card {
+  flex: 1 1 29%;
+  min-width: 158px;
   background: #fffdf7;
   border: 2px solid #b5aa91;
   border-radius: 9px;
@@ -1782,6 +1820,22 @@ body.reduced-motion .tut-pulse { animation: none; }
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.planter-grid[data-count="4"] .planter-card {
+  flex: 1 1 45%;
+}
+@media (min-width: 1080px) {
+  .planter-grid[data-count="4"] .planter-card {
+    flex: 1 1 22%;
+    min-width: 150px;
+  }
+}
+@media (min-width: 1560px) {
+  .planter-grid .planter-card,
+  .planter-grid[data-count="4"] .planter-card {
+    flex: 1 1 15%;
+    min-width: 146px;
+  }
 }
 .planter-card.is-dry { border-color: #d4964c; background: #fff6e8; }
 .planter-card.is-ripe { border-color: #2e8459; background: #e8f7ec; box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.16); }
@@ -2268,25 +2322,6 @@ body.reduced-motion .tut-pulse { animation: none; }
 }
 .battery-wh-label { color: #8c550a; font-weight: 800; }
 
-/* Desktop Bench Quick-Action Shortcuts (hidden on mobile where .mob-quick-actions lives) */
-.desk-quick-actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  margin-bottom: 6px;
-}
-.desk-quick-actions.two-col {
-  grid-template-columns: 1fr 1fr;
-}
-.desk-quick-btn {
-  padding: 5px 4px;
-  font-size: 0.68rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.desk-quick-btn[hidden] { display: none; }
-
 /* Lumen AI Lab: Co-Design Sprints & Local Mini-Model Training */
 .tuning-boost-banner {
   padding: 6px 9px;
@@ -2550,91 +2585,46 @@ body.reduced-motion .tut-pulse { animation: none; }
     object-fit: contain;
   }
 
-  /* Clean slim 1-row mobile Smog bezel */
+  /* Clean compact mobile Smog bezel (keeps 💬 Lumen & glowing ✉ Elena visible on both devices) */
   .bezel-progress {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 3px 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
     padding: 5px 8px;
+  }
+  .bezel-meta {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
   }
   .bezel-title { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bezel-sub { display: none; }
-  .bezel-right { gap: 5px; flex-wrap: nowrap; }
-  .bezel-pct { font-size: 0.76rem; white-space: nowrap; }
-  .bezel-rate { font-size: 0.66rem; }
-  .bezel-right .btn-bezel-chat,
-  .bezel-right .btn-bezel-letter { display: none; }
-
-  /* Live Greenhouse Care Tray filling 100% of remaining home height below the room (zero empty green voids!) */
-  .cabinet:not(.mode-dialogue):not(.mode-prologue) .mobile-quick-card {
+  .bezel-right {
     display: flex;
-    flex-direction: column;
-    gap: 7px;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .bezel-pct { font-size: 0.75rem; white-space: nowrap; }
+  .bezel-rate { font-size: 0.66rem; margin-right: auto; }
+  .bezel-right .btn-bezel-chat,
+  .bezel-right .btn-bezel-letter {
+    display: inline-flex;
+    padding: 3px 8px;
+    font-size: 0.69rem;
+  }
+
+  /* Unified Greenhouse Care Tray filling remaining home height below room */
+  .cabinet:not(.mode-dialogue):not(.mode-prologue) .greenhouse-bench-tray {
     flex: 1 1 0;
-    min-height: 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    background: var(--bg-card);
-    border: 2px solid var(--border);
+    border-width: 2px;
     border-radius: 11px;
     padding: 7px 8px 9px;
-    box-shadow: var(--px-shadow-sm);
   }
-  .mob-hint-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 0.71rem;
-    font-weight: 700;
-    color: #214a35;
-    background: #eef7f0;
-    border: 1.5px solid #9dc3a8;
-    border-radius: 6px;
-    padding: 5px 7px;
-    line-height: 1.28;
-    flex: 0 0 auto;
-  }
-  .mob-quick-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
-    flex: 0 0 auto;
-  }
-  .mob-quick-actions.two-col {
-    grid-template-columns: 1fr 1fr;
-  }
-  .mob-quick-btn {
+  .quick-care-btn {
     min-height: 38px;
-    justify-content: center;
-    text-align: center;
     font-size: 0.68rem;
     padding: 4px 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .mob-btn-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.15;
-  }
-  .mob-btn-stack small {
-    font-size: 0.59rem;
-    font-weight: 800;
-    color: #544128;
-  }
-  .mobile-bays-host {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-top: 6px;
-    border-top: 1.5px dashed #cfc2a4;
-  }
-  .mobile-bays-host .bench-planters-col {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
   }
 
   /* Persistent Matte-Black Bottom App Nav Bar (always visible & tappable!) */
@@ -2761,11 +2751,8 @@ body.reduced-motion .tut-pulse { animation: none; }
     box-shadow: none;
     padding: 8px 9px 10px;
   }
-  /* Hide duplicate inner tab bar, sub-tabs & duplicate hint inside mobile sheet */
+  /* Hide duplicate inner tab bar inside mobile sheet */
   .bottom-deck.terminal-chassis .tab-bar { display: none; }
-  #bench-subtabs { display: none; }
-  #bench-hint-wrap { display: none; }
-  .desk-quick-actions { display: none !important; }
   .bottom-deck.terminal-chassis .dialogue-box.dialogue-in-tablet {
     border: none;
     border-top: 2px solid #0d1012;
@@ -2795,23 +2782,18 @@ body.reduced-motion .tut-pulse { animation: none; }
     white-space: nowrap;
   }
 
-  /* Compact horizontal Greenhouse Bay rows so bays fit cleanly on phone screens */
-  .planter-grid { grid-template-columns: 1fr; gap: 6px; }
-  .planter-card {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) 88px;
-    grid-template-rows: auto auto;
-    gap: 3px 7px;
-    align-items: center;
-    padding: 6px 7px;
+  /* Adaptive 2-up Greenhouse Bay cards on phones (fills 100% width with zero vertical 1-by-1 stacking!) */
+  .planter-grid { gap: 6px; }
+  .planter-card,
+  .planter-grid[data-count="4"] .planter-card {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 138px;
+    padding: 6px;
+    gap: 4px;
   }
-  .planter-visual { grid-column: 1; grid-row: 1 / 3; height: 42px; font-size: 1.15rem; }
-  .planter-crop-row { grid-column: 1 / 4; grid-row: 3; display: flex; gap: 4px; margin-top: 2px; }
-  .planter-crop-row[hidden] { display: none; }
-  .crop-pill { min-height: 30px; font-size: 0.72rem; padding: 3px 6px; }
-  .planter-top { grid-column: 2; grid-row: 1; }
-  .planter-meters { grid-column: 2; grid-row: 2; gap: 2px; }
-  .planter-act-btn { grid-column: 3; grid-row: 1 / 3; min-height: 40px; padding: 5px 5px; font-size: 0.7rem; }
+  .planter-visual { height: 28px; font-size: 1.1rem; }
+  .planter-act-btn { min-height: 32px; padding: 4px 6px; font-size: 0.7rem; }
+  .crop-pill { min-height: 26px; font-size: 0.65rem; padding: 2px 5px; }
 
   /* Full-width spacious Solar & Recycling cards on phones (no 165px squished columns!) */
   .station-row { grid-template-columns: 1fr; gap: 7px; }
@@ -2828,7 +2810,6 @@ body.reduced-motion .tut-pulse { animation: none; }
   .chore-btn, .buy-btn, .mode-btn { min-height: 36px; }
   .dlg-choice-btn { padding: 10px 12px; }
   .dlg-next-btn, .dlg-skip-btn { min-height: 34px; padding: 5px 10px; }
-  .bench-hint { padding: 6px 8px; font-size: 0.74rem; margin-bottom: 7px; }
   .lumen-unlock-banner { flex-wrap: wrap; padding: 7px 8px; }
   .banner-actions { width: 100%; justify-content: flex-end; }
 }

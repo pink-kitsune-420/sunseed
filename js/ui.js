@@ -88,7 +88,6 @@
     var engine = Sunseed.createEngine();
     var loadRes = engine.load();
     var activeTab = 'bench';
-    var activeBenchSub = 'bays';
     var activeLumenSub = 'lab';
     var buyQty = '1';
     var showBoughtUpgrades = false;
@@ -141,22 +140,22 @@
       btnCareMoment: document.getElementById('btn-care-moment'),
       careMomentIcon: document.getElementById('care-moment-icon'),
       careMomentText: document.getElementById('care-moment-text'),
-      mobileQuickCard: document.getElementById('mobile-quick-card'),
-      mobHintWrap: document.getElementById('mob-hint-wrap'),
-      mobTutSpeaker: document.getElementById('mob-tut-speaker'),
-      mobHintLine: document.getElementById('mob-hint-line'),
-      btnSkipTutMob: document.getElementById('btn-skip-tut-mob'),
-      btnMobLetter: document.getElementById('btn-mob-letter'),
-      btnMobWipe: document.getElementById('btn-mob-wipe'),
-      mobWipeFill: document.getElementById('mob-wipe-fill'),
-      mobWipeLabel: document.getElementById('mob-wipe-label'),
-      btnMobSalvage: document.getElementById('btn-mob-salvage'),
-      mobSalvageFill: document.getElementById('mob-salvage-fill'),
-      mobSalvageLabel: document.getElementById('mob-salvage-label'),
-      mobSalvageSub: document.getElementById('mob-salvage-sub'),
-      btnMobChat: document.getElementById('btn-mob-chat'),
-      mobChatDot: document.getElementById('mob-chat-dot'),
-      mobileBaysHost: document.getElementById('mobile-bays-host'),
+      greenhouseBenchTray: document.getElementById('greenhouse-bench-tray'),
+      lumenGuideStrip: document.getElementById('lumen-guide-strip'),
+      lumenGuideSpeaker: document.getElementById('lumen-guide-speaker'),
+      lumenGuideText: document.getElementById('lumen-guide-text'),
+      btnSkipTut: document.getElementById('btn-skip-tut'),
+      quickCareActions: document.getElementById('quick-care-actions'),
+      btnQuickWipe: document.getElementById('btn-quick-wipe'),
+      quickWipeFill: document.getElementById('quick-wipe-fill'),
+      quickWipeLabel: document.getElementById('quick-wipe-label'),
+      btnQuickSalvage: document.getElementById('btn-quick-salvage'),
+      quickSalvageFill: document.getElementById('quick-salvage-fill'),
+      quickSalvageLabel: document.getElementById('quick-salvage-label'),
+      quickSalvageSub: document.getElementById('quick-salvage-sub'),
+      btnQuickWater: document.getElementById('btn-quick-water'),
+      quickWaterFill: document.getElementById('quick-water-fill'),
+      quickWaterLabel: document.getElementById('quick-water-label'),
       terminalDrawerHandle: document.getElementById('terminal-drawer-handle'),
       btnTabletMinimize: document.getElementById('btn-tablet-minimize'),
       mobileTabletDock: document.getElementById('mobile-tablet-dock'),
@@ -209,25 +208,8 @@
       inPronounPreview: document.getElementById('in-pronoun-preview'),
       btnInlineSkip: document.getElementById('btn-inline-skip'),
 
-      // Interactive Greenhouse Bench
-      benchHintWrap: document.getElementById('bench-hint-wrap'),
-      deskTutSpeaker: document.getElementById('desk-tut-speaker'),
-      benchHintLine: document.getElementById('bench-hint-line'),
-      btnSkipTutDesk: document.getElementById('btn-skip-tut-desk'),
-      benchSubtabs: document.getElementById('bench-subtabs'),
-      btnBenchSubBays: document.getElementById('btn-bench-sub-bays'),
-      btnBenchSubSupply: document.getElementById('btn-bench-sub-supply'),
+      // Interactive Greenhouse Bench & Field Terminal Supplies
       supplyAlertDot: document.getElementById('supply-alert-dot'),
-      deskQuickActions: document.getElementById('desk-quick-actions'),
-      btnDeskWipe: document.getElementById('btn-desk-wipe'),
-      deskWipeFill: document.getElementById('desk-wipe-fill'),
-      deskWipeLabel: document.getElementById('desk-wipe-label'),
-      btnDeskSalvage: document.getElementById('btn-desk-salvage'),
-      deskSalvageFill: document.getElementById('desk-salvage-fill'),
-      deskSalvageLabel: document.getElementById('desk-salvage-label'),
-      btnDeskWater: document.getElementById('btn-desk-water'),
-      deskWaterFill: document.getElementById('desk-water-fill'),
-      deskWaterLabel: document.getElementById('desk-water-label'),
       lumenSubtabs: document.getElementById('lumen-subtabs'),
       btnLumenSubLab: document.getElementById('btn-lumen-sub-lab'),
       btnLumenSubGear: document.getElementById('btn-lumen-sub-gear'),
@@ -593,30 +575,6 @@
 
     function isMobileViewport() {
       return typeof window !== 'undefined' && window.innerWidth <= 680;
-    }
-
-    function syncResponsiveBenchPlacement() {
-      var mob = isMobileViewport();
-      if (mob) {
-        if (el.benchBaysCol && el.mobileBaysHost && el.benchBaysCol.parentNode !== el.mobileBaysHost) {
-          el.mobileBaysHost.appendChild(el.benchBaysCol);
-        }
-        if (el.benchBaysCol) el.benchBaysCol.hidden = false;
-        if (el.benchSupplyCol) el.benchSupplyCol.hidden = false;
-      } else {
-        if (el.benchBaysCol && el.benchLayout && el.benchBaysCol.parentNode !== el.benchLayout) {
-          el.benchLayout.insertBefore(el.benchBaysCol, el.benchSupplyCol);
-        }
-        if (el.benchBaysCol) el.benchBaysCol.hidden = activeBenchSub !== 'bays';
-        if (el.benchSupplyCol) el.benchSupplyCol.hidden = activeBenchSub !== 'supply';
-      }
-      if (el.btnBenchSubBays) el.btnBenchSubBays.classList.toggle('active', activeBenchSub === 'bays');
-      if (el.btnBenchSubSupply) el.btnBenchSubSupply.classList.toggle('active', activeBenchSub === 'supply');
-    }
-
-    function setBenchSub(sub) {
-      activeBenchSub = sub === 'supply' ? 'supply' : 'bays';
-      syncResponsiveBenchPlacement();
     }
 
     function setLumenSub(sub) {
@@ -1442,6 +1400,8 @@
       planterNodes = [];
       el.plantersGrid.innerHTML = '';
       el.shadePlantersGrid.innerHTML = '';
+      el.plantersGrid.dataset.count = String(st.planterCount);
+      el.shadePlantersGrid.dataset.count = String(shadeCount);
 
       for (var i = 0; i < st.planterCount; i++) {
         buildBayCard(i, 'sun', el.plantersGrid);
@@ -1863,36 +1823,25 @@
       var showGuideBar = Boolean(tutStep || urgentAlert);
       var guideText = tutStep ? tutStep.text : (urgentAlert || '');
       var speakerText = tutStep ? ('LUMEN · ' + tutStep.num + '/' + tutStep.total) : 'LUMEN';
-      if (el.deskTutSpeaker) el.deskTutSpeaker.textContent = speakerText;
-      if (el.mobTutSpeaker) el.mobTutSpeaker.textContent = speakerText;
-      el.benchHintLine.textContent = guideText;
-      if (el.benchHintWrap) {
-        el.benchHintWrap.hidden = !showGuideBar;
-        el.benchHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
+      if (el.lumenGuideSpeaker) el.lumenGuideSpeaker.textContent = speakerText;
+      if (el.lumenGuideText) el.lumenGuideText.textContent = guideText;
+      if (el.lumenGuideStrip) {
+        el.lumenGuideStrip.hidden = !showGuideBar;
+        el.lumenGuideStrip.classList.toggle('is-tutorial', Boolean(tutStep));
       }
-      if (el.btnSkipTutDesk) el.btnSkipTutDesk.hidden = !tutStep;
-      el.mobHintLine.textContent = guideText;
-      if (el.mobHintWrap) {
-        el.mobHintWrap.hidden = !showGuideBar;
-        el.mobHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
-      }
-      if (el.btnSkipTutMob) el.btnSkipTutMob.hidden = !tutStep;
+      if (el.btnSkipTut) el.btnSkipTut.hidden = !tutStep;
 
-      // Gentle non-blocking golden pulse on the exact next tutorial action
+      // Gentle non-blocking golden pulse on the exact single target tutorial action
       var tid = tutStep ? tutStep.id : '';
       el.btnWipePanels.classList.toggle('tut-pulse', tid === 'rinse');
-      el.btnDeskWipe.classList.toggle('tut-pulse', tid === 'rinse');
-      el.btnMobWipe.classList.toggle('tut-pulse', tid === 'rinse');
+      if (el.btnQuickWipe) el.btnQuickWipe.classList.toggle('tut-pulse', tid === 'rinse');
       el.btnSalvage.classList.toggle('tut-pulse', tid === 'sort');
-      el.btnDeskSalvage.classList.toggle('tut-pulse', tid === 'sort');
-      el.btnMobSalvage.classList.toggle('tut-pulse', tid === 'sort');
-      el.btnBenchSubSupply.classList.toggle('tut-pulse', (tid === 'rinse' || tid === 'sort') && activeBenchSub !== 'supply');
+      if (el.btnQuickSalvage) el.btnQuickSalvage.classList.toggle('tut-pulse', tid === 'sort');
       el.tabBtnBuild.classList.toggle('tut-pulse', tid === 'build' && activeTab !== 'build');
       el.dockBtnBuild.classList.toggle('tut-pulse', tid === 'build' && !mobileTabletOpen);
       el.btnProcSprouts.classList.toggle('tut-pulse', tid === 'pantry' && !el.btnProcSprouts.disabled);
       el.btnBarterSprouts.classList.toggle('tut-pulse', tid === 'pantry' && !el.btnBarterSprouts.disabled);
       el.btnChatLumen.classList.toggle('tut-pulse', tid === 'chat');
-      el.btnMobChat.classList.toggle('tut-pulse', tid === 'chat');
       if (planterNodes[0] && planterNodes[0].actBtn) {
         var b0Slot = st.planters && st.planters[0];
         var pulseBay0 = (tid === 'water' && b0Slot && b0Slot.moisture <= 60) || (tid === 'harvest' && b0Slot && b0Slot.growth >= 100);
@@ -2289,20 +2238,21 @@
       el.waterBtnLabel.textContent = waterBusy ? 'Filtering wellwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Wellwater (+18 L)');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
 
-      // Desktop Bench Quick-Action Bar (mirrors mobile shortcuts right above Bays!)
-      if (el.deskQuickActions) {
-        el.deskQuickActions.classList.toggle('two-col', uStage < 1);
-        el.btnDeskWipe.disabled = el.btnWipePanels.disabled;
-        el.deskWipeFill.style.width = el.wipeBtnFill.style.width;
-        el.deskWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (st.lumenTier >= 3 ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
-        el.btnDeskSalvage.hidden = uStage < 1;
-        el.btnDeskSalvage.disabled = el.btnSalvage.disabled;
-        el.deskSalvageFill.style.width = el.salvageBtnFill.style.width;
-        var deskPilePct = Math.round((haul.pool / haul.maxPool) * 100);
-        el.deskSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort ' + deskPilePct + '%') : '♻️ Pile 0%');
-        el.btnDeskWater.disabled = el.btnFilterWater.disabled;
-        el.deskWaterFill.style.width = el.waterBtnFill.style.width;
-        el.deskWaterLabel.textContent = waterBusy ? 'Filtering…' : (curWater >= maxWater ? 'Cistern ✓' : ('💧 Well ' + curWater + '/' + maxWater + 'L'));
+      // Shared Quick-Care Chore Bar (Glass · Sort · Well — identical on Desktop & Mobile!)
+      var pilePct = Math.round((haul.pool / haul.maxPool) * 100);
+      if (el.quickCareActions) {
+        el.quickCareActions.classList.toggle('two-col', uStage < 1);
+        el.btnQuickWipe.disabled = el.btnWipePanels.disabled;
+        el.quickWipeFill.style.width = el.wipeBtnFill.style.width;
+        el.quickWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (st.lumenTier >= 3 ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
+        el.btnQuickSalvage.hidden = uStage < 1;
+        el.btnQuickSalvage.disabled = el.btnSalvage.disabled;
+        el.quickSalvageFill.style.width = el.salvageBtnFill.style.width;
+        el.quickSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort ' + pilePct + '%') : '♻️ Pile 0%');
+        el.quickSalvageSub.textContent = haul.canSort ? haulSummary : ('+' + refillMin.toFixed(0) + '/m');
+        el.btnQuickWater.disabled = el.btnFilterWater.disabled;
+        el.quickWaterFill.style.width = el.waterBtnFill.style.width;
+        el.quickWaterLabel.textContent = waterBusy ? 'Filtering…' : (curWater >= maxWater ? 'Cistern ✓' : ('💧 Well ' + curWater + '/' + maxWater + 'L'));
       }
 
       // Lumen AI Lab: Active Tuning Banner, Co-Design Sprints & Local Mini-Model Training
@@ -2832,10 +2782,6 @@
         el.btnElenaLetter.hidden = !pendingLetter || dialogue.isOpen();
         if (pendingLetter) el.btnElenaLetter.title = 'New letter from Elena: ' + pendingLetter.title;
       }
-      if (el.btnMobLetter) {
-        el.btnMobLetter.hidden = !pendingLetter;
-        if (pendingLetter) el.btnMobLetter.textContent = '✉ Letter from Elena: ' + pendingLetter.title;
-      }
       var nextSeed = Math.floor(moodTick / 16);
       if (nextSeed !== lastMoodSeed) {
         lastMoodSeed = nextSeed;
@@ -2846,25 +2792,13 @@
         ? '5W LOCAL · THROTTLED'
         : ('5W LOCAL · TASKS ' + activeTasks + '/' + maxTasks);
 
-      // Mobile Home Greenhouse Tray & Persistent Matte-Black Bottom Nav Bar
+      // Supplies Alert Dot & Persistent Matte-Black Bottom Nav Bar
       var supplyNeedsAttention = (st.lumenTier < 3 && clarity < 50) || (rates.gridThrottle < 0.99) || curWater < waterCost;
       if (el.supplyAlertDot) el.supplyAlertDot.hidden = !supplyNeedsAttention;
       if (el.dockDotSupply) {
         el.dockDotSupply.hidden = !supplyNeedsAttention;
         el.dockDotSupply.textContent = supplyNeedsAttention ? '!' : '';
       }
-      el.btnMobWipe.disabled = el.btnWipePanels.disabled;
-      el.mobWipeFill.style.width = el.wipeBtnFill.style.width;
-      el.mobWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (st.lumenTier >= 3 ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
-      el.btnMobSalvage.hidden = uStage < 1;
-      var mobActRow = el.btnMobWipe.parentNode;
-      if (mobActRow) mobActRow.classList.toggle('two-col', uStage < 1);
-      el.btnMobSalvage.disabled = el.btnSalvage.disabled;
-      el.mobSalvageFill.style.width = el.salvageBtnFill.style.width;
-      var pilePct = Math.round((haul.pool / haul.maxPool) * 100);
-      el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort ' + pilePct + '%') : '♻️ Pile 0%');
-      el.mobSalvageSub.textContent = haul.canSort ? haulSummary : ('+' + refillMin.toFixed(0) + '/m');
-      el.mobChatDot.hidden = !hasUnread;
 
       el.dockBtnBench.firstChild.nodeValue = 'Supplies';
       el.dockBtnLumen.hidden = el.tabBtnLumen.hidden;
@@ -3224,20 +3158,6 @@
       }
     });
     el.btnCareMoment.addEventListener('click', handleCareMomentTrigger);
-    el.btnMobWipe.addEventListener('click', function () {
-      if (engine.startChore('wipe_panels')) {
-        Sunseed.audio.playScrub();
-        updateNumbers();
-      }
-    });
-    el.btnMobSalvage.addEventListener('click', function () {
-      if (engine.startChore('salvage')) {
-        Sunseed.audio.playScrub();
-        updateNumbers();
-      }
-    });
-    el.btnMobChat.addEventListener('click', openChatWithLumen);
-    el.btnMobLetter.addEventListener('click', openElenaLetter);
     el.btnElenaLetter.addEventListener('click', openElenaLetter);
     var handleSkipTutorial = function () {
       engine.skipTutorial();
@@ -3245,25 +3165,22 @@
       showToast('First-Day Guide hidden — you’ve got this!');
       updateNumbers();
     };
-    el.btnSkipTutDesk.addEventListener('click', handleSkipTutorial);
-    el.btnSkipTutMob.addEventListener('click', handleSkipTutorial);
-    el.btnBenchSubBays.addEventListener('click', function () { setBenchSub('bays'); });
-    el.btnBenchSubSupply.addEventListener('click', function () { setBenchSub('supply'); });
+    if (el.btnSkipTut) el.btnSkipTut.addEventListener('click', handleSkipTutorial);
     if (el.btnLumenSubLab) el.btnLumenSubLab.addEventListener('click', function () { setLumenSub('lab'); });
     if (el.btnLumenSubGear) el.btnLumenSubGear.addEventListener('click', function () { setLumenSub('gear'); });
-    if (el.btnDeskWipe) el.btnDeskWipe.addEventListener('click', function () {
+    if (el.btnQuickWipe) el.btnQuickWipe.addEventListener('click', function () {
       if (engine.startChore('wipe_panels')) {
         Sunseed.audio.playScrub();
         updateNumbers();
       }
     });
-    if (el.btnDeskSalvage) el.btnDeskSalvage.addEventListener('click', function () {
+    if (el.btnQuickSalvage) el.btnQuickSalvage.addEventListener('click', function () {
       if (engine.startChore('salvage')) {
         Sunseed.audio.playScrub();
         updateNumbers();
       }
     });
-    if (el.btnDeskWater) el.btnDeskWater.addEventListener('click', function () {
+    if (el.btnQuickWater) el.btnQuickWater.addEventListener('click', function () {
       if (engine.startChore('filter_water')) {
         Sunseed.audio.playScrub();
         updateNumbers();
@@ -3292,7 +3209,6 @@
       });
     });
     window.addEventListener('resize', function () {
-      syncResponsiveBenchPlacement();
       syncTerminalHeaderTitle();
       syncDockActiveStates();
     });
@@ -3753,7 +3669,6 @@
     applySettingsUI();
     applyBiomeTheme();
     syncPrologueClass(null);
-    syncResponsiveBenchPlacement();
     rebuildPlanters();
     rebuildMiniModelsList();
     rebuildPerksList();

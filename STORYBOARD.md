@@ -51,7 +51,9 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 
 ---
 
-## 4. Progressive Eco-Tech Bench & Lumen Hardware Automation (`Bench` Tab)
+## 4. Progressive Eco-Tech Bench & Lumen Hardware Automation (`Room + Supplies` Layout)
+
+- **Unified Room + Live Bench Cockpit (Desktop & Mobile)**: Both desktop and mobile dock the live **Greenhouse Care & Bays Tray** (single shared **`LUMEN · 1/6`** guide strip, symmetrical **`🧹 Glass · ♻️ Sort · 💧 Well`** bar, Sunlit Bays + Pantry + Shaded Mushroom Rack) directly beneath the `16:9` room with **`💬 Lumen`** and glowing **`✉ Elena`** on the Smog bezel. Bay cards adaptively wrap to fill 100% width from 2 to 6 bays (2-up on phones, balanced rows/single row on wide desktops). The **LUMEN-OS Field Terminal** shares identical tabs on every screen: **`Supplies` · `Lumen` · `Build` · `Upgrades` · `Harmony` · `Journal`**.
 
 - **Physical Meters**: `⚡ Battery (Current / Max Wh)` (pure physical grid — zero `⚡` spent in Build/Upgrades/Blueprints/Lumen/Printer costs! Starts at `60/120 Wh`; expands with `Salvaged Battery Bank` `+150 Wh` once learned via the `Salvaged Battery Packs` Co-Op recipe quest; affected by slow pollution-scaled roof soot `20%` arrival → `×0.25–×1.50` diffuse floor), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
 - **Pure Story Frame (Prologue)**: While playing (or replaying) the prologue, the Smog Valley progress bar, resource pills (`⚡/🌱`), Era/Season chips, profile button, and Lumen's header icon stay hidden behind a quiet `🌱 SUNSEED` header until you wake Lumen.

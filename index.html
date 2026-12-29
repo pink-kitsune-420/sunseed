@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229g">
+  <link rel="stylesheet" href="styles.css?v=20261229h">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -107,36 +107,76 @@
       </div>
     </section>
 
-      <!-- Mobile Home Greenhouse Care Tray (fills space flush below room: quick bar + live Bays) -->
-      <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Greenhouse care and bays">
-        <div id="mob-hint-wrap" class="mob-hint-line" hidden>
+      <!-- Unified Greenhouse Care & Live Bays Tray (visible on BOTH Desktop & Mobile below the room) -->
+      <section id="greenhouse-bench-tray" class="greenhouse-bench-tray" aria-label="Greenhouse care and bays">
+        <div id="lumen-guide-strip" class="lumen-guide-strip" hidden>
           <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
           <div class="tut-hint-body">
             <div class="tut-speaker-row">
-              <span id="mob-tut-speaker" class="tut-speaker-tag">LUMEN · 1/6</span>
-              <button id="btn-skip-tut-mob" class="tut-skip-btn" type="button" hidden>Skip</button>
+              <span id="lumen-guide-speaker" class="tut-speaker-tag">LUMEN · 1/6</span>
+              <button id="btn-skip-tut" class="tut-skip-btn" type="button" hidden>Skip Guide</button>
             </div>
-            <span id="mob-hint-line" class="tut-hint-text"></span>
+            <span id="lumen-guide-text" class="tut-hint-text"></span>
           </div>
         </div>
-        <button id="btn-mob-letter" class="mob-letter-banner" type="button" hidden>✉ New Letter from Elena</button>
-        <div class="mob-quick-actions">
-          <button id="btn-mob-wipe" class="chore-btn mob-quick-btn" type="button">
-            <span id="mob-wipe-fill" class="chore-fill" style="width: 0%;"></span>
-            <span id="mob-wipe-label" class="chore-label">🧹 Glass 20%</span>
+        <div id="quick-care-actions" class="quick-care-actions two-col" aria-label="Quick greenhouse chores">
+          <button id="btn-quick-wipe" class="chore-btn quick-care-btn" type="button">
+            <span id="quick-wipe-fill" class="chore-fill" style="width: 0%;"></span>
+            <span id="quick-wipe-label" class="chore-label">🧹 Glass 20%</span>
           </button>
-          <button id="btn-mob-salvage" class="chore-btn chore-salvage mob-quick-btn mob-salvage-btn" type="button" hidden>
-            <span id="mob-salvage-fill" class="chore-fill" style="width: 0%;"></span>
-            <span class="chore-label mob-btn-stack">
-              <span id="mob-salvage-label">♻️ Sort 100%</span>
-              <small id="mob-salvage-sub">+3🪵 +3⚙</small>
+          <button id="btn-quick-salvage" class="chore-btn chore-salvage quick-care-btn" type="button" hidden>
+            <span id="quick-salvage-fill" class="chore-fill" style="width: 0%;"></span>
+            <span class="chore-label quick-btn-stack">
+              <span id="quick-salvage-label">♻️ Sort 100%</span>
+              <small id="quick-salvage-sub">+1🪵 +2⚙</small>
             </span>
           </button>
-          <button id="btn-mob-chat" class="btn-bezel-chat mob-quick-btn" type="button">
-            💬 Lumen <span id="mob-chat-dot" class="chat-dot" hidden></span>
+          <button id="btn-quick-water" class="chore-btn chore-water quick-care-btn" type="button">
+            <span id="quick-water-fill" class="chore-fill" style="width: 0%;"></span>
+            <span id="quick-water-label" class="chore-label">💧 Well 80/100L</span>
           </button>
         </div>
-        <div id="mobile-bays-host" class="mobile-bays-host"></div>
+        <!-- Greenhouse Bays (Sunlit Sill 0..5 + Dedicated Shaded Mushroom Rack 6..11) -->
+        <div id="bench-bays-col" class="bench-col bench-planters-col">
+          <div class="ai-head">
+            <span class="bench-label">☀ Sunlit Bays (<span id="planter-count-label">2/6</span>)</span>
+            <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Sun Bay (⚙ 10)</button>
+          </div>
+          <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
+          <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry, bio-processor and co-op barter">
+            <div class="pantry-chips">
+              <div id="pantry-sprouts" class="pantry-chip">
+                <span class="pantry-label">☘ <strong id="pantry-sprouts-val">0</strong></span>
+                <button id="btn-proc-sprouts" class="pantry-proc-btn" type="button" title="Process Sprouts into Bio-Cultures (1→1 🌱)" disabled>→🌱</button>
+                <button id="btn-barter-sprouts" class="pantry-barter-btn" type="button" title="Barter Sprouts at Co-Op (1→1 🪙)" hidden disabled>→🪙</button>
+              </div>
+              <div id="pantry-algae" class="pantry-chip" hidden>
+                <span class="pantry-label">🧪 <strong id="pantry-algae-val">0</strong></span>
+                <button id="btn-proc-algae" class="pantry-proc-btn" type="button" title="Process Algae into Bio-Cultures (1→2 🌱)" disabled>→2🌱</button>
+                <button id="btn-barter-algae" class="pantry-barter-btn" type="button" title="Barter Algae at Co-Op (1→2 🪙)" hidden disabled>→2🪙</button>
+              </div>
+              <div id="pantry-biochar" class="pantry-chip" hidden>
+                <span class="pantry-label">🍄 <strong id="pantry-biochar-val">0</strong></span>
+                <button id="btn-proc-biochar" class="pantry-proc-btn" type="button" title="Process Biochar into Bio-Cultures (1→3 🌱)" disabled>→3🌱</button>
+                <button id="btn-barter-biochar" class="pantry-barter-btn" type="button" title="Barter Biochar at Co-Op (1→3 🪙)" hidden disabled>→3🪙</button>
+              </div>
+              <span id="pantry-credits-chip" class="tiny-chip chip-credits" hidden title="Community Co-Op Barter Credits">🪙 <strong id="pantry-credits-val">0</strong></span>
+            </div>
+            <label class="inline-check pantry-auto-check" id="pantry-auto-wrap" hidden>
+              <input type="checkbox" id="toggle-auto-process"> Auto-process surplus
+            </label>
+          </div>
+          <div id="planters-grid" class="planter-grid" data-count="2"></div>
+          <div id="shade-rack-section" class="shade-rack-section" hidden>
+            <div class="ai-head">
+              <span class="bench-label">🍄 Shaded Mushroom Rack (<span id="shade-count-label">0/6</span>)</span>
+              <button id="btn-add-shade-bay" class="buy-btn" type="button">+ Add Shade Bay (⚙ 18)</button>
+            </div>
+            <div class="shade-rack-note">Cool cedar rack beneath the bench — oyster mushrooms thrive in shade, never direct sun.</div>
+            <div id="shade-planters-grid" class="planter-grid" data-count="0"></div>
+          </div>
+          <div id="bench-no-death-hint" class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
+        </div>
       </section>
 
       <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation (directly below 16:9 screen) -->
@@ -227,7 +267,9 @@
         </div>
         <section id="workshop-deck" class="workshop-deck">
         <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
-          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">Bench</button>
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">
+            Supplies <span id="supply-alert-dot" class="chat-dot" hidden></span>
+          </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="lumen" id="tab-btn-lumen" type="button" hidden>
             Lumen <span id="lumen-new-dot" class="tab-new-dot" hidden>NEW</span>
           </button>
@@ -261,83 +303,9 @@
           </div>
         </div>
 
-        <!-- TAB 1: BENCH (Clean 2-view split: Bays | Supplies) -->
+        <!-- TAB 1: SUPPLIES (Roof Solar, Rainwater Cistern & Valley Recycling/Co-Op) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
-          <div id="bench-hint-wrap" class="bench-hint" hidden>
-            <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
-            <div class="tut-hint-body">
-              <div class="tut-speaker-row">
-                <span id="desk-tut-speaker" class="tut-speaker-tag">LUMEN · 1/6</span>
-                <button id="btn-skip-tut-desk" class="tut-skip-btn" type="button" hidden>Skip Guide</button>
-              </div>
-              <span id="bench-hint-line" class="tut-hint-text"></span>
-            </div>
-          </div>
-
-          <div id="bench-subtabs" class="bench-subtabs" role="tablist" aria-label="Bench sections">
-            <button id="btn-bench-sub-bays" class="bench-sub-btn active" type="button" data-bench-sub="bays">🌿 Bays</button>
-            <button id="btn-bench-sub-supply" class="bench-sub-btn" type="button" data-bench-sub="supply">
-              🧰 Supplies <span id="supply-alert-dot" class="chat-dot" hidden></span>
-            </button>
-          </div>
-
           <div id="bench-layout" class="bench-layout">
-            <!-- Greenhouse Bays (Sunlit Sill 0..5 + Dedicated Shaded Mushroom Rack 6..11) -->
-            <div id="bench-bays-col" class="bench-col bench-planters-col">
-              <div id="desk-quick-actions" class="desk-quick-actions two-col" aria-label="Quick workshop chores">
-                <button id="btn-desk-wipe" class="chore-btn desk-quick-btn" type="button">
-                  <span id="desk-wipe-fill" class="chore-fill" style="width: 0%;"></span>
-                  <span id="desk-wipe-label" class="chore-label">🧹 Glass 20%</span>
-                </button>
-                <button id="btn-desk-salvage" class="chore-btn chore-salvage desk-quick-btn" type="button" hidden>
-                  <span id="desk-salvage-fill" class="chore-fill" style="width: 0%;"></span>
-                  <span id="desk-salvage-label" class="chore-label">♻️ Sort 100%</span>
-                </button>
-                <button id="btn-desk-water" class="chore-btn chore-water desk-quick-btn" type="button">
-                  <span id="desk-water-fill" class="chore-fill" style="width: 0%;"></span>
-                  <span id="desk-water-label" class="chore-label">💧 Well 80/100L</span>
-                </button>
-              </div>
-              <div class="ai-head">
-                <span class="bench-label">☀ Sunlit Bays (<span id="planter-count-label">2/6</span>)</span>
-                <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Sun Bay (⚙ 10)</button>
-              </div>
-              <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
-              <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry, bio-processor and co-op barter">
-                <div class="pantry-chips">
-                  <div id="pantry-sprouts" class="pantry-chip">
-                    <span class="pantry-label">☘ <strong id="pantry-sprouts-val">0</strong></span>
-                    <button id="btn-proc-sprouts" class="pantry-proc-btn" type="button" title="Process Sprouts into Bio-Cultures (1→1 🌱)" disabled>→🌱</button>
-                    <button id="btn-barter-sprouts" class="pantry-barter-btn" type="button" title="Barter Sprouts at Co-Op (1→1 🪙)" hidden disabled>→🪙</button>
-                  </div>
-                  <div id="pantry-algae" class="pantry-chip" hidden>
-                    <span class="pantry-label">🧪 <strong id="pantry-algae-val">0</strong></span>
-                    <button id="btn-proc-algae" class="pantry-proc-btn" type="button" title="Process Algae into Bio-Cultures (1→2 🌱)" disabled>→2🌱</button>
-                    <button id="btn-barter-algae" class="pantry-barter-btn" type="button" title="Barter Algae at Co-Op (1→2 🪙)" hidden disabled>→2🪙</button>
-                  </div>
-                  <div id="pantry-biochar" class="pantry-chip" hidden>
-                    <span class="pantry-label">🍄 <strong id="pantry-biochar-val">0</strong></span>
-                    <button id="btn-proc-biochar" class="pantry-proc-btn" type="button" title="Process Biochar into Bio-Cultures (1→3 🌱)" disabled>→3🌱</button>
-                    <button id="btn-barter-biochar" class="pantry-barter-btn" type="button" title="Barter Biochar at Co-Op (1→3 🪙)" hidden disabled>→3🪙</button>
-                  </div>
-                  <span id="pantry-credits-chip" class="tiny-chip chip-credits" hidden title="Community Co-Op Barter Credits">🪙 <strong id="pantry-credits-val">0</strong></span>
-                </div>
-                <label class="inline-check pantry-auto-check" id="pantry-auto-wrap" hidden>
-                  <input type="checkbox" id="toggle-auto-process"> Auto-process surplus
-                </label>
-              </div>
-              <div id="planters-grid" class="planter-grid"></div>
-              <div id="shade-rack-section" class="shade-rack-section" hidden>
-                <div class="ai-head">
-                  <span class="bench-label">🍄 Shaded Mushroom Rack (<span id="shade-count-label">0/6</span>)</span>
-                  <button id="btn-add-shade-bay" class="buy-btn" type="button">+ Add Shade Bay (⚙ 18)</button>
-                </div>
-                <div class="shade-rack-note">Cool cedar rack beneath the bench — oyster mushrooms thrive in shade, never direct sun.</div>
-                <div id="shade-planters-grid" class="planter-grid"></div>
-              </div>
-              <div id="bench-no-death-hint" class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
-            </div>
-
             <!-- Roof Solar, Rainwater Cistern & Valley Recycling/Co-Op -->
             <div id="bench-supply-col" class="bench-col bench-side-col">
               <div class="station-row">
@@ -959,13 +927,13 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229g"></script>
-  <script defer src="js/data.js?v=20261229g"></script>
-  <script defer src="js/story.js?v=20261229g"></script>
-  <script defer src="js/dialogue.js?v=20261229g"></script>
-  <script defer src="js/audio.js?v=20261229g"></script>
-  <script defer src="js/engine.js?v=20261229g"></script>
-  <script defer src="js/horizon.js?v=20261229g"></script>
-  <script defer src="js/ui.js?v=20261229g"></script>
+  <script defer src="js/pronouns.js?v=20261229h"></script>
+  <script defer src="js/data.js?v=20261229h"></script>
+  <script defer src="js/story.js?v=20261229h"></script>
+  <script defer src="js/dialogue.js?v=20261229h"></script>
+  <script defer src="js/audio.js?v=20261229h"></script>
+  <script defer src="js/engine.js?v=20261229h"></script>
+  <script defer src="js/horizon.js?v=20261229h"></script>
+  <script defer src="js/ui.js?v=20261229h"></script>
 </body>
 </html>
