@@ -491,6 +491,7 @@
           el.lumenQuickBar.hidden = !engine.getState().introComplete;
           el.btnMobileView.hidden = !engine.getState().introComplete;
           el.cabinetRoot.classList.remove('mode-dialogue');
+          el.cabinetRoot.classList.remove('mode-identity');
           return;
         }
         el.workshopDeck.hidden = true;
@@ -498,6 +499,7 @@
         el.lumenQuickBar.hidden = true;
         el.btnMobileView.hidden = true;
         el.cabinetRoot.classList.add('mode-dialogue');
+        el.cabinetRoot.classList.toggle('mode-identity', step.type === 'identity');
         el.stageLabel.hidden = Boolean(activeQueue && activeQueue.mode === 'intro');
         horizon.setSceneImage(step.sceneImage || null);
         if (step.hubIntroStage) horizon.setIntroStage(step.hubIntroStage);

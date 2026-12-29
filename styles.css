@@ -56,8 +56,39 @@ html, body {
 }
 @media (min-width: 681px) {
   .cabinet.mode-dialogue {
-    max-width: clamp(680px, calc((100dvh - 390px) * 16 / 9), 1060px);
+    max-width: clamp(540px, calc((100dvh - 360px) * 16 / 9), 1060px);
   }
+}
+@media (min-width: 681px) and (max-height: 820px) {
+  .cabinet.mode-dialogue .dialogue-box {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 13px;
+  }
+  .cabinet.mode-dialogue .dlg-portrait-frame { width: 84px; height: 84px; }
+  .cabinet.mode-dialogue .dlg-speaker { max-width: 94px; font-size: 0.68rem; }
+  .cabinet.mode-dialogue .dlg-text { font-size: 0.92rem; line-height: 1.46; }
+  .cabinet.mode-dialogue .dlg-choice-btn { padding: 6px 11px; }
+  .cabinet.mode-dialogue .letter-sheet { padding: 13px 17px 11px; font-size: 0.86rem; line-height: 1.48; }
+}
+@media (min-width: 860px) {
+  .cabinet.mode-dialogue.mode-identity {
+    max-width: 1120px;
+  }
+  .cabinet.mode-identity .stage-left {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(380px, 0.94fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .cabinet.mode-dialogue.mode-identity .dialogue-box {
+    grid-template-columns: 1fr;
+    padding: 12px 14px;
+    gap: 0;
+  }
+  .cabinet.mode-identity .dlg-portrait-wrap { display: none; }
+  .cabinet.mode-identity .inline-identity-form { gap: 7px; padding: 10px 11px; }
+  .cabinet.mode-identity .dlg-text { font-size: 0.9rem; line-height: 1.4; }
 }
 
 .stage-grid {
