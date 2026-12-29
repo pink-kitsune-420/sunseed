@@ -28,12 +28,21 @@
     return 'rgb(' + r + ',' + g + ',' + bl + ')';
   }
 
+  // Deterministic PRNG so wood grain, foliage & clouds are stable every frame
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
   function createHorizon(canvas, options) {
     if (!canvas) return null;
     var ctx = canvas.getContext('2d');
     var opts = options || {};
 
-    // Native 640x360 modern HD pixel-art layer stack over painted hub-*.png backdrops
+    // Native 640x360 modern HD pixel art with offscreen-cached architectural interior
     var W = 640;
     var H = 360;
     canvas.width = W;
@@ -48,25 +57,26 @@
     var introStage = 'awake'; // 'sleeping' | 'explore' | 'waking' | 'awake'
     var armMistTimer = 0;
 
-    // Verified zero-overlap 640x360 landmarks aligned to assets/hub-blooming.png
-    // (sill: y=228..235, under-sill wall: y=236..265, floor: y=266..289, workbench: y=290..336)
+    // Verified zero-overlap 640x360 landmarks
+    // Arch glass opening: x=104..536 (elliptical arch crest at (320, 22), jambs y=108..208)
+    // Sill: y=208..218 | Shaded under-sill alcove: y=218..264 | Floor: y=264..286 | Workbench: y=286..360
     var BAY_CENTERS = [148, 217, 286, 355, 424, 493];
     var LUMEN_POS = { x: 280, y: 306 };
     var LUMEN_RECT = { x: 246, y: 268, w: 68, h: 68 };
     var BATTERY_POS = { x: 200, y: 306 };
     var BATTERY_RECT = { x: 180, y: 282, w: 40, h: 48 };
     var TOOLS_RECT = { x: 102, y: 284, w: 76, h: 48 };
-    var MUG_POS = { x: 89, y: 294 };
+    var MUG_POS = { x: 84, y: 304 };
     var TENDER_POS = { x: 428, y: 308 };
     var PRINTER_POS = { x: 564, y: 290 };
     var PRINTER_RECT = { x: 534, y: 266, w: 60, h: 64 };
-    var LADDER_RECT = { x: 548, y: 92, w: 78, h: 170 };
+    var LADDER_RECT = { x: 548, y: 84, w: 78, h: 176 };
     var SHELF_RECT = { x: 4, y: 64, w: 84, h: 182 };
-    var WINDOW_RECT = { x: 120, y: 24, w: 400, h: 152 };
+    var WINDOW_RECT = { x: 120, y: 24, w: 400, h: 136 };
     var EINK_POS = { x: 96, y: 126 };
 
     var EXPLORE_SPOTS = [
-      { id: 'mug', x: 112, y: 292, r: 44 },
+      { id: 'mug', x: 112, y: 298, r: 44 },
       { id: 'shelf', x: 44, y: 158, r: 46 },
       { id: 'cloth', x: 280, y: 304, r: 52 }
     ];
@@ -74,12 +84,13 @@
     function getBayRect(idx) {
       if (idx < 6) {
         var cx = BAY_CENTERS[idx];
-        return { x: cx - 29, y: 178, w: 58, h: 52, cx: cx, cy: 208, sillY: 229, zone: 'sun' };
+        return { x: cx - 29, y: 162, w: 58, h: 52, cx: cx, cy: 192, sillY: 212, zone: 'sun' };
       }
       var scx = BAY_CENTERS[idx - 6];
-      return { x: scx - 29, y: 234, w: 58, h: 32, cx: scx, cy: 251, shelfY: 262, zone: 'shade' };
+      return { x: scx - 29, y: 220, w: 58, h: 44, cx: scx, cy: 244, shelfY: 259, zone: 'shade' };
     }
 
+    // Preload painted prologue panels & era postcards (rendered full-res 640x360)
     var images = {};
     function loadImg(key, src) {
       if (images[key] && images[key].src.indexOf(src) >= 0) return images[key];
@@ -89,14 +100,342 @@
       images[key] = img;
       return img;
     }
-
-    loadImg('polluted', 'assets/hub-polluted.png');
     ['assets/prologue-0a.png', 'assets/prologue-0b.png', 'assets/prologue-0.png', 'assets/prologue-1.png', 'assets/prologue-2.png'].forEach(function (src) {
       loadImg(src, src);
     });
-    Object.keys(BIOME_ROOM_IMAGES).forEach(function (bid) {
-      loadImg(bid, BIOME_ROOM_IMAGES[bid]);
-    });
+
+    // Build offscreen cached modern HD pixel-art greenhouse interior once!
+    function buildInteriorCache() {
+      if (typeof document === 'undefined' || !document.createElement) return null;
+      var c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      var g = c.getContext('2d');
+      if (!g) return null;
+      g.imageSmoothingEnabled = false;
+      var rng = makeRng(42077);
+
+      // 1. Base warm cedar planks across walls & upper eaves
+      var wallPalette = ['#4b3524', '#553d2a', '#453020', '#5e442f', '#4e3726'];
+      for (var wx = 0; wx < W; wx += 18) {
+        g.fillStyle = wallPalette[Math.floor(rng() * wallPalette.length)];
+        g.fillRect(wx, 0, 18, 286);
+        g.fillStyle = '#332317';
+        g.fillRect(wx, 0, 2, 286);
+        g.fillStyle = '#6f5138';
+        g.fillRect(wx + 2, 0, 1, 286);
+        // Subtle deterministic wood grain streaks
+        for (var gs = 0; gs < 10; gs++) {
+          var gx = wx + 4 + Math.floor(rng() * 11);
+          var gy = Math.floor(rng() * 260);
+          var gh = 14 + Math.floor(rng() * 34);
+          g.fillStyle = rng() < 0.5 ? 'rgba(38,24,14,0.28)' : 'rgba(148,108,68,0.18)';
+          g.fillRect(gx, gy, 1, gh);
+        }
+      }
+
+      // 2. Diagonal sloped roof rafters converging above the arch
+      g.fillStyle = '#2d1f15';
+      g.fillRect(0, 0, W, 16);
+      g.fillStyle = '#473222';
+      g.fillRect(0, 12, W, 5);
+      for (var rf = -20; rf < W + 40; rf += 46) {
+        g.save();
+        g.strokeStyle = '#2c1e14';
+        g.lineWidth = 10;
+        g.beginPath();
+        g.moveTo(rf, -6);
+        g.lineTo(320 + (rf - 320) * 0.78, 86);
+        g.stroke();
+        g.strokeStyle = '#664930';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.moveTo(rf, -6);
+        g.lineTo(320 + (rf - 320) * 0.78, 86);
+        g.stroke();
+        g.strokeStyle = '#856241';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(rf - 2, -6);
+        g.lineTo(320 + (rf - 320) * 0.78 - 2, 86);
+        g.stroke();
+        g.restore();
+      }
+      // Corner warm-dark AO ceiling vignette
+      g.fillStyle = 'rgba(28, 18, 12, 0.36)';
+      g.fillRect(0, 0, 108, 42);
+      g.fillRect(532, 0, 108, 42);
+      g.fillStyle = 'rgba(28, 18, 12, 0.22)';
+      g.fillRect(0, 42, 92, 240);
+      g.fillRect(548, 42, 92, 240);
+
+      // 3. Recessed cool-shaded stone/wainscoting wall under sill (y=218..264)
+      g.fillStyle = '#33271e';
+      g.fillRect(96, 214, 448, 52);
+      for (var sx = 102; sx < 538; sx += 26) {
+        g.fillStyle = (Math.floor(sx / 26) % 2 === 0) ? '#4b3b2f' : '#45362b';
+        g.fillRect(sx, 222, 24, 38);
+        g.fillStyle = '#5c493a';
+        g.fillRect(sx + 1, 223, 22, 2);
+        g.fillStyle = '#2d2118';
+        g.fillRect(sx + 23, 222, 2, 38);
+      }
+
+      // 4. Cut out graceful curved elliptical arched glasshouse window (transparent -> live outdoor world!)
+      var archCx = 320;
+      var archCy = 108;
+      var rx = 216;
+      var ry = 86;
+      function traceArch(inset) {
+        g.beginPath();
+        g.moveTo(archCx - (rx - inset), 208);
+        g.lineTo(archCx - (rx - inset), archCy);
+        g.ellipse(archCx, archCy, rx - inset, ry - inset, 0, Math.PI, 0, false);
+        g.lineTo(archCx + (rx - inset), 208);
+        g.closePath();
+      }
+      // Dark outer casing border around arch
+      traceArch(-10);
+      g.fillStyle = '#2f2117';
+      g.fill();
+      traceArch(-6);
+      g.fillStyle = '#634730';
+      g.fill();
+      traceArch(-2);
+      g.fillStyle = '#856241';
+      g.fill();
+
+      // Transparent glass cutout!
+      g.save();
+      g.globalCompositeOperation = 'destination-out';
+      traceArch(2);
+      g.fill();
+      g.restore();
+
+      // Soft warm wood frame rim + radial fanlight muntins + panoramic center window mullions
+      g.save();
+      traceArch(2);
+      g.clip();
+      // Subtle warm glass corner tint
+      g.fillStyle = 'rgba(255, 246, 214, 0.05)';
+      g.fillRect(100, 20, 440, 190);
+      // Radial curved fanlight spokes
+      var spokeAngles = [Math.PI * 1.18, Math.PI * 1.35, Math.PI * 1.5, Math.PI * 1.65, Math.PI * 1.82];
+      for (var sa = 0; sa < spokeAngles.length; sa++) {
+        var ang = spokeAngles[sa];
+        g.strokeStyle = '#2f2117'; g.lineWidth = 7;
+        g.beginPath(); g.moveTo(archCx + Math.cos(ang) * 76, archCy); g.lineTo(archCx + Math.cos(ang) * (rx + 4), archCy + Math.sin(ang) * (ry + 4)); g.stroke();
+        g.strokeStyle = '#5c422c'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(archCx + Math.cos(ang) * 76, archCy); g.lineTo(archCx + Math.cos(ang) * (rx + 4), archCy + Math.sin(ang) * (ry + 4)); g.stroke();
+      }
+      // Curved inner fanlight ring
+      g.strokeStyle = '#2f2117'; g.lineWidth = 8;
+      g.beginPath(); g.ellipse(archCx, archCy, rx * 0.56, ry * 0.56, 0, Math.PI, 0, false); g.stroke();
+      g.strokeStyle = '#5c422c'; g.lineWidth = 4;
+      g.beginPath(); g.ellipse(archCx, archCy, rx * 0.56, ry * 0.56, 0, Math.PI, 0, false); g.stroke();
+      // Horizontal transom bar (y=106)
+      g.fillStyle = '#2f2117'; g.fillRect(100, 102, 440, 9);
+      g.fillStyle = '#5c422c'; g.fillRect(100, 104, 440, 5);
+      g.fillStyle = '#856241'; g.fillRect(100, 104, 440, 1);
+      // Center panoramic picture-window posts (x=226, x=414)
+      var posts = [226, 414];
+      for (var pi = 0; pi < posts.length; pi++) {
+        g.fillStyle = '#2f2117'; g.fillRect(posts[pi] - 5, 22, 10, 188);
+        g.fillStyle = '#5c422c'; g.fillRect(posts[pi] - 3, 22, 6, 188);
+        g.fillStyle = '#856241'; g.fillRect(posts[pi] - 2, 22, 1, 188);
+      }
+      // Divided side-pane slender muntins
+      var muntins = [145, 185, 455, 495];
+      for (var mi = 0; mi < muntins.length; mi++) {
+        g.fillStyle = '#2f2117'; g.fillRect(muntins[mi] - 2, 106, 5, 104);
+        g.fillStyle = '#634730'; g.fillRect(muntins[mi] - 1, 106, 3, 104);
+      }
+      g.fillStyle = '#2f2117';
+      g.fillRect(104, 156, 122, 5);
+      g.fillRect(414, 156, 122, 5);
+      g.fillStyle = '#634730';
+      g.fillRect(104, 157, 122, 3);
+      g.fillRect(414, 157, 122, 3);
+      g.restore();
+
+      // 5. Lush layered flowering ivy vines draped around the upper arch
+      var leafC = ['#234d2d', '#3c7a45', '#65ad5e', '#99cf78'];
+      var drawLeafCluster = function (lx, ly, rad, seedN) {
+        var lr = makeRng(seedN);
+        // Drop shadow on wood frame
+        g.fillStyle = 'rgba(20, 16, 12, 0.34)';
+        g.fillRect(lx - rad + 2, ly - rad + 3, rad * 2, rad * 2 - 2);
+        for (var l = 0; l < 11; l++) {
+          var px = lx + Math.round((lr() - 0.5) * rad * 2.1);
+          var py = ly + Math.round((lr() - 0.5) * rad * 1.4);
+          var lw = 5 + Math.floor(lr() * 6);
+          var lh = 4 + Math.floor(lr() * 5);
+          g.fillStyle = leafC[Math.min(3, Math.floor(lr() * 3.6))];
+          g.fillRect(px, py, lw, lh);
+          if (lr() > 0.6) {
+            g.fillStyle = '#99cf78';
+            g.fillRect(px + 1, py, 2, 2);
+          }
+        }
+        // Cream / marigold blossoms
+        if (lr() > 0.35) {
+          var fx = lx + Math.round((lr() - 0.5) * rad);
+          var fy = ly + Math.round((lr() - 0.5) * (rad * 0.7));
+          g.fillStyle = lr() > 0.5 ? '#f5d278' : '#fff4d4';
+          g.fillRect(fx, fy, 5, 5);
+          g.fillStyle = '#b8762c';
+          g.fillRect(fx + 2, fy + 2, 2, 2);
+        }
+      };
+      var archVines = [
+        [118, 92, 16], [138, 72, 18], [164, 54, 18], [194, 42, 16], [228, 34, 14],
+        [412, 34, 14], [448, 44, 17], [482, 58, 18], [508, 76, 17], [524, 98, 15],
+        [124, 118, 12], [130, 142, 10], [516, 124, 12], [512, 148, 9]
+      ];
+      for (var av = 0; av < archVines.length; av++) {
+        drawLeafCluster(archVines[av][0], archVines[av][1], archVines[av][2], 900 + av * 37);
+      }
+
+      // 6. Sunlit golden-cedar windowsill (y=208..218) + soft cast shadow below
+      g.fillStyle = 'rgba(22, 14, 10, 0.45)';
+      g.fillRect(100, 218, 440, 8);
+      g.fillStyle = '#2f2117'; g.fillRect(98, 206, 444, 14);
+      g.fillStyle = '#a87d48'; g.fillRect(100, 208, 440, 10);
+      g.fillStyle = '#d8ae6e'; g.fillRect(100, 208, 440, 3);
+      g.fillStyle = '#eed095'; g.fillRect(104, 208, 432, 1);
+      g.fillStyle = '#7c5833'; g.fillRect(100, 215, 440, 3);
+
+      // 7. Left Wall Seed & Blueprint Shelves (x=8..88, y=92, 152, 212)
+      var shelfYs = [94, 152, 210];
+      for (var sh = 0; sh < shelfYs.length; sh++) {
+        var sy = shelfYs[sh];
+        g.fillStyle = 'rgba(20, 14, 10, 0.44)'; g.fillRect(6, sy + 8, 82, 8);
+        g.fillStyle = '#2d1f15'; g.fillRect(6, sy, 84, 10);
+        g.fillStyle = '#7c5b3e'; g.fillRect(8, sy + 2, 80, 6);
+        g.fillStyle = '#a47e55'; g.fillRect(8, sy + 2, 80, 2);
+        // Side brackets
+        g.fillStyle = '#3c2a1d'; g.fillRect(14, sy + 10, 5, 10); g.fillRect(72, sy + 10, 5, 10);
+      }
+      // Top shelf: glass seed jars with cork/brass lids
+      var jars = [[14, 68, 16, 26, '#7cb8a2'], [36, 72, 14, 22, '#d4b572'], [56, 74, 18, 20, '#96c292']];
+      for (var jr = 0; jr < jars.length; jr++) {
+        var jx = jars[jr][0], jy = jars[jr][1], jw = jars[jr][2], jh = jars[jr][3], jc = jars[jr][4];
+        g.fillStyle = '#2f2117'; g.fillRect(jx, jy, jw, jh);
+        g.fillStyle = '#dcebe6'; g.fillRect(jx + 2, jy + 4, jw - 4, jh - 6);
+        g.fillStyle = jc; g.fillRect(jx + 3, jy + 10, jw - 6, jh - 13);
+        g.fillStyle = 'rgba(255,255,255,0.65)'; g.fillRect(jx + 3, jy + 5, 2, jh - 9);
+        g.fillStyle = '#a87c45'; g.fillRect(jx + 1, jy - 4, jw - 2, 5);
+        g.fillStyle = '#d4ad68'; g.fillRect(jx + 2, jy - 3, jw - 4, 2);
+      }
+      // Middle shelf: rolled blueprint scrolls & brass watering can
+      g.fillStyle = '#2f2117'; g.fillRect(12, 134, 42, 18);
+      g.fillStyle = '#f0e4c8'; g.fillRect(14, 136, 38, 14);
+      g.fillStyle = '#d4c29e'; g.fillRect(14, 145, 38, 5);
+      g.fillStyle = '#3f7868'; g.fillRect(28, 136, 6, 14); // ribbon
+      g.fillStyle = '#2f2117'; g.fillRect(58, 128, 22, 24);
+      g.fillStyle = '#a87a38'; g.fillRect(60, 130, 18, 20);
+      g.fillStyle = '#d8ae62'; g.fillRect(61, 130, 6, 18);
+      g.fillStyle = '#a87a38'; g.fillRect(50, 132, 10, 4); // spout
+      // Bottom shelf: tiny potted starts
+      var starts = [18, 50];
+      for (var st = 0; st < starts.length; st++) {
+        var bx = starts[st];
+        g.fillStyle = '#2f2117'; g.fillRect(bx, 192, 20, 18);
+        g.fillStyle = '#a86242'; g.fillRect(bx + 2, 194, 16, 14);
+        g.fillStyle = '#d4875e'; g.fillRect(bx + 1, 192, 18, 4);
+        g.fillStyle = '#3c7a45'; g.fillRect(bx + 6, 178, 8, 14);
+        g.fillStyle = '#7ec46c'; g.fillRect(bx + 4, 180, 5, 5); g.fillRect(bx + 11, 178, 6, 5);
+      }
+
+      // 8. Right Wall Roof-Access Wooden Ladder (x=554..622, y=84..258) & hanging fern
+      g.fillStyle = 'rgba(20, 14, 10, 0.36)';
+      g.fillRect(560, 88, 10, 172); g.fillRect(612, 88, 10, 172);
+      // Rails
+      g.fillStyle = '#2f2117';
+      g.fillRect(556, 84, 10, 176); g.fillRect(608, 84, 10, 176);
+      g.fillStyle = '#78573a';
+      g.fillRect(558, 86, 6, 172); g.fillRect(610, 86, 6, 172);
+      g.fillStyle = '#9e7852';
+      g.fillRect(558, 86, 2, 172); g.fillRect(610, 86, 2, 172);
+      // Rungs with cast shadows
+      for (var rg = 104; rg <= 240; rg += 26) {
+        g.fillStyle = 'rgba(20,14,10,0.34)'; g.fillRect(564, rg + 7, 46, 5);
+        g.fillStyle = '#2f2117'; g.fillRect(562, rg, 50, 8);
+        g.fillStyle = '#856241'; g.fillRect(564, rg + 2, 46, 4);
+        g.fillStyle = '#b0875a'; g.fillRect(564, rg + 2, 46, 1);
+      }
+      // Hanging fern near upper right eaves
+      g.fillStyle = '#2f2117'; g.fillRect(584, 20, 4, 20);
+      g.fillRect(572, 38, 28, 16);
+      g.fillStyle = '#a66242'; g.fillRect(574, 40, 24, 12);
+      g.fillStyle = '#3c7a45'; g.fillRect(566, 36, 10, 16); g.fillRect(596, 36, 10, 18); g.fillRect(576, 30, 20, 10);
+      g.fillStyle = '#7ec46c'; g.fillRect(578, 30, 12, 5);
+
+      // 9. Perspective Wooden Floor Planks (y=264..286)
+      g.fillStyle = '#6c4d32'; g.fillRect(0, 264, W, 24);
+      g.fillStyle = '#825f3f'; g.fillRect(92, 264, 456, 24);
+      for (var fp = 0; fp < 14; fp++) {
+        var topX = 60 + fp * 40;
+        var botX = 16 + fp * 48;
+        g.strokeStyle = '#3f2c1e'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(topX, 264); g.lineTo(botX, 286); g.stroke();
+      }
+      // Warm sunlit floor pool center
+      g.fillStyle = 'rgba(248, 214, 142, 0.16)';
+      g.fillRect(180, 266, 260, 20);
+
+      // 10. Foreground Perspective Workbench (y=286..360)
+      g.fillStyle = '#2d1f15'; g.fillRect(0, 284, W, 5);
+      // Grained tabletop planks
+      g.fillStyle = '#8c6440'; g.fillRect(0, 288, W, 50);
+      g.fillStyle = '#a87c50'; g.fillRect(0, 288, W, 14);
+      g.fillStyle = '#c49664'; g.fillRect(130, 288, 350, 12);
+      g.fillStyle = '#996e46'; g.fillRect(0, 304, W, 18);
+      g.fillStyle = '#7d5837'; g.fillRect(0, 322, W, 16);
+      // Plank seams & subtle wood grain
+      g.fillStyle = '#5c3f26';
+      g.fillRect(0, 303, W, 2); g.fillRect(0, 321, W, 2);
+      for (var bg = 0; bg < 80; bg++) {
+        var bx2 = Math.floor(rng() * W);
+        var by2 = 290 + Math.floor(rng() * 44);
+        var bw2 = 16 + Math.floor(rng() * 48);
+        g.fillStyle = rng() < 0.5 ? 'rgba(62,38,20,0.22)' : 'rgba(232,190,126,0.16)';
+        g.fillRect(bx2, by2, bw2, 2);
+      }
+      // Front beveled edge & dark apron
+      g.fillStyle = '#2d1f15'; g.fillRect(0, 336, W, 4);
+      g.fillStyle = '#5e4027'; g.fillRect(0, 340, W, 11);
+      g.fillStyle = '#7c5636'; g.fillRect(0, 340, W, 3);
+      g.fillStyle = '#382618'; g.fillRect(0, 351, W, 9);
+
+      // Integrated chipped ceramic tea mug (left foreground)
+      g.fillStyle = 'rgba(32,20,12,0.42)'; g.fillRect(72, 316, 28, 7);
+      g.fillStyle = '#2f2117'; g.fillRect(73, 294, 24, 26); g.fillRect(96, 299, 8, 13);
+      g.fillStyle = '#ebe1c7'; g.fillRect(75, 296, 20, 22); g.fillRect(96, 301, 6, 9);
+      g.fillStyle = '#cbbca0'; g.fillRect(88, 298, 7, 19);
+      g.fillStyle = '#5c4028'; g.fillRect(76, 296, 18, 4);
+      g.fillStyle = '#2f2117'; g.fillRect(81, 294, 3, 2); // tiny cozy chip
+
+      // Integrated warm-shaded brass wrench & wooden-handled screwdrivers (Build hotspot)
+      g.fillStyle = 'rgba(32,20,12,0.38)';
+      g.fillRect(108, 318, 34, 6); g.fillRect(142, 321, 30, 5);
+      // Brass wrench
+      g.fillStyle = '#2f2117'; g.fillRect(108, 306, 34, 9); g.fillRect(106, 302, 10, 16); g.fillRect(136, 304, 10, 13);
+      g.fillStyle = '#b0843c'; g.fillRect(110, 308, 30, 5); g.fillRect(108, 304, 7, 12); g.fillRect(138, 306, 6, 9);
+      g.fillStyle = '#dfc072'; g.fillRect(110, 308, 28, 2);
+      // Screwdriver 1
+      g.fillStyle = '#2f2117'; g.fillRect(142, 314, 15, 8); g.fillRect(157, 316, 16, 4);
+      g.fillStyle = '#8b4e38'; g.fillRect(144, 316, 11, 4);
+      g.fillStyle = '#9aa8aa'; g.fillRect(157, 317, 15, 2);
+      // Screwdriver 2 angled
+      g.fillStyle = '#2f2117'; g.fillRect(126, 322, 14, 6); g.fillRect(140, 323, 18, 4);
+      g.fillStyle = '#4e7868'; g.fillRect(128, 324, 10, 2);
+      g.fillStyle = '#b5c2c2'; g.fillRect(140, 324, 17, 2);
+
+      return c;
+    }
+
+    var interiorCanvas = buildInteriorCache();
 
     var motes = [];
     for (var i = 0; i < 20; i++) {
@@ -108,12 +447,16 @@
         size: i % 3 === 0 ? 3 : 2
       });
     }
-
+    var clouds = [
+      { x: 112, y: 54, w: 68, spd: 5.5 },
+      { x: 280, y: 40, w: 86, spd: 3.8 },
+      { x: 432, y: 62, w: 58, spd: 6.4 }
+    ];
     var fairyLights = [
-      { x: 132, y: 102 }, { x: 162, y: 82 }, { x: 196, y: 62 },
-      { x: 238, y: 46 }, { x: 282, y: 36 }, { x: 326, y: 34 },
-      { x: 372, y: 38 }, { x: 416, y: 48 }, { x: 454, y: 64 },
-      { x: 492, y: 86 }, { x: 516, y: 108 }
+      { x: 132, y: 98 }, { x: 162, y: 78 }, { x: 196, y: 60 },
+      { x: 238, y: 44 }, { x: 282, y: 34 }, { x: 326, y: 32 },
+      { x: 372, y: 36 }, { x: 416, y: 46 }, { x: 454, y: 62 },
+      { x: 492, y: 82 }, { x: 514, y: 102 }
     ];
 
     var steamPuffs = [];
@@ -138,8 +481,7 @@
         var ang = (Math.PI * 2 * i) / count + Math.random() * 0.45;
         var spd = 22 + Math.random() * 44;
         particles.push({
-          x: x,
-          y: y,
+          x: x, y: y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - 14,
           life: 0.62 + Math.random() * 0.34,
@@ -171,13 +513,9 @@
       var c = color || '#ffe89c';
       var len = 9;
       ctx.fillStyle = 'rgba(34, 24, 16, 0.78)';
-      // Top-left
       ctx.fillRect(x - 1, y - 1, len + 2, 4); ctx.fillRect(x - 1, y - 1, 4, len + 2);
-      // Top-right
       ctx.fillRect(x + w - len - 1, y - 1, len + 2, 4); ctx.fillRect(x + w - 3, y - 1, 4, len + 2);
-      // Bottom-left
       ctx.fillRect(x - 1, y + h - 3, len + 2, 4); ctx.fillRect(x - 1, y + h - len - 1, 4, len + 2);
-      // Bottom-right
       ctx.fillRect(x + w - len - 1, y + h - 3, len + 2, 4); ctx.fillRect(x + w - 3, y + h - len - 1, 4, len + 2);
       ctx.fillStyle = c;
       ctx.fillRect(x, y, len, 2); ctx.fillRect(x, y, 2, len);
@@ -186,41 +524,221 @@
       ctx.fillRect(x + w - len, y + h - 2, len, 2); ctx.fillRect(x + w - 2, y + h - len, 2, len);
     }
 
-    // Mounted Solar E-Ink Air Display on the left window timber post (unlocked via porch_chalkboard)
+    // 1. Live Dynamic 640x360 Outdoor World (sky, weather, clouds, 4 distinct Era skylines, animated outdoor units)
+    function drawOutdoorWorld(state, p, wInfo, reduced) {
+      var biome = Sunseed.getBiome(state ? state.biomeIndex : 0);
+      var bid = biome.id;
+
+      // Multi-band sky gradient blending Smog -> Clear AND live weather
+      var clearTop = bid === 'rust_harbor' ? '#4696ba' : (bid === 'ash_steppe' ? '#5ea4b8' : (bid === 'hollow_spire' ? '#4c94b0' : '#53a5c6'));
+      var clearMid = bid === 'rust_harbor' ? '#8ad0da' : (bid === 'ash_steppe' ? '#b8dec8' : (bid === 'hollow_spire' ? '#98d2d2' : '#9edbd4'));
+      var clearBot = bid === 'rust_harbor' ? '#dcf2f2' : (bid === 'ash_steppe' ? '#f0e8c8' : (bid === 'hollow_spire' ? '#e2f0e6' : '#e6f2d4'));
+
+      var bands = 10;
+      for (var b = 0; b < bands; b++) {
+        var frac = b / (bands - 1);
+        var smogBand = frac < 0.5 ? lerpColor('#7b8075', '#a69d88', frac * 2) : lerpColor('#a69d88', '#d4c49e', (frac - 0.5) * 2);
+        var clearBand = frac < 0.5 ? lerpColor(clearTop, clearMid, frac * 2) : lerpColor(clearMid, clearBot, (frac - 0.5) * 2);
+        var col = lerpColor(smogBand, clearBand, p);
+        if (wInfo.phase === 'dusk') {
+          var duskBand = frac < 0.5 ? lerpColor('#4e4770', '#c47c64', frac * 2) : lerpColor('#c47c64', '#f2c282', (frac - 0.5) * 2);
+          col = lerpColor(col, duskBand, 0.58);
+        } else if (wInfo.phase === 'clouds') {
+          col = lerpColor(col, '#9baab0', 0.34);
+        }
+        var by = 18 + b * 17;
+        ctx.fillStyle = col;
+        ctx.fillRect(96, by, 448, 19);
+      }
+
+      // Glowing Sun / Dusk orb
+      var sunX = wInfo.phase === 'dusk' ? 462 : (wInfo.phase === 'clouds' ? 360 : 324);
+      var sunY = wInfo.phase === 'dusk' ? 124 : 78;
+      ctx.fillStyle = wInfo.phase === 'dusk' ? 'rgba(255, 198, 128, 0.25)' : 'rgba(255, 248, 196, 0.24)';
+      ctx.fillRect(sunX - 32, sunY - 32, 64, 64);
+      ctx.fillStyle = wInfo.phase === 'dusk' ? 'rgba(255, 212, 146, 0.45)' : 'rgba(255, 248, 200, 0.46)';
+      ctx.fillRect(sunX - 20, sunY - 20, 40, 40);
+      ctx.fillStyle = wInfo.phase === 'dusk' ? '#ffd08e' : '#fff6bd';
+      ctx.fillRect(sunX - 13, sunY - 13, 26, 26);
+      ctx.fillStyle = '#fffef2';
+      ctx.fillRect(sunX - 8, sunY - 8, 16, 16);
+
+      // Soft multi-layered puffy drifting pixel clouds
+      var clAlpha = wInfo.phase === 'clouds' ? 0.88 : (0.42 + 0.32 * p);
+      for (var ci = 0; ci < clouds.length; ci++) {
+        var cl = clouds[ci];
+        var cx = 96 + Math.floor(((cl.x + (reduced ? 0 : time * cl.spd)) % 490) - 52);
+        ctx.fillStyle = 'rgba(206, 216, 222, ' + (clAlpha * 0.72).toFixed(2) + ')';
+        ctx.fillRect(cx + 4, cl.y + 8, cl.w - 8, 8);
+        ctx.fillStyle = 'rgba(252, 249, 240, ' + clAlpha.toFixed(2) + ')';
+        ctx.fillRect(cx, cl.y + 4, cl.w, 8);
+        ctx.fillRect(cx + 10, cl.y - 4, cl.w - 22, 10);
+        ctx.fillRect(cx + 20, cl.y - 9, Math.round(cl.w * 0.38), 7);
+      }
+
+      // Layered atmospheric distant ridges
+      ctx.fillStyle = lerpColor('#8d8779', '#7ba99a', p);
+      for (var rx = 96; rx < 544; rx += 8) {
+        var ry = Math.round(136 + Math.sin(rx * 0.018) * 14 + Math.cos(rx * 0.008) * 8);
+        ctx.fillRect(rx, ry, 8, 210 - ry);
+      }
+      ctx.fillStyle = lerpColor('#767264', '#58906e', p);
+      for (var mx = 96; mx < 544; mx += 8) {
+        var my = Math.round(156 + Math.sin(mx * 0.025 + 1.1) * 11 + Math.cos(mx * 0.012) * 6);
+        ctx.fillRect(mx, my, 8, 210 - my);
+      }
+
+      // 4 Distinct Detailed Era Skylines
+      if (bid === 'smog_valley') {
+        // Old brick mill buildings & chimneys (smoke thins out as p rises!)
+        ctx.fillStyle = lerpColor('#5c534c', '#6a7a72', p);
+        ctx.fillRect(142, 126, 16, 56); ctx.fillRect(138, 122, 24, 5);
+        ctx.fillRect(166, 140, 42, 42);
+        ctx.fillRect(216, 114, 14, 68); ctx.fillRect(212, 110, 22, 5);
+        ctx.fillRect(242, 144, 34, 38);
+        ctx.fillStyle = lerpColor('#7a6e64', '#869c8e', p);
+        ctx.fillRect(172, 148, 8, 8); ctx.fillRect(186, 148, 8, 8);
+        ctx.fillRect(250, 152, 8, 8);
+        if (p < 0.88) {
+          var smkA = (1 - p * 0.92) * 0.56;
+          ctx.fillStyle = 'rgba(118, 114, 108, ' + smkA.toFixed(2) + ')';
+          for (var sp = 0; sp < 5; sp++) {
+            var drift = reduced ? 0 : Math.floor(((time * 11) + sp * 14) % 52);
+            ctx.fillRect(148 + drift, 112 - sp * 7, 14 + sp * 5, 8);
+            ctx.fillRect(222 + drift, 100 - sp * 7, 12 + sp * 5, 8);
+          }
+        }
+      } else if (bid === 'rust_harbor') {
+        // Shimmering creek locks, coastal lighthouse & wooden sailboats
+        ctx.fillStyle = lerpColor('#5a7274', '#388ca6', p);
+        ctx.fillRect(96, 162, 448, 48);
+        ctx.fillStyle = lerpColor('#8ca09e', '#8ce0e8', p);
+        for (var wx = 104; wx < 530; wx += 28) {
+          var sh = reduced ? 0 : Math.floor(Math.sin(time * 2.1 + wx * 0.1) * 4);
+          ctx.fillRect(wx + sh, 170 + (wx % 16), 18, 2);
+        }
+        // Lighthouse
+        ctx.fillStyle = '#e8dfc8'; ctx.fillRect(272, 114, 14, 48);
+        ctx.fillStyle = '#b85446'; ctx.fillRect(272, 124, 14, 10); ctx.fillRect(272, 144, 14, 10);
+        ctx.fillStyle = '#ffe585'; ctx.fillRect(275, 108, 8, 6);
+        if (p > 0.25) {
+          var bx = 360 + (reduced ? 0 : Math.round(Math.sin(time * 0.4) * 14));
+          ctx.fillStyle = '#5c422c'; ctx.fillRect(bx - 12, 174, 24, 5);
+          ctx.fillStyle = '#fff8e8';
+          ctx.beginPath(); ctx.moveTo(bx, 152); ctx.lineTo(bx + 12, 172); ctx.lineTo(bx, 172); ctx.closePath(); ctx.fill();
+        }
+      } else if (bid === 'ash_steppe') {
+        // Terraced limestone quarry benches, stone swales & orchards
+        ctx.fillStyle = lerpColor('#9c8c72', '#8aa35a', p);
+        ctx.fillRect(96, 144, 210, 22); ctx.fillRect(340, 136, 204, 28);
+        ctx.fillStyle = lerpColor('#c2b08e', '#d6c8a2', p);
+        ctx.fillRect(96, 144, 210, 3); ctx.fillRect(340, 136, 204, 3);
+        ctx.fillStyle = lerpColor('#687464', '#4fa0b8', p);
+        ctx.fillRect(286, 162, 54, 48); // winding creek
+      } else {
+        // Valley Commons skyline gaining rooftop gardens & sunlit shade sails
+        var towers = [[140, 102, 40, 82], [194, 88, 34, 96], [374, 96, 46, 88], [434, 114, 36, 70]];
+        for (var ti = 0; ti < towers.length; ti++) {
+          var tw = towers[ti];
+          ctx.fillStyle = lerpColor('#636866', '#567e7c', p);
+          ctx.fillRect(tw[0], tw[1], tw[2], tw[3]);
+          ctx.fillStyle = lerpColor('#8c8c80', '#9cd4d0', p);
+          for (var wy = tw[1] + 10; wy < 174; wy += 12) {
+            ctx.fillRect(tw[0] + 6, wy, 8, 6);
+            ctx.fillRect(tw[0] + tw[2] - 14, wy, 8, 6);
+          }
+          if (p > 0.25) {
+            ctx.fillStyle = '#5eb066';
+            ctx.fillRect(tw[0] - 2, tw[1] - 4, tw[2] + 4, 6);
+            ctx.fillStyle = '#f5e8c8';
+            ctx.fillRect(tw[0] - 4, tw[1] - 10, tw[2] + 8, 4);
+          }
+        }
+      }
+
+      // Near valley meadow strip
+      ctx.fillStyle = lerpColor('#6f6856', '#4a8e54', p);
+      ctx.fillRect(96, 174, 448, 36);
+      ctx.fillStyle = lerpColor('#7f7762', '#64ad5c', p);
+      ctx.fillRect(96, 174, 448, 6);
+
+      // Animated Built Outdoor Units visible right through the glass!
+      var units = (state && state.units) || {};
+      if ((units.mycelium_filter || 0) >= 1) {
+        var sc = Math.min(6, units.mycelium_filter);
+        for (var sf = 0; sf < sc; sf++) {
+          var fx = 122 + sf * 28;
+          ctx.fillStyle = '#337542'; ctx.fillRect(fx, 180, 22, 8);
+          ctx.fillStyle = '#f5cf54';
+          ctx.fillRect(fx + 3, 176, 4, 4); ctx.fillRect(fx + 14, 175, 4, 4);
+        }
+      }
+      if ((units.reed_bed || 0) >= 1) {
+        ctx.fillStyle = '#2b7d8a'; ctx.fillRect(262, 180, 56, 12);
+        ctx.fillStyle = '#5eb8be'; ctx.fillRect(266, 182, 48, 4);
+        ctx.fillStyle = '#4e9656';
+        ctx.fillRect(268, 172, 3, 10); ctx.fillRect(280, 170, 3, 12); ctx.fillRect(306, 173, 3, 9);
+      }
+      if ((units.biochar_scrubber || 0) >= 1) {
+        ctx.fillStyle = '#6c5238'; ctx.fillRect(334, 168, 30, 20);
+        ctx.fillStyle = '#2c7080'; ctx.fillRect(330, 162, 38, 6);
+        ctx.fillStyle = '#9cf0b4'; ctx.fillRect(344, 176, 10, 6);
+        if (!reduced) {
+          var puffY = 156 - Math.floor((time * 12) % 14);
+          ctx.fillStyle = 'rgba(224, 252, 236, 0.72)';
+          ctx.fillRect(345, puffY, 8, 4);
+        }
+      }
+      if ((units.wind_loom || 0) >= 1) {
+        var wc = Math.min(3, units.wind_loom);
+        for (var wl = 0; wl < wc; wl++) {
+          var lx = 414 + wl * 38;
+          var ly = 132 + (wl % 2) * 10;
+          ctx.fillStyle = '#4f483e'; ctx.fillRect(lx - 1, ly, 3, 52);
+          var phase = reduced ? wl : (time * 3.0 + wl * 1.4);
+          ctx.strokeStyle = '#efe6ce'; ctx.lineWidth = 3;
+          for (var bl = 0; bl < 3; bl++) {
+            var ba = phase + (bl * Math.PI * 2) / 3;
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(ba) * 16, ly + Math.sin(ba) * 16); ctx.stroke();
+          }
+          ctx.fillStyle = '#c49442'; ctx.fillRect(lx - 3, ly - 3, 6, 6);
+        }
+      }
+      if ((units.canopy_spire || 0) >= 1 && !reduced) {
+        for (var pb = 0; pb < Math.min(4, units.canopy_spire); pb++) {
+          var pbx = Math.round(180 + pb * 76 + Math.sin(time * 1.6 + pb * 2.1) * 20);
+          var pby = Math.round(134 + Math.cos(time * 2.2 + pb * 1.4) * 9);
+          ctx.fillStyle = '#ffe89c'; ctx.fillRect(pbx, pby, 4, 4);
+          ctx.fillStyle = 'rgba(255,255,240,0.6)'; ctx.fillRect(pbx - 2, pby - 2, 2, 2);
+        }
+      }
+
+      // Atmospheric haze film fading as valley clears
+      if (p < 0.96) {
+        var hazeA = (1 - p) * 0.30;
+        ctx.fillStyle = 'rgba(204, 192, 160, ' + hazeA.toFixed(3) + ')';
+        ctx.fillRect(96, 18, 448, 192);
+      }
+    }
+
     function drawSolarEInkDisplay(p) {
       var x = EINK_POS.x - 16;
       var y = EINK_POS.y - 16;
-      ctx.fillStyle = 'rgba(28, 20, 14, 0.42)';
-      ctx.fillRect(x + 2, y + 2, 32, 30);
-      // Timber & dark-sepia frame
-      ctx.fillStyle = '#2f2117';
-      ctx.fillRect(x, y, 32, 28);
-      ctx.fillStyle = '#6c4f34';
-      ctx.fillRect(x + 2, y + 2, 28, 24);
-      // Top mini solar strip
-      ctx.fillStyle = '#245d6b';
-      ctx.fillRect(x + 4, y - 4, 24, 5);
-      ctx.fillStyle = '#5ca9b5';
-      ctx.fillRect(x + 5, y - 3, 22, 1);
-      // Warm matte e-ink screen
-      ctx.fillStyle = '#efe9d4';
-      ctx.fillRect(x + 4, y + 5, 24, 18);
-      ctx.fillStyle = '#d4ccb4';
-      ctx.fillRect(x + 4, y + 21, 24, 2);
-      // Tiny printed air-quality bars & clarity readout
-      ctx.fillStyle = '#384a40';
-      ctx.fillRect(x + 6, y + 8, 14, 2);
-      ctx.fillRect(x + 6, y + 12, 10, 2);
+      ctx.fillStyle = 'rgba(28, 20, 14, 0.42)'; ctx.fillRect(x + 2, y + 2, 32, 30);
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(x, y, 32, 28);
+      ctx.fillStyle = '#6c4f34'; ctx.fillRect(x + 2, y + 2, 28, 24);
+      ctx.fillStyle = '#245d6b'; ctx.fillRect(x + 4, y - 4, 24, 5);
+      ctx.fillStyle = '#5ca9b5'; ctx.fillRect(x + 5, y - 3, 22, 1);
+      ctx.fillStyle = '#efe9d4'; ctx.fillRect(x + 4, y + 5, 24, 18);
+      ctx.fillStyle = '#d4ccb4'; ctx.fillRect(x + 4, y + 21, 24, 2);
+      ctx.fillStyle = '#384a40'; ctx.fillRect(x + 6, y + 8, 14, 2); ctx.fillRect(x + 6, y + 12, 10, 2);
       var barW = Math.max(3, Math.round(clamp(p, 0, 1) * 18));
-      ctx.fillStyle = '#b8ceb8';
-      ctx.fillRect(x + 6, y + 16, 18, 4);
-      ctx.fillStyle = '#2e8459';
-      ctx.fillRect(x + 6, y + 16, barW, 4);
-      ctx.fillStyle = '#7cd196';
-      ctx.fillRect(x + 6, y + 16, barW, 1);
+      ctx.fillStyle = '#b8ceb8'; ctx.fillRect(x + 6, y + 16, 18, 4);
+      ctx.fillStyle = '#2e8459'; ctx.fillRect(x + 6, y + 16, barW, 4);
+      ctx.fillStyle = '#7cd196'; ctx.fillRect(x + 6, y + 16, barW, 1);
     }
 
-    // Modern HD pixel-art Sunlit Sill Bays (0..5) resting flush on y=229
+    // Sunlit Sill Bays (0..5) flush on sill y=212
     function drawSunlitBays(state, reduced) {
       if (!state || !state.introComplete) return;
       for (var i = 0; i < (state.planterCount || 2); i++) {
@@ -235,147 +753,70 @@
         var isDry = Boolean(cropId && moist <= 10 && !isRipe);
 
         if (cropId === 'algae') {
-          // Grounded contact shadow on wooden sill
-          ctx.fillStyle = 'rgba(34, 22, 12, 0.42)';
-          ctx.fillRect(cx - 17, sillY - 1, 36, 4);
-          // Antique brass base pedestal & top cap
-          ctx.fillStyle = '#2f2117';
-          ctx.fillRect(cx - 16, sillY - 7, 32, 8);
-          ctx.fillRect(cx - 15, sillY - 41, 30, 5);
-          ctx.fillStyle = '#8c5e27';
-          ctx.fillRect(cx - 14, sillY - 5, 28, 4);
-          ctx.fillRect(cx - 13, sillY - 39, 26, 3);
-          ctx.fillStyle = '#cfa04e';
-          ctx.fillRect(cx - 14, sillY - 6, 28, 2);
-          ctx.fillRect(cx - 13, sillY - 40, 26, 2);
-          // Glass cylinder walls
-          ctx.fillStyle = '#2f2117';
-          ctx.fillRect(cx - 14, sillY - 37, 28, 31);
-          ctx.fillStyle = '#1c3e40';
-          ctx.fillRect(cx - 12, sillY - 36, 24, 29);
-          // Multi-tone emerald algal liquid column scaling with growth
+          ctx.fillStyle = 'rgba(34, 22, 12, 0.42)'; ctx.fillRect(cx - 17, sillY - 1, 36, 4);
+          ctx.fillStyle = '#2f2117'; ctx.fillRect(cx - 16, sillY - 7, 32, 8); ctx.fillRect(cx - 15, sillY - 41, 30, 5);
+          ctx.fillStyle = '#8c5e27'; ctx.fillRect(cx - 14, sillY - 5, 28, 4); ctx.fillRect(cx - 13, sillY - 39, 26, 3);
+          ctx.fillStyle = '#cfa04e'; ctx.fillRect(cx - 14, sillY - 6, 28, 2); ctx.fillRect(cx - 13, sillY - 40, 26, 2);
+          ctx.fillStyle = '#2f2117'; ctx.fillRect(cx - 14, sillY - 37, 28, 31);
+          ctx.fillStyle = '#1c3e40'; ctx.fillRect(cx - 12, sillY - 36, 24, 29);
           var fillH = Math.max(5, Math.round((growth / 100) * 28));
           var topY = sillY - 7 - fillH;
           ctx.fillStyle = isRipe ? '#32a876' : lerpColor('#24665d', '#2f966e', growth / 100);
           ctx.fillRect(cx - 12, topY, 24, fillH);
           ctx.fillStyle = isRipe ? '#6ee6ad' : lerpColor('#3f8f82', '#52c492', growth / 100);
           ctx.fillRect(cx - 10, topY + 1, 18, fillH - 2);
-          ctx.fillStyle = '#a4f5d2';
-          ctx.fillRect(cx - 10, topY, 20, 2);
-          // Rising glass bubbles
+          ctx.fillStyle = '#a4f5d2'; ctx.fillRect(cx - 10, topY, 20, 2);
           if (!reduced && moist > 0) {
             for (var bi = 0; bi < 3; bi++) {
               var bOff = (time * (18 + bi * 5) + i * 11 + bi * 9) % Math.max(6, fillH - 2);
               var by = Math.round(sillY - 9 - bOff);
-              var bx = cx + (bi === 0 ? -5 : (bi === 1 ? 3 : 0));
               ctx.fillStyle = bi === 0 ? '#e8fff7' : '#a8f2e2';
-              ctx.fillRect(bx, by, bi === 1 ? 3 : 2, bi === 1 ? 3 : 2);
+              ctx.fillRect(cx + (bi === 0 ? -5 : (bi === 1 ? 3 : 0)), by, bi === 1 ? 3 : 2, bi === 1 ? 3 : 2);
             }
           }
-          // Vertical curved glass specular highlight
-          ctx.fillStyle = 'rgba(235, 252, 250, 0.55)';
-          ctx.fillRect(cx - 9, sillY - 35, 2, 27);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-          ctx.fillRect(cx + 8, sillY - 34, 2, 25);
-          // Side copper air-tube
-          ctx.fillStyle = '#2f2117';
-          ctx.fillRect(cx + 14, sillY - 32, 4, 28);
-          ctx.fillStyle = '#c49442';
-          ctx.fillRect(cx + 15, sillY - 31, 2, 26);
+          ctx.fillStyle = 'rgba(235, 252, 250, 0.55)'; ctx.fillRect(cx - 9, sillY - 35, 2, 27);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.25)'; ctx.fillRect(cx + 8, sillY - 34, 2, 25);
+          ctx.fillStyle = '#2f2117'; ctx.fillRect(cx + 14, sillY - 32, 4, 28);
+          ctx.fillStyle = '#c49442'; ctx.fillRect(cx + 15, sillY - 31, 2, 26);
         } else {
-          // Grounded contact shadow on wooden sill
-          ctx.fillStyle = 'rgba(34, 22, 12, 0.44)';
-          ctx.fillRect(cx - 24, sillY - 1, 50, 4);
-          // Beveled warm terracotta trough (46x16)
-          ctx.fillStyle = '#2f2117';
-          ctx.fillRect(cx - 23, sillY - 16, 46, 17);
-          ctx.fillRect(cx - 25, sillY - 18, 50, 6);
-          ctx.fillStyle = '#8f4d32';
-          ctx.fillRect(cx - 21, sillY - 12, 42, 11);
-          ctx.fillStyle = '#b56a47';
-          ctx.fillRect(cx - 21, sillY - 12, 42, 7);
-          ctx.fillStyle = '#d4875e';
-          ctx.fillRect(cx - 23, sillY - 16, 46, 3);
-          ctx.fillStyle = '#e5a375';
-          ctx.fillRect(cx - 22, sillY - 16, 44, 1);
-          // Dark soil bed
-          ctx.fillStyle = moist <= 20 ? '#694e38' : '#3e291b';
-          ctx.fillRect(cx - 20, sillY - 16, 40, 3);
-          ctx.fillStyle = moist <= 20 ? '#85664a' : '#573c28';
-          ctx.fillRect(cx - 17, sillY - 16, 10, 2);
-          ctx.fillRect(cx + 4, sillY - 16, 11, 2);
+          ctx.fillStyle = 'rgba(34, 22, 12, 0.44)'; ctx.fillRect(cx - 24, sillY - 1, 50, 4);
+          ctx.fillStyle = '#2f2117'; ctx.fillRect(cx - 23, sillY - 16, 46, 17); ctx.fillRect(cx - 25, sillY - 18, 50, 6);
+          ctx.fillStyle = '#8f4d32'; ctx.fillRect(cx - 21, sillY - 12, 42, 11);
+          ctx.fillStyle = '#b56a47'; ctx.fillRect(cx - 21, sillY - 12, 42, 7);
+          ctx.fillStyle = '#d4875e'; ctx.fillRect(cx - 23, sillY - 16, 46, 3);
+          ctx.fillStyle = '#e5a375'; ctx.fillRect(cx - 22, sillY - 16, 44, 1);
+          ctx.fillStyle = moist <= 20 ? '#694e38' : '#3e291b'; ctx.fillRect(cx - 20, sillY - 16, 40, 3);
+          ctx.fillStyle = moist <= 20 ? '#85664a' : '#573c28'; ctx.fillRect(cx - 17, sillY - 16, 10, 2); ctx.fillRect(cx + 4, sillY - 16, 11, 2);
 
           if (cropId === 'clover') {
             var sway = reduced ? 0 : Math.round(Math.sin(time * 2.0 + i) * 1.1);
             if (growth < 40) {
-              // Tender early sprouts
               var sxs = [-12, -2, 10];
               for (var s0 = 0; s0 < sxs.length; s0++) {
-                ctx.fillStyle = '#2b5c37';
-                ctx.fillRect(cx + sxs[s0], sillY - 22, 3, 6);
-                ctx.fillStyle = '#5eb066';
-                ctx.fillRect(cx + sxs[s0] - 2, sillY - 24, 3, 3);
-                ctx.fillRect(cx + sxs[s0] + 2, sillY - 23, 3, 2);
-                ctx.fillStyle = '#a8de83';
-                ctx.fillRect(cx + sxs[s0] - 1, sillY - 24, 2, 1);
+                ctx.fillStyle = '#2b5c37'; ctx.fillRect(cx + sxs[s0], sillY - 22, 3, 6);
+                ctx.fillStyle = '#5eb066'; ctx.fillRect(cx + sxs[s0] - 2, sillY - 24, 3, 3); ctx.fillRect(cx + sxs[s0] + 2, sillY - 23, 3, 2);
+                ctx.fillStyle = '#a8de83'; ctx.fillRect(cx + sxs[s0] - 1, sillY - 24, 2, 1);
               }
             } else if (growth < 99) {
-              // Multi-tone leafy clover bush & growing stems
-              ctx.fillStyle = '#2b5c37';
-              ctx.fillRect(cx - 18, sillY - 24, 36, 9);
-              ctx.fillRect(cx - 13, sillY - 32, 4, 12);
-              ctx.fillRect(cx + 6, sillY - 34, 4, 14);
-              ctx.fillStyle = '#4d9452';
-              ctx.fillRect(cx - 17, sillY - 23, 14, 7);
-              ctx.fillRect(cx - 4, sillY - 26, 14, 9);
-              ctx.fillRect(cx + 8, sillY - 23, 10, 7);
-              ctx.fillStyle = '#8ec96a';
-              ctx.fillRect(cx - 15, sillY - 24, 6, 3);
-              ctx.fillRect(cx - 2, sillY - 27, 7, 3);
-              ctx.fillRect(cx + 10, sillY - 24, 5, 3);
-              // Early green flower buds
-              ctx.fillStyle = '#4d9452';
-              ctx.fillRect(cx - 14 + sway, sillY - 34, 6, 5);
-              ctx.fillRect(cx + 5 + sway, sillY - 36, 6, 5);
-              ctx.fillStyle = '#d4aa38';
-              ctx.fillRect(cx - 12 + sway, sillY - 33, 3, 2);
-              ctx.fillRect(cx + 7 + sway, sillY - 35, 3, 2);
+              ctx.fillStyle = '#2b5c37'; ctx.fillRect(cx - 18, sillY - 24, 36, 9);
+              ctx.fillRect(cx - 13, sillY - 32, 4, 12); ctx.fillRect(cx + 6, sillY - 34, 4, 14);
+              ctx.fillStyle = '#4d9452'; ctx.fillRect(cx - 17, sillY - 23, 14, 7); ctx.fillRect(cx - 4, sillY - 26, 14, 9); ctx.fillRect(cx + 8, sillY - 23, 10, 7);
+              ctx.fillStyle = '#8ec96a'; ctx.fillRect(cx - 15, sillY - 24, 6, 3); ctx.fillRect(cx - 2, sillY - 27, 7, 3); ctx.fillRect(cx + 10, sillY - 24, 5, 3);
+              ctx.fillStyle = '#4d9452'; ctx.fillRect(cx - 14 + sway, sillY - 34, 6, 5); ctx.fillRect(cx + 5 + sway, sillY - 36, 6, 5);
+              ctx.fillStyle = '#d4aa38'; ctx.fillRect(cx - 12 + sway, sillY - 33, 3, 2); ctx.fillRect(cx + 7 + sway, sillY - 35, 3, 2);
             } else {
-              // Full ripe lush clover + twin golden multi-petal sunflowers!
-              ctx.fillStyle = '#2b5c37';
-              ctx.fillRect(cx - 20, sillY - 25, 40, 10);
-              ctx.fillRect(cx - 13, sillY - 38, 4, 18);
-              ctx.fillRect(cx + 7, sillY - 41, 4, 20);
-              ctx.fillStyle = '#4d9452';
-              ctx.fillRect(cx - 19, sillY - 24, 16, 8);
-              ctx.fillRect(cx - 4, sillY - 27, 16, 10);
-              ctx.fillRect(cx + 9, sillY - 24, 10, 8);
-              ctx.fillStyle = '#8ec96a';
-              ctx.fillRect(cx - 17, sillY - 25, 7, 3);
-              ctx.fillRect(cx - 2, sillY - 28, 7, 3);
-              ctx.fillRect(cx + 11, sillY - 25, 5, 3);
-              // Side clover blossoms
-              ctx.fillStyle = '#fff5e0';
-              ctx.fillRect(cx - 17, sillY - 20, 3, 3);
-              ctx.fillRect(cx + 14, sillY - 21, 3, 3);
-              // Sunflowers (left & taller right)
+              ctx.fillStyle = '#2b5c37'; ctx.fillRect(cx - 20, sillY - 25, 40, 10);
+              ctx.fillRect(cx - 13, sillY - 38, 4, 18); ctx.fillRect(cx + 7, sillY - 41, 4, 20);
+              ctx.fillStyle = '#4d9452'; ctx.fillRect(cx - 19, sillY - 24, 16, 8); ctx.fillRect(cx - 4, sillY - 27, 16, 10); ctx.fillRect(cx + 9, sillY - 24, 10, 8);
+              ctx.fillStyle = '#8ec96a'; ctx.fillRect(cx - 17, sillY - 25, 7, 3); ctx.fillRect(cx - 2, sillY - 28, 7, 3); ctx.fillRect(cx + 11, sillY - 25, 5, 3);
+              ctx.fillStyle = '#fff5e0'; ctx.fillRect(cx - 17, sillY - 20, 3, 3); ctx.fillRect(cx + 14, sillY - 21, 3, 3);
               var drawFlower = function (fx, fy) {
-                ctx.fillStyle = '#2f2117';
-                ctx.fillRect(fx - 7, fy - 7, 14, 14);
-                ctx.fillStyle = '#d48c28';
-                ctx.fillRect(fx - 6, fy - 6, 12, 12);
-                ctx.fillStyle = '#f7d354';
-                ctx.fillRect(fx - 5, fy - 6, 10, 3);
-                ctx.fillRect(fx - 6, fy - 5, 3, 10);
-                ctx.fillRect(fx + 3, fy - 5, 3, 10);
-                ctx.fillRect(fx - 5, fy + 3, 10, 3);
-                ctx.fillStyle = '#fff2a6';
-                ctx.fillRect(fx - 4, fy - 6, 4, 2);
-                ctx.fillRect(fx - 6, fy - 3, 2, 3);
-                ctx.fillStyle = '#4d311d';
-                ctx.fillRect(fx - 3, fy - 3, 6, 6);
-                ctx.fillStyle = '#734b2b';
-                ctx.fillRect(fx - 2, fy - 2, 2, 2);
+                ctx.fillStyle = '#2f2117'; ctx.fillRect(fx - 7, fy - 7, 14, 14);
+                ctx.fillStyle = '#d48c28'; ctx.fillRect(fx - 6, fy - 6, 12, 12);
+                ctx.fillStyle = '#f7d354'; ctx.fillRect(fx - 5, fy - 6, 10, 3); ctx.fillRect(fx - 6, fy - 5, 3, 10); ctx.fillRect(fx + 3, fy - 5, 3, 10); ctx.fillRect(fx - 5, fy + 3, 10, 3);
+                ctx.fillStyle = '#fff2a6'; ctx.fillRect(fx - 4, fy - 6, 4, 2); ctx.fillRect(fx - 6, fy - 3, 2, 3);
+                ctx.fillStyle = '#4d311d'; ctx.fillRect(fx - 3, fy - 3, 6, 6);
+                ctx.fillStyle = '#734b2b'; ctx.fillRect(fx - 2, fy - 2, 2, 2);
               };
               drawFlower(cx - 11 + sway, sillY - 38);
               drawFlower(cx + 9 + sway, sillY - 41);
@@ -383,70 +824,43 @@
           }
         }
 
-        // Dry / Paused cyan water-droplet badge
         if (isDry) {
-          var dy = sillY - 52 + (reduced ? 0 : Math.round(Math.sin(time * 5.2 + i) * 2.2));
-          ctx.fillStyle = '#1f2e33';
-          ctx.fillRect(cx - 5, dy - 1, 10, 12);
-          ctx.fillRect(cx - 3, dy - 4, 6, 4);
-          ctx.fillStyle = '#47a8c4';
-          ctx.fillRect(cx - 4, dy, 8, 9);
-          ctx.fillRect(cx - 2, dy - 3, 4, 4);
-          ctx.fillStyle = '#9cf0fa';
-          ctx.fillRect(cx - 2, dy + 1, 3, 4);
+          var dy = sillY - 50 + (reduced ? 0 : Math.round(Math.sin(time * 5.2 + i) * 2.2));
+          ctx.fillStyle = '#1f2e33'; ctx.fillRect(cx - 5, dy - 1, 10, 12); ctx.fillRect(cx - 3, dy - 4, 6, 4);
+          ctx.fillStyle = '#47a8c4'; ctx.fillRect(cx - 4, dy, 8, 9); ctx.fillRect(cx - 2, dy - 3, 4, 4);
+          ctx.fillStyle = '#9cf0fa'; ctx.fillRect(cx - 2, dy + 1, 3, 4);
         } else if (isRipe && (reduced || Math.sin(time * 5.8 + i) > -0.25)) {
-          var sy = sillY - 53 + (reduced ? 0 : Math.round(Math.sin(time * 4 + i) * 1.5));
-          ctx.fillStyle = '#2f2117';
-          ctx.fillRect(cx - 2, sy - 5, 5, 11);
-          ctx.fillRect(cx - 5, sy - 2, 11, 5);
-          ctx.fillStyle = '#ffe585';
-          ctx.fillRect(cx - 1, sy - 4, 3, 9);
-          ctx.fillRect(cx - 4, sy - 1, 9, 3);
-          ctx.fillStyle = '#fffef0';
-          ctx.fillRect(cx - 1, sy - 1, 3, 3);
+          var sy = sillY - 51 + (reduced ? 0 : Math.round(Math.sin(time * 4 + i) * 1.5));
+          ctx.fillStyle = '#2f2117'; ctx.fillRect(cx - 2, sy - 5, 5, 11); ctx.fillRect(cx - 5, sy - 2, 11, 5);
+          ctx.fillStyle = '#ffe585'; ctx.fillRect(cx - 1, sy - 4, 3, 9); ctx.fillRect(cx - 4, sy - 1, 9, 3);
+          ctx.fillStyle = '#fffef0'; ctx.fillRect(cx - 1, sy - 1, 3, 3);
         }
       }
     }
 
-    // Modern HD pixel-art Shaded Under-Sill Cedar Mushroom Rack (6..11, y=234..265)
+    // Shaded Under-Sill Cedar Mushroom Rack (6..11, y=220..263)
     function drawShadedMushroomRack(state, reduced) {
       if (!state || !state.introComplete || !(state.unlockedCrops && state.unlockedCrops.mycelium)) return;
-      var rx = 114;
-      var rw = 412;
-
-      // Soft cast shade band directly beneath the sunlit sill lip
-      ctx.fillStyle = 'rgba(20, 15, 10, 0.56)';
-      ctx.fillRect(rx, 234, rw, 8);
-      // Recessed cedar back-panel
-      ctx.fillStyle = '#2f2117';
-      ctx.fillRect(rx, 234, rw, 31);
-      ctx.fillStyle = '#3c2b1e';
-      ctx.fillRect(rx + 2, 236, rw - 4, 26);
-      // Subtle cool inner shadow along top
-      ctx.fillStyle = '#281d14';
-      ctx.fillRect(rx + 2, 236, rw - 4, 6);
-      // Dark cedar rack bottom shelf rail & iron L-brackets
-      ctx.fillStyle = '#5c412a';
-      ctx.fillRect(rx, 260, rw, 5);
-      ctx.fillStyle = '#7c593b';
-      ctx.fillRect(rx + 1, 260, rw - 2, 1);
-      ctx.fillStyle = '#2f2117';
-      ctx.fillRect(rx, 264, rw, 2);
-      var brackets = [120, 250, 388, 514];
+      var rx = 112;
+      var rw = 416;
+      ctx.fillStyle = 'rgba(20, 14, 10, 0.56)'; ctx.fillRect(rx, 220, rw, 10);
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(rx, 220, rw, 43);
+      ctx.fillStyle = '#3b291c'; ctx.fillRect(rx + 2, 222, rw - 4, 36);
+      ctx.fillStyle = '#261a12'; ctx.fillRect(rx + 2, 222, rw - 4, 8);
+      // Dark cedar shelf rail & iron L-brackets
+      ctx.fillStyle = '#5c412a'; ctx.fillRect(rx, 257, rw, 5);
+      ctx.fillStyle = '#7c593b'; ctx.fillRect(rx + 1, 257, rw - 2, 1);
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(rx, 261, rw, 2);
+      var brackets = [118, 250, 388, 514];
       for (var bk = 0; bk < brackets.length; bk++) {
-        ctx.fillStyle = '#303436';
-        ctx.fillRect(brackets[bk], 262, 6, 4);
-        ctx.fillStyle = '#60686b';
-        ctx.fillRect(brackets[bk] + 1, 263, 2, 2);
+        ctx.fillStyle = '#303436'; ctx.fillRect(brackets[bk], 259, 6, 4);
+        ctx.fillStyle = '#60686b'; ctx.fillRect(brackets[bk] + 1, 260, 2, 2);
       }
-      // Subtle vertical slatted bay dividers
       for (var dv = 1; dv < 6; dv++) {
         var dx = Math.round((BAY_CENTERS[dv - 1] + BAY_CENTERS[dv]) / 2);
-        ctx.fillStyle = '#4f3723';
-        ctx.fillRect(dx - 1, 236, 3, 24);
+        ctx.fillStyle = '#4f3723'; ctx.fillRect(dx - 1, 222, 3, 35);
       }
 
-      // 6 dedicated biochar & oyster-mushroom trays
       var shadeUnlocked = state.shadeBayCount || 0;
       for (var j = 0; j < 6; j++) {
         var r = getBayRect(6 + j);
@@ -464,219 +878,152 @@
         var sRipe = Boolean(sCrop && sGrowth >= 100);
         var sDry = Boolean(sCrop && sMoist <= 10 && !sRipe);
 
-        // Low dark-cedar substrate tray
-        ctx.fillStyle = '#1f160f';
-        ctx.fillRect(cx - 23, sy - 9, 46, 9);
-        ctx.fillStyle = '#5c402a';
-        ctx.fillRect(cx - 21, sy - 7, 42, 6);
-        ctx.fillStyle = '#755338';
-        ctx.fillRect(cx - 21, sy - 8, 42, 2);
-        // Dark charcoal-biochar bed
-        ctx.fillStyle = sMoist <= 20 ? '#403834' : '#262424';
-        ctx.fillRect(cx - 19, sy - 9, 38, 3);
+        ctx.fillStyle = '#1f160f'; ctx.fillRect(cx - 23, sy - 9, 46, 9);
+        ctx.fillStyle = '#5c402a'; ctx.fillRect(cx - 21, sy - 7, 42, 6);
+        ctx.fillStyle = '#755338'; ctx.fillRect(cx - 21, sy - 8, 42, 2);
+        ctx.fillStyle = sMoist <= 20 ? '#403834' : '#262424'; ctx.fillRect(cx - 19, sy - 9, 38, 3);
 
         if (sCrop === 'mycelium') {
           if (sGrowth < 35) {
-            // Pale mycelium thread pins
             ctx.fillStyle = '#dfd3bc';
-            ctx.fillRect(cx - 12, sy - 10, 6, 2);
-            ctx.fillRect(cx + 2, sy - 11, 5, 2);
-            ctx.fillRect(cx + 10, sy - 10, 4, 2);
+            ctx.fillRect(cx - 12, sy - 10, 6, 2); ctx.fillRect(cx + 2, sy - 11, 5, 2); ctx.fillRect(cx + 10, sy - 10, 4, 2);
           } else {
-            // Layered pearl-ivory & cream oyster mushroom fans!
             var big = sGrowth >= 99;
-            // Stems
             ctx.fillStyle = '#a8987e';
-            ctx.fillRect(cx - 12, sy - 14, 3, 5);
-            ctx.fillRect(cx - 2, sy - 16, 3, 7);
-            ctx.fillRect(cx + 9, sy - 13, 3, 4);
-            // Underside gills
-            ctx.fillStyle = '#a8987e';
-            ctx.fillRect(cx - 17, sy - 15, big ? 12 : 9, 3);
-            ctx.fillRect(cx - 5, sy - 18, big ? 14 : 10, 3);
-            ctx.fillRect(cx + 5, sy - 14, big ? 12 : 8, 3);
-            // Fan caps
+            ctx.fillRect(cx - 12, sy - 15, 3, 6); ctx.fillRect(cx - 2, sy - 18, 3, 9); ctx.fillRect(cx + 9, sy - 14, 3, 5);
+            ctx.fillRect(cx - 17, sy - 16, big ? 12 : 9, 3); ctx.fillRect(cx - 5, sy - 20, big ? 14 : 10, 3); ctx.fillRect(cx + 5, sy - 15, big ? 12 : 8, 3);
             ctx.fillStyle = big ? '#f7efe0' : '#dfd3bc';
-            ctx.fillRect(cx - 18, sy - 18, big ? 13 : 9, 4);
-            ctx.fillRect(cx - 6, sy - 21, big ? 15 : 10, 4);
-            ctx.fillRect(cx + 5, sy - 17, big ? 13 : 9, 4);
+            ctx.fillRect(cx - 18, sy - 19, big ? 13 : 9, 4); ctx.fillRect(cx - 6, sy - 23, big ? 15 : 10, 4); ctx.fillRect(cx + 5, sy - 18, big ? 13 : 9, 4);
             ctx.fillStyle = '#fffaf0';
-            ctx.fillRect(cx - 16, sy - 18, 6, 2);
-            ctx.fillRect(cx - 4, sy - 21, 7, 2);
-            ctx.fillRect(cx + 7, sy - 17, 5, 2);
+            ctx.fillRect(cx - 16, sy - 19, 6, 2); ctx.fillRect(cx - 4, sy - 23, 7, 2); ctx.fillRect(cx + 7, sy - 18, 5, 2);
           }
         }
-
         if (sDry) {
-          var mdy = sy - 26 + (reduced ? 0 : Math.round(Math.sin(time * 5.2 + j) * 1.6));
-          ctx.fillStyle = '#1f2e33';
-          ctx.fillRect(cx - 4, mdy, 8, 9);
-          ctx.fillStyle = '#47a8c4';
-          ctx.fillRect(cx - 3, mdy + 1, 6, 7);
-          ctx.fillStyle = '#9cf0fa';
-          ctx.fillRect(cx - 1, mdy + 2, 2, 3);
+          var mdy = sy - 31 + (reduced ? 0 : Math.round(Math.sin(time * 5.2 + j) * 1.6));
+          ctx.fillStyle = '#1f2e33'; ctx.fillRect(cx - 4, mdy, 8, 9);
+          ctx.fillStyle = '#47a8c4'; ctx.fillRect(cx - 3, mdy + 1, 6, 7);
+          ctx.fillStyle = '#9cf0fa'; ctx.fillRect(cx - 1, mdy + 2, 2, 3);
         } else if (sRipe && (reduced || Math.sin(time * 5.2 + j) > -0.25)) {
-          ctx.fillStyle = '#ffe585';
-          ctx.fillRect(cx - 1, sy - 25, 3, 7);
-          ctx.fillRect(cx - 3, sy - 23, 7, 3);
+          ctx.fillStyle = '#ffe585'; ctx.fillRect(cx - 1, sy - 29, 3, 7); ctx.fillRect(cx - 3, sy - 27, 7, 3);
         }
       }
     }
 
-    // Tasteful rooftop solar panel soot cue / active clean shine at top of right-wall wooden ladder
     function drawLadderCue(state, reduced) {
       if (!state || !state.introComplete) return;
       var clarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
       var isWiping = Boolean(state.activeChore && state.activeChore.type === 'wipe_panels');
-
       if (isWiping) {
         var wp = clamp(state.activeChore.elapsed / Math.max(0.1, state.activeChore.duration), 0, 1);
-        var bx = 562;
-        var by = 80;
-        ctx.fillStyle = '#24362e';
-        ctx.fillRect(bx, by, 52, 8);
-        ctx.fillStyle = '#9ef5cb';
-        ctx.fillRect(bx + 2, by + 2, Math.round(48 * wp), 4);
-        ctx.fillStyle = '#fffef0';
-        ctx.fillRect(bx + 2 + Math.round(46 * wp), by + 1, 3, 6);
+        ctx.fillStyle = '#24362e'; ctx.fillRect(562, 74, 52, 8);
+        ctx.fillStyle = '#9ef5cb'; ctx.fillRect(564, 76, Math.round(48 * wp), 4);
+        ctx.fillStyle = '#fffef0'; ctx.fillRect(564 + Math.round(46 * wp), 75, 3, 6);
         return;
       }
-
       if (clarity < 55 && (state.lumenTier || 0) < 3) {
         var bob = reduced ? 0 : Math.round(Math.sin(time * 3.8) * 2.2);
-        var ax = 588;
-        var ay = 82 + bob;
-        ctx.fillStyle = '#2f2117';
-        ctx.fillRect(ax - 11, ay - 9, 22, 18);
-        ctx.fillStyle = '#c47b35';
-        ctx.fillRect(ax - 9, ay - 7, 18, 14);
-        ctx.fillStyle = '#f5ca6e';
-        ctx.fillRect(ax - 8, ay - 6, 16, 12);
-        // Tiny dusty sun icon
-        ctx.fillStyle = '#5c3c1e';
-        ctx.fillRect(ax - 3, ay - 3, 6, 6);
-        ctx.fillStyle = '#fff6c8';
-        ctx.fillRect(ax - 2, ay - 2, 4, 4);
+        var ax = 588, ay = 76 + bob;
+        ctx.fillStyle = '#2f2117'; ctx.fillRect(ax - 11, ay - 9, 22, 18);
+        ctx.fillStyle = '#c47b35'; ctx.fillRect(ax - 9, ay - 7, 18, 14);
+        ctx.fillStyle = '#f5ca6e'; ctx.fillRect(ax - 8, ay - 6, 16, 12);
+        ctx.fillStyle = '#5c3c1e'; ctx.fillRect(ax - 3, ay - 3, 6, 6);
+        ctx.fillStyle = '#fff6c8'; ctx.fillRect(ax - 2, ay - 2, 4, 4);
         ctx.fillStyle = '#5c3c1e';
         ctx.fillRect(ax, ay - 6, 1, 2); ctx.fillRect(ax, ay + 4, 1, 2);
         ctx.fillRect(ax - 6, ay, 2, 1); ctx.fillRect(ax + 4, ay, 2, 1);
       }
     }
 
-    // Warm-shaded Salvaged Battery Bank (vented steel enclosure w/ live LED charge bars)
     function drawBatteryBank(state) {
       var hasBatt = Boolean(state && ((state.units && state.units.battery_bank > 0) || (state.completedCoopIds && state.completedCoopIds.salvage_battery_pack)));
       if (!hasBatt) return;
-      var x = BATTERY_POS.x;
-      var y = BATTERY_POS.y;
+      var x = BATTERY_POS.x, y = BATTERY_POS.y;
       var maxB = Sunseed.getMaxBattery ? Sunseed.getMaxBattery(state) : 120;
       var pct = clamp((state.resources.solar || 0) / Math.max(1, maxB), 0, 1);
-      // Warm grounded contact shadow
-      ctx.fillStyle = 'rgba(32, 22, 14, 0.44)';
-      ctx.fillRect(x - 21, y + 18, 44, 7);
-      // Sepia-outlined steel box
-      ctx.fillStyle = '#2f2117';
-      ctx.fillRect(x - 19, y - 16, 38, 36);
-      ctx.fillStyle = '#475758';
-      ctx.fillRect(x - 17, y - 14, 34, 32);
-      ctx.fillStyle = '#687a7a';
-      ctx.fillRect(x - 17, y - 14, 34, 4);
-      ctx.fillStyle = '#333f3f';
-      ctx.fillRect(x - 17, y + 13, 34, 5);
-      // Brass corner bolts & top terminals
+      ctx.fillStyle = 'rgba(32, 22, 14, 0.44)'; ctx.fillRect(x - 21, y + 18, 44, 7);
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 19, y - 16, 38, 36);
+      ctx.fillStyle = '#475758'; ctx.fillRect(x - 17, y - 14, 34, 32);
+      ctx.fillStyle = '#687a7a'; ctx.fillRect(x - 17, y - 14, 34, 4);
+      ctx.fillStyle = '#333f3f'; ctx.fillRect(x - 17, y + 13, 34, 5);
       ctx.fillStyle = '#8c5e27';
       ctx.fillRect(x - 15, y - 12, 3, 3); ctx.fillRect(x + 12, y - 12, 3, 3);
       ctx.fillRect(x - 15, y + 10, 3, 3); ctx.fillRect(x + 12, y + 10, 3, 3);
-      ctx.fillStyle = '#2f2117';
-      ctx.fillRect(x - 12, y - 21, 7, 6); ctx.fillRect(x + 5, y - 21, 7, 6);
-      ctx.fillStyle = '#cfa04e';
-      ctx.fillRect(x - 10, y - 20, 4, 4); ctx.fillRect(x + 6, y - 20, 4, 4);
-      // Cooling vents on left
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 12, y - 21, 7, 6); ctx.fillRect(x + 5, y - 21, 7, 6);
+      ctx.fillStyle = '#cfa04e'; ctx.fillRect(x - 10, y - 20, 4, 4); ctx.fillRect(x + 6, y - 20, 4, 4);
       ctx.fillStyle = '#232c2c';
       for (var vy = -4; vy <= 6; vy += 4) ctx.fillRect(x - 12, y + vy, 11, 2);
-      // Live 4-bar charge LED gauge on right
-      ctx.fillStyle = '#182628';
-      ctx.fillRect(x + 3, y - 7, 10, 18);
+      ctx.fillStyle = '#182628'; ctx.fillRect(x + 3, y - 7, 10, 18);
       for (var bar = 0; bar < 4; bar++) {
-        var lit = pct > bar * 0.22;
-        ctx.fillStyle = lit ? (pct < 0.25 ? '#e07a52' : '#7ae8aa') : '#293e40';
+        ctx.fillStyle = pct > bar * 0.22 ? (pct < 0.25 ? '#e07a52' : '#7ae8aa') : '#293e40';
         ctx.fillRect(x + 5, y + 6 - bar * 4, 6, 3);
       }
     }
 
-    // Soft folded canvas cloth hiding Lumen before you lift it inside the dim glasshouse
+    function drawSpareBenchProps() {
+      // Cozy terracotta pots & coiled twine on right bench when 3D Printer isn't built yet
+      var x = 510, y = 306;
+      ctx.fillStyle = 'rgba(30, 20, 12, 0.36)'; ctx.fillRect(x - 18, y + 12, 58, 7);
+      // Coiled twine
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(x + 18, y + 6, 24, 10);
+      ctx.fillStyle = '#b08b58'; ctx.fillRect(x + 20, y + 8, 20, 6);
+      ctx.fillStyle = '#d4b482'; ctx.fillRect(x + 22, y + 8, 16, 2);
+      // Larger pot
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 2, y - 8, 20, 24);
+      ctx.fillStyle = '#a86242'; ctx.fillRect(x, y - 4, 16, 18);
+      ctx.fillStyle = '#d4875e'; ctx.fillRect(x - 3, y - 8, 22, 5);
+      // Smaller pot
+      ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 20, y, 16, 16);
+      ctx.fillStyle = '#995538'; ctx.fillRect(x - 18, y + 3, 12, 11);
+      ctx.fillStyle = '#c47b54'; ctx.fillRect(x - 21, y, 18, 4);
+    }
+
     function drawCanvasCloth(x, y, t, reduced) {
-      var px = Math.round(x);
-      var py = Math.round(y);
+      var px = Math.round(x), py = Math.round(y);
       ctx.fillStyle = 'rgba(22, 18, 14, 0.42)';
-      ctx.fillRect(px - 38, py + 23, 76, 8);
-      ctx.fillRect(px - 34, py + 31, 68, 3);
+      ctx.fillRect(px - 38, py + 23, 76, 8); ctx.fillRect(px - 34, py + 31, 68, 3);
       ctx.fillStyle = '#332c24';
-      ctx.fillRect(px - 36, py - 12, 72, 36);
-      ctx.fillRect(px - 30, py - 18, 60, 10);
-      ctx.fillRect(px - 22, py - 22, 44, 6);
+      ctx.fillRect(px - 36, py - 12, 72, 36); ctx.fillRect(px - 30, py - 18, 60, 10); ctx.fillRect(px - 22, py - 22, 44, 6);
       ctx.fillStyle = '#9a9280';
-      ctx.fillRect(px - 34, py - 10, 68, 32);
-      ctx.fillRect(px - 28, py - 16, 56, 10);
-      ctx.fillRect(px - 20, py - 20, 40, 6);
+      ctx.fillRect(px - 34, py - 10, 68, 32); ctx.fillRect(px - 28, py - 16, 56, 10); ctx.fillRect(px - 20, py - 20, 40, 6);
       ctx.fillStyle = '#bfb6a2';
-      ctx.fillRect(px - 18, py - 19, 36, 4);
-      ctx.fillRect(px - 26, py - 13, 24, 3);
+      ctx.fillRect(px - 18, py - 19, 36, 4); ctx.fillRect(px - 26, py - 13, 24, 3);
       ctx.fillStyle = '#756e5f';
-      ctx.fillRect(px - 12, py - 8, 3, 28);
-      ctx.fillRect(px + 10, py - 6, 3, 26);
-      ctx.fillRect(px - 32, py + 15, 64, 5);
+      ctx.fillRect(px - 12, py - 8, 3, 28); ctx.fillRect(px + 10, py - 6, 3, 26); ctx.fillRect(px - 32, py + 15, 64, 5);
       var glow = reduced ? 0.55 : (0.35 + 0.55 * Math.max(0, Math.sin(t * 2.0)));
       ctx.fillStyle = 'rgba(98, 232, 174, ' + glow.toFixed(2) + ')';
       ctx.fillRect(px - 2, py + 18, 4, 3);
     }
 
     function drawExploreBeacon(spot, t, reduced) {
-      var x = spot.x;
-      var y = spot.y - 26 + (reduced ? 0 : Math.round(Math.sin(t * 3.0 + spot.x) * 2));
+      var x = spot.x, y = spot.y - 26 + (reduced ? 0 : Math.round(Math.sin(t * 3.0 + spot.x) * 2));
       var active = hoverTarget === spot.id;
       var r = active ? 8 : 6;
-      ctx.save();
       ctx.fillStyle = active ? 'rgba(255, 248, 190, 0.55)' : 'rgba(255, 240, 175, 0.30)';
       ctx.fillRect(x - r - 3, y - r - 3, (r + 3) * 2, (r + 3) * 2);
       ctx.fillStyle = '#ffe987';
-      ctx.fillRect(x - 1, y - r, 3, r * 2 + 1);
-      ctx.fillRect(x - r, y - 1, r * 2 + 1, 3);
-      ctx.fillStyle = '#fffef4';
-      ctx.fillRect(x - 1, y - 1, 3, 3);
-      ctx.restore();
+      ctx.fillRect(x - 1, y - r, 3, r * 2 + 1); ctx.fillRect(x - r, y - 1, r * 2 + 1, 3);
+      ctx.fillStyle = '#fffef4'; ctx.fillRect(x - 1, y - 1, 3, 3);
     }
 
-    // Tier 1 upgrade visual: copper/brass Wired Greenhouse Bus conduit
     function drawWiredBusConduit(t, reduced) {
       var y = LUMEN_POS.y + 18;
-      ctx.fillStyle = 'rgba(24, 18, 12, 0.42)';
-      ctx.fillRect(LUMEN_POS.x + 25, y + 3, 124, 4);
-      ctx.fillStyle = '#2d2621';
-      ctx.fillRect(LUMEN_POS.x + 24, y - 2, 126, 6);
-      ctx.fillStyle = '#b47c3e';
-      ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 4);
-      ctx.fillStyle = '#e5be6d';
-      ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 1);
+      ctx.fillStyle = 'rgba(24, 18, 12, 0.42)'; ctx.fillRect(LUMEN_POS.x + 25, y + 3, 124, 4);
+      ctx.fillStyle = '#2d2621'; ctx.fillRect(LUMEN_POS.x + 24, y - 2, 126, 6);
+      ctx.fillStyle = '#b47c3e'; ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 4);
+      ctx.fillStyle = '#e5be6d'; ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 1);
       var bx = LUMEN_POS.x + 124;
-      ctx.fillStyle = '#2d2621';
-      ctx.fillRect(bx, y - 10, 18, 16);
-      ctx.fillStyle = '#385c4e';
-      ctx.fillRect(bx + 2, y - 8, 14, 12);
-      ctx.fillStyle = '#c49442';
-      ctx.fillRect(bx + 2, y - 8, 14, 2);
+      ctx.fillStyle = '#2d2621'; ctx.fillRect(bx, y - 10, 18, 16);
+      ctx.fillStyle = '#385c4e'; ctx.fillRect(bx + 2, y - 8, 14, 12);
+      ctx.fillStyle = '#c49442'; ctx.fillRect(bx + 2, y - 8, 14, 2);
       var pulse = reduced ? 0.8 : (0.45 + 0.55 * Math.sin(t * 3.4));
       ctx.fillStyle = 'rgba(110, 242, 186, ' + pulse.toFixed(2) + ')';
-      ctx.fillRect(bx + 5, y - 3, 4, 4);
-      ctx.fillRect(bx + 11, y - 3, 3, 3);
+      ctx.fillRect(bx + 5, y - 3, 4, 4); ctx.fillRect(bx + 11, y - 3, 3, 3);
       if (!reduced) {
         var sx = LUMEN_POS.x + 28 + Math.floor((t * 42) % 92);
-        ctx.fillStyle = '#9ef5cb';
-        ctx.fillRect(sx, y, 4, 2);
+        ctx.fillStyle = '#9ef5cb'; ctx.fillRect(sx, y, 4, 2);
       }
     }
 
-    // Full-resolution 640x360 compact non-humanoid Tabletop Solar Rover (Tiers 0..3 + all LED expressions)
     function drawSolarDeckRover(x, y, t, p, state, reduced) {
       var isSleeping = introStage === 'sleeping' || introStage === 'explore' || !(state && (state.introComplete || introStage === 'waking' || introStage === 'awake'));
       var isNapping = !isSleeping && Boolean(state && state.lumenNapping);
@@ -700,66 +1047,32 @@
         : 0;
       var blink = workState === 'idle' && !isSleeping && !isNapping && !isWaking && !reduced && (t % 4.8) > 4.64;
       var happy = !isSleeping && !isNapping && (workState === 'crafting' || (workState === 'idle' && (p >= 0.72 || hoverTarget === 'lumen')));
+      var deckLift = isSleeping ? 0 : (isNapping ? 7 : (isWaking ? 4 + Math.round(Math.sin(t * 1.4)) : ((workState === 'analyzing' || workState === 'researching') ? 7 : (workState === 'crafting' ? 6 + (reduced ? 0 : Math.round(Math.sin(t * 5.2))) : (mode === 'sun_track' ? 8 : (mode === 'telemetry' ? 5 : 6))))));
 
-      var deckLift = 0;
-      if (isSleeping) deckLift = 0;
-      else if (isNapping) deckLift = 7;
-      else if (isWaking) deckLift = 4 + Math.round(Math.sin(t * 1.4) * 1.0);
-      else if (workState === 'analyzing' || workState === 'researching') deckLift = 7;
-      else if (workState === 'crafting') deckLift = 6 + (reduced ? 0 : Math.round(Math.sin(t * 5.2) * 1.0));
-      else if (mode === 'sun_track') deckLift = 8 + (reduced ? 0 : Math.round(Math.sin(t * 1.2) * 0.8));
-      else if (mode === 'telemetry') deckLift = 5;
-      else deckLift = 6;
-
-      var px = Math.round(x);
-      var py = Math.round(y + bob);
-
-      // Workbench contact shadow
+      var px = Math.round(x), py = Math.round(y + bob);
       ctx.fillStyle = 'rgba(28, 22, 18, 0.40)';
       ctx.fillRect(px - 32, Math.round(y) + 24, 64, 6);
       ctx.fillRect(px - 28, Math.round(y) + 30, 56, 3);
 
       ctx.save();
       ctx.translate(px, py);
-
-      var outline = '#2d2621';
-      var creamHi = '#fcf6e4';
-      var cream = '#f2e8ce';
-      var creamShade = '#d4c6a8';
-      var brassHi = '#e8c26c';
-      var brass = '#c49442';
-      var brassDark = '#845c26';
-      var tealDeck = '#2c7080';
-      var tealHi = '#54a4ae';
-      var tealDk = '#1c4a58';
-      var grid = '#9ce8e0';
-      var visor = '#1a3438';
+      var outline = '#2d2621', creamHi = '#fcf6e4', cream = '#f2e8ce', creamShade = '#d4c6a8';
+      var brassHi = '#e8c26c', brass = '#c49442', brassDark = '#845c26';
+      var tealDeck = '#2c7080', tealHi = '#54a4ae', tealDk = '#1c4a58', grid = '#9ce8e0', visor = '#1a3438';
       var eyeColor = isSleeping ? '#c49e54' : '#ffe384';
 
-      // Compact dark rubber rover treads
-      ctx.fillStyle = outline;
-      ctx.fillRect(-26, 14, 15, 13); ctx.fillRect(11, 14, 15, 13);
-      ctx.fillStyle = '#44403a';
-      ctx.fillRect(-24, 16, 11, 9); ctx.fillRect(13, 16, 11, 9);
-      ctx.fillStyle = '#625e56';
-      ctx.fillRect(-23, 18, 9, 2); ctx.fillRect(14, 18, 9, 2);
-      ctx.fillRect(-23, 22, 9, 2); ctx.fillRect(14, 22, 9, 2);
+      ctx.fillStyle = outline; ctx.fillRect(-26, 14, 15, 13); ctx.fillRect(11, 14, 15, 13);
+      ctx.fillStyle = '#44403a'; ctx.fillRect(-24, 16, 11, 9); ctx.fillRect(13, 16, 11, 9);
+      ctx.fillStyle = '#625e56'; ctx.fillRect(-23, 18, 9, 2); ctx.fillRect(14, 18, 9, 2); ctx.fillRect(-23, 22, 9, 2); ctx.fillRect(14, 22, 9, 2);
 
-      // Cream-and-brass chassis
-      ctx.fillStyle = outline;
-      ctx.fillRect(-25, -18, 50, 38); ctx.fillRect(-27, -14, 54, 30);
-      ctx.fillStyle = cream;
-      ctx.fillRect(-23, -16, 46, 34); ctx.fillRect(-25, -12, 50, 26);
+      ctx.fillStyle = outline; ctx.fillRect(-25, -18, 50, 38); ctx.fillRect(-27, -14, 54, 30);
+      ctx.fillStyle = cream; ctx.fillRect(-23, -16, 46, 34); ctx.fillRect(-25, -12, 50, 26);
       ctx.fillStyle = creamHi; ctx.fillRect(-21, -16, 42, 3);
       ctx.fillStyle = creamShade; ctx.fillRect(-23, 14, 46, 4);
 
-      // Corner brass rivets
       ctx.fillStyle = brassDark;
-      ctx.fillRect(-21, -12, 2, 2); ctx.fillRect(19, -12, 2, 2);
-      ctx.fillRect(-21, 9, 2, 2); ctx.fillRect(19, 9, 2, 2);
-
-      // Lower front brass bumper strip & glowing emerald heart LED
-      ctx.fillStyle = brassDark; ctx.fillRect(-19, 10, 38, 6);
+      ctx.fillRect(-21, -12, 2, 2); ctx.fillRect(19, -12, 2, 2); ctx.fillRect(-21, 9, 2, 2); ctx.fillRect(19, 9, 2, 2);
+      ctx.fillRect(-19, 10, 38, 6);
       ctx.fillStyle = brass; ctx.fillRect(-17, 11, 34, 4);
       ctx.fillStyle = brassHi; ctx.fillRect(-17, 11, 34, 1);
       ctx.fillStyle = visor; ctx.fillRect(-4, 11, 8, 4);
@@ -767,16 +1080,11 @@
       ctx.fillStyle = isSleeping ? '#54826f' : 'rgba(112, 244, 186, ' + heartGlow.toFixed(2) + ')';
       ctx.fillRect(-3, 12, 2, 2); ctx.fillRect(1, 12, 2, 2); ctx.fillRect(-1, 13, 2, 2);
 
-      // Twin brass tilt struts holding top solar panel
       var deckY = -22 - deckLift;
-      ctx.fillStyle = outline;
-      ctx.fillRect(-14, deckY + 4, 4, -deckY - 16); ctx.fillRect(10, deckY + 4, 4, -deckY - 16);
-      ctx.fillStyle = brass;
-      ctx.fillRect(-13, deckY + 5, 2, -deckY - 18); ctx.fillRect(11, deckY + 5, 2, -deckY - 18);
-      ctx.fillStyle = brassDark;
-      ctx.fillRect(-15, -18, 6, 3); ctx.fillRect(9, -18, 6, 3);
+      ctx.fillStyle = outline; ctx.fillRect(-14, deckY + 4, 4, -deckY - 16); ctx.fillRect(10, deckY + 4, 4, -deckY - 16);
+      ctx.fillStyle = brass; ctx.fillRect(-13, deckY + 5, 2, -deckY - 18); ctx.fillRect(11, deckY + 5, 2, -deckY - 18);
+      ctx.fillStyle = brassDark; ctx.fillRect(-15, -18, 6, 3); ctx.fillRect(9, -18, 6, 3);
 
-      // Tier 2 articulated brass tending arm
       if (!isSleeping && tier >= 2) {
         var nod = reduced ? 0 : (armMistTimer > 0 ? Math.round(Math.sin(t * 14) * 2) : Math.round(Math.sin(t * 1.6) * 2));
         ctx.fillStyle = outline; ctx.fillRect(24, -6, 8, 10);
@@ -799,7 +1107,6 @@
         }
       }
 
-      // Angled deep-teal solar panel canopy
       var topW = 28, botW = 34, topY = deckY - 6, botY = deckY + 4;
       ctx.fillStyle = outline;
       ctx.beginPath(); ctx.moveTo(-botW, botY + 1); ctx.lineTo(botW, botY + 1); ctx.lineTo(topW + 1, topY - 1); ctx.lineTo(-topW - 1, topY - 1); ctx.closePath(); ctx.fill();
@@ -813,17 +1120,14 @@
       for (var gx = -16; gx <= 16; gx += 11) ctx.fillRect(gx, topY + 2, 1, 7);
       if (!isSleeping && (isNapping || mode === 'sun_track' || tier >= 3) && !reduced) {
         var glintX = -20 + (Math.floor(t * 24) % 36);
-        ctx.fillStyle = 'rgba(255, 250, 210, 0.78)';
-        ctx.fillRect(glintX, topY + 2, 4, 7);
+        ctx.fillStyle = 'rgba(255, 250, 210, 0.78)'; ctx.fillRect(glintX, topY + 2, 4, 7);
       }
 
-      // Upper-right brass optical/environmental sensor lens
       ctx.fillStyle = outline; ctx.fillRect(12, -18, 9, 6);
       ctx.fillStyle = brass; ctx.fillRect(13, -17, 7, 4);
       ctx.fillStyle = visor; ctx.fillRect(15, -17, 4, 4);
       ctx.fillStyle = '#92ede6'; ctx.fillRect(16, -16, 2, 2);
 
-      // 32x16 curved dark-teal LED visor
       ctx.fillStyle = brassDark; ctx.fillRect(-18, -11, 36, 20);
       ctx.fillStyle = visor; ctx.fillRect(-16, -9, 32, 16);
       ctx.fillStyle = '#2e565c'; ctx.fillRect(-14, -7, 8, 2);
@@ -864,18 +1168,15 @@
         ctx.fillRect(-10, -4, 5, 7); ctx.fillRect(5, -4, 5, 7);
         ctx.fillStyle = '#fffdf0'; ctx.fillRect(-9, -3, 2, 2); ctx.fillRect(6, -3, 2, 2);
       }
-
       if (!isSleeping && workState !== 'analyzing' && workState !== 'researching') {
         ctx.fillStyle = '#e88e7e'; ctx.fillRect(-14, 3, 4, 2); ctx.fillRect(10, 3, 4, 2);
       }
-
       if (isNapping) {
         var zy = -34 - (reduced ? 0 : Math.floor((t * 8) % 8));
         ctx.fillStyle = '#fff8dc';
         ctx.fillRect(20, zy, 5, 1); ctx.fillRect(23, zy + 1, 1, 1); ctx.fillRect(22, zy + 2, 1, 1);
         ctx.fillRect(21, zy + 3, 1, 1); ctx.fillRect(20, zy + 4, 5, 1);
       }
-
       if (!isSleeping && !isWaking && !reduced) {
         if (workState === 'crafting') {
           var sparkY = topY - 12 - Math.round(Math.abs(Math.sin(t * 4.6)) * 5);
@@ -892,11 +1193,9 @@
           ctx.beginPath(); ctx.arc(0, topY - 4, rR, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
         }
       }
-
       var hasUnread = Boolean(opts.hasUnreadChat && opts.hasUnreadChat());
       if (!isSleeping && !isWaking && (hoverTarget === 'lumen' || hasUnread)) {
-        var bx = 30;
-        var by = topY - 12 + (reduced ? 0 : Math.round(Math.sin(t * 3.8) * 1.4));
+        var bx = 30, by = topY - 12 + (reduced ? 0 : Math.round(Math.sin(t * 3.8) * 1.4));
         ctx.fillStyle = '#253c33'; ctx.fillRect(bx - 12, by - 10, 24, 16); ctx.fillRect(bx - 10, by + 6, 4, 3);
         ctx.fillStyle = '#fff8ea'; ctx.fillRect(bx - 10, by - 8, 20, 12); ctx.fillRect(bx - 8, by + 4, 2, 2);
         if (hoverTarget === 'lumen') {
@@ -910,15 +1209,11 @@
       ctx.restore();
     }
 
-    // Warm-shaded Solar 3D Printer tucked on the right workbench below the ladder
     function draw3DPrinter(x, y, t, state, reduced) {
       var isPrinting = Boolean(state && state.activePrint);
       var progress = isPrinting ? clamp(state.activePrint.elapsed / Math.max(1, state.activePrint.duration), 0, 1) : 0;
-      var px = Math.round(x);
-      var py = Math.round(y);
-      ctx.fillStyle = 'rgba(36, 24, 14, 0.44)';
-      ctx.fillRect(px - 27, py + 34, 54, 6);
-      ctx.fillRect(px - 23, py + 40, 46, 2);
+      var px = Math.round(x), py = Math.round(y);
+      ctx.fillStyle = 'rgba(36, 24, 14, 0.44)'; ctx.fillRect(px - 27, py + 34, 54, 6); ctx.fillRect(px - 23, py + 40, 46, 2);
       ctx.fillStyle = '#3a2f24'; ctx.fillRect(px - 24, py + 22, 48, 14);
       ctx.fillStyle = '#355c57'; ctx.fillRect(px - 22, py + 24, 44, 10);
       ctx.fillStyle = '#293b37'; ctx.fillRect(px - 22, py + 31, 44, 3);
@@ -927,10 +1222,8 @@
         ? ('rgba(255, 204, 110, ' + (reduced ? 0.92 : (0.62 + 0.34 * Math.sin(t * 7))).toFixed(2) + ')')
         : '#76bf9a';
       ctx.fillRect(px + 14, py + 28, 4, 3);
-      ctx.fillStyle = '#3a2f24';
-      ctx.fillRect(px - 22, py - 14, 5, 38); ctx.fillRect(px + 17, py - 14, 5, 38); ctx.fillRect(px - 22, py - 14, 44, 5);
-      ctx.fillStyle = '#a98144';
-      ctx.fillRect(px - 21, py - 12, 3, 34); ctx.fillRect(px + 18, py - 12, 3, 34);
+      ctx.fillStyle = '#3a2f24'; ctx.fillRect(px - 22, py - 14, 5, 38); ctx.fillRect(px + 17, py - 14, 5, 38); ctx.fillRect(px - 22, py - 14, 44, 5);
+      ctx.fillStyle = '#a98144'; ctx.fillRect(px - 21, py - 12, 3, 34); ctx.fillRect(px + 18, py - 12, 3, 34);
       ctx.fillStyle = '#cfa85d'; ctx.fillRect(px - 21, py - 13, 42, 3);
       ctx.fillStyle = '#3a2f24'; ctx.fillRect(px - 10, py - 24, 20, 12);
       ctx.fillStyle = '#4e8a77'; ctx.fillRect(px - 8, py - 22, 16, 8);
@@ -953,7 +1246,6 @@
       }
     }
 
-    // Community-welcomed Dew-Drop Tender Bot
     function drawTenderMiniBot(x, y, t, reduced) {
       var px = Math.round(x + (reduced ? 0 : Math.sin(t * 0.9) * 5));
       var py = Math.round(y);
@@ -975,9 +1267,11 @@
 
     function draw(dt, state) {
       var reduced = Boolean(state && state.settings && state.settings.reducedMotion);
-      var biome = Sunseed.getBiome(state ? state.biomeIndex : 0);
       var goal = Sunseed.getBiomeGoal(state ? state.biomeIndex : 0, state ? state.season : 1);
       var p = state ? clamp(state.scrubbed / goal, 0, 1) : 0;
+      var wInfo = (state && state.introComplete && Sunseed.getWeatherInfo)
+        ? Sunseed.getWeatherInfo(state)
+        : { phase: 'sun', sunMult: 1.0 };
 
       time += dt;
       if (armMistTimer > 0) armMistTimer = Math.max(0, armMistTimer - dt);
@@ -985,58 +1279,35 @@
 
       if (sceneImageSrc) {
         var sImg = loadImg(sceneImageSrc, sceneImageSrc);
-        ctx.fillStyle = '#2c3d35';
-        ctx.fillRect(0, 0, W, H);
-        if (sImg && sImg.complete && sImg.naturalWidth > 0) {
-          ctx.drawImage(sImg, 0, 0, W, H);
-        }
+        ctx.fillStyle = '#2c3d35'; ctx.fillRect(0, 0, W, H);
+        if (sImg && sImg.complete && sImg.naturalWidth > 0) ctx.drawImage(sImg, 0, 0, W, H);
         return;
       }
 
-      // 1. High-resolution modern HD pixel-art painted greenhouse backdrop crossfade
-      ctx.fillStyle = '#4e5850';
-      ctx.fillRect(0, 0, W, H);
+      // 1. Live dynamic 640x360 outdoor valley & weather sky behind arched glass
+      ctx.fillStyle = '#4e5850'; ctx.fillRect(0, 0, W, H);
+      drawOutdoorWorld(state, p, wInfo, reduced);
 
-      var pollImg = images.polluted;
-      if (pollImg && pollImg.complete && pollImg.naturalWidth > 0) {
-        ctx.drawImage(pollImg, 0, 0, W, H);
+      // 2. Cached richly textured cedar glasshouse interior (curved arch, vines, shelves, ladder, workbench)
+      if (interiorCanvas) {
+        ctx.drawImage(interiorCanvas, 0, 0, W, H);
       }
 
-      var bloomImg = images[biome.id] || images.smog_valley;
-      if (bloomImg && bloomImg.complete && bloomImg.naturalWidth > 0 && p > 0) {
-        ctx.save();
-        ctx.globalAlpha = clamp(p * 1.05, 0, 1);
-        ctx.drawImage(bloomImg, 0, 0, W, H);
-        ctx.restore();
-      }
-
-      // 2. Live weather-modulated slanted sunbeam & subtle warm dusk wash
-      var wInfo = (state && state.introComplete && Sunseed.getWeatherInfo)
-        ? Sunseed.getWeatherInfo(state)
-        : { phase: 'sun', sunMult: 1.0 };
-      var baseSunAlpha = (introStage === 'sleeping' || introStage === 'explore')
-        ? 0.03
-        : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
+      // 3. Weather-modulated slanted sunbeam & warm dusk atmosphere wash
+      var baseSunAlpha = (introStage === 'sleeping' || introStage === 'explore') ? 0.03 : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
       var sunAlpha = baseSunAlpha * (0.25 + 0.75 * wInfo.sunMult);
-      var sunRgb = wInfo.phase === 'dusk'
-        ? '255, 206, 140'
-        : (wInfo.phase === 'clouds' ? '232, 240, 234' : '255, 244, 188');
+      var sunRgb = wInfo.phase === 'dusk' ? '255, 206, 140' : (wInfo.phase === 'clouds' ? '232, 240, 234' : '255, 244, 188');
       ctx.save();
       ctx.fillStyle = 'rgba(' + sunRgb + ', ' + sunAlpha.toFixed(3) + ')';
-      ctx.beginPath();
-      ctx.moveTo(220, 26); ctx.lineTo(318, 26); ctx.lineTo(410, 310); ctx.lineTo(240, 310);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(220, 26); ctx.lineTo(318, 26); ctx.lineTo(410, 310); ctx.lineTo(240, 310); ctx.closePath(); ctx.fill();
       ctx.restore();
-
       if (state && state.introComplete && wInfo.phase === 'dusk') {
-        ctx.fillStyle = 'rgba(44, 30, 58, 0.08)';
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(44, 30, 58, 0.08)'; ctx.fillRect(0, 0, W, H);
       }
 
-      // 3. Twinkling golden fairy lights along window arch
-      if (!reduced && (p > 0.1 || (state && state.introComplete))) {
-        var lo = clamp(0.35 + p * 0.65, 0.35, 1);
+      // 4. Twinkling golden fairy lights along curved window arch
+      if (!reduced && (p > 0.08 || (state && state.introComplete))) {
+        var lo = clamp(0.38 + p * 0.62, 0.38, 1);
         for (var fl = 0; fl < fairyLights.length; fl++) {
           var lgt = fairyLights[fl];
           var tw = 0.55 + 0.45 * Math.sin(time * 2.1 + fl * 1.3);
@@ -1047,7 +1318,7 @@
         }
       }
 
-      // 4. Mounted Solar E-Ink Air Display & interactive 12-Bay Two-Zone Tiers
+      // 5. Mounted Solar E-Ink Air Display, 12 Two-Zone Interactive Bays & Rooftop Ladder Cue
       if (state && state.introComplete && state.completedCoopIds && state.completedCoopIds.porch_chalkboard) {
         drawSolarEInkDisplay(p);
       }
@@ -1055,12 +1326,12 @@
       drawShadedMushroomRack(state, reduced);
       drawLadderCue(state, reduced);
 
-      // 5. Rising steam from painted chipped mug & drifting sunlit motes
+      // 6. Rising tea mug steam & drifting sunlit motes
       if (state && state.introComplete && !reduced) {
         steamTimer += dt;
         if (steamTimer > 0.55) {
           steamTimer = 0;
-          steamPuffs.push({ x: MUG_POS.x + (Math.random() - 0.5) * 6, y: MUG_POS.y - 4, age: 0, life: 2.2 });
+          steamPuffs.push({ x: MUG_POS.x + (Math.random() - 0.5) * 6, y: MUG_POS.y - 10, age: 0, life: 2.2 });
         }
       }
       for (var si = steamPuffs.length - 1; si >= 0; si--) {
@@ -1083,10 +1354,12 @@
         }
       }
 
-      // 6. Foreground workbench stations (Battery Bank, Lumen / Cloth, Tender Bot, 3D Printer)
+      // 7. Foreground workbench stations
       drawBatteryBank(state);
       if (introStage === 'explore' || introStage === 'sleeping') {
         drawCanvasCloth(LUMEN_POS.x, LUMEN_POS.y, time, reduced);
+        ctx.fillStyle = 'rgba(22, 26, 28, 0.28)';
+        ctx.fillRect(0, 0, W, H);
         if (introStage === 'explore') {
           for (var es = 0; es < EXPLORE_SPOTS.length; es++) {
             if (opts.isSpotInspected && opts.isSpotInspected(EXPLORE_SPOTS[es].id)) continue;
@@ -1105,9 +1378,11 @@
       }
       if (state && state.printerUnlocked) {
         draw3DPrinter(PRINTER_POS.x, PRINTER_POS.y, time, state, reduced);
+      } else {
+        drawSpareBenchProps();
       }
 
-      // 7. Crisp pixel corner hover brackets
+      // 8. Crisp pixel corner hover brackets
       if (hoverTarget && state && state.introComplete) {
         if (hoverTarget === 'lumen') drawHoverBrackets(LUMEN_RECT.x, LUMEN_RECT.y, LUMEN_RECT.w, LUMEN_RECT.h, '#ffe89c');
         else if (hoverTarget === 'printer') drawHoverBrackets(PRINTER_RECT.x, PRINTER_RECT.y, PRINTER_RECT.w, PRINTER_RECT.h, '#ffe89c');
@@ -1122,48 +1397,35 @@
         }
       }
 
-      // 8. Burst particles
+      // 9. Burst particles & crisp floating feedback popups
       for (var pt = particles.length - 1; pt >= 0; pt--) {
         var par = particles[pt];
         par.age += dt;
         if (par.age >= par.life) { particles.splice(pt, 1); continue; }
-        par.x += par.vx * dt;
-        par.y += par.vy * dt;
-        par.vy += 46 * dt;
-        ctx.save();
-        ctx.globalAlpha = 1 - par.age / par.life;
-        ctx.fillStyle = par.color;
-        ctx.fillRect(Math.round(par.x), Math.round(par.y), par.size, par.size);
-        ctx.restore();
+        par.x += par.vx * dt; par.y += par.vy * dt; par.vy += 46 * dt;
+        ctx.save(); ctx.globalAlpha = 1 - par.age / par.life; ctx.fillStyle = par.color;
+        ctx.fillRect(Math.round(par.x), Math.round(par.y), par.size, par.size); ctx.restore();
       }
-
-      // 9. Crisp floating feedback popups
       if (floatingTexts.length > 0) {
         ctx.save();
         ctx.font = 'bold 14px ui-monospace, SFMono-Regular, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         for (var fi = floatingTexts.length - 1; fi >= 0; fi--) {
           var ft = floatingTexts[fi];
           ft.age += dt;
           if (ft.age >= ft.life) { floatingTexts.splice(fi, 1); continue; }
           ft.y -= 26 * dt;
           var alpha = clamp(1 - (ft.age / ft.life) * (ft.age / ft.life), 0, 1);
-          var fx = Math.round(ft.x);
-          var fy = Math.round(ft.y);
+          var fx = Math.round(ft.x), fy = Math.round(ft.y);
           ctx.globalAlpha = alpha;
           ctx.fillStyle = '#1f2b24';
-          ctx.fillText(ft.text, fx + 1, fy + 1);
-          ctx.fillText(ft.text, fx - 1, fy);
-          ctx.fillText(ft.text, fx, fy - 1);
-          ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, fx, fy);
+          ctx.fillText(ft.text, fx + 1, fy + 1); ctx.fillText(ft.text, fx - 1, fy); ctx.fillText(ft.text, fx, fy - 1);
+          ctx.fillStyle = ft.color; ctx.fillText(ft.text, fx, fy);
         }
         ctx.restore();
       }
     }
 
-    // Verified priority order (strictly non-overlapping regions)
     function hitGameSpot(pt, state) {
       if (!state || !state.introComplete) return null;
       if (inRect(pt, LUMEN_RECT)) return 'lumen';
@@ -1186,11 +1448,7 @@
     }
 
     function updateHover(ev) {
-      if (sceneImageSrc) {
-        hoverTarget = null;
-        canvas.style.cursor = 'default';
-        return;
-      }
+      if (sceneImageSrc) { hoverTarget = null; canvas.style.cursor = 'default'; return; }
       var pt = toCanvasCoords(ev);
       var prev = hoverTarget;
       hoverTarget = null;
@@ -1220,7 +1478,6 @@
       if (sceneImageSrc) return;
       var state = opts.getState ? opts.getState() : null;
       var pt = toCanvasCoords(ev);
-
       if (introStage === 'explore') {
         for (var e = 0; e < EXPLORE_SPOTS.length; e++) {
           var es = EXPLORE_SPOTS[e];
@@ -1234,7 +1491,6 @@
         }
         return;
       }
-
       var hit = hitGameSpot(pt, state);
       if (hit === 'lumen') {
         spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 16, '#ffe89c', 8);
@@ -1243,8 +1499,7 @@
         spawnBurst(586, 118, '#ffe89c', 8);
         if (opts.onLadderClick) opts.onLadderClick();
       } else if (hit && hit.indexOf('bay_') === 0) {
-        var idx = parseInt(hit.slice(4), 10);
-        if (opts.onBayClick) opts.onBayClick(idx);
+        if (opts.onBayClick) opts.onBayClick(parseInt(hit.slice(4), 10));
       } else if (hit) {
         spawnBurst(pt.x, pt.y, '#e8f5c4', 8);
         if (opts.onSceneSpotClick) opts.onSceneSpotClick(hit);
