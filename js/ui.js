@@ -74,6 +74,8 @@
       btnSettings: document.getElementById('btn-settings'),
 
       canvas: document.getElementById('horizon-canvas'),
+      letterOverlay: document.getElementById('letter-overlay'),
+      letterBody: document.getElementById('letter-body'),
       stageLabel: document.getElementById('stage-label'),
       hoverHint: document.getElementById('hover-hint'),
       sunbeamHint: document.getElementById('sunbeam-hint'),
@@ -247,7 +249,16 @@
         return Boolean(st.activeMilestoneId || Sunseed.getNextChat(biome.id, st.seenChats).hasUnread);
       },
       onHoverChange: function (target) {
-        if (target === 'lumen' && engine.getState().introComplete) {
+        if (target === 'mug') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '☕ Inspect mug & tools';
+        } else if (target === 'shelf') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '📜 Inspect shelf blueprints';
+        } else if (target === 'cloth') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '✦ Lift folded cloth';
+        } else if (target === 'lumen' && engine.getState().introComplete) {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '💬 Click Lumen to chat';
         } else if (target === 'sunbeam') {
@@ -255,6 +266,18 @@
           el.hoverHint.textContent = '✦ Catch sunbeam!';
         } else {
           el.hoverHint.hidden = true;
+        }
+      },
+      onIntroInspect: function (spotId) {
+        if (spotId === 'cloth') {
+          Sunseed.audio.playMilestone();
+          dialogue.advance();
+          return;
+        }
+        var info = Sunseed.INTRO_EXPLORE_FLAVOR && Sunseed.INTRO_EXPLORE_FLAVOR[spotId];
+        if (info) {
+          Sunseed.audio.playScrub();
+          dialogue.setTemporaryLine(info.speaker, info.portrait, info.text);
         }
       },
       onSunbeamChange: function (count) { el.sunbeamHint.hidden = count <= 0; },
@@ -304,14 +327,46 @@
         if (!step) {
           horizon.setSceneImage(null);
           horizon.setIntroStage('awake');
+          el.letterOverlay.hidden = true;
           el.workshopDeck.hidden = false;
           return;
         }
         el.workshopDeck.hidden = true;
         horizon.setSceneImage(step.sceneImage || null);
-        if (step.hubIntroStage) {
-          horizon.setIntroStage(step.hubIntroStage);
+        if (step.hubIntroStage) horizon.setIntroStage(step.hubIntroStage);
+        if (step.letter) {
+          el.letterBody.textContent = Sunseed.formatText(step.letter, engine.getState().profile);
+          el.letterOverlay.hidden = false;
+        } else {
+          el.letterOverlay.hidden = true;
         }
+      },
+      onExploreRender: function (container, onLiftCloth) {
+        var makeBtn = function (label, isPrimary, onClick) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'dlg-choice-btn' + (isPrimary ? ' dlg-action-btn' : '');
+          b.textContent = label;
+          b.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            onClick();
+          });
+          container.appendChild(b);
+        };
+        makeBtn('☕ Check the chipped mug & brass wrench', false, function () {
+          Sunseed.audio.playScrub();
+          var info = Sunseed.INTRO_EXPLORE_FLAVOR.mug;
+          dialogue.setTemporaryLine(info.speaker, info.portrait, info.text);
+        });
+        makeBtn('📜 Look at the rolled shelf blueprints', false, function () {
+          Sunseed.audio.playScrub();
+          var info = Sunseed.INTRO_EXPLORE_FLAVOR.shelf;
+          dialogue.setTemporaryLine(info.speaker, info.portrait, info.text);
+        });
+        makeBtn('▸ Lift the folded cloth & prop open the shutter', true, function () {
+          Sunseed.audio.playMilestone();
+          onLiftCloth();
+        });
       },
       onChatPicked: function (chatObj, choiceObj) {
         var wasFirst = engine.markChatSeen(chatObj.id, choiceObj);

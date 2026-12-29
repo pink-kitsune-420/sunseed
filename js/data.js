@@ -74,7 +74,7 @@
       goal: 18000000,
       baseSeeds: 12,
       aiProblem: 'Concrete traps brutal heat while older roofs have strict weight limits for gardens.',
-      aiRole: 'Zero-camera thermal airflow strips optimize shade-sail angles & cut micro-grid peak waste.',
+      aiRole: 'Zero-tracking thermal airflow strips optimize shade-sail angles & cut micro-grid peak waste.',
       stages: [
         'Heat Mirage · Concrete & glare',
         'Shade Sails · First rooftop planters',
@@ -261,7 +261,7 @@
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach ♡ 12 Trust so neighbors welcome roaming garden bots.',
       welcomeText: 'The town reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-winged plant-tending bot that mists seedlings at dawn & reads soil moisture (zero cameras).',
+      desc: 'A tiny solar-winged plant-tending bot that mists seedlings at dawn & checks leaf moisture (local sensor only, zero recording).',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       baseCost: { solar: 240, bio: 110, trust: 4 },
       costScale: 1.25,

@@ -211,6 +211,45 @@ html, body {
 .overlay-hover { background: rgba(215, 245, 222, 0.96); color: #1b4d33; }
 .overlay-sun { background: rgba(255, 240, 172, 0.96); color: #6b4006; }
 
+/* Cream Handwritten Letter Overlay (shown over desk during Elena's letter beats) */
+.letter-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(22, 30, 32, 0.44);
+  z-index: 5;
+}
+.letter-sheet {
+  position: relative;
+  width: min(88%, 500px);
+  max-height: 88%;
+  overflow-y: auto;
+  background: linear-gradient(175deg, #fffaf0 0%, #f5ebd2 100%);
+  border: 3px solid #6f583c;
+  border-radius: 6px;
+  padding: 18px 22px 16px;
+  box-shadow: 6px 6px 0 rgba(20, 26, 28, 0.42);
+  color: #2f261e;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-size: 0.94rem;
+  line-height: 1.56;
+  white-space: pre-line;
+}
+.letter-seal {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #84d694, #3d7d4d);
+  border: 2px solid #2b5437;
+  opacity: 0.85;
+}
+.letter-body { padding-right: 18px; }
+
 /* Integrated Slim Bezel Progress Bar */
 .bezel-progress {
   display: grid;

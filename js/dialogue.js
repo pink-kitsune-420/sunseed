@@ -72,7 +72,7 @@
       if (!activeQueue) return false;
       var step = activeQueue.steps[activeQueue.index];
       if (!step) return false;
-      if (step.type === 'identity' || step.actionLabel || step.choices) return false;
+      if (step.type === 'identity' || step.actionLabel || step.choices || step.exploreMode) return false;
       return true;
     }
 
@@ -130,7 +130,17 @@
       els.nextBtn.hidden = true;
       if (options.onStepChange) options.onStepChange(step, activeQueue);
 
+      if (step.exploreMode && options.onExploreRender) {
+        els.choices.hidden = false;
+        els.choices.innerHTML = '';
+        options.onExploreRender(els.choices, function () { advance(); });
+      }
+
       activeQueue.showAfterTyping = function () {
+        if (step.exploreMode) {
+          els.choices.hidden = false;
+          return;
+        }
         if (step.type === 'identity') {
           els.inlineIdentity.hidden = false;
           if (options.onShowInlineIdentity) options.onShowInlineIdentity();
@@ -159,6 +169,9 @@
               if (ch.onPick) {
                 ch.onPick(idx);
               } else {
+                if (ch.reply && ch.reply.length > 0) {
+                  appendSteps(ch.reply.map(function (r) { return Object.assign({}, r); }));
+                }
                 advance();
               }
             });
@@ -226,6 +239,15 @@
       renderStep();
     }
 
+    function setTemporaryLine(speaker, portrait, text) {
+      if (!activeQueue) return;
+      els.speaker.textContent = Sunseed.formatText(speaker || 'Glasshouse', getProfile());
+      setPortrait(portrait || 'note');
+      typeText(text, function () {
+        if (activeQueue && activeQueue.showAfterTyping) activeQueue.showAfterTyping();
+      });
+    }
+
     function appendSteps(extraSteps) {
       if (!activeQueue || !extraSteps || extraSteps.length === 0) return;
       var before = activeQueue.steps.slice(0, activeQueue.index + 1);
@@ -237,7 +259,7 @@
       startSequence({
         mode: 'intro',
         id: 'intro',
-        tag: 'Greenhouse · Awakening',
+        tag: 'Prologue',
         steps: Sunseed.INTRO_SCRIPT.map(function (s) { return Object.assign({}, s); }),
         onFinish: onComplete
       });
@@ -363,6 +385,7 @@
       startChat: startChat,
       startMilestone: startMilestone,
       advance: advance,
+      setTemporaryLine: setTemporaryLine,
       close: finish
     };
   }

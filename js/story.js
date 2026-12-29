@@ -7,12 +7,12 @@
     {
       speaker: 'Elena’s Letter',
       role: 'inventor',
-      text: 'Pinned with the $1/year land-trust slip: “I had to delete everything after the messages got ugly. You’re the one person I trust with the key and the rover. No pressure to stay. — E.”'
+      text: '“I’m sorry I vanished without saying anything. Things got loud and frightening online this week. If you want a quiet place, the greenhouse is yours to look after. — Elena”'
     },
     {
       speaker: 'Lumen',
       role: 'lumen',
-      text: '“Solar deck tilted, zero cloud, warm morning light. Glad {name} came.”'
+      text: '“Online, zero recording, local optical lens only. Glad {name} made it.”'
     }
   ];
 
@@ -39,69 +39,147 @@
     ]}
   ];
 
-  // 6-Beat Understated First-Person Prologue -> Live Hub Room Awakening
+  // 9-Beat Unhurried Opening Storyboard -> Cream Letter -> Interactive Dim Glasshouse -> Awakening
   var INTRO_SCRIPT = [
     {
       id: 'intro_0',
-      sceneImage: 'assets/prologue-1.png',
+      sceneImage: 'assets/prologue-0.png',
       hubIntroStage: 'sleeping',
-      speaker: 'Prologue · 1',
+      speaker: 'Prologue · Dusk',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Rain beads along the bus glass as the streetlights thin out. On the tray sits a stamped lease transfer and a brass key tied with a bit of faded green ribbon.',
-      actionLabel: 'Step off at Smog Valley'
+      text: 'Four days since Elena’s last message on the research thread—no goodbye, just a quiet gray dot beside her name. This evening, a cream envelope arrived in your mail with a small brass key wrapped in tissue.',
+      actionLabel: 'Look at the envelope'
     },
     {
       id: 'intro_1',
-      sceneImage: 'assets/prologue-2.png',
+      sceneImage: 'assets/prologue-0.png',
       hubIntroStage: 'sleeping',
-      speaker: 'Prologue · 2',
-      portrait: 'hub',
-      role: 'narrator',
-      text: 'Elena’s accounts went dark three days after her last message on the makers’ thread. Only a county caretaker form arrived in the mail, with one folded line: “Don’t feel like you have to stay.”',
-      actionLabel: 'Unlock the glasshouse door'
+      speaker: 'Envelope',
+      portrait: 'note',
+      role: 'inventor',
+      type: 'identity',
+      text: 'Elena’s looping handwriting sits neatly across the center—no return address, just your name.'
     },
     {
       id: 'intro_2',
-      sceneImage: null,
+      sceneImage: 'assets/prologue-0.png',
       hubIntroStage: 'sleeping',
-      speaker: 'Glasshouse',
+      speaker: 'Elena’s Letter',
       portrait: 'note',
       role: 'inventor',
-      text: 'The brass key sticks once, then turns. Cold cedar, damp glass, silent benches. Under a folded cloth rests a small dusty rover with its top solar deck lowered flat.',
-      actionLabel: 'Prop open the window shutter'
+      letter: 'Dear {name},\n\nI’m sorry I vanished without saying anything. Things got loud and frightening online this week, and I couldn’t stay where people knew where to find me.\n\nI’m heading somewhere quiet for a while. If you still want a place away from the noise, the greenhouse above Smog Valley is yours to use and look after—I told the local caretaker folks a friend of mine with the brass key might drop by.',
+      text: 'You unfold the soft cream page under the desk lamp. Her handwriting looks rushed near the edges, yet still unmistakably hers.',
+      actionLabel: 'Turn the page over'
     },
     {
       id: 'intro_3',
+      sceneImage: 'assets/prologue-0.png',
+      hubIntroStage: 'sleeping',
+      speaker: 'Elena’s Letter · p.2',
+      portrait: 'note',
+      role: 'inventor',
+      letter: 'No pressure if it’s too much—you can just lock the door and walk away. I just couldn’t bear leaving it to someone who’d gut the workbench.\n\nP.S. I couldn’t risk bringing everything with me while laying low. Please make sure the little one on the bench gets some morning sun—they’re cautious around strangers right now, just like us.\n\n— Elena',
+      text: 'A small faded green ribbon is knotted gently through the brass key ring beside your notebook.',
+      choices: [
+        {
+          label: 'Tuck the letter safely into your jacket and pack your toolkit',
+          reply: [
+            {
+              speaker: 'Quiet Room',
+              portrait: 'hub',
+              sceneImage: 'assets/prologue-0.png',
+              text: 'You slip a multimeter, spare wire, and three labeled seed envelopes into your canvas satchel. Morning bus leaves at first light.'
+            }
+          ]
+        },
+        {
+          label: 'Scroll back through your old research thread one last time',
+          reply: [
+            {
+              speaker: 'Old Thread',
+              portrait: 'radio',
+              sceneImage: 'assets/prologue-0.png',
+              text: 'Her last cheerful message is still there: “Got the solar deck down to 4.8 watts!! Sending you the schematic tonight.” Below it, only four quiet days.'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'intro_4',
+      sceneImage: 'assets/prologue-1.png',
+      hubIntroStage: 'sleeping',
+      speaker: 'Dawn Bus',
+      portrait: 'hub',
+      role: 'narrator',
+      text: 'Rain beads along the bus glass as the city streetlights thin out. Elena’s letter and the brass key on its faded green ribbon rest on the tray beside a warm mug.',
+      actionLabel: 'Step off at Smog Valley'
+    },
+    {
+      id: 'intro_5',
+      sceneImage: 'assets/prologue-2.png',
+      hubIntroStage: 'sleeping',
+      speaker: 'Ridge Path',
+      portrait: 'hub',
+      role: 'narrator',
+      text: 'Soft haze rests over the old mill basin while wildflowers poke through cracked gravel. Up the stone steps sits Elena’s arched glasshouse, catching the first pale break in the sky.',
+      actionLabel: 'Unlock the glasshouse door'
+    },
+    {
+      id: 'intro_6',
+      sceneImage: null,
+      hubIntroStage: 'explore',
+      exploreMode: true,
+      speaker: 'Glasshouse',
+      portrait: 'hub',
+      role: 'narrator',
+      text: 'The brass key sticks once, then turns. Cold cedar, quiet benches, and a folded canvas cloth resting on the center workbench with a faint emerald hum underneath. Look around the sparkling spots—or lift the cloth whenever you’re ready.'
+    },
+    {
+      id: 'intro_7',
       sceneImage: null,
       hubIntroStage: 'waking',
       speaker: 'Lumen',
       portrait: 'sleepy',
       role: 'lumen',
-      text: 'Morning light reaches the bench. Twin brass struts lift the solar deck smoothly toward the glass; two faint golden dots blink awake.\n“…Wait. That’s Elena’s green ribbon on your key.”',
-      actionLabel: 'Show the letter quietly'
+      text: 'Morning sunlight reaches the bench. Twin brass struts lift a deep-teal solar deck smoothly toward the window. Its small optical lens focuses carefully on the key in your hand.\n“…Wait. That’s Elena’s green ribbon. Sorry—she told me to stay quiet if strangers came in.”',
+      choices: [
+        {
+          label: 'Hold out the key gently and introduce yourself as {name}',
+          reply: []
+        },
+        {
+          label: 'Pull up a stool quietly, give them a moment, and say Elena sent {name}',
+          reply: []
+        }
+      ]
     },
     {
-      id: 'intro_4',
-      sceneImage: null,
-      hubIntroStage: 'awake',
-      speaker: 'Lumen',
-      portrait: 'neutral',
-      role: 'lumen',
-      type: 'identity',
-      text: 'The visor warms to soft gold. “She said she was sending the key to her friend from the circuit thread. I’m Lumen. What should I call you?”'
-    },
-    {
-      id: 'intro_5',
+      id: 'intro_8',
       sceneImage: null,
       hubIntroStage: 'awake',
       speaker: 'Lumen',
       portrait: 'happy',
       role: 'lumen',
-      text: '“Hi, {name}. No rush today—the soil logs are still on the clip whenever you feel like looking outside.”',
-      actionLabel: 'Open the Workbench'
+      text: 'The dark-teal screen warms to bright gold. “{name}?! From the low-power solar notes Elena loaded into my memory? I don’t run face recognition or save photos—I only knew {their} work, not {their} face! I’m Lumen. Whenever you’re ready, the workbench and soil logs are right here.”',
+      actionLabel: 'Settle in at the Workbench'
     }
   ];
+
+  // Optional cozy inspection flavor inside the dim glasshouse (Beat 6)
+  var INTRO_EXPLORE_FLAVOR = {
+    mug: {
+      speaker: 'Mug & Tools',
+      portrait: 'note',
+      text: 'A chipped white mug still carries a faint trace of peppermint tea, beside a brass wrench set neatly mid-turn. She really did pack in a hurry.'
+    },
+    shelf: {
+      speaker: 'Shelf Blueprints',
+      portrait: 'note',
+      text: 'Rolled vellum sketches tucked beside glass seed jars—tiny 5-watt soil sensors, with pencil margin notes echoing your late-night chats with Elena.'
+    }
+  };
 
   // Biome Transition Postcards (shown inside the 16:9 cabinet frame after Journey Onward)
   var BIOME_POSTCARDS = {
@@ -138,9 +216,9 @@
       title: 'The Quiet Week',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“You didn’t ask why Elena left, {name}. Thought maybe I should say, since it’s your desk too now.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“She posted one tiny video of me mapping soot on the ridge. By morning her inbox was full of threats—people who never even read the schematics, just sharing her town name and telling her to disappear.”' },
-        { speaker: 'Lumen', portrait: 'neutral', text: '“She wiped her accounts that night and locked the shutter. Only left the key for the one person from the thread who ever listened without shouting.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“You didn’t ask why Elena left me behind, {name}. Thought maybe I should say, since it’s your desk too now.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“She posted one short clip of me mapping soot on the ridge. By morning her inbox was full of threats—people sharing her town name and telling her to disappear. Everyone knew what this exact cream-and-brass rover looked like.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Hauling my heavy salvaged battery on a rushed bus would’ve given her away. So she wiped her accounts, tucked me under that cloth in cautious sleep, and mailed the key to the one friend who ever listened.”' }
       ],
       choices: [
         {
@@ -943,13 +1021,13 @@
           journal: 'Showed the hollow mic & antenna bay; suspicion eased into quiet curiosity.'
         },
         {
-          label: 'Set up purely as a roof-cooling & planter rig, zero cameras',
+          label: 'Set up purely as a roof-cooling & planter rig, zero recording',
           rewardText: '+25% Scrubbing & +20% Trust gain',
           buff: { scrubMult: 1.25, trustMult: 1.2 },
           after: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Shade sails and mint boxes only. Promise.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Shade sails and mint boxes only. Every optical frame clears right out of RAM.”' }
           ],
-          journal: 'Agreed to keep the rooftop quiet, offline, and strictly for cooling.'
+          journal: 'Agreed to keep the rooftop offline, unrecorded, and strictly for cooling.'
         }
       ]
     },
@@ -1112,6 +1190,7 @@
 
   Sunseed.INTRO_ENTRIES = INTRO_ENTRIES;
   Sunseed.INTRO_SCRIPT = INTRO_SCRIPT;
+  Sunseed.INTRO_EXPLORE_FLAVOR = INTRO_EXPLORE_FLAVOR;
   Sunseed.BIOME_POSTCARDS = BIOME_POSTCARDS;
   Sunseed.LUMEN_CHATS = LUMEN_CHATS;
   Sunseed.MILESTONES = MILESTONES;

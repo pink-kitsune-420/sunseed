@@ -35,6 +35,11 @@
     var LUMEN_POS = { x: 280, y: 294, hitR: 52 };
     var MUG_POS = { x: 89, y: 294 };
     var TENDER_BOT_POS = { x: 432, y: 296 };
+    var EXPLORE_SPOTS = [
+      { id: 'mug', x: 112, y: 292, r: 44, label: 'Inspect mug & tools' },
+      { id: 'shelf', x: 44, y: 158, r: 46, label: 'Inspect shelf blueprints' },
+      { id: 'cloth', x: 280, y: 292, r: 58, label: 'Lift folded cloth' }
+    ];
 
     var images = {};
     function loadImg(key, src) {
@@ -47,6 +52,7 @@
     }
 
     loadImg('polluted', 'assets/hub-polluted.png');
+    loadImg('assets/prologue-0.png', 'assets/prologue-0.png');
     loadImg('assets/prologue-1.png', 'assets/prologue-1.png');
     loadImg('assets/prologue-2.png', 'assets/prologue-2.png');
     Object.keys(BIOME_ROOM_IMAGES).forEach(function (bid) {
@@ -127,9 +133,56 @@
       });
     }
 
+    // Soft folded canvas cloth hiding Lumen before you lift it inside the dim glasshouse
+    function drawCanvasCloth(x, y, t, reduced) {
+      var px = Math.round(x);
+      var py = Math.round(y);
+      // Soft shadow on workbench
+      ctx.fillStyle = 'rgba(22, 18, 14, 0.42)';
+      ctx.fillRect(px - 38, py + 23, 76, 8);
+      ctx.fillRect(px - 34, py + 31, 68, 3);
+      // Draped muted-canvas cloth mound
+      ctx.fillStyle = '#332c24';
+      ctx.fillRect(px - 36, py - 12, 72, 36);
+      ctx.fillRect(px - 30, py - 18, 60, 10);
+      ctx.fillRect(px - 22, py - 22, 44, 6);
+      ctx.fillStyle = '#9a9280';
+      ctx.fillRect(px - 34, py - 10, 68, 32);
+      ctx.fillRect(px - 28, py - 16, 56, 10);
+      ctx.fillRect(px - 20, py - 20, 40, 6);
+      // Soft top highlight fold & drape lines
+      ctx.fillStyle = '#bfb6a2';
+      ctx.fillRect(px - 18, py - 19, 36, 4);
+      ctx.fillRect(px - 26, py - 13, 24, 3);
+      ctx.fillStyle = '#756e5f';
+      ctx.fillRect(px - 12, py - 8, 3, 28);
+      ctx.fillRect(px + 10, py - 6, 3, 26);
+      ctx.fillRect(px - 32, py + 15, 64, 5);
+      // Faint slow emerald standby pinprick peeking under the front fold
+      var glow = reduced ? 0.55 : (0.35 + 0.55 * Math.max(0, Math.sin(t * 2.0)));
+      ctx.fillStyle = 'rgba(98, 232, 174, ' + glow.toFixed(2) + ')';
+      ctx.fillRect(px - 2, py + 18, 4, 3);
+    }
+
+    function drawExploreBeacon(spot, t, reduced) {
+      var x = spot.x;
+      var y = spot.y - 26 + (reduced ? 0 : Math.round(Math.sin(t * 3.0 + spot.x) * 2));
+      var active = hoverTarget === spot.id;
+      var r = active ? 8 : 6;
+      ctx.save();
+      ctx.fillStyle = active ? 'rgba(255, 248, 190, 0.55)' : 'rgba(255, 240, 175, 0.30)';
+      ctx.fillRect(x - r - 3, y - r - 3, (r + 3) * 2, (r + 3) * 2);
+      ctx.fillStyle = '#ffe987';
+      ctx.fillRect(x - 1, y - r, 3, r * 2 + 1);
+      ctx.fillRect(x - r, y - 1, r * 2 + 1, 3);
+      ctx.fillStyle = '#fffef4';
+      ctx.fillRect(x - 1, y - 1, 3, 3);
+      ctx.restore();
+    }
+
     // Crisp pixel-art compact non-humanoid Tabletop Solar Rover (matches native 64x64 portrait!)
     function drawSolarWingRover(x, y, t, p, state, reduced) {
-      var isSleeping = introStage === 'sleeping' || !(state && (state.introComplete || introStage === 'waking' || introStage === 'awake'));
+      var isSleeping = introStage === 'sleeping' || introStage === 'explore' || !(state && (state.introComplete || introStage === 'waking' || introStage === 'awake'));
       var isWaking = introStage === 'waking' && !(state && state.introComplete);
       var mode = (state && state.lumenMode) || 'soil_model';
       var bob = (!reduced && !isSleeping) ? Math.round(Math.sin(t * 2.2) * 0.9) : 0;
@@ -474,7 +527,7 @@
       }
 
       // Soft slanted golden sunbeam through arched window
-      var sunAlpha = introStage === 'sleeping' ? 0.03 : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
+      var sunAlpha = (introStage === 'sleeping' || introStage === 'explore') ? 0.03 : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
       ctx.save();
       ctx.fillStyle = 'rgba(255, 244, 188, ' + sunAlpha.toFixed(3) + ')';
       ctx.beginPath();
@@ -529,8 +582,17 @@
         }
       }
 
-      // Folding Solar-Wing Rover Lumen
-      drawSolarWingRover(LUMEN_POS.x, LUMEN_POS.y, time, p, state, reduced);
+      // Hidden under folded canvas cloth during dim glasshouse intro, otherwise live rover!
+      if (introStage === 'explore' || introStage === 'sleeping') {
+        drawCanvasCloth(LUMEN_POS.x, LUMEN_POS.y, time, reduced);
+        if (introStage === 'explore') {
+          for (var es = 0; es < EXPLORE_SPOTS.length; es++) {
+            drawExploreBeacon(EXPLORE_SPOTS[es], time, reduced);
+          }
+        }
+      } else {
+        drawSolarWingRover(LUMEN_POS.x, LUMEN_POS.y, time, p, state, reduced);
+      }
 
       // Community-welcomed Dew-Drop Tender Bot joins the right side of the workbench!
       if (state && state.units && (state.units.lumen_sensor || 0) >= 1) {
@@ -603,6 +665,16 @@
       var pt = toCanvasCoords(ev);
       var prev = hoverTarget;
       hoverTarget = null;
+      if (introStage === 'explore') {
+        for (var e = 0; e < EXPLORE_SPOTS.length; e++) {
+          var es = EXPLORE_SPOTS[e];
+          var edx = pt.x - es.x, edy = pt.y - es.y;
+          if (edx * edx + edy * edy <= es.r * es.r) { hoverTarget = es.id; break; }
+        }
+        if (hoverTarget !== prev && opts.onHoverChange) opts.onHoverChange(hoverTarget);
+        canvas.style.cursor = hoverTarget ? 'pointer' : 'default';
+        return;
+      }
       for (var i = sunbeams.length - 1; i >= 0; i--) {
         var sb = sunbeams[i];
         var dx = pt.x - sb.x, dy = pt.y - sb.y;
@@ -620,6 +692,19 @@
       if (sceneImageSrc) return;
       var state = opts.getState ? opts.getState() : null;
       var pt = toCanvasCoords(ev);
+
+      if (introStage === 'explore') {
+        for (var e = 0; e < EXPLORE_SPOTS.length; e++) {
+          var es = EXPLORE_SPOTS[e];
+          var edx = pt.x - es.x, edy = pt.y - es.y;
+          if (edx * edx + edy * edy <= es.r * es.r) {
+            spawnBurst(es.x, es.y - 12, '#ffe89c', 10);
+            if (opts.onIntroInspect) opts.onIntroInspect(es.id);
+            return;
+          }
+        }
+        return;
+      }
 
       for (var i = sunbeams.length - 1; i >= 0; i--) {
         var sb = sunbeams[i];

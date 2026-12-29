@@ -12,23 +12,26 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
   - **Realistic angled top deep-teal photovoltaic deck/canopy** mounted on twin articulated brass tilt struts right above the roof.
   - Lowered flat while resting/sleeping; raised and angled upward toward sunlight (MPPT sun-tracking) when charging or working.
 - **Sensors & Privacy (by physical hardware)**:
-  - One small brass **optical/particulate sensor lens** on the upper-right chassis bevel (dust, soil, moisture, pH calibration).
+  - One small brass **optical/environmental sensor lens** on the upper-right chassis bevel — sees leaf health, soil, sunlight, and you by the bench (NOT blind!), while staying strictly **offline, zero-cloud, zero-recording, and zero facial-recognition** (every optical frame clears out of RAM).
   - Large curved dark-teal **pixel LED face screen** framed in brushed brass with warm golden expressive eyes (`o o`, `^ ^`, `- -`) and soft peach blush.
-  - **Zero cloud antenna, zero microphone, zero face-recognition camera** — every schematic sits open in plain sight on the workshop wall.
+  - Why Lumen knows your name/work, not your face: you and Elena were text/schematics research friends (never video-called) and Lumen never runs face-ID — so Lumen stays cautious until recognizing Elena's green ribbon and hearing `{name}` from the solar notes loaded in its memory.
 - **Power Budget**: ~5 watts of salvaged sunlight (less than a porch bulb).
 
 ---
 
-## 2. 4-Panel First-Person Prologue Storyboard (Gender-Neutral POV)
+## 2. 9-Beat Unhurried First-Person Opening Storyboard (Gender-Neutral POV)
 
-For two quiet years, you and **Elena** traded 5-watt circuit notes on a tiny open-source makers' thread. When she posted a short demo of her soil-mapping rover online, her inbox flooded with escalating harassment and threats. Rattled and unsafe, she deleted her accounts and privately transferred her **$1/year community land-trust caretaker lease** and brass key to *you* — the one friend she trusted — before moving quietly east. The Prologue stays quiet and atmospheric; you discover the full story organically in a Workbench Chat with Lumen.
+For two quiet years, you and **Elena** traded 5-watt circuit notes on a tiny open-source makers' thread. When she posted a short demo of her soil-mapping rover online, people flooded her inbox with threats and shared her town name. Because everyone already recognized the exact cream-and-brass rover from that clip — and its salvaged battery was too heavy for a rushed bus escape — she put Lumen in cautious sleep under a folded cloth, deleted her accounts, and privately mailed the greenhouse brass key and permission letter to *you*.
 
-| Panel | Title | Visual | Story Beat |
+| Beat | Title | Visual | Story Beat |
 | --- | --- | --- | --- |
-| **1** | *The Brass Key* | `assets/prologue-1.png` — First-person dawn bus window POV (zero human figure); Elena's leaf-sealed cream letter, `$1/yr` land-trust lease slip, brass key on a sage ribbon, and travel mug. | Quiet departure on the early bus; just the lease transfer and a faded green ribbon. |
-| **2** | *Smog Valley Path* | `assets/prologue-2.png` — Pure first-person gravel path overlooking hazy Smog Valley toward the sunlit arched glasshouse (zero human figure). | Elena's accounts went dark three days after her last message; one folded line: *"Don't feel like you have to stay."* |
-| **3** | *Left Behind* | Live Hub Canvas (`sleeping` stage over `hub-polluted.png`) — Cold cedar, damp glass, silent benches, compact tabletop rover resting with its top solar deck lowered flat. | Opening the shutter quietly after the key sticks once in the lock. |
-| **4** | *First Light* | Live Hub Canvas (`waking` → `awake` stage) — Morning sunlight pours onto the bench; the rover's top solar deck tilts up toward the sun and warm golden pixel eyes blink awake. | Lumen recognizes Elena's ribbon, gently asks your **name, gender, and pronouns** inline, and opens straight into the living Greenhouse Hub Room. |
+| **1** | *Four Quiet Days* | `assets/prologue-0.png` — Dusk apartment rain desk POV; muted gray offline dot on Elena's chat monitor; unopened cream envelope & brass key wrapped in tissue. | Four days of silence, then a letter and key arrive in the mail. |
+| **2** | *Addressed to You* | `assets/prologue-0.png` + inline identity form — Clean stacked picker with live-updating sub-pronoun strip. | Elena's looping handwriting has no return address—just your name. |
+| **3–4** | *Elena's Letter (p.1–2)* | Cream handwritten-style letter overlay over `prologue-0.png` + emotional 2-choice beat. | Permission to look after the greenhouse, plus the P.S. hint about *"the little one on the bench."* |
+| **5** | *The Dawn Bus* | `assets/prologue-1.png` — Rain-streaked dawn bus window tray POV (zero human figure). | Watching streetlights thin out beside the green-ribboned key. |
+| **6** | *The Ridge Path* | `assets/prologue-2.png` — First-person gravel path overlooking Smog Valley toward the sunlit glasshouse. | Walking up the stone steps in morning haze. |
+| **7** | *Inside the Glasshouse* | Live Hub Canvas (`explore` stage) — Folded canvas cloth with faint emerald hum + 3 twinkling sparkle spots (`mug`, `shelf`, `cloth`). | Optional cozy clicks to check Elena's peppermint mug & shelf sketches, or lift the cloth to prop open the shutter. |
+| **8–9** | *First Light & Recognition* | Live Hub Canvas (`waking` → `awake`) + 2-choice greeting. | Lumen spots Elena's green ribbon, stays cautious until hearing `{name}`, lights up recognizing your circuit notes (*no face-ID!*), and hands gently into the `Bench` tab. |
 
 ---
 

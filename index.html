@@ -55,7 +55,14 @@
     <!-- 2. CENTERPIECE 16:9 SCREEN (Prologue Storyboard / Biome Postcards / Living Hub Room) -->
     <section class="screen-frame" aria-label="Greenhouse Hub Screen">
       <div class="canvas-wrap">
-        <canvas id="horizon-canvas" width="640" height="360" aria-label="Cozy pixel-art greenhouse with Lumen the Folding Solar-Wing Rover on the workbench"></canvas>
+        <canvas id="horizon-canvas" width="640" height="360" aria-label="Cozy pixel-art greenhouse with Lumen the compact tabletop solar rover on the workbench"></canvas>
+        <!-- Handwritten Cream Letter Sheet (shown during Elena's letter beats) -->
+        <div id="letter-overlay" class="letter-overlay" hidden aria-live="polite">
+          <div class="letter-sheet">
+            <div id="letter-seal" class="letter-seal" aria-hidden="true"></div>
+            <div id="letter-body" class="letter-body"></div>
+          </div>
+        </div>
         <div class="screen-overlays">
           <span id="stage-label" class="overlay-chip">Heavy Smog · Rover awakening</span>
           <span id="hover-hint" class="overlay-chip overlay-hover" hidden></span>
