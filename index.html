@@ -90,37 +90,12 @@
           <span id="restoration-pct" class="bezel-pct">100.0% Smog</span>
           <span id="scrub-rate" class="bezel-rate">0/s</span>
           <button id="btn-journey-open" class="btn btn-harmony btn-sm" type="button" hidden>Advance Era ✿</button>
+          <button id="btn-chat-lumen" class="btn-bezel-chat" type="button" hidden title="Talk with Lumen">
+            💬 Lumen <span id="chat-unread-dot" class="chat-dot" hidden></span>
+          </button>
         </div>
       </div>
     </section>
-
-      <!-- Live Lumen Companion & Telemetry Dock (eliminates left letterbox bars; stays slim on mobile) -->
-      <div id="lumen-quick-bar" class="lumen-quick-bar" hidden>
-        <div class="dock-portrait" title="Lumen — Tabletop Solar Rover">
-          <img id="dock-lumen-img" src="assets/lumen-neutral.png" alt="Lumen">
-        </div>
-        <div class="dock-info">
-          <div class="dock-chips">
-            <span id="dock-work-chip" class="tiny-chip">Idle · Watching valley</span>
-            <span id="dock-weather-chip" class="tiny-chip">☀ Bright Sun · Panels 20%</span>
-            <span id="dock-batt-chip" class="tiny-chip">🔋 100%</span>
-          </div>
-          <span id="lumen-mood-line" class="btn-chat-sub">“Take your time, Rowan.”</span>
-          <div id="dock-task-row" class="dock-task-row" hidden>
-            <span id="dock-task-label" class="dock-task-label">Working…</span>
-            <div class="meter-track">
-              <div id="dock-task-fill" class="meter-fill grow" style="width: 0%;"></div>
-            </div>
-            <span id="dock-task-pct" class="dock-task-pct">0%</span>
-          </div>
-        </div>
-        <button id="btn-chat-lumen" class="btn-chat btn-chat-dock" type="button">
-          <span class="btn-chat-main">
-            💬 Talk with Lumen
-            <span id="chat-unread-dot" class="chat-dot" hidden></span>
-          </span>
-        </button>
-      </div>
 
       <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation (directly below 16:9 screen) -->
       <section id="dialogue-box" class="dialogue-box" hidden aria-live="polite">

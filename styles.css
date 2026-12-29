@@ -190,180 +190,26 @@ html, body {
   min-height: 0;
 }
 
-.lumen-quick-bar {
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
+/* Compact inline Lumen chat button right on the greenhouse bottom bezel */
+.btn-bezel-chat {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: linear-gradient(180deg, #fbf5e8 0%, #f1e6ce 100%);
-  border: 3px solid var(--border);
-  border-radius: 13px;
-  box-shadow: var(--px-shadow);
-  overflow: hidden;
-}
-.dock-portrait {
-  width: 64px;
-  height: 64px;
-  border-radius: 10px;
-  border: 2.5px solid var(--brass-dark);
-  outline: 2px solid var(--border);
-  background: #2f5747;
-  overflow: hidden;
-  flex-shrink: 0;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff8e3 0%, #f4e3b6 100%);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
   box-shadow: var(--px-shadow-sm);
-}
-.dock-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
-  display: block;
-}
-.dock-info {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.dock-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  align-items: center;
-}
-.dock-task-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-}
-.dock-task-label {
-  font-weight: 700;
-  color: #214a35;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 220px;
+  flex-shrink: 0;
 }
-.dock-task-pct {
-  font-weight: 800;
-  color: var(--accent-strong);
-  min-width: 30px;
-  text-align: right;
-}
-.btn-chat-dock {
-  flex: 0 0 auto;
-  width: auto;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 10px 14px;
-  gap: 6px;
-}
-.lumen-quick-bar .btn-chat-sub {
-  margin-top: 0;
-  text-align: left;
-  font-size: 0.84rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Warm Solarpunk E-Ink / Paper-LCD Field Terminal Monitor */
-.terminal-chassis {
-  background: linear-gradient(180deg, #2f4a3d 0%, #23392f 100%);
-  border: 3.5px solid #1b2c24;
-  border-radius: 15px;
-  padding: 7px 9px 7px;
-  box-shadow: inset 0 1px 0 rgba(232, 194, 108, 0.36), var(--px-shadow);
-  gap: 0;
-}
-.terminal-bezel-top {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 1px 4px 6px;
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.67rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-}
-.term-brand-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #d6e6d8;
-}
-.term-led {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #7ee8ad;
-  border: 1.5px solid #15241c;
-  box-shadow: 0 0 6px rgba(126, 232, 173, 0.72);
-}
-.term-led.is-warn {
-  background: #f2b857;
-  box-shadow: 0 0 6px rgba(242, 184, 87, 0.72);
-}
-.term-readout {
-  color: #e8c26c;
-  white-space: nowrap;
-}
-.terminal-chassis .workshop-deck {
-  background-color: #faf4e6;
-  background-image: radial-gradient(rgba(38, 67, 54, 0.045) 1px, transparent 1px);
-  background-size: 8px 8px;
-  border: 2.5px solid #1a2b23;
-  border-radius: 9px;
-  box-shadow: inset 0 2px 6px rgba(24, 40, 32, 0.14);
-}
-.terminal-chassis .tab-bar {
-  background: #e3dac3;
-  border: 2px solid #264336;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-.terminal-chassis .tab-btn.active {
-  background: #fbf6e9;
-  border-color: #1e352a;
-  box-shadow: inset 0 -3px 0 var(--accent), 2px 2px 0 rgba(34, 53, 44, 0.16);
-}
-.terminal-bezel-foot {
-  flex: 0 0 auto;
-  height: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 4px 6px 0;
-}
-.term-vents {
-  display: inline-flex;
-  gap: 5px;
-}
-.term-vents i {
-  display: block;
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-  background: #17271f;
-  box-shadow: 0 1px 0 rgba(232, 194, 108, 0.14);
-}
-.term-stencil {
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.56rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: rgba(214, 230, 216, 0.48);
-}
+.btn-bezel-chat:hover { filter: brightness(1.04); }
+.btn-bezel-chat:active { transform: translate(1px, 1px); }
 
 @media (min-width: 681px) and (max-width: 859px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
@@ -385,7 +231,7 @@ html, body {
 
 @media (min-width: 860px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(380px, 1fr);
+    grid-template-columns: minmax(0, 1.55fr) minmax(360px, 460px);
     grid-template-rows: minmax(0, 1fr);
     gap: 12px;
     align-items: stretch;
@@ -396,20 +242,22 @@ html, body {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    justify-content: flex-start;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
   }
   .cabinet:not(.mode-dialogue) .screen-frame {
     flex: 0 0 auto;
+    width: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
   .cabinet:not(.mode-dialogue) .canvas-wrap {
     flex: 0 0 auto;
-    aspect-ratio: 16 / 9;
     width: 100%;
-    max-height: calc(100dvh - 280px);
+    aspect-ratio: 16 / 9;
+    max-height: calc(100dvh - 148px);
     display: grid;
     place-items: center;
     background: #2f2117;
@@ -448,7 +296,7 @@ html, body {
 
 @media (min-width: 1180px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.38fr) minmax(460px, 1fr);
+    grid-template-columns: minmax(0, 1.9fr) clamp(410px, 34vw, 520px);
     gap: 14px;
   }
 }
@@ -728,6 +576,98 @@ html, body {
   border-radius: 14px;
   box-shadow: var(--px-shadow);
   overflow: hidden;
+}
+
+/* Matte-Black Portrait Field Tablet Casing (wins cascade over .bottom-deck) */
+.bottom-deck.terminal-chassis {
+  background: linear-gradient(180deg, #222629 0%, #141719 100%);
+  border: 3px solid #0b0d0e;
+  border-radius: 16px;
+  padding: 8px 9px 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 5px 5px 0 rgba(20, 30, 26, 0.28);
+  gap: 0;
+}
+.terminal-bezel-top {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 4px 6px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.term-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e2e8e4;
+}
+.term-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7ee8ad;
+  border: 1.5px solid #0a0c0d;
+  box-shadow: 0 0 6px rgba(126, 232, 173, 0.72);
+}
+.term-led.is-warn {
+  background: #f2b857;
+  box-shadow: 0 0 6px rgba(242, 184, 87, 0.72);
+}
+.term-readout {
+  color: #f0cf7d;
+  white-space: nowrap;
+}
+.bottom-deck.terminal-chassis .workshop-deck {
+  background-color: #faf4e6;
+  background-image: radial-gradient(rgba(38, 67, 54, 0.045) 1px, transparent 1px);
+  background-size: 8px 8px;
+  border: 2px solid #0d1012;
+  border-radius: 9px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.bottom-deck.terminal-chassis .tab-bar {
+  background: #e3dac3;
+  border: 2px solid #264336;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.bottom-deck.terminal-chassis .tab-btn.active {
+  background: #fbf6e9;
+  border-color: #1e352a;
+  box-shadow: inset 0 -3px 0 var(--accent), 2px 2px 0 rgba(34, 53, 44, 0.16);
+}
+.bottom-deck.terminal-chassis .item-grid {
+  grid-template-columns: 1fr;
+}
+.terminal-bezel-foot {
+  flex: 0 0 auto;
+  height: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 0;
+}
+.term-vents {
+  display: inline-flex;
+  gap: 5px;
+}
+.term-vents i {
+  display: block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #0a0c0d;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.term-stencil {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(226, 232, 228, 0.42);
 }
 
 /* Mode A: RPG Dialogue Box */
@@ -1453,8 +1393,6 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .dlg-portrait-wrap { flex-direction: row; align-items: center; }
   .dlg-portrait-frame { width: 68px; height: 68px; }
   .mode-row { grid-template-columns: 1fr; }
-  .btn-chat-dock { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .btn-chat-dock .btn-chat-sub { text-align: left; }
 }
 
 /* Interactive Greenhouse Bench (Planters, Stations & Lumen Hardware Tiers) */
@@ -1790,7 +1728,8 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .crop-pill.active { border-color: var(--border); background: var(--accent-soft); }
 .planter-meters { display: flex; flex-direction: column; gap: 4px; }
 .meter-row { display: flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.65rem; color: var(--ink-muted); }
-.meter-track { flex: 1; height: 6px; border-radius: 3px; background: #e0dad0; border: 1px solid #8a8374; overflow: hidden; }
+.meter-track { flex: 0 0 auto; width: 100%; height: 8px; border-radius: 3px; background: #e0dad0; border: 1px solid #8a8374; overflow: hidden; }
+.meter-row .meter-track { flex: 1 1 auto; width: auto; height: 6px; }
 .meter-fill { height: 100%; transition: width 0.15s linear; }
 .meter-fill.moist { background: #46a0be; }
 .meter-fill.moist.low { background: #d48938; }
@@ -1997,17 +1936,8 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     height: 100%;
     object-fit: cover;
   }
-  .lumen-quick-bar {
-    flex: 0 0 auto;
-    padding: 6px 8px;
-    gap: 8px;
-    border-radius: 10px;
-  }
-  .dock-portrait, .dock-chips, .dock-task-row { display: none; }
-  .lumen-quick-bar .btn-chat-sub { font-size: 0.74rem; }
-  .btn-chat-dock { padding: 6px 10px; font-size: 0.76rem; }
-  .btn-chat-dock .btn-chat-main { font-size: 0.76rem; }
-  .terminal-chassis { padding: 4px 5px 5px; border-radius: 11px; }
+  .btn-bezel-chat { padding: 3px 8px; font-size: 0.7rem; }
+  .bottom-deck.terminal-chassis { padding: 4px 5px 5px; border-radius: 12px; }
   .terminal-bezel-top { font-size: 0.62rem; padding: 1px 3px 4px; }
   .terminal-bezel-foot { display: none; }
 
