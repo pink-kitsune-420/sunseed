@@ -53,7 +53,7 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 
 ## 4. Progressive Eco-Tech Bench & Lumen Hardware Automation (`Bench` Tab)
 
-- **Physical Meters**: `⚡ Battery (Current / Max Wh)` (pure physical grid — zero `⚡` spent in Build/Upgrades/Blueprints/Lumen/Printer costs! Starts at `60/120 Wh`; expands with `Salvaged Battery Bank` `+150 Wh` and the `Salvaged Battery Packs` Co-Op quest `+120 Wh`; affected by slow pollution-scaled roof soot `20%` arrival → `×0.25–×1.50` diffuse floor), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
+- **Physical Meters**: `⚡ Battery (Current / Max Wh)` (pure physical grid — zero `⚡` spent in Build/Upgrades/Blueprints/Lumen/Printer costs! Starts at `60/120 Wh`; expands with `Salvaged Battery Bank` `+150 Wh` once learned via the `Salvaged Battery Packs` Co-Op recipe quest; affected by slow pollution-scaled roof soot `20%` arrival → `×0.25–×1.50` diffuse floor), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
 - **Pure Story Frame (Prologue)**: While playing (or replaying) the prologue, the Smog Valley progress bar, resource pills (`⚡/🌱`), Era/Season chips, profile button, and Lumen's header icon stay hidden behind a quiet `🌱 SUNSEED` header until you wake Lumen.
 - **Calm 1-at-a-Time Engineering Unlock Ladder & Dismissible Lumen Note Banner**:
   - Hands-on tending, recycling, building, and Co-Op Projects raise **Your Engineering (`Lv.1 → Lv.10+`)**, trimming `⚙ Parts` costs (`−2%`/lvl, up to `−20%`) and boosting handcrafted yields (`+5%`/lvl, up to `+50%`).
@@ -66,7 +66,10 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 - **Zero-FOMO Co-Op Project Checklist (`Lumen` Tab)**:
   - 9 single-upgrade Co-Op Engineering Projects & Neighbor Requests (*Mrs. Chen’s Rain Barrel*, *Solar E-Ink Air Display*, *Salvaged Battery Packs*, *Refurbish Elena’s 3D Printer*, *Cloudy-Day Algae Lights*, *Creek Mud Float*, *Porch Tool Table*, *Schoolhouse Window Planters*, *Quiet Wind-Loom Shims*) — pick any unlocked project from the checklist, plus a repeatable *Neighbor Quick Fix* (`60s` cooldown) once unlocked ones are checked off.
   - **Thoughtful 2-Step Human + AI Handoff**: Lumen analyzes the data/schematics (`25–45s`, sipping `6%` of Lumen’s battery) and shares a warm finding; then you click ONE **`🛠 Assemble Together`** button (`12–20s`) for the full permanent boost, **Engineering XP**, immediate rewards (`♡`, `⚙`, `🌱`, `⚡`), and a Journal entry.
-  - **Solar 3D Printer & Maker Workbench**: The live greenhouse canvas includes Elena’s soldering station, pocket multimeter, and breadboard. Completing *Refurbish Elena’s 3D Printer* (Eng Lv.2) mounts an animated pixel-art **Solar 3D Printer** on the workbench and opens the CAD print queue (`4` capped `0/3` upgrades + repeatable *Neighbor Replacement Parts*, drawing `−0.6W` while actively printing).
+  - **Co-Op Recipe & Station Unlocks**: Three Co-Op projects teach permanent build recipes/stations right inside the game (highlighted with a warm **`Unlocks Recipe` / `Unlocks Station`** badge):
+    - **`Salvaged Battery Packs`** → unlocks **`Salvaged Battery Bank`** in `Build` (+ installs your first prototype bank: `+150 Wh`).
+    - **`Refurbish Elena’s 3D Printer`** → mounts the animated pixel-art **Solar 3D Printer** on the workbench and opens the CAD print queue (`4` capped `0/3` upgrades + repeatable *Neighbor Replacement Parts*, drawing `−0.6W` while actively printing).
+    - **`Porch Tool Table`** → unlocks the **`Community Recycling & Repair Bench`** recipe in `Build`.
   - **Pure Roleplay Story Milestones**: All dialogue choices inside a milestone grant the exact same balanced valley boost (stat labels hidden) so you can respond purely as your character.
 - **Zero-Hover Bay Guide & Labeled Pills**: Unlocked systems display clearly in a plain-English **Bay Guide** strip above the Greenhouse Bays and as labeled pills (`☘ Sprouts`, `🧪 Algae`, `🍄 Biochar`) on every bay card (spanning neatly across the bottom row on mobile).
 - **Real Crop Pantry & 1-Click `→ 🌱` Bio-Processor** (`Bench` tab):
@@ -79,7 +82,7 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 - **Real Battery Bank (`Current / Max Wh`), Pure Physical Grid & Gentle 3-Minute Sun/Weather Cycle**:
   - Sunlight cycles gently across **☀ Bright Sun (`100%`, `0–95s`) → ⛅ Passing Clouds (`55%`, `95–145s`) → 🌇 Warm Dusk (`35%`, `145–180s`)**, shown on the **Solar & Battery** card and subtly tinting the arched-window sunbeam on the canvas.
   - Solar Panels generate `+W` scaled by glass clarity and weather; **Wind Looms** stay steady at `100%` through clouds & dusk; powered rigs, 3D prints (`−0.6W`), and Lumen top-ups (`−10 Wh`) draw from the stored battery bank.
-  - Expand **Max Wh** via **`Salvaged Battery Bank`** in `Build` (`+150 Wh` each, `0W` draw), the refocused **`Salvaged Battery Packs`** Co-Op quest (`+120 Wh` + `−5%` draw + instant recharge), and the **`Workshop Reserve Crate`** Harmony perk (`+60 Wh`/lvl).
+  - Expand **Max Wh** via **`Salvaged Battery Bank`** in `Build` (`+150 Wh` each, `0W` draw — recipe learned and first prototype wired in **`Salvaged Battery Packs`** on the `Lumen` tab) and the **`Workshop Reserve Crate`** Harmony perk (`+60 Wh`/lvl).
   - If load exceeds supply and the battery drains to `0 Wh`, powered rigs gently throttle to match live generation (`supply / load`, min `25%`) — never break!
   - Efficiency upgrades (*Lumen Tier 1*, *MPPT Sun-Angle Firmware*, *8-Bit Quantized Soil Model*, *Milliwatt Sleep Cycles*, *Peak-Shaving Micro-Grid*) visibly cut wattage draw (`−10%` to `−22%` each).
 - **Lumen’s Self-Recharging Battery (`🔋 0–100%`)**:

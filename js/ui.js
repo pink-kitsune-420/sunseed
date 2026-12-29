@@ -1341,6 +1341,7 @@
       if (activeProj) {
         el.coopActiveBox.hidden = false;
         el.coopActiveBadge.textContent = activeProj.badge || 'Co-Op';
+        el.coopActiveBadge.classList.toggle('chip-unlock', Boolean(activeProj.unlocksUnit || activeProj.unlocksPrinter));
         el.coopActiveTitle.textContent = activeProj.title;
         el.coopActivePrompt.textContent = activeProj.prompt;
         if (coop.phase === 'analyzing') {
@@ -1391,7 +1392,7 @@
           ttl.className = 'coop-title';
           ttl.textContent = p.title;
           var bd = document.createElement('span');
-          bd.className = 'tiny-chip';
+          bd.className = 'tiny-chip' + (!isDone && (p.unlocksUnit || p.unlocksPrinter) ? ' chip-unlock' : '');
           bd.textContent = isDone ? '✓ Done' : p.badge;
           head.appendChild(ttl);
           head.appendChild(bd);
@@ -1998,6 +1999,21 @@
           lastPrinterSig = '';
           if (horizon) horizon.triggerPrintFx();
           showToast('🖨 Refurbished Elena’s Solar 3D Printer! Check the Lumen tab to start printing.');
+        } else if (res.project.unlocksUnit) {
+          unseenTabs.build = true;
+          lastUnitsSig = '';
+          rebuildUnitsList();
+          var unlockedUnit = Sunseed.UNITS.find(function (u) { return u.id === res.project.unlocksUnit; });
+          var uName = unlockedUnit ? unlockedUnit.name : res.project.unlocksUnit;
+          if (res.project.grantsUnit) {
+            if (unlockedUnit && unlockedUnit.batteryCap > 0) {
+              showToast('🔋 Learned Build Recipe: ' + uName + ' (+1 built · +' + unlockedUnit.batteryCap + ' Wh)!');
+            } else {
+              showToast('🔧 Learned Build Recipe: ' + uName + ' (+1 built)!');
+            }
+          } else {
+            showToast('🔧 Learned Build Recipe: ' + uName + ' — check Build!');
+          }
         } else {
           showToast('Co-Op Complete: ' + res.project.title + ' (+' + res.project.engXp + ' Eng XP)');
         }

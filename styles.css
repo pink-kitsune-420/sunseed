@@ -778,6 +778,11 @@ html, body {
   border-color: #c96c44;
   color: #853315;
 }
+.tiny-chip.chip-unlock {
+  background: var(--solar-soft);
+  border-color: var(--brass-dark);
+  color: #633d0c;
+}
 
 .mode-row {
   display: grid;

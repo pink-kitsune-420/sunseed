@@ -633,6 +633,7 @@
     if ((state.units[unit.id] || 0) > 0) return true;
     if (state.welcomedUnits && state.welcomedUnits[unit.id]) return true;
     var cond = unit.unlockAt || {};
+    if (cond.coopId != null) return Boolean(state.completedCoopIds && state.completedCoopIds[cond.coopId]);
     if (cond.cropId != null) return isCropUnlocked(state, cond.cropId);
     if (cond.scrubbed != null && state.scrubbed >= cond.scrubbed) return true;
     return false;
@@ -669,7 +670,10 @@
     }
     var rates = computeRates(state);
     if (rates.gridThrottle < 0.99) {
-      return 'Battery drained during ' + rates.weather.label.toLowerCase() + ' — wipe Roof Panels, build a Salvaged Battery Bank, or add a Roof Solar Panel for 100% speed!';
+      if (state.completedCoopIds && state.completedCoopIds.salvage_battery_pack) {
+        return 'Battery drained during ' + rates.weather.label.toLowerCase() + ' — wipe Roof Panels, build a Salvaged Battery Bank, or add a Roof Solar Panel for 100% speed!';
+      }
+      return 'Battery drained during ' + rates.weather.label.toLowerCase() + ' — wipe Roof Panels, add a Roof Solar Panel, or complete Salvaged Battery Packs on the Lumen tab!';
     }
     var ripeIdx = -1;
     var dryIdx = -1;
@@ -722,7 +726,10 @@
       return 'Reach ♡ 12 Trust (Sprouts, Neighbor Trust focus, or chats) so neighbors welcome Dew-Drop Tender Bots!';
     }
     if ((state.units.repair_bench || 0) === 0 && state.scrubbed >= 1500) {
-      return 'Build a Community Recycling & Repair Bench in Build to sort ⚙ Recycled Parts automatically.';
+      if (state.completedCoopIds && state.completedCoopIds.tool_library_bench) {
+        return 'Build a Community Recycling & Repair Bench in Build to sort ⚙ Recycled Parts automatically.';
+      }
+      return 'Complete Porch Tool Table on the Lumen tab to unlock the Community Recycling & Repair Bench recipe!';
     }
     return 'Tend your bays, adjust Lumen’s focus, and expand outdoor scrubbers to drive valley smog to 0.0%.';
   }
@@ -1297,6 +1304,9 @@
             if (proj) {
               var isFirst = !isFavor && !state.completedCoopIds[proj.id];
               if (!isFavor) state.completedCoopIds[proj.id] = true;
+              if (isFirst && proj.unlocksUnit && proj.grantsUnit) {
+                state.units[proj.unlocksUnit] = (state.units[proj.unlocksUnit] || 0) + 1;
+              }
               var rw = proj.rewards || {};
               if (rw.solar) state.resources.solar = clamp((state.resources.solar || 0) + rw.solar, 0, getMaxBattery(state));
               if (rw.bio) state.resources.bio += rw.bio;

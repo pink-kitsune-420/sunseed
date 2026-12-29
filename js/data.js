@@ -246,7 +246,7 @@
     },
     {
       id: 'salvage_battery_pack',
-      badge: 'Co-Op Design',
+      badge: 'Unlocks Recipe',
       title: 'Salvaged Battery Packs',
       prompt: 'A crate of old laptop batteries turned up by the depot. Have Lumen test which cells are still healthy so you can wire a proper backup pack into the greenhouse grid.',
       minEng: 2,
@@ -254,18 +254,19 @@
       analyzeSec: 30,
       craftSec: 14,
       lumenEnergyCost: 6,
-      lumenFinding: '“Fourteen cells still hold a rock-steady charge. Matching their voltages and adding a simple thermal fuse lets us expand the greenhouse battery bank without running warm.”',
-      assembleLabel: 'Wire Greenhouse Battery Pack',
-      rewardText: '+120 Wh Max Battery · +36 Eng XP · +12 ⚙ · −5% ⚡ draw · Recharges Bank',
+      lumenFinding: '“Fourteen cells still hold a rock-steady charge. Matching their voltages with a simple thermal fuse gives us a repeatable blueprint for cedar battery banks whenever we need extra storage.”',
+      assembleLabel: 'Wire Prototype Battery Bank',
+      rewardText: 'Unlocks Salvaged Battery Bank (+1 built · +150 Wh) · +36 Eng XP · +12 ⚙ · −5% ⚡ draw',
       engXp: 36,
-      batteryCapBonus: 120,
-      rewards: { solar: 120, parts: 12 },
+      unlocksUnit: 'battery_bank',
+      grantsUnit: true,
+      rewards: { solar: 150, parts: 12 },
       permBuff: { powerUseMult: 0.95 },
-      journal: 'Matched fourteen healthy depot laptop cells and wired a cool refurbished backup pack into the greenhouse battery bank (+120 Wh capacity).'
+      journal: 'Matched fourteen healthy depot laptop cells with Lumen to wire our first Salvaged Battery Bank (+150 Wh) and wrote down the recipe in Build.'
     },
     {
       id: 'refurb_3d_printer',
-      badge: 'Co-Op Design',
+      badge: 'Unlocks Station',
       title: 'Refurbish Elena’s 3D Printer',
       prompt: 'Under a dusty dropcloth in the corner sits Elena’s compact 3D printer with two seized belt motors. Have Lumen check the controller board while you rebuild the gantry and feed recycled plastic filament.',
       minEng: 2,
@@ -320,7 +321,7 @@
     },
     {
       id: 'tool_library_bench',
-      badge: 'Neighbor Request',
+      badge: 'Unlocks Recipe',
       title: 'Porch Tool Table',
       prompt: 'Neighbors keep mentioning broken kettles and loose lamp switches with nowhere easy to fix them. Set up a tidy shared pegboard and kettle corner together.',
       minEng: 3,
@@ -330,11 +331,12 @@
       lumenEnergyCost: 6,
       lumenFinding: '“Grouping screwdrivers, tape, and a tester by repair job cuts hunting time in half and leaves room for tea mugs.”',
       assembleLabel: 'Set Up Tool Table',
-      rewardText: '+46 Eng XP · +26 ⚙ · +12 ♡ · +10% Scrap haul · +8% Trust',
+      rewardText: 'Unlocks Repair Bench recipe · +46 Eng XP · +26 ⚙ · +12 ♡ · +10% Scrap · +8% Trust',
       engXp: 46,
+      unlocksUnit: 'repair_bench',
       rewards: { parts: 26, trust: 12 },
       permBuff: { salvageMult: 1.10, trustMult: 1.08 },
-      journal: 'Put together a shared porch tool board with labeled bins, warm herbal tea, and a few simple repair sketches.'
+      journal: 'Put together a shared porch tool board with labeled bins and sketches—now we have the Community Recycling & Repair Bench recipe ready in Build.'
     },
     {
       id: 'schoolhouse_seed_kit',
@@ -854,7 +856,7 @@
       partsPerSec: 0,
       trustPerSec: 0,
       scrubPerSec: 0,
-      unlockAt: { scrubbed: 0 }
+      unlockAt: { coopId: 'salvage_battery_pack' }
     },
     {
       id: 'battery_bank',
@@ -871,7 +873,7 @@
       partsPerSec: 0,
       trustPerSec: 0,
       scrubPerSec: 0,
-      unlockAt: { scrubbed: 0 }
+      unlockAt: { coopId: 'salvage_battery_pack' }
     },
     {
       id: 'mycelium_filter',
@@ -957,7 +959,7 @@
       partsPerSec: 0.55,
       trustPerSec: 0.58,
       scrubPerSec: 22.0,
-      unlockAt: { scrubbed: 1500 }
+      unlockAt: { coopId: 'tool_library_bench' }
     },
     {
       id: 'wind_loom',
