@@ -2145,15 +2145,19 @@
       el.btnBuyCirc.textContent = circCost + '🪙→+1💾';
       el.btnBuyCirc.disabled = !showCirc || credVal < circCost;
 
-      var baseHaulSummary = '+' + (haul.timberGain || 0) + '🪵 +' + (haul.glassGain || 0) + '🪟 +' + haul.partsGain + '⚙';
+      var basePieces = [];
+      if (haul.timberGain > 0) basePieces.push('+' + haul.timberGain + '🪵');
+      basePieces.push('+' + haul.partsGain + '⚙');
+      var baseHaulSummary = basePieces.join(' ');
       var chancePieces = [];
+      if (haul.glassChance > 0) chancePieces.push('🪟' + Math.round(haul.glassChance * 100) + '%');
       if (haul.solarCellChance > 0) chancePieces.push('☀️' + Math.round(haul.solarCellChance * 100) + '%');
       if (haul.cellChance > 0) chancePieces.push('🔋' + Math.round(haul.cellChance * 100) + '%');
       if (haul.electronicsChance > 0) chancePieces.push('🔌' + Math.round(haul.electronicsChance * 100) + '%');
       if (haul.circuitChance > 0) chancePieces.push('💾' + Math.round(haul.circuitChance * 100) + '%');
       var haulSummary = baseHaulSummary + (chancePieces.length > 0 ? ' +?' : '');
       el.salvageHaulLine.textContent = haul.canSort
-        ? ('Base (−' + Math.round(haul.poolCost) + ' pile): ' + baseHaulSummary + (chancePieces.length > 0 ? (' · Chance: ' + chancePieces.join(' ')) : ''))
+        ? ('Base (−' + Math.round(haul.poolCost) + ' pile): ' + baseHaulSummary + (chancePieces.length > 0 ? (' · Rare: ' + chancePieces.join(' ')) : ''))
         : 'Scrap pile empty — waiting for fresh mill waste (+' + refillMin.toFixed(1) + '/m)';
       if (rates.timber > 0 || rates.glass > 0 || rates.parts > 0 || rates.solarCells > 0 || rates.cells > 0 || rates.electronics > 0 || rates.circuits > 0) {
         var rParts = [];
@@ -3289,17 +3293,17 @@
         } else if (res.type === 'salvage') {
           var baseBits = [];
           if (res.timber > 0) baseBits.push('+' + res.timber + ' 🪵');
-          if (res.glass > 0) baseBits.push('+' + res.glass + ' 🪟');
           baseBits.push('+' + res.parts + ' ⚙');
           var bonusBits = [];
+          if (res.glass > 0) bonusBits.push('+' + res.glass + ' 🪟');
           if (res.solarCells > 0) bonusBits.push('+' + res.solarCells + ' ☀️');
           if (res.cells > 0) bonusBits.push('+' + res.cells + ' 🔋');
           if (res.electronics > 0) bonusBits.push('+' + res.electronics + ' 🔌');
           if (res.circuits > 0) bonusBits.push('+' + res.circuits + ' 💾');
           if (bonusBits.length > 0) {
-            showToast('✨ Lucky find! ' + baseBits.join(' ') + ' · Bonus: ' + bonusBits.join(' ') + '!');
+            showToast('✨ Rare find! ' + baseBits.join(' ') + ' · Bonus: ' + bonusBits.join(' ') + '!');
           } else {
-            showToast('Recycled ' + baseBits.join(' ') + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
+            showToast('Sorted ' + baseBits.join(' ') + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
           }
         }
         updateNumbers();

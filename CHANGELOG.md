@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **7 Believable Crafting Materials, Weather-Synergy Green Energy Trio & Modular Green Compute Nodes**:
-  - Split `🪵 Wood & Glass` into separate **`🪵 Wood`** and **`🪟 Glass`**, and added **`☀️ Solar Cells`** (randomized lucky-find chance when sorting scrap + reliable Co-Op Barter & Neighbor Drops); sorting valley scrap now always yields consistent base parts (`🪵`/`🪟`/`⚙`) plus displayed percentage chances for bonus special parts (`☀️`/`🔋`/`🔌`/`💾`).
+  - Split `🪵 Wood & Glass` into separate **`🪵 Wood`** and **`🪟 Glass`**, and added **`☀️ Solar Cells`**; sorting valley scrap now gives lean, grounded base hauls (`+1🪵 +2⚙` when Cluttered, slower `+5.5/m` pile refill) with genuinely rare, exciting bonus rolls for intact **`🪟 Glass`** (`45%`), **`☀️ Solar Cells`** (`18%`), **`🔋 Battery Cells`** (`20%`), **`🔌 Electronics`** (`24%`), and **`💾 Circuit Boards`** (`10%`).
   - Added **`🌬 Small Rooftop Wind Turbine`** (Stage 1, steady at Night & Rain, `+55%` on Breezy Days, animated outside the left eaves) and **`💧 Rainwater Micro-Hydro Wheel`** (Stage 2, surges to `+2.6W` on Rainy Days, animated along the copper downpipe) alongside **`☀ Roof Solar Panel`**.
   - Added the **`Fanless Green Micro-Cluster`** Co-Op project (with an Elena margin note) unlocking repeatable **`🖥 Green Compute Nodes`** (`−1.2W`, max `6`, visibly mounted as a blinking emerald blade rack in the Left Power Corner), upgrading Research into true **parallel simultaneous jobs** and adding a clean **3-Pill Idle Worker Policy** (`⚡ Grid Tuning`, `🌿 Soil Modeling`, `📡 Open Telemetry`) on the `Lumen` tab.
 - **Cozy Real-Time Day & Weather Loop, Meaningful Power/Water Trade-Offs & Valley Standing (`♡`)**:

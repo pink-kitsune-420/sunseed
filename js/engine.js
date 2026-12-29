@@ -376,8 +376,8 @@
   }
 
   function getScrapRefillPerSec(state) {
-    var factoryTrickle = (3.0 + 7.0 * getRemainingPollution(state)) / 60; // ~10.0/m at 100% smog -> ~3.0/m clear
-    var benchDropoff = ((state.units && state.units.repair_bench) || 0) * (4.0 / 60); // +4.0/m per Repair Bench
+    var factoryTrickle = (2.0 + 3.5 * getRemainingPollution(state)) / 60; // ~5.5/m at 100% smog -> ~2.0/m clear
+    var benchDropoff = ((state.units && state.units.repair_bench) || 0) * (3.0 / 60); // +3.0/m per Repair Bench
     return factoryTrickle + benchDropoff;
   }
 
@@ -388,44 +388,45 @@
         canSort: false, pool: pool, maxPool: MAX_SCRAP_POOL, poolCost: 0,
         timberGain: 0, glassGain: 0, partsGain: 0,
         solarCellsGain: 0, cellsGain: 0, electronicsGain: 0, circuitsGain: 0,
-        solarCellChance: 0, cellChance: 0, electronicsChance: 0, circuitChance: 0,
+        glassChance: 0, solarCellChance: 0, cellChance: 0, electronicsChance: 0, circuitChance: 0,
         statusLabel: 'Picked Clean'
       };
     }
-    var baseTimber = 1;
-    var baseGlass = 1;
+    var baseTimber = 0;
     var baseParts = 1;
-    var baseSolarChance = 0.05;
-    var baseCellChance = 0.08;
-    var baseElecChance = 0.10;
-    var baseCircChance = 0.04;
-    var poolCost = Math.min(pool, 3);
+    var baseGlassChance = 0.08;
+    var baseSolarChance = 0.03;
+    var baseCellChance = 0.04;
+    var baseElecChance = 0.05;
+    var baseCircChance = 0.02;
+    var poolCost = Math.min(pool, 4);
     var statusLabel = 'Nearly Clean';
     if (pool >= 65) {
-      baseTimber = 3; baseGlass = 2; baseParts = 3;
-      baseSolarChance = 0.45; baseCellChance = 0.50; baseElecChance = 0.55; baseCircChance = 0.30;
+      baseTimber = 1; baseParts = 2;
+      baseGlassChance = 0.45; baseSolarChance = 0.18; baseCellChance = 0.20; baseElecChance = 0.24; baseCircChance = 0.10;
       poolCost = 10; statusLabel = 'Cluttered';
     } else if (pool >= 30) {
-      baseTimber = 2; baseGlass = 1; baseParts = 2;
-      baseSolarChance = 0.25; baseCellChance = 0.30; baseElecChance = 0.35; baseCircChance = 0.15;
+      baseTimber = 1; baseParts = 1;
+      baseGlassChance = 0.30; baseSolarChance = 0.10; baseCellChance = 0.12; baseElecChance = 0.14; baseCircChance = 0.05;
       poolCost = 8; statusLabel = 'Thinning';
     } else if (pool >= 10) {
-      baseTimber = 1; baseGlass = 1; baseParts = 1;
-      baseSolarChance = 0.12; baseCellChance = 0.15; baseElecChance = 0.18; baseCircChance = 0.08;
+      baseTimber = 0; baseParts = 1;
+      baseGlassChance = 0.15; baseSolarChance = 0.05; baseCellChance = 0.06; baseElecChance = 0.07; baseCircChance = 0.03;
       poolCost = 6; statusLabel = 'Sparse';
     }
     var rates = computeRates(state);
     var stage = getUnlockStage(state);
     var eng = state.engLevel || 1;
-    var timberGain = Math.max(1, Math.round((baseTimber + (rates.timber || 0) * 1.0) * (0.7 + 0.3 * rates.mods.salvageMult)));
-    var glassGain = Math.max(1, Math.round((baseGlass + (rates.glass || 0) * 1.0) * (0.7 + 0.3 * rates.mods.salvageMult)));
-    var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 1.0) * (0.7 + 0.3 * rates.mods.salvageMult)));
-    var luckBoost = 0.85 + 0.15 * rates.mods.salvageMult;
-    var solarCellChance = clamp(baseSolarChance * luckBoost, 0, 0.85);
-    var cellChance = (stage >= 2 || eng >= 2) ? clamp(baseCellChance * luckBoost, 0, 0.85) : 0;
-    var electronicsChance = (stage >= 2 || eng >= 2) ? clamp(baseElecChance * luckBoost, 0, 0.85) : 0;
-    var circuitChance = (stage >= 3 || eng >= 3) ? clamp(baseCircChance * luckBoost, 0, 0.75) : 0;
-    var bonusQty = rates.mods.salvageMult >= 2.0 ? 2 : 1;
+    var scale = 0.8 + 0.2 * rates.mods.salvageMult;
+    var timberGain = baseTimber > 0 ? Math.max(1, Math.round(baseTimber * scale)) : 0;
+    var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 0.5) * scale));
+    var luckBoost = 0.90 + 0.10 * rates.mods.salvageMult;
+    var glassChance = clamp(baseGlassChance * luckBoost, 0, 0.75);
+    var solarCellChance = clamp(baseSolarChance * luckBoost, 0, 0.45);
+    var cellChance = (stage >= 2 || eng >= 2) ? clamp(baseCellChance * luckBoost, 0, 0.50) : 0;
+    var electronicsChance = (stage >= 2 || eng >= 2) ? clamp(baseElecChance * luckBoost, 0, 0.55) : 0;
+    var circuitChance = (stage >= 3 || eng >= 3) ? clamp(baseCircChance * luckBoost, 0, 0.35) : 0;
+    var bonusQty = rates.mods.salvageMult >= 2.4 ? 2 : 1;
     poolCost = Math.min(pool, poolCost);
     return {
       canSort: true,
@@ -433,14 +434,14 @@
       maxPool: MAX_SCRAP_POOL,
       poolCost: poolCost,
       timberGain: timberGain,
-      glassGain: glassGain,
+      glassGain: 0,
       partsGain: partsGain,
       bonusQty: bonusQty,
+      glassChance: glassChance,
       solarCellChance: solarCellChance,
       cellChance: cellChance,
       electronicsChance: electronicsChance,
       circuitChance: circuitChance,
-      // Keep expected max bonus fields for backwards compatibility
       solarCellsGain: solarCellChance > 0 ? bonusQty : 0,
       cellsGain: cellChance > 0 ? bonusQty : 0,
       electronicsGain: electronicsChance > 0 ? bonusQty : 0,
@@ -1893,15 +1894,15 @@
         var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
         var haul = getScrapHaulInfo(state);
         state.scrapPool = clamp((state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) - haul.poolCost, 0, MAX_SCRAP_POOL);
-        var timberGain = haul.timberGain || 0;
-        var glassGain = haul.glassGain || 0;
+        var timberGain = haul.timberGain || (Math.random() < 0.45 ? 1 : 0);
         var partsGain = haul.partsGain;
         var bQty = haul.bonusQty || 1;
+        var glassGain = (haul.glassChance > 0 && Math.random() < haul.glassChance) ? bQty : 0;
         var solarCellsGain = (haul.solarCellChance > 0 && Math.random() < haul.solarCellChance) ? bQty : 0;
         var cellsGain = (haul.cellChance > 0 && Math.random() < haul.cellChance) ? bQty : 0;
         var elecGain = (haul.electronicsChance > 0 && Math.random() < haul.electronicsChance) ? bQty : 0;
         var circGain = (haul.circuitChance > 0 && Math.random() < haul.circuitChance) ? bQty : 0;
-        var hasBonus = (solarCellsGain + cellsGain + elecGain + circGain) > 0;
+        var hasBonus = (glassGain + solarCellsGain + cellsGain + elecGain + circGain) > 0;
         var wasteCleared = Math.max(2, Math.round(haul.poolCost * 0.6));
         state.resources.timber = (state.resources.timber || 0) + timberGain;
         state.resources.glass = (state.resources.glass || 0) + glassGain;
