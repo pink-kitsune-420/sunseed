@@ -12,12 +12,12 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
   - **Realistic angled top deep-teal photovoltaic deck/canopy** mounted on twin articulated brass tilt struts right above the roof.
   - Lowered flat while resting/sleeping; raised and angled upward toward sunlight (MPPT sun-tracking) when charging or working.
 - **Character Voice**: Gentle, earnest, and slightly literal (*Mosscap / Baymax* warmth) — calm, observant, sincere, and unhurried. Emotional scenes stay human and lived-in (zero defensive tech-spec disclaimers outside natural neighbor Q&A).
-- **Sensors & Privacy (by physical hardware)**:
-  - One small brass **optical/environmental sensor lens** on the upper-right chassis bevel — sees leaf health, soil, sunlight, and you by the bench (NOT blind!), while staying strictly offline and local.
+- **Sensors & Privacy (Consent & Transparent Data)**:
+  - One small brass **optical/environmental sensor lens** on the upper-right chassis bevel — sees leaf health, soil, sunlight, and you by the bench. Lumen measures **environment only** (air, soil, rain, watts) and shares anonymized environmental curves with open research networks only with community consent—never tracking or exploiting people.
   - Large curved dark-teal **pixel LED face screen** framed in brushed brass with warm golden expressive eyes (`o o`, `^ ^`, `- -`) and soft peach blush.
   - Why Lumen knows your work before seeing you: you and Elena were online research friends (notes & dew-sensor charts only), so Elena used to read `{their}` margin notes aloud to Lumen.
 - **Power Budget**: ~5 watts of salvaged sunlight (less than a porch bulb).
-- **Local + Frontier AI Bridge**: Everyday greenhouse care runs **local-first** (tiny offline leaf-and-soil vision nets + Lumen's compact local language model on salvaged boards). Sunseed respects **frontier AI** honestly too: big models unlocked the complex ecology, airflow, and enzyme-matching patterns first, and **distillation + clean renewable micro-grids** let those breakthroughs sharpen light local tools so communities do much more with less.
+- **Local-First + Connected Open Science**: Everyday greenhouse care runs **local-first** (tiny distilled leaf-and-soil vision nets + Lumen's compact local model on salvaged boards) to save watts and stay resilient. Connectivity and **frontier AI** are partners, not villains: open internet research, shared weather feeds, and distilled breakthroughs from larger renewable-powered models continually sharpen small community tools so they do much more with less.
 
 ---
 
@@ -47,7 +47,7 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 1. **Era I · Mill Basin** (`hub-blooming.png`) — *Soot & heavy metals settle in wind-eddy traps; distilled leaf-and-soil models guide mycelium trays & rooftop power.*
 2. **Era II · Creek Locks** (`hub-harbor.png`) — *Oil sheen & runoff shift with creek surges; local tide-curve forecasts guide human crews placing straw booms.*
 3. **Era III · Quarry Ridge** (`hub-steppe.png`) — *Rare rain flashes off mined slopes; 12° contour calculations line up stone swales & frost-safe sapling windows.*
-4. **Era IV · Valley Commons** (`hub-spire.png`) — *Heat-island towers & cautious neighbors; offline airflow strips angle shade sails & rooftop moss boxes with zero cameras.*
+4. **Era IV · Valley Commons** (`hub-spire.png`) — *Heat-island towers & cautious neighbors; transparent airflow strips angle shade sails & rooftop moss boxes, logging only heat, breeze, and watts.*
 
 ---
 

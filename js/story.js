@@ -302,7 +302,7 @@
           reply: [
             { speaker: 'Lumen', portrait: 'happy', text: '“Paper on the porch, one neighbor at a time. Nobody can shout over a warm cup of tea.”' }
           ],
-          journal: 'Decided to keep the workshop offline and community-first.',
+          journal: 'Decided to share at our own pace, starting with the neighbors right outside.',
           reward: { trust: 4, bio: 12 }
         }
       ]
@@ -385,6 +385,33 @@
           ],
           journal: 'Talked with Lumen about what actually runs on its tiny local solar board.',
           reward: { bio: 16, trust: 2 }
+        }
+      ]
+    },
+    {
+      id: 'chat_open_data',
+      title: 'Open Sky Data',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Sometimes neighbors think the internet itself is what makes AI scary. Yet the open soil studies, weather models, and shared blueprints that taught me all came from people sharing freely online.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“It seems like the real boundary is simpler: measure the air, rain, and sunlight openly—never follow people around or sell their lives.”' }
+      ],
+      choices: [
+        {
+          label: '“Exactly—connection isn’t the villain. Consent and honesty matter.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Open weather curves for researchers, zero hidden tracking for neighbors. That feels like an internet worth keeping.”' }
+          ],
+          journal: 'Talked with Lumen about ethical open data—sharing environmental curves without tracking people.',
+          reward: { trust: 4, solar: 16 }
+        },
+        {
+          label: '“And keeping everyday care light means we share only what helps.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Small local care at home, open science shared with the world when everyone agrees.”' }
+          ],
+          journal: 'Agreed to share open valley air readings only with community consent.',
+          reward: { trust: 4, bio: 14 }
         }
       ]
     },
@@ -910,7 +937,7 @@
       title: 'Ginger Tea & Chalk',
       beats: [
         { speaker: 'Nadia', portrait: 'neighbor', text: 'Rain taps the corrugated roof while harbor mechanic Nadia flips an overturned bucket beside your laptop. Her eyes light up at the tiny drift map.' },
-        { speaker: 'Nadia', portrait: 'neighbor', text: '“Wait—you fit that entire current model onto salvaged boards with zero cloud? Show me how you kept it that small.”' },
+        { speaker: 'Nadia', portrait: 'neighbor', text: '“Wait—you fit that entire current model onto salvaged boards so it doesn’t need a giant server farm for everyday forecasts? Just pulling open tide updates when the weather turns?”' },
         { speaker: 'Lumen', portrait: 'happy', text: 'Lumen quietly nudges a dry piece of chalk across the wood toward {name}.' }
       ],
       choices: [
@@ -921,7 +948,7 @@
           after: [
             { speaker: 'Field Note', portrait: 'note', text: 'Three hours blinked away like rainclouds. Neither of you noticed the storm stopping until the lighthouse clicked on.' }
           ],
-          journal: 'Spent three joyful hours sketching tiny offline models with Nadia.'
+          journal: 'Spent three joyful hours sketching lightweight, open ecological models with Nadia.'
         },
         {
           label: 'Ask Nadia to co-write the kelp-buoy guide beside you',
@@ -1127,29 +1154,29 @@
       biomeId: 'hollow_spire',
       threshold: 0.06,
       speaker: 'Stairwell Door',
-      title: 'The Empty Chip Socket',
+      title: 'The Open Data Log',
       beats: [
         { speaker: 'Organizer', portrait: 'neighbor', text: 'Overhead billboards flash bright glare across the plaza. At the stairwell, a tired rooftop organizer crosses her arms.' },
         { speaker: 'Organizer', portrait: 'neighbor', text: '“Half the city fights AI every week because it watches our doors and sells our sleep. Why let another one onto this roof?”' }
       ],
       choices: [
         {
-          label: 'Flip Lumen’s latch open—show the empty antenna & mic bay',
+          label: 'Show Lumen’s plain-text data log & opt-in sharing switch',
           rewardText: 'Valley warmth & momentum boosted',
           buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
-            { speaker: 'Organizer', portrait: 'neighbor', text: 'She stares at the literal empty socket, surprised, then laughs once. “Okay. Never saw one built like a toaster with boundaries before.”' }
+            { speaker: 'Organizer', portrait: 'neighbor', text: 'She scrolls through the short plain-text list—sunlight, shade temp, air grit, and one toggleable weather feed—then laughs once. “Okay. Never saw an AI built with actual boundaries before.”' }
           ],
-          journal: 'Showed the hollow mic & antenna bay; suspicion eased into quiet curiosity.'
+          journal: 'Showed the plain-text environmental log and opt-in sharing switch; suspicion eased into quiet curiosity.'
         },
         {
           label: 'Keep the rig strictly to roof cooling and planters',
           rewardText: 'Valley warmth & momentum boosted',
           buff: { trustMult: 1.15, scrubMult: 1.12, bioMult: 1.12 },
           after: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Shade sails and mint boxes only. Nothing leaves this roof.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Shade sails, sunlight, and mint boxes only. Nothing personal is ever logged or shared.”' }
           ],
-          journal: 'Agreed to keep the rooftop offline and strictly for cooling.'
+          journal: 'Agreed to keep the rooftop sensors focused strictly on cooling, air, and shade.'
         }
       ]
     },

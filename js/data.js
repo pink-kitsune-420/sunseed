@@ -83,7 +83,7 @@
       goal: 85000000,
       baseSeeds: 12,
       aiProblem: 'Brick & concrete towers trap brutal summer glare while older roofs have strict weight limits.',
-      aiRole: 'Offline thermal airflow strips angle shade sails & balance neighborhood micro-grids cleanly.',
+      aiRole: 'Transparent thermal airflow strips angle shade sails & balance neighborhood micro-grids—tracking only heat, breeze, and watts.',
       stages: [
         'Heat Mirage · Brick & glare',
         'Shade Sails · First rooftop planters',
@@ -95,7 +95,7 @@
         accentStrong: '#285252',
         accentSoft: '#d5eae9'
       },
-      blurb: 'Downtown across the valley bridge, tired neighbors are wary of loud corporate AI. Lumen stays quiet, offline, and open on a porch chalkboard.'
+      blurb: 'Downtown across the valley bridge, tired neighbors are wary of extractive corporate AI. Lumen stays transparent, community-led, and open on a porch chalkboard.'
     }
   ];
 
@@ -236,13 +236,13 @@
       analyzeSec: 28,
       craftSec: 12,
       lumenEnergyCost: 6,
-      lumenFinding: '“I can turn a full day of air and sunlight numbers into three simple chalk marks—nothing hidden, and nothing sent over the internet.”',
+      lumenFinding: '“I can turn a full day of air and sunlight numbers into three simple chalk marks—and if the street ever wants, we can share those same open air curves with regional weather researchers. Air and watts only, never people.”',
       assembleLabel: 'Hang Porch Chalkboard',
       rewardText: '+32 Eng XP · +8 ♡ · +25 ⚡ · +8 ⚙ · +8% Trust · +6% Solar',
       engXp: 32,
       rewards: { trust: 8, solar: 25, parts: 8 },
       permBuff: { trustMult: 1.08, solarMult: 1.06 },
-      journal: 'Hung a small chalkboard on the porch post showing today’s air clarity and solar watts in plain writing.'
+      journal: 'Hung a small chalkboard on the porch post showing today’s air clarity, solar watts, and exactly what open environmental readings we share.'
     },
     {
       id: 'salvage_battery_pack',
@@ -284,7 +284,7 @@
       id: 'creek_silt_probe',
       badge: 'Neighbor Request',
       title: 'Creek Mud Float',
-      prompt: 'A fisherman down by the locks noticed muddy runoff sneaking into the creek after short rains. Build a simple floating indicator together—no cameras, just an easy reading.',
+      prompt: 'A fisherman down by the locks noticed muddy runoff sneaking into the creek after short rains. Build a simple floating water sensor together—tracking only silt and flow, never anyone’s boat or yard.',
       minEng: 3,
       minTier: 1,
       analyzeSec: 35,
@@ -296,7 +296,7 @@
       engXp: 44,
       rewards: { bio: 24, trust: 10, parts: 14 },
       permBuff: { scrubMult: 1.07, bioMult: 1.08 },
-      journal: 'Set a camera-free bamboo float upstream of the creek reeds with the lock-keeper so muddy runoff never catches anyone off guard.'
+      journal: 'Set a bamboo silt float upstream of the creek reeds with the lock-keeper so muddy runoff never catches anyone off guard.'
     },
     {
       id: 'tool_library_bench',
@@ -320,7 +320,7 @@
       id: 'schoolhouse_seed_kit',
       badge: 'Neighbor Request',
       title: 'Schoolhouse Window Planters',
-      prompt: 'A teacher across the bridge asked for tough, easy windowsill planters her students can care for by hand without needing any apps.',
+      prompt: 'A teacher across the bridge asked for tough, easy windowsill planters her students can tend by hand alongside Lumen’s shared valley rain charts.',
       minEng: 4,
       minTier: 2,
       analyzeSec: 42,
@@ -516,7 +516,7 @@
             label: 'Post plain chalkboard tide cards beside the drydock',
             rewardText: '+35% Trust gain & +15% Solar',
             buff: { trustMult: 1.35, solarMult: 1.15 },
-            journal: 'Left chalk tide cards out so every boat could read the forecast without apps.'
+            journal: 'Left chalk tide cards out so every boat could read the forecast at a glance.'
           }
         ]
       },
@@ -686,9 +686,9 @@
       },
       {
         id: 'hs_sails',
-        title: 'Zero-Camera Shade Angles',
+        title: 'Sunlight-Path Shade Angles',
         detail: 'Simple sun-path math cools benches while keeping skylights bright.',
-        summary: '“Using only a brass gnomon and local sun tables cools the stairwell benches by ten degrees—zero cameras needed.”',
+        summary: '“Using only a brass gnomon and local sun tables cools the stairwell benches by ten degrees—tracking only sunlight and heat.”',
         choices: [
           {
             label: 'Pair the sail frames with thin solar fabric strips',
