@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="cabinet-root" class="cabinet">
+  <div id="cabinet-root" class="cabinet mode-prologue">
     <!-- 1. SLIM UNIFIED TOP BAR (Brand + Inline Resources + Controls) -->
     <header class="top-bar">
       <div class="brand-group">
         <div class="lumen-badge" title="Lumen — Tabletop Solar-Deck Rover">
           <img src="assets/lumen-neutral.png" alt="Lumen" class="header-lumen-img">
+          <span class="header-sprout-mark" aria-hidden="true">🌱</span>
         </div>
         <div class="brand-text">
           <span class="brand-title">Sunseed</span>
@@ -177,11 +178,14 @@
         <section id="workshop-deck" class="workshop-deck">
         <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
           <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">Bench</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="lumen" id="tab-btn-lumen" type="button" hidden>
+            Lumen <span id="lumen-new-dot" class="tab-new-dot" hidden>NEW</span>
+          </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="build" id="tab-btn-build" type="button" hidden>
-            Build <span id="build-badge" class="tab-badge badge-bot" hidden>!</span>
+            Build <span id="build-new-dot" class="tab-new-dot" hidden>NEW</span><span id="build-badge" class="tab-badge badge-bot" hidden>!</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="upgrades" id="tab-btn-upgrades" type="button" hidden>
-            Upgrades <span id="upgrades-badge" class="tab-badge" hidden>0</span>
+            Upgrades <span id="upgrades-new-dot" class="tab-new-dot" hidden>NEW</span><span id="upgrades-badge" class="tab-badge" hidden>0</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="harmony" id="tab-btn-harmony" type="button" hidden>
             Harmony <span id="harmony-badge" class="tab-badge badge-harmony" hidden>!</span>
@@ -191,34 +195,36 @@
           </button>
         </div>
 
-        <!-- TAB 1: BENCH (Interactive Greenhouse Planters + Roof Solar/Salvage Chores + Lumen Upgrades & Eco-AI) -->
+        <!-- Dismissible Lumen Note banner when a new tab or mechanic unlocks -->
+        <div id="lumen-unlock-banner" class="lumen-unlock-banner" hidden role="status" aria-live="polite">
+          <img src="assets/lumen-happy.png" alt="Lumen" class="banner-lumen-img">
+          <div class="banner-body">
+            <strong id="unlock-banner-title"></strong>
+            <p id="unlock-banner-text"></p>
+          </div>
+          <div class="banner-actions">
+            <button id="btn-unlock-banner-go" class="buy-btn" type="button">Open Tab</button>
+            <button id="btn-unlock-banner-close" class="banner-close-btn" type="button" aria-label="Dismiss note">✕</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: BENCH (Strictly daily greenhouse care: Bays + Roof Solar + Valley Recycling) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
           <div id="bench-hint-line" class="bench-hint">Harvest 🌱 from your greenhouse pots &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
 
           <div class="bench-layout">
-            <!-- Left: Interactive Greenhouse Bays (Planters, Algae Tubes & Biochar Trays) -->
+            <!-- Greenhouse Bays (Planters, Algae Tubes & Biochar Trays) -->
             <div class="bench-col bench-planters-col">
               <div class="ai-head">
                 <span class="bench-label">Greenhouse Bays (<span id="planter-count-label">2/6</span>)</span>
                 <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Bay (⚙ 10)</button>
               </div>
               <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
-              <div id="crop-unlock-card" class="crop-unlock-card" hidden>
-                <div class="crop-unlock-head">
-                  <span class="crop-unlock-kicker">New Bay Blueprint</span>
-                  <strong id="crop-unlock-title">🧪 Algae Photobioreactor Blueprint</strong>
-                </div>
-                <div id="crop-unlock-desc" class="item-desc"></div>
-                <div class="item-bottom">
-                  <div id="crop-unlock-costs" class="cost-pills"></div>
-                  <button id="btn-unlock-crop" class="buy-btn" type="button">Unlock Blueprint</button>
-                </div>
-              </div>
               <div id="planters-grid" class="planter-grid"></div>
               <div class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
             </div>
 
-            <!-- Right: Roof Solar & Salvage Chores + Lumen Hardware / Eco-AI Console -->
+            <!-- Roof Solar & Valley Recycling Chores -->
             <div class="bench-col bench-side-col">
               <div class="station-row">
                 <div class="station-card">
@@ -246,67 +252,50 @@
                   </button>
                 </div>
               </div>
-
-              <div class="lumen-cards-stack">
-                <!-- Card 1: Upgrade Lumen (3-step hardware path) -->
-                <div id="lumen-tier-section" class="lumen-card" hidden>
-                  <div class="ai-head">
-                    <span class="bench-label">Upgrade Lumen</span>
-                    <span id="lumen-tier-chip" class="tiny-chip">0/3</span>
-                  </div>
-                  <div class="lumen-stepper" aria-label="Lumen upgrade path">
-                    <span id="step-tier-1" class="step-pill">1. Auto-Water</span>
-                    <span id="step-tier-2" class="step-pill">2. Brass Arm</span>
-                    <span id="step-tier-3" class="step-pill">3. Auto-Wash &amp; Bots</span>
-                  </div>
-                  <div id="lumen-tier-card" class="lumen-tier-card">
-                    <div class="lumen-tier-top">
-                      <strong id="lumen-tier-name">Wired Greenhouse Bus</strong>
-                      <span id="lumen-tier-eff" class="lumen-tier-eff"></span>
-                    </div>
-                    <div id="lumen-tier-desc" class="item-desc"></div>
-                    <div class="item-bottom">
-                      <div id="lumen-tier-costs" class="cost-pills"></div>
-                      <button id="btn-lumen-tier" class="buy-btn" type="button">Build Upgrade</button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Card 2: What Lumen Focuses On (plain-English focus switcher) -->
-                <div id="lumen-modes-section" class="lumen-card" hidden>
-                  <div class="ai-head">
-                    <span class="bench-label">What Lumen Focuses On</span>
-                  </div>
-                  <div class="card-sub">Switch anytime to boost what you need right now:</div>
-                  <div class="mode-row" role="group" aria-label="What Lumen focuses on" id="lumen-mode-row"></div>
-                  <div id="mode-desc-line" class="mode-desc"></div>
-                </div>
-
-                <!-- Card 3: Valley Mapping (0/4 permanent Era boosts) -->
-                <div id="scan-box" class="lumen-card" hidden>
-                  <div class="ai-head">
-                    <span class="bench-label">Valley Mapping</span>
-                    <span id="scan-count-chip" class="tiny-chip">0/4</span>
-                  </div>
-                  <div class="card-sub">Lumen maps 4 problem spots in this Era—each finished map lets you pick a permanent valley boost.</div>
-                  <div class="scan-meta">
-                    <strong id="scan-title">North Culvert Wind-Trap</strong>
-                    <span id="scan-pct">0%</span>
-                  </div>
-                  <div class="scan-track">
-                    <div id="scan-fill" class="scan-fill" style="width: 0%;"></div>
-                  </div>
-                  <div class="scan-foot">
-                    <span id="scan-detail" class="scan-detail">Mapping local valley hotspots…</span>
-                    <button id="btn-apply-scan" class="buy-btn scan-btn" type="button" disabled>Mapping…</button>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
 
-        <!-- TAB 2: BUILD (Units + Trust-Gated Community AI Bots) -->
+        <!-- TAB 2: LUMEN (Dedicated clean tab: Upgrade Lumen + What Lumen Focuses On) -->
+        <div id="tab-lumen" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-lumen" hidden>
+          <div class="lumen-cards-stack">
+            <!-- Card 1: Upgrade Lumen (3-step hardware path) -->
+            <div id="lumen-tier-section" class="lumen-card" hidden>
+              <div class="ai-head">
+                <span class="bench-label">Upgrade Lumen</span>
+                <span id="lumen-tier-chip" class="tiny-chip">0/3</span>
+              </div>
+              <div class="lumen-stepper" aria-label="Lumen upgrade path">
+                <span id="step-tier-1" class="step-pill">1. Auto-Water</span>
+                <span id="step-tier-2" class="step-pill">2. Brass Arm</span>
+                <span id="step-tier-3" class="step-pill">3. Auto-Wash &amp; Bots</span>
+              </div>
+              <div id="lumen-tier-card" class="lumen-tier-card">
+                <div class="lumen-tier-top">
+                  <strong id="lumen-tier-name">Wired Greenhouse Bus</strong>
+                  <span id="lumen-tier-eff" class="lumen-tier-eff"></span>
+                </div>
+                <div id="lumen-tier-desc" class="item-desc"></div>
+                <div class="item-bottom">
+                  <div id="lumen-tier-costs" class="cost-pills"></div>
+                  <button id="btn-lumen-tier" class="buy-btn" type="button">Build Upgrade</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: What Lumen Focuses On (plain-English focus switcher) -->
+            <div id="lumen-modes-section" class="lumen-card" hidden>
+              <div class="ai-head">
+                <span class="bench-label">What Lumen Focuses On</span>
+              </div>
+              <div class="card-sub">Switch anytime to boost what you need right now:</div>
+              <div class="mode-row" role="group" aria-label="What Lumen focuses on" id="lumen-mode-row"></div>
+              <div id="mode-desc-line" class="mode-desc"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BUILD (Units + Trust-Gated Community AI Bots) -->
         <div id="tab-build" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-build" hidden>
           <div class="pane-toolbar">
             <span class="muted-note">Human structures build anytime · AI helper bots wait for community Trust ♡.</span>
@@ -319,8 +308,19 @@
           <div id="units-list" class="item-grid"></div>
         </div>
 
-        <!-- TAB 3: UPGRADES (Power optimization & gentle plant-tending bots) -->
+        <!-- TAB 4: UPGRADES (Pinned Bay Blueprints + efficiency tech upgrades) -->
         <div id="tab-upgrades" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-upgrades" hidden>
+          <div id="crop-unlock-card" class="crop-unlock-card" hidden>
+            <div class="crop-unlock-head">
+              <span class="crop-unlock-kicker">New Bay Blueprint</span>
+              <strong id="crop-unlock-title">🧪 Algae Photobioreactor Blueprint</strong>
+            </div>
+            <div id="crop-unlock-desc" class="item-desc"></div>
+            <div class="item-bottom">
+              <div id="crop-unlock-costs" class="cost-pills"></div>
+              <button id="btn-unlock-crop" class="buy-btn" type="button">Unlock Blueprint</button>
+            </div>
+          </div>
           <div class="pane-toolbar">
             <span class="muted-note" id="upgrades-summary">0 / 14 done</span>
             <label class="inline-check">

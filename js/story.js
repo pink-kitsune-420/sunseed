@@ -19,7 +19,7 @@
   var LUMEN_MOODS = [
     { max: 0.12, lines: [
       '“Take your time, {name}. The glass warms slowly in the morning.”',
-      '“My solar deck is tilted toward the east pane whenever you want to run a scan.”',
+      '“My solar deck is tilted toward the east pane whenever you want to check the valley.”',
       '“The room feels quieter—in a better way—with someone else here.”'
     ]},
     { max: 0.38, lines: [

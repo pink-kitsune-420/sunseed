@@ -152,10 +152,13 @@
   function getUnlockStage(state) {
     var outdoor = getOutdoorUnitCount(state);
     var stats = state.stats || {};
+    var tier = state.lumenTier || 0;
+    var hasAlgae = Boolean(state.unlockedCrops && state.unlockedCrops.algae);
     var progressedEra = (state.season || 1) > 1 || (state.biomeIndex || 0) > 0;
-    if (outdoor >= 2 || (state.lumenTier || 0) >= 1 || (state.scrubbed || 0) >= 80 || progressedEra) return 3;
-    if (outdoor >= 1 || (state.scrubbed || 0) >= 20) return 2;
-    if ((stats.harvests || 0) >= 1 || (stats.wipes || 0) >= 1 || outdoor >= 1 || (state.scrubbed || 0) > 0) return 1;
+    if (hasAlgae || outdoor >= 3 || tier >= 2 || progressedEra) return 4;
+    if (tier >= 1 || outdoor >= 2 || progressedEra) return 3;
+    if (outdoor >= 1 || progressedEra) return 2;
+    if ((stats.harvests || 0) >= 1 || (stats.wipes || 0) >= 1) return 1;
     return 0;
   }
 
@@ -166,10 +169,10 @@
   function getNextCropUnlock(state) {
     var unlocked = state.unlockedCrops || { clover: true, algae: false, mycelium: false };
     var stage = getUnlockStage(state);
-    if (!unlocked.algae && stage >= 2) {
+    if (!unlocked.algae && stage >= 3) {
       return Sunseed.CROPS.find(function (c) { return c.id === 'algae'; }) || null;
     }
-    if (unlocked.algae && !unlocked.mycelium && stage >= 3) {
+    if (unlocked.algae && !unlocked.mycelium && stage >= 4) {
       return Sunseed.CROPS.find(function (c) { return c.id === 'mycelium'; }) || null;
     }
     return null;
@@ -183,8 +186,8 @@
       bioMult: ((state.storyBuffs && state.storyBuffs.bioMult) || 1) * (fb.bioMult || 1) * mode.bioMult,
       trustMult: ((state.storyBuffs && state.storyBuffs.trustMult) || 1) * (fb.trustMult || 1) * mode.trustMult,
       scrubMult: ((state.storyBuffs && state.storyBuffs.scrubMult) || 1) * (fb.scrubMult || 1) * mode.scrubMult,
-      scanMult: mode.scanMult,
-      planterSpeedMult: 1,
+      scanMult: 1,
+      planterSpeedMult: mode.planterSpeedMult || 1,
       planterYieldMult: 1,
       salvageMult: 1,
       botMult: 1,
@@ -252,6 +255,7 @@
       if (pe.trustPct) m.trustMult *= 1 + pe.trustPct * lvl;
       if (pe.scanPct) m.scanMult *= 1 + pe.scanPct * lvl;
       if (pe.planterSpeedPct) m.planterSpeedMult *= 1 + pe.planterSpeedPct * lvl;
+      if (pe.planterYieldPct) m.planterYieldMult *= 1 + pe.planterYieldPct * lvl;
       if (pe.costDiscount) m.costDiscount += pe.costDiscount * lvl;
       if (pe.offlineBonus) m.offlineEfficiency += pe.offlineBonus * lvl;
     }
@@ -423,9 +427,6 @@
     if (state.scrubbed >= goal) {
       return 'Era restored to 0% smog! Open Harmony or click Advance Era ✿ to begin the next district.';
     }
-    if (stage >= 3 && !isAllSitesMapped(state) && state.scanProgress >= 100) {
-      return 'Lumen finished mapping a spot! Click “Choose Boost” in Valley Mapping to pick a permanent valley boost.';
-    }
     var ripeIdx = -1;
     var dryIdx = -1;
     var emptyCount = 0;
@@ -438,7 +439,7 @@
     if (stage === 0) {
       if (state.panelClarity < 40) return 'The roof solar panels are caked in soot (' + Math.round(state.panelClarity) + '%) — click Wipe Roof Panels to wake up ⚡ power!';
       if (ripeIdx >= 0) return 'Bay #' + (ripeIdx + 1) + ' is ripe! Click 🌿 Harvest to gather your first Bio-Cultures (🌱) and unlock ♻️ Valley Recycling.';
-      return 'Wait a moment for your starter Sprouts (or plant Bay #2) — your first harvest unlocks ♻️ Valley Recycling & the Build tab.';
+      return 'Wait a moment for your starter Sprouts (or plant Bay #2) — your first harvest or wipe unlocks ♻️ Valley Recycling & Build.';
     }
     if (ripeIdx >= 0 && state.lumenTier < 2) {
       return 'Bay #' + (ripeIdx + 1) + ' is ready! Click 🌿 Harvest to collect its batch.';
@@ -451,29 +452,32 @@
       return 'Pick a system in your empty greenhouse bays to grow 🌱 and scrub CO₂.';
     }
     if ((state.units.mycelium_filter || 0) === 0 && getOutdoorUnitCount(state) === 0) {
-      return 'Unlocked ♻️ Valley Recycling & Build! Sort discarded scrap into ⚙ Recycled Parts for your first outdoor scrubber.';
+      return 'Sort scrap into ⚙ Recycled Parts, then open Build to deploy your first outdoor filter.';
     }
     var nextCrop = getNextCropUnlock(state);
     if (nextCrop && canAfford(state, nextCrop.unlockCost)) {
-      return 'Blueprint ready! Unlock ' + nextCrop.icon + ' ' + nextCrop.name + ' above your Greenhouse Bays.';
+      return 'Blueprint ready! Open Upgrades to unlock ' + nextCrop.icon + ' ' + nextCrop.name + '.';
     }
     if (stage === 2) {
-      return 'New blueprint available: 🧪 Algae Photobioreactor above your bays, plus Upgrade Lumen! Deploy a 2nd outdoor rig to unlock more.';
+      return 'Open the Lumen tab to build Upgrade 1 (Auto-Water), or add a 2nd outdoor rig to unlock Upgrades.';
+    }
+    if (stage === 3) {
+      return 'Open Upgrades to unlock 🧪 Algae Photobioreactor bays and early tech upgrades.';
     }
     if (state.panelClarity < 65 && state.lumenTier < 3) {
       return 'Soot has dimmed the roof panels (' + Math.round(state.panelClarity) + '%). Wipe them back to 100% for ×1.5 ⚡.';
     }
     var nextTier = getNextLumenTier(state);
     if (nextTier && state.resources.parts >= nextTier.cost.parts) {
-      return 'You have enough ⚙ Parts for Lumen’s next upgrade: ' + nextTier.name + '.';
+      return 'Open the Lumen tab — you have enough ⚙ Parts for ' + nextTier.name + '.';
     }
     if (!state.welcomedUnits.lumen_sensor && state.scrubbed >= 250) {
-      return 'Reach ♡ 12 Trust (Sprouts, Telemetry, or chats) so neighbors welcome Dew-Drop Tender Bots!';
+      return 'Reach ♡ 12 Trust (Sprouts, Neighbor Trust focus, or chats) so neighbors welcome Dew-Drop Tender Bots!';
     }
     if ((state.units.repair_bench || 0) === 0 && state.scrubbed >= 1500) {
       return 'Build a Community Recycling & Repair Bench in Build to sort ⚙ Recycled Parts automatically.';
     }
-    return 'Grow 🌱 & balance Algae bays, expand outdoor scrubbers & invited bots, and drive valley smog to 0.0%.';
+    return 'Tend your bays, adjust Lumen’s focus, and expand outdoor scrubbers to drive valley smog to 0.0%.';
   }
 
   function addJournal(state, speaker, role, text) {
@@ -582,9 +586,6 @@
       state.totalScrubbed += gainedScrub;
     }
     p.growth = 0;
-    if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state)) {
-      state.scanProgress = Math.min(100, state.scanProgress + 2);
-    }
     state.stats.harvests = (state.stats.harvests || 0) + 1;
     checkStoryTriggers(state, callbacks);
     if (isAuto && callbacks && callbacks.onAutoTend) callbacks.onAutoTend('harvest', idx, { bio: gainedBio, trust: gainedTrust, scrub: gainedScrub });
@@ -759,9 +760,6 @@
       if ((state.lumenTier || 0) < 3) {
         state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
       }
-      if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state)) {
-        state.scanProgress = Math.min(100, state.scanProgress + clamped * BASE_SCAN_RATE * 0.5);
-      }
       checkStoryTriggers(state, callbacks);
 
       return {
@@ -855,7 +853,6 @@
         state.panelClarity = 100;
         var solarGain = Math.max(10, Math.round(10 + rates.solar * 5));
         state.resources.solar += solarGain;
-        if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state)) state.scanProgress = Math.min(100, state.scanProgress + 4);
         state.stats.wipes = (state.stats.wipes || 0) + 1;
         notifyUnlockStage();
         if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', solar: solarGain });
@@ -866,7 +863,6 @@
         state.resources.parts += partsGain;
         state.scrubbed = Math.min(goal, state.scrubbed + wasteCleared);
         state.totalScrubbed += wasteCleared;
-        if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state)) state.scanProgress = Math.min(100, state.scanProgress + 3);
         state.stats.salvages = (state.stats.salvages || 0) + 1;
         notifyUnlockStage();
         if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'salvage', parts: partsGain, waste: wasteCleared });
@@ -922,10 +918,6 @@
         }
       }
 
-      // Slow one-time Site Discovery scanner (~3 min per site, unlocks at Stage 3)
-      if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state) && state.scanProgress < 100) {
-        state.scanProgress = Math.min(100, state.scanProgress + BASE_SCAN_RATE * rates.mods.scanMult * dt);
-      }
       state.stats.timePlayedSec += dt;
 
       notifyUnlockStage();
@@ -952,6 +944,7 @@
       if (!state.unlockedCrops) state.unlockedCrops = { clover: true, algae: false, mycelium: false };
       state.unlockedCrops[cropId] = true;
       addJournal(state, 'Greenhouse Blueprint', 'you', 'Unlocked ' + next.name + ' for your greenhouse bays.');
+      notifyUnlockStage();
       save();
       if (callbacks.onChange) callbacks.onChange('crop_unlock');
       return next;
@@ -963,7 +956,6 @@
       if (!p || !p.cropId || p.moisture >= 99) return false;
       p.moisture = 100;
       state.stats.waters = (state.stats.waters || 0) + 1;
-      if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state)) state.scanProgress = Math.min(100, state.scanProgress + 1.5);
       if (callbacks.onChange) callbacks.onChange('water');
       return true;
     }
@@ -1202,7 +1194,7 @@
       state.lumenTier = 0;
       state.planterCount = 2;
       state.planters = createStarterPlanters();
-      state.unlockStageNotified = 3;
+      state.unlockStageNotified = 4;
       state.activeChore = null;
       state.scanProgress = 0;
       state.scanIndex = 0;

@@ -54,13 +54,16 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 ## 4. Progressive Eco-Tech Bench & Lumen Hardware Automation (`Bench` Tab)
 
 - **Physical Meters**: `⚡ Battery (Wh)` (affected by slow pollution-scaled roof soot: arrives at `20%`, full `0%–100%` range with `×0.25 → ×1.50` diffuse floor, `~2%/min` at 0% cleared), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
-- **Progressive Unlocks & Earned Bay Blueprints (zero overwhelm on Minute 0)**:
-  - **Stage 0**: 2 Greenhouse Bays (`☘ Sprouts`), Roof Solar, Talk with Lumen.
-  - **Stage 1** *(1st harvest/wipe)*: `♻️ Valley Recycling`, `+ Add Bay`, and the `Build` tab.
-  - **Stage 2** *(1st outdoor rig)*: **🧪 Algae Photobioreactor Blueprint** (`⚡ 45 · 🌱 30 · ⚙ 10` — buy above the bays to unlock live CO₂ scrubbing!) & **Upgrade Lumen** card (`1. Auto-Water → 2. Brass Arm → 3. Auto-Wash & Bots`).
-  - **Stage 3** *(2 outdoor rigs / Tier 1)*: **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24` — appears after unlocking Algae), **What Lumen Focuses On** card (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`), **Valley Mapping (`0/4`)** card, and `Upgrades` tab.
+- **Pure Story Frame (Prologue)**: While playing (or replaying) the prologue, the Smog Valley progress bar, resource pills (`⚡/🌱`), Era/Season chips, profile button, and Lumen's header icon stay hidden behind a quiet `🌱 SUNSEED` header until you wake Lumen.
+- **Calm 1-at-a-Time Unlock Ladder & Dismissible Lumen Note Banner** *(manual `Collect & Sort Scrap` never skips stages)*:
+  - **Stage 0**: `Bench` (2 starter `☘ Sprouts` bays + Roof Solar), `Journal`, and `Talk with Lumen`.
+  - **Stage 1** *(1st harvest or roof wipe)*: `♻️ Valley Recycling`, `+ Add Bay`, and the **`Build`** tab.
+  - **Stage 2** *(1st outdoor rig in `Build`)*: **`Lumen`** tab opens with **Upgrade Lumen** (`1. Auto-Water → 2. Brass Arm → 3. Auto-Wash & Bots`).
+  - **Stage 3** *(Lumen Tier 1 or 2nd outdoor rig)*: **`Upgrades`** tab opens with the **🧪 Algae Photobioreactor Blueprint** (`⚡ 45 · 🌱 30 · ⚙ 10`) pinned at the top alongside early tech upgrades.
+  - **Stage 4** *(Unlock Algae, 3rd outdoor rig, or Lumen Tier 2)*: **What Lumen Focuses On** (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`) unlocks inside `Lumen`, and the **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24`) appears inside `Upgrades`.
+  - Each unlock triggers a non-intrusive dismissible **Lumen Note banner** and a **`NEW`** dot on the newly unlocked tab until you visit it.
 - **Zero-Hover Bay Guide & Labeled Pills**: Unlocked systems display clearly in a plain-English **Bay Guide** strip above the Greenhouse Bays and as labeled pills (`☘ Sprouts`, `🧪 Algae`, `🍄 Biochar`) on every bay card (spanning neatly across the bottom row on mobile).
-- **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot arrives dirty at **`20%`** and settles slowly at **`~2%/min`** (~25 min from `100%` to `50%`, never cutting out dead); Valley Mapping takes **~3 min** per spot (one-time `0/4 → 4/4` with 2-choice permanent Era boost cards).
+- **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot arrives dirty at **`20%`** and settles slowly at **`~2%/min`** (~25 min from `100%` to `50%`, never cutting out dead). Valley story milestones supply the 2-choice permanent buffs (separate `Valley Mapping (0/4)` scanner bar removed for simplicity).
 - **Lumen's 3 Visible Hardware Upgrades (on the Bench & Canvas)**:
   1. **Tier 1 · Wired Greenhouse Bus** — Copper/brass conduit on the bench; auto-tends dry/unbalanced bays & boosts `⚡`/`🌱`.
   2. **Tier 2 · Articulated Brass Tending Arm** — Extends from Lumen's right flank with animated mist puffs; auto-harvests & resets ripe bays.
@@ -83,4 +86,4 @@ Once a town welcomes a bot type, it stays welcomed in that biome even after you 
 
 - **Slim Top Bar**: Brand & biome/season · inline resource counters (`☀ Solar`, `✦ Bio`, `♡ Trust`, `✿ Harmony`) · Sound / Identity / Settings.
 - **Centerpiece 16:9 Screen**: Displays the 4-panel Prologue, Biome Postcards, or the living Greenhouse Hub Room with integrated slim restoration progress bar along the bottom bezel.
-- **ONE Unified Bottom Deck**: Cleanly switches between **RPG Dialogue Mode** (during prologue, Lumen chats, and milestones) and the **5-tab Workshop Deck** (`Bench`, `Build`, `Upgrades`, `Harmony`, `Journal`) — zero scattered boxes.
+- **ONE Unified Bottom Deck**: Cleanly switches between **RPG Dialogue Mode** (during prologue, Lumen chats, and milestones) and the **6-tab Workshop Deck** (`Bench`, `Lumen`, `Build`, `Upgrades`, `Harmony`, `Journal`) — zero scattered boxes.

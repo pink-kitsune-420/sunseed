@@ -205,12 +205,12 @@
       shortName: 'More Power',
       icon: '☀',
       desc: 'Lumen tilts its solar deck and balances rooftop power so your battery charges faster.',
-      effectLabel: '+45% ⚡ · +15% Mapping',
+      effectLabel: '+45% ⚡ · +15% Bay speed',
       solarMult: 1.45,
       bioMult: 1.0,
       trustMult: 1.0,
       scrubMult: 1.0,
-      scanMult: 1.15
+      planterSpeedMult: 1.15
     },
     {
       id: 'soil_model',
@@ -731,11 +731,11 @@
     {
       id: 'sunbeam_lens',
       name: '8-Bit Quantized Soil Model',
-      desc: 'Distills frontier ecological models down to compact 8-bit local weights—faster scans on less sunlight.',
-      effectLabel: '+45% Scan speed & +30% Planter speed',
+      desc: 'Distills frontier ecological models down to compact 8-bit local weights—faster bay growth & cleanup on tiny watts.',
+      effectLabel: '+30% Bay speed & +20% Smog clear',
       cost: { solar: 360, bio: 160, parts: 35, trust: 5 },
       unlockAt: { scrubbed: 400 },
-      effect: { scanMult: 1.45, planterSpeedMult: 1.3 }
+      effect: { planterSpeedMult: 1.3, scrubMult: 1.2 }
     },
     {
       id: 'reed_guild',
@@ -874,13 +874,13 @@
     },
     {
       id: 'sunlit_spores',
-      name: 'Faster Bench & Scans',
-      desc: 'Carry distilled spatial weights forward so planters grow & scans finish sooner.',
-      effectLabel: '+25% Planter speed & +25% Scan speed/lvl',
+      name: 'Sunlit Greenhouse Bays',
+      desc: 'Carry distilled spatial weights forward so greenhouse bays grow faster and yield more.',
+      effectLabel: '+25% Bay speed & +20% Bay yield/lvl',
       baseCost: 2,
       costStep: 3,
       maxLevel: 4,
-      effectPerLevel: { planterSpeedPct: 0.25, scanPct: 0.25 }
+      effectPerLevel: { planterSpeedPct: 0.25, planterYieldPct: 0.20 }
     },
     {
       id: 'shared_toolbox',

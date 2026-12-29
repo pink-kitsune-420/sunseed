@@ -59,6 +59,8 @@
     var lastMoodSeed = -1;
     var inspectedExplore = {};
     var mobileViewExpanded = false;
+    var unseenTabs = {};
+    var activeBannerTarget = null;
 
     var el = {
       cabinetRoot: document.getElementById('cabinet-root'),
@@ -148,10 +150,18 @@
 
       lumenTierSection: document.getElementById('lumen-tier-section'),
       lumenModesSection: document.getElementById('lumen-modes-section'),
-      scanBox: document.getElementById('scan-box'),
+      tabBtnLumen: document.getElementById('tab-btn-lumen'),
+      lumenNewDot: document.getElementById('lumen-new-dot'),
       tabBtnBuild: document.getElementById('tab-btn-build'),
+      buildNewDot: document.getElementById('build-new-dot'),
       tabBtnUpgrades: document.getElementById('tab-btn-upgrades'),
+      upgradesNewDot: document.getElementById('upgrades-new-dot'),
       tabBtnHarmony: document.getElementById('tab-btn-harmony'),
+      lumenUnlockBanner: document.getElementById('lumen-unlock-banner'),
+      unlockBannerTitle: document.getElementById('unlock-banner-title'),
+      unlockBannerText: document.getElementById('unlock-banner-text'),
+      btnUnlockBannerGo: document.getElementById('btn-unlock-banner-go'),
+      btnUnlockBannerClose: document.getElementById('btn-unlock-banner-close'),
 
       lumenTierChip: document.getElementById('lumen-tier-chip'),
       stepTier1: document.getElementById('step-tier-1'),
@@ -169,12 +179,6 @@
       lumenMoodLine: document.getElementById('lumen-mood-line'),
       lumenModeRow: document.getElementById('lumen-mode-row'),
       modeDescLine: document.getElementById('mode-desc-line'),
-      scanCountChip: document.getElementById('scan-count-chip'),
-      scanTitle: document.getElementById('scan-title'),
-      scanPct: document.getElementById('scan-pct'),
-      scanFill: document.getElementById('scan-fill'),
-      scanDetail: document.getElementById('scan-detail'),
-      btnApplyScan: document.getElementById('btn-apply-scan'),
 
       buildBadge: document.getElementById('build-badge'),
       unitsList: document.getElementById('units-list'),
@@ -287,6 +291,37 @@
       modeBtnMap[m.id] = btn;
     });
 
+    function syncPrologueClass(activeQueue) {
+      var isPrologue = Boolean((activeQueue && activeQueue.mode === 'intro') || !engine.getState().introComplete);
+      el.cabinetRoot.classList.toggle('mode-prologue', isPrologue);
+    }
+
+    function showUnlockBanner(title, text, targetTab, btnLabel) {
+      activeBannerTarget = targetTab || null;
+      el.unlockBannerTitle.textContent = title;
+      el.unlockBannerText.textContent = text;
+      el.btnUnlockBannerGo.hidden = !targetTab;
+      el.btnUnlockBannerGo.textContent = btnLabel || 'Open Tab →';
+      el.lumenUnlockBanner.hidden = false;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      unseenTabs[tabName] = false;
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        var isAct = b.dataset.tab === tabName;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-pane').forEach(function (pane) {
+        var show = pane.id === 'tab-' + activeTab;
+        pane.hidden = !show;
+        pane.classList.toggle('active', show);
+      });
+      if (activeTab === 'harmony') renderAtlas();
+      updateNumbers();
+    }
+
     function syncDeckMode() {
       var open = dialogue.isOpen();
       el.workshopDeck.hidden = open;
@@ -294,6 +329,7 @@
       el.lumenQuickBar.hidden = open || !engine.getState().introComplete;
       el.btnMobileView.hidden = open || !engine.getState().introComplete;
       el.cabinetRoot.classList.toggle('mode-dialogue', open);
+      syncPrologueClass(null);
     }
 
     var horizon = Sunseed.createHorizon(el.canvas, {
@@ -375,6 +411,7 @@
         el.inName.focus();
       },
       onStepChange: function (step, activeQueue) {
+        syncPrologueClass(activeQueue);
         if (!step) {
           horizon.setSceneImage(null);
           horizon.setIntroStage('awake');
@@ -1013,18 +1050,22 @@
       el.btnJourneyPanel.disabled = !ready;
       el.btnJourneyPanel.textContent = ready ? ('Advance Era (+' + pending + ' ✿)') : 'Clear to 0%';
 
-      // Progressive unlock stage visibility (calm start -> gradually reveals tools)
+      // Calm 1-at-a-time unlock ladder (0 -> 4)
       var uStage = engine.getUnlockStage();
       el.pillParts.hidden = uStage < 1;
       el.pillTrust.hidden = uStage < 1 && (st.resources.trust || 0) <= 0;
       el.stationSalvage.hidden = uStage < 1;
       el.btnAddPlanter.hidden = uStage < 1;
       el.tabBtnBuild.hidden = uStage < 1;
+      el.tabBtnLumen.hidden = uStage < 2;
       el.lumenTierSection.hidden = uStage < 2;
-      el.lumenModesSection.hidden = uStage < 3;
-      el.scanBox.hidden = uStage < 3;
       el.tabBtnUpgrades.hidden = uStage < 3;
-      el.tabBtnHarmony.hidden = !(uStage >= 3 || st.totalHarmonyEarned > 0 || st.harmonySeeds > 0 || engine.canJourney());
+      el.lumenModesSection.hidden = uStage < 4;
+      el.tabBtnHarmony.hidden = !(progress >= 0.15 || st.totalHarmonyEarned > 0 || st.harmonySeeds > 0 || engine.canJourney());
+
+      el.buildNewDot.hidden = !unseenTabs.build;
+      el.lumenNewDot.hidden = !unseenTabs.lumen;
+      el.upgradesNewDot.hidden = !unseenTabs.upgrades;
 
       // Bench 1-line guide
       el.benchHintLine.textContent = engine.getNextStepHint();
@@ -1171,30 +1212,6 @@
       });
       el.modeDescLine.textContent = mode.desc + ' (' + mode.effectLabel + ')';
 
-      // Card 3: Valley Mapping (0/4 -> 4/4)
-      var findingsCount = Sunseed.getFindingsForBiome(biome.id).length;
-      if (engine.isAllSitesMapped()) {
-        el.scanCountChip.textContent = findingsCount + '/' + findingsCount + ' ✓';
-        el.scanTitle.textContent = 'All ' + findingsCount + ' Sites Mapped ✓';
-        el.scanPct.textContent = '100%';
-        el.scanFill.style.width = '100%';
-        el.scanDetail.textContent = 'Every permanent valley boost for this Era is active.';
-        el.btnApplyScan.disabled = true;
-        el.btnApplyScan.classList.remove('ready');
-        el.btnApplyScan.textContent = 'All Mapped ✓';
-      } else {
-        var finding = engine.getCurrentFinding();
-        var scanReady = engine.isScanReady();
-        el.scanCountChip.textContent = st.scanIndex + '/' + findingsCount;
-        el.scanTitle.textContent = finding.title;
-        el.scanPct.textContent = Math.floor(st.scanProgress) + '%';
-        el.scanFill.style.width = st.scanProgress.toFixed(1) + '%';
-        el.scanDetail.textContent = scanReady ? 'Finished! Pick your permanent valley boost.' : finding.detail;
-        el.btnApplyScan.disabled = !scanReady;
-        el.btnApplyScan.classList.toggle('ready', scanReady);
-        el.btnApplyScan.textContent = scanReady ? 'Choose Boost' : 'Mapping…';
-      }
-
       // Chat button
       var nextChat = Sunseed.getNextChat(biome.id, st.seenChats);
       el.chatUnreadDot.hidden = !(st.introComplete && (nextChat.hasUnread || st.activeMilestoneId));
@@ -1229,11 +1246,11 @@
         refs.btn.textContent = 'Build ×' + qty;
         updateCostPills(refs.costs, cost, st);
       });
-      el.buildBadge.hidden = newlyLockedCount === 0;
+      el.buildBadge.hidden = Boolean(unseenTabs.build) || newlyLockedCount === 0;
 
-      // Upgrades
+      // Upgrades (include affordable Bay Blueprint)
       rebuildUpgradesList();
-      var availUpgrades = 0;
+      var availUpgrades = (nextCrop && engine.canAfford(nextCrop.unlockCost)) ? 1 : 0;
       var boughtUpgrades = 0;
       Sunseed.UPGRADES.forEach(function (up) {
         if (st.upgrades[up.id]) boughtUpgrades += 1;
@@ -1245,7 +1262,7 @@
         refs.btn.disabled = !ok;
         updateCostPills(refs.costs, up.cost, st);
       });
-      el.upgradesBadge.hidden = availUpgrades <= 0;
+      el.upgradesBadge.hidden = Boolean(unseenTabs.upgrades) || availUpgrades <= 0;
       el.upgradesBadge.textContent = String(availUpgrades);
       var disc = Sunseed.UPGRADES.filter(function (u) { return engine.isUpgradeUnlocked(u); }).length;
       el.upgradesSummary.textContent = boughtUpgrades + ' / ' + Sunseed.UPGRADES.length + ' done · ' + disc + ' discovered';
@@ -1320,41 +1337,18 @@
       }
     });
     el.btnChatLumen.addEventListener('click', openChatWithLumen);
-    el.btnApplyScan.addEventListener('click', function () {
-      if (!engine.isScanReady() || dialogue.isOpen()) return;
-      var finding = engine.getCurrentFinding();
-      if (!finding) return;
-      Sunseed.audio.playMilestone();
-      dialogue.startFinding(finding, function (f, idx, ch) {
-        var res = engine.resolveSiteFinding(idx);
-        if (res) {
-          if (horizon) horizon.triggerScanFx();
-          renderJournal();
-          updateNumbers();
-          showToast('Mapped: ' + f.title + ' · ' + ch.rewardText);
-        }
-      }, function () {
-        syncDeckMode();
-        updateNumbers();
-      });
-      syncDeckMode();
+    el.btnUnlockBannerGo.addEventListener('click', function () {
+      if (activeBannerTarget) switchTab(activeBannerTarget);
+      el.lumenUnlockBanner.hidden = true;
+    });
+    el.btnUnlockBannerClose.addEventListener('click', function () {
+      el.lumenUnlockBanner.hidden = true;
     });
 
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeTab = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(function (b) {
-          var isAct = b === btn;
-          b.classList.toggle('active', isAct);
-          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
-        });
-        document.querySelectorAll('.tab-pane').forEach(function (pane) {
-          var show = pane.id === 'tab-' + activeTab;
-          pane.hidden = !show;
-          pane.classList.toggle('active', show);
-        });
-        if (activeTab === 'harmony') renderAtlas();
+        switchTab(btn.dataset.tab);
       });
     });
 
@@ -1560,9 +1554,40 @@
       },
       onUnlockStage: function (stage) {
         Sunseed.audio.playMilestone();
-        if (stage === 1) showToast('Unlocked: ♻️ Valley Recycling & Build tab!');
-        else if (stage === 2) showToast('Unlocked: Upgrade Lumen & 🧪 Algae Blueprint!');
-        else if (stage === 3) showToast('Unlocked: 🍄 Biochar Blueprint, Lumen Focus & Valley Mapping!');
+        if (stage === 1) {
+          unseenTabs.build = true;
+          showUnlockBanner(
+            'Unlocked: Recycling & Build Tab',
+            'Sort mill e-waste into ⚙ Parts on the Bench, then open Build to deploy your first outdoor filter.',
+            'build',
+            'Open Build →'
+          );
+        } else if (stage === 2) {
+          unseenTabs.lumen = true;
+          showUnlockBanner(
+            'Unlocked: Lumen Tab',
+            'With your first outdoor filter running, you can now upgrade Lumen to auto-water your greenhouse bays.',
+            'lumen',
+            'Open Lumen →'
+          );
+        } else if (stage === 3) {
+          unseenTabs.upgrades = true;
+          showUnlockBanner(
+            'Unlocked: Upgrades & Algae Blueprint',
+            'Open Upgrades to research the 🧪 Algae Photobioreactor Blueprint (live CO₂ clearing) and early tech upgrades.',
+            'upgrades',
+            'Open Upgrades →'
+          );
+        } else if (stage === 4) {
+          unseenTabs.lumen = true;
+          unseenTabs.upgrades = true;
+          showUnlockBanner(
+            'New Options in Lumen & Upgrades',
+            'You can now switch What Lumen Focuses On in the Lumen tab, and unlock the 🍄 Mycelium Biochar Blueprint in Upgrades.',
+            'lumen',
+            'Open Lumen →'
+          );
+        }
         updateNumbers();
       },
       onMilestone: function () {
@@ -1585,6 +1610,7 @@
     // Boot
     applySettingsUI();
     applyBiomeTheme();
+    syncPrologueClass(null);
     rebuildPlanters();
     rebuildPerksList();
     rebuildUnitsList();
