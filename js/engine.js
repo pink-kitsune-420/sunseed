@@ -827,8 +827,8 @@
     var maxBattery = getMaxBattery(state);
     var ecoActive = Boolean(state && (state.ecoMode || (state.autoEcoNight && weather.isNight)));
     var ecoBaseMult = ecoActive ? 0.40 : 1.0;
-    var ecoRigPowerMult = ecoActive ? 0.50 : 1.0;
-    var ecoOutputMult = ecoActive ? 0.70 : 1.0;
+    var ecoRigPowerMult = ecoActive ? 0.30 : 1.0;
+    var ecoOutputMult = ecoActive ? 0.40 : 1.0;
     var rawSunGen = BASE_SOLAR_STARTER;
     var rawWindGen = 0;
     var rawHydroGen = 0;
@@ -910,7 +910,7 @@
       var cnt = state.units[uk.id] || 0;
       if (cnt <= 0) continue;
       var ukMult = (m.unitMult[uk.id] || 1) * (uk.category === 'bot' ? m.botMult : 1);
-      var unitThrottle = (uk.powerUse > 0) ? (gridThrottle * ecoOutputMult) : 1.0;
+      var unitThrottle = (uk.powerUse > 0 || uk.category === 'bot') ? (gridThrottle * ecoOutputMult) : 1.0;
       bio += (uk.bioPerSec || 0) * cnt * ukMult * unitThrottle;
       sprouts += (uk.sproutsPerSec || 0) * cnt * ukMult * unitThrottle;
       algae += (uk.algaePerSec || 0) * cnt * ukMult * unitThrottle;
@@ -2130,8 +2130,8 @@
       if (!state.lumenNapping && state.lumenBattery <= 15) state.lumenNapping = true;
       else if (state.lumenNapping && state.lumenBattery >= 45) state.lumenNapping = false;
 
-      // Auto-Process Pantry surplus into Bio-Cultures (Tier 1+)
-      if ((state.lumenTier || 0) >= 1 && state.autoProcessCrops && !state.lumenNapping) {
+      // Auto-Process Pantry surplus into Bio-Cultures (Tier 1+; pauses during Eco Mode!)
+      if ((state.lumenTier || 0) >= 1 && state.autoProcessCrops && !state.lumenNapping && !rates.ecoActive) {
         var procMap = [
           { key: 'sprouts', ratio: 1, unitId: 'mycelium_filter' },
           { key: 'algae', ratio: 2, unitId: 'reed_bed' },
@@ -2181,18 +2181,17 @@
         var p = state.planters[i];
         if (!p || !p.cropId) continue;
         var crop = Sunseed.getCrop(p.cropId);
-        if ((state.lumenTier || 0) >= 1 && state.autoWaterEnabled !== false && !state.lumenNapping && p.moisture <= 35 && (state.resources.water || 0) >= tendWaterCost) {
+        if ((state.lumenTier || 0) >= 1 && state.autoWaterEnabled !== false && !state.lumenNapping && !rates.ecoActive && p.moisture <= 35 && (state.resources.water || 0) >= tendWaterCost) {
           state.resources.water = Math.max(0, (state.resources.water || 0) - tendWaterCost);
           p.moisture = 100;
           if (callbacks.onAutoTend) callbacks.onAutoTend('water', i);
         }
         if (p.moisture > 0 && p.growth < 100) {
           var sunLightFactor = getBayZone(i) === 'sun' ? (rates.mods.glassSunMult || 1) : 1;
-          var bayEcoMult = rates.ecoActive ? 0.70 : 1.0;
-          p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * sunLightFactor * bayEcoMult * dt);
-          p.moisture = Math.max(0, p.moisture - crop.drainPerSec * bayEcoMult * dt);
+          p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * sunLightFactor * dt);
+          p.moisture = Math.max(0, p.moisture - crop.drainPerSec * dt);
         }
-        if ((state.lumenTier || 0) >= 2 && state.autoHarvestEnabled !== false && !state.lumenNapping && p.growth >= 100) {
+        if ((state.lumenTier || 0) >= 2 && state.autoHarvestEnabled !== false && !state.lumenNapping && !rates.ecoActive && p.growth >= 100) {
           harvestSlotInternal(state, i, true, callbacks);
         }
       }
@@ -2692,8 +2691,9 @@
 
     function canPowerAiLabDraw(drawW) {
       if (state.lumenNapping) return false;
-      if ((state.resources.solar || 0) >= 2) return true;
       var r = computeRates(state);
+      if (r.ecoActive) return false;
+      if ((state.resources.solar || 0) >= 2) return true;
       return r.solar >= drawW;
     }
 

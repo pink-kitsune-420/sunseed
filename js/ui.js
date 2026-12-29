@@ -2080,8 +2080,8 @@
 
       var manualRipeCount = 0;
       var manualThirstyCount = 0;
-      var autoWaterOn = Boolean(st.lumenTier >= 1 && st.autoWaterEnabled !== false && !st.lumenNapping);
-      var autoHarvestOn = Boolean(st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping);
+      var autoWaterOn = Boolean(st.lumenTier >= 1 && st.autoWaterEnabled !== false && !st.lumenNapping && !rates.ecoActive);
+      var autoHarvestOn = Boolean(st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping && !rates.ecoActive);
 
       for (var pi = 0; pi < planterNodes.length; pi++) {
         var pn = planterNodes[pi];
@@ -2183,11 +2183,11 @@
       if (el.btnEcoMode) {
         el.btnEcoMode.classList.toggle('is-on', Boolean(rates.ecoActive));
         if (st.ecoMode) {
-          el.btnEcoMode.textContent = '🌙 Eco Mode: ON (−60% Load · 70% Speed)';
+          el.btnEcoMode.textContent = '🌙 Eco Mode: ON (AI & Bots Standby)';
         } else if (rates.ecoActive) {
-          el.btnEcoMode.textContent = '🌙 Auto-Eco Active Tonight (Tap to Lock ON)';
+          el.btnEcoMode.textContent = '🌙 Auto-Eco Active Tonight (AI Standby)';
         } else {
-          el.btnEcoMode.textContent = '🌙 Eco Mode: OFF (Save Night Power)';
+          el.btnEcoMode.textContent = '🌙 Eco Mode: OFF (Rest AI & Dim Lamps)';
         }
       }
       if (el.toggleAutoEcoNight && el.toggleAutoEcoNight.checked !== Boolean(st.autoEcoNight)) {
@@ -2462,6 +2462,8 @@
         var estSim = Math.max(1, Math.ceil((Sunseed.CODESIGN_SIM_SEC || 14) / trainSpd));
         if (st.lumenNapping) {
           el.btnStartCodesign.textContent = 'Lumen Sun-Napping…';
+        } else if (rates.ecoActive) {
+          el.btnStartCodesign.textContent = '🌙 Paused in Eco Mode (Exit Eco to run)';
         } else if (!hasTuningTarget) {
           var lockedMore = tuningStatus.totalCount - tuningStatus.eligibleCount;
           el.btnStartCodesign.textContent = lockedMore > 0
@@ -2596,7 +2598,7 @@
           mr.sub.textContent = 'XP ' + Math.floor(slot.xp) + '/' + needXp;
           var canTr = !activeTr && engine.canPowerAiLabDraw(trDrawW);
           mr.btn.disabled = !canTr;
-          mr.btn.textContent = activeTr ? 'Busy…' : ('⚡ Train (−' + trDrawW.toFixed(1) + 'W · ~' + estSec + 's)');
+          mr.btn.textContent = activeTr ? 'Busy…' : (rates.ecoActive ? '🌙 Eco Standby' : ('⚡ Train (−' + trDrawW.toFixed(1) + 'W · ~' + estSec + 's)'));
         }
       });
 
@@ -3388,8 +3390,8 @@
       engine.setEcoMode(nextOn);
       Sunseed.audio.playScrub();
       showToast(nextOn
-        ? '🌙 Eco Mode ON — power draw cut −60% (bays & powered rigs at 70% cozy pace).'
-        : '☀ Eco Mode OFF — full greenhouse speed restored.');
+        ? '🌙 Eco Mode ON — Lumen & powered AI rest in standby (−60%W). Plants grow normally & Lumen can still chat!'
+        : '☀ Eco Mode OFF — Lumen & AI systems back online.');
       updateNumbers();
     };
     if (el.btnEcoMode) el.btnEcoMode.addEventListener('click', toggleEcoHandler);

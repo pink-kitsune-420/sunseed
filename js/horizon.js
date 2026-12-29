@@ -1276,7 +1276,7 @@
       }
     }
 
-    function drawSolarDeckRover(x, y, t, p, state, reduced) {
+    function drawSolarDeckRover(x, y, t, p, state, reduced, ecoActive) {
       var isSleeping = introStage === 'sleeping' || introStage === 'explore' || !(state && (state.introComplete || introStage === 'waking' || introStage === 'awake'));
       var isNapping = !isSleeping && Boolean(state && state.lumenNapping);
       var isWaking = introStage === 'waking' && !(state && state.introComplete);
@@ -1294,6 +1294,7 @@
       var workState = 'idle';
       if (!isSleeping && !isWaking) {
         if (isNapping) workState = 'napping';
+        else if (ecoActive) workState = 'idle';
         else if ((state && state.coop && state.coop.phase === 'crafting') || (state && state.buildQueue && state.buildQueue[0] && state.buildQueue[0].kind === 'lumen_tier')) workState = 'crafting';
         else if ((state && state.coop && state.coop.phase === 'analyzing') || (state && state.codesign && state.codesign.phase === 'simulating')) workState = 'analyzing';
         else if (activeResObj || (state && state.activeTraining)) workState = 'researching';
@@ -1557,13 +1558,14 @@
       }
 
       // 3. Weather-modulated slanted sunbeam & warm Dusk / Cozy Night interior lighting
+      var ecoActiveNow = Boolean(state && (state.ecoMode || (state.autoEcoNight && wInfo.phase === 'night')));
       if (wInfo.phase === 'night' && state && state.introComplete) {
-        ctx.fillStyle = 'rgba(18, 26, 46, 0.24)';
+        ctx.fillStyle = ecoActiveNow ? 'rgba(14, 22, 42, 0.32)' : 'rgba(18, 26, 46, 0.24)';
         ctx.fillRect(0, 0, W, H);
-        // Warm golden bench lamp halo around Lumen at night
-        ctx.fillStyle = 'rgba(255, 224, 140, 0.10)';
+        // Warm golden bench lamp halo around Lumen at night (dimmer cozy glow in Eco Mode)
+        ctx.fillStyle = ecoActiveNow ? 'rgba(255, 224, 140, 0.05)' : 'rgba(255, 224, 140, 0.10)';
         ctx.fillRect(LUMEN_POS.x - 66, LUMEN_POS.y - 46, 132, 82);
-        ctx.fillStyle = 'rgba(255, 236, 168, 0.12)';
+        ctx.fillStyle = ecoActiveNow ? 'rgba(255, 236, 168, 0.06)' : 'rgba(255, 236, 168, 0.12)';
         ctx.fillRect(LUMEN_POS.x - 38, LUMEN_POS.y - 28, 76, 54);
       } else {
         var baseSunAlpha = (introStage === 'sleeping' || introStage === 'explore') ? 0.03 : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
@@ -1647,7 +1649,7 @@
         if (state && state.introComplete && (state.lumenTier || 0) >= 1) {
           drawWiredBusConduit(time, reduced);
         }
-        drawSolarDeckRover(LUMEN_POS.x, LUMEN_POS.y, time, p, state, reduced);
+        drawSolarDeckRover(LUMEN_POS.x, LUMEN_POS.y, time, p, state, reduced, ecoActiveNow);
       }
 
       if (state && state.units && (state.units.lumen_sensor || 0) >= 1) {
