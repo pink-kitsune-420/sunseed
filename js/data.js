@@ -257,345 +257,345 @@
   var CODESIGN_SPRINTS = [
     {
       id: 'sprint_solar_cracks',
-      title: 'Dust vs. Hairlines on Salvaged Glass',
+      title: 'Dusty Glass & Solar Cells',
       modelId: 'vision',
       boostKind: 'scrap',
-      prompt: 'Lumen’s camera keeps rejecting salvaged glass panes and solar cells because mill dust settles into harmless surface scratches. You grab a damp rag and your desk lamp to tune the check:',
+      prompt: 'Lumen’s camera keeps tossing aside salvaged glass and solar cells—mill soot settles into tiny surface scratches and looks like deep cracks.',
       choices: [
         {
-          label: 'Have Lumen reject any piece with dark lines just to stay cautious',
+          label: 'Keep the strict check—better to toss good glass than install a cracked piece',
           sharpEye: false,
-          reply: 'Lumen plays it safe and avoids bad pieces, though a few dusty keepers get skipped.',
-          boostLabel: '+5% Rare Scrap Luck'
+          reply: 'Lumen stays cautious and avoids bad pieces, though a few dusty keepers get set aside.',
+          boostLabel: '+5% Rare Scrap'
         },
         {
-          label: 'Wipe first and angle your desk lamp sideways so Lumen only flags real cracks',
+          label: 'Turn down the camera’s sensitivity so fewer panes get flagged',
+          sharpEye: false,
+          reply: 'More pieces pass through quickly, with a couple of chipped ones you catch by hand.',
+          boostLabel: '+5% Rare Scrap'
+        },
+        {
+          label: 'Give each piece a quick wipe and shine a side light so only real cracks cast a shadow',
           sharpEye: true,
-          reply: 'Sharp eye! Side-lighting catches real hairlines while ignoring harmless dust—Lumen immediately updates its vision filter.',
-          boostLabel: '+8% Rare Scrap Luck',
+          reply: 'Side-lighting makes real hairlines stand out while ignoring harmless dust—Lumen saves the new check right away.',
+          boostLabel: '+8% Rare Scrap',
           bonusReward: { credits: 6 }
-        },
-        {
-          label: 'Lower the defect threshold so almost every piece passes automatically',
-          sharpEye: false,
-          reply: 'More pieces come through quickly, with a couple of duds you catch by hand on the bench.',
-          boostLabel: '+5% Rare Scrap Luck'
         }
       ]
     },
     {
       id: 'sprint_watering_rhythm',
-      title: 'Noon Evaporation vs. Dawn Soaks',
+      title: 'Midday Watering',
       modelId: 'botany',
       boostKind: 'bay',
-      prompt: 'Lumen’s default schedule prompts you to water sunlit bays right at bright midday—when the warm glass evaporates half the mist before the roots drink. How should you tune the timing?',
+      prompt: 'Lumen reminds you to water the sunlit trays right around noon, when the glasshouse is warmest and half the water dries off the soil before roots take it in.',
       choices: [
         {
-          label: 'Keep midday watering so moisture bars never dip below 60%',
-          sharpEye: false,
-          reply: 'The bays stay damp, though the warm afternoon glass drinks up a little extra cistern water.',
-          boostLabel: '+5% Bay Speed'
-        },
-        {
-          label: 'Shift Lumen’s moisture cues to cool dawn & dusk windows so each pour lasts longer',
+          label: 'Move the watering reminders to cool morning and evening hours instead',
           sharpEye: true,
-          reply: 'Sharp eye! Cool-hour watering cuts evaporation right away—Lumen recalibrates its soil-drying curve.',
+          reply: 'Cooler pours sink straight into the roots instead of steaming off the glass—Lumen shifts its schedule.',
           boostLabel: '+8% Bay Speed',
           bonusReward: { water: 12 }
         },
         {
-          label: 'Wait until trays are completely bone-dry before alerting',
+          label: 'Stick with noon reminders so the topsoil never looks dry in bright sun',
           sharpEye: false,
-          reply: 'Stretches the cistern a bit, though sprouts pause briefly before you catch them.',
+          reply: 'The trays stay damp through the afternoon, though the cistern works a little harder.',
+          boostLabel: '+5% Bay Speed'
+        },
+        {
+          label: 'Wait until the soil is dry all the way through before watering',
+          sharpEye: false,
+          reply: 'Stretches each refill a bit, though sprouts pause briefly while waiting for a pour.',
           boostLabel: '+5% Bay Speed'
         }
       ]
     },
     {
       id: 'sprint_porch_card',
-      title: 'Simple Porch Seed Notes',
+      title: 'Porch Clover Notes',
       modelId: 'botany',
       boostKind: 'bay',
-      prompt: 'Neighbors asked how to start clover boxes at home. Lumen drafted a dense 4-page humidity table on the Field Terminal screen. How should you turn it into a porch handout?',
+      prompt: 'A couple of neighbors asked how to grow clover boxes on their porches. Lumen put together four dense pages of humidity and soil charts on the screen.',
       choices: [
         {
-          label: 'Copy all 4 pages of raw numbers verbatim onto scrap paper',
+          label: 'Copy out the full charts on scrap paper so none of the numbers are missing',
           sharpEye: false,
-          reply: 'A couple of engineers down the lane love the tables, though most neighbors just skim line one.',
+          reply: 'A retired engineer down the lane loves the tables, though most neighbors only skim the first line.',
           boostLabel: '+5% Bay Speed'
         },
         {
-          label: 'Distill Lumen’s data into 3 simple leaf sketches & a finger-soil dampness check',
+          label: 'Boil it down to a few leaf sketches and a simple finger-check for damp soil',
           sharpEye: true,
-          reply: 'Sharp eye! Simple sketches and plain soil cues beat dense tables—neighbors jot them down right on the porch.',
+          reply: 'Plain sketches and a quick soil check make sense at a glance—neighbors tuck notes into their pockets right on the porch.',
           boostLabel: '+8% Bay Speed',
           bonusReward: { trust: 3, credits: 5 }
         },
         {
-          label: 'Just show folks the raw table on the terminal screen when they visit',
+          label: 'Just leave the full charts up on the terminal when people stop by',
           sharpEye: false,
-          reply: 'Neat and paper-free, though neighbors keep tapping the glass to ask follow-up questions.',
+          reply: 'Tidy and paper-free, though folks still tap the glass to ask how much water a tray takes.',
           boostLabel: '+5% Bay Speed'
         }
       ]
     },
     {
       id: 'sprint_night_heater',
-      title: 'Cold-Night Seedling Floor',
+      title: 'Chilly Greenhouse Nights',
       modelId: 'grid',
       boostKind: 'power',
-      prompt: 'To stretch your Battery Bank overnight, Lumen proposed shutting off the greenhouse bench warmer completely once sunset hits. You check the frost gauge by the glass:',
+      prompt: 'To save battery overnight, Lumen wants to switch the seedling bench warmer completely off once the sun sets—even though frost creeps up the glass by 3 a.m.',
       choices: [
         {
-          label: 'Shut the bench warmer completely off after dusk for maximum Wh savings',
+          label: 'Shut the warmer off at sunset and let the battery stay as full as possible',
           sharpEye: false,
-          reply: 'The battery stays cozy overnight, though the sunlit sprouts shiver and grow slowly at dawn.',
+          reply: 'The battery wakes up fuller, though the seedlings shiver and start the morning slowly.',
           boostLabel: '+5% Green Power'
         },
         {
-          label: 'Set a gentle 14°C minimum floor and pulse heat only under active bays',
+          label: 'Keep the warmer running steady all night so the trays never chill',
+          sharpEye: false,
+          reply: 'Cozy and warm until dawn, though the battery bank drains faster overnight.',
+          boostLabel: '+5% Green Power'
+        },
+        {
+          label: 'Set a gentle 14°C floor and pulse warmth only under active trays',
           sharpEye: true,
-          reply: 'Sharp eye! Targeted micro-pulses save almost all the wattage while keeping every root warm until sunrise.',
+          reply: 'Short, targeted pulses save most of the wattage while keeping every root comfortable until sunrise.',
           boostLabel: '+8% Green Power',
           bonusReward: { credits: 6 }
-        },
-        {
-          label: 'Leave the warmer on full power all night just in case',
-          sharpEye: false,
-          reply: 'Toasty warm glasshouse! The battery works a little harder, though the sprouts look cheerful.',
-          boostLabel: '+5% Green Power'
         }
       ]
     },
     {
       id: 'sprint_creek_dew',
-      title: 'Creek-Fog Dew Forecasting',
+      title: 'Morning Creek Mist',
       modelId: 'botany',
       boostKind: 'bay',
-      prompt: 'Lumen’s weather table assumes dry sunny mornings bring almost zero moisture—yet cool mist rolls up from the valley creek every dawn. How should you calibrate the forecast?',
+      prompt: 'Lumen’s forecast expects dry soil on every sunny day, missing the cool fog that drifts up from the creek each morning.',
       choices: [
         {
-          label: 'Stick with the generic regional weather table only',
-          sharpEye: false,
-          reply: 'Reliable enough on rainy weeks, though a little pessimistic during dry valley stretches.',
-          boostLabel: '+5% Bay Speed'
-        },
-        {
-          label: 'Log 3 mornings of window-dew notes so Lumen calibrates local creek mist',
+          label: 'Jot down three mornings of window dew so Lumen learns the valley’s real rhythm',
           sharpEye: true,
-          reply: 'Sharp eye! Combining your local valley eyes with Lumen’s curve unlocks sharper dew timing right away.',
+          reply: 'Pairing your own morning notes with Lumen’s weather curve dials in the local dew right away.',
           boostLabel: '+8% Bay Speed',
           bonusReward: { water: 14 }
         },
         {
-          label: 'Guess by hand each morning without updating Lumen',
+          label: 'Stick with the standard regional table so the forecast stays consistent',
           sharpEye: false,
-          reply: 'Good instincts! Lumen still tries to keep up with its older table.',
+          reply: 'Steady enough on rainy weeks, though a little gloomy during dry sunny stretches.',
+          boostLabel: '+5% Bay Speed'
+        },
+        {
+          label: 'Ignore the forecast altogether and check every tray by eye',
+          sharpEye: false,
+          reply: 'Good instincts on the bench, though Lumen keeps guessing off its older table.',
           boostLabel: '+5% Bay Speed'
         }
       ]
     },
     {
       id: 'sprint_scrap_sorting',
-      title: 'Spotting Keepers Under Mill Soot',
+      title: 'Sorting Through Mill Soot',
       modelId: 'vision',
       boostKind: 'scrap',
-      prompt: 'To spot reusable glass and copper inside dusty mill scrap, Lumen first proposed building a fancy magnetic scanner. You laugh and point at the real tools on your desk:',
+      prompt: 'Lumen wants to rig up a whole bench scanner to spot good salvage inside dusty scrap bins. You look at the pile of soot-covered boxes on the floor.',
       choices: [
         {
-          label: 'Skip Lumen’s camera completely and sort every scrap pile blind',
+          label: 'Skip the camera and sort every bin by hand from top to bottom',
           sharpEye: false,
-          reply: 'Steady and reliable, though it takes longer to spot intact pieces under the soot.',
-          boostLabel: '+5% Rare Scrap Luck'
+          reply: 'Reliable enough, though it takes longer to spot intact bits under the dust.',
+          boostLabel: '+5% Rare Scrap'
         },
         {
-          label: 'Train Lumen’s lens on clean glass edges, brass screws & casing stamps instead',
+          label: 'Show Lumen simple clues—clean glass edges, brass screws, and maker stamps',
           sharpEye: true,
-          reply: 'Sharp eye! Simple visual cues beat fancy lab gear—Lumen spots reusable salvage way faster now.',
-          boostLabel: '+8% Rare Scrap Luck',
+          reply: 'Simple visual cues beat fancy lab gear—Lumen spots reusable salvage much faster now.',
+          boostLabel: '+8% Rare Scrap',
           bonusReward: { credits: 6 }
         },
         {
-          label: 'Sort strictly by weight on the old kitchen scale',
+          label: 'Sort mostly by weight on the old kitchen scale to save time',
           sharpEye: false,
-          reply: 'Catches heavy chunks quickly, though delicate glass and cells slip past.',
-          boostLabel: '+5% Rare Scrap Luck'
+          reply: 'Catches heavy chunks quickly, though lighter glass and cells slip past.',
+          boostLabel: '+5% Rare Scrap'
         }
       ]
     },
     {
       id: 'sprint_glare_reflector',
-      title: 'Roof Solar Morning Glare',
+      title: 'Morning Glare on the Roof',
       requires: { unit: 'solar_panel', min: 1 },
       modelId: 'grid',
       boostKind: 'power',
-      prompt: 'Lumen’s sun-angle math suggested tilting your Roof Solar Panel steeper for peak dawn watts—but glancing out the window, that reflection hits Mrs. Chen’s kitchen!',
+      prompt: 'Lumen angled your Roof Solar Panel steeper to squeeze out extra dawn watts—but looking out the arch, the glare hits Mrs. Chen’s kitchen window.',
       choices: [
         {
-          label: 'Lock the panel to Lumen’s steepest peak-watt tilt anyway',
+          label: 'Leave it at the steepest angle for the extra morning charge',
           sharpEye: false,
           trustDelta: -2,
-          reply: 'Extra morning watts, right up until Mrs. Chen waves a dish towel from across the lane (−2 ♡ Standing until you re-tune the angle).',
+          reply: 'A few extra morning watts, right up until Mrs. Chen waves a dish towel from across the lane (−2 ♡ Standing until you adjust the tilt).',
           boostLabel: '+5% Green Power'
         },
         {
-          label: 'Back the mount off 6° and add a no-glare angle rule to Lumen’s solver',
+          label: 'Lay the panel almost flat so it never reflects toward the lane',
+          sharpEye: false,
+          reply: 'Neighborly and simple, leaving a little easy morning light on the table.',
+          boostLabel: '+5% Green Power'
+        },
+        {
+          label: 'Back the tilt off a few degrees and mark Mrs. Chen’s window as a no-glare zone',
           sharpEye: true,
-          reply: 'Sharp eye! Lumen updates its sun-angle constraints around neighbor windows—bright panels, zero glare.',
+          reply: 'Lumen saves the neighbor window angle—strong morning charge without blinding the kitchen across the lane.',
           boostLabel: '+8% Green Power',
           bonusReward: { trust: 3, credits: 5 }
-        },
-        {
-          label: 'Lay the panel completely flat so it never reflects anywhere',
-          sharpEye: false,
-          reply: 'Polite and simple, leaving a little easy morning light on the table.',
-          boostLabel: '+5% Green Power'
         }
       ]
     },
     {
       id: 'sprint_wind_gusts',
-      title: 'Gusty-Night Wind Turbine Curve',
+      title: 'Gusty Nights on the Eaves',
       requires: { unit: 'wind_turbine', min: 1 },
       modelId: 'grid',
       boostKind: 'power',
-      prompt: 'During sharp valley gusts, Lumen’s default safety cutoff brakes your Small Rooftop Wind Turbine to a dead stop—losing steady breezy-night watts while rattling the eaves:',
+      prompt: 'Whenever a strong gust hits the roof, Lumen’s safety cutoff brakes the Wind Turbine to a dead stop—cutting power every time the breeze picks up.',
       choices: [
         {
-          label: 'Keep the hard all-or-nothing gust brake to play it safe',
-          sharpEye: false,
-          reply: 'Safe for the bearings, though every gust pauses charging for half a minute.',
-          boostLabel: '+5% Green Power'
-        },
-        {
-          label: 'Tune a smooth load-feathering curve so the turbine sheds spikes without stopping',
+          label: 'Ease the controller into a gradual load curve so gusts slow it gently instead of stopping it',
           sharpEye: true,
-          reply: 'Sharp eye! Soft electrical feathering keeps your turbine humming quietly right through breezy nights.',
+          reply: 'Smooth feathering keeps the turbine humming quietly through breezy nights without dropping out.',
           boostLabel: '+8% Green Power',
           bonusReward: { credits: 6 }
         },
         {
-          label: 'Turn off gust limiting completely for maximum RPM',
+          label: 'Keep the hard stop brake so the bearings never see extra stress',
+          sharpEye: false,
+          reply: 'Gentle on the bearings, though every gust pauses charging for half a minute.',
+          boostLabel: '+5% Green Power'
+        },
+        {
+          label: 'Turn the gust cutoff off completely and let the blades spin flat out',
           sharpEye: false,
           trustDelta: -2,
-          reply: 'Fast spin on windy nights, though the rattling eaves wake the whole block (−2 ♡ Standing until you re-tune the curve).',
+          reply: 'Fast spin on windy nights, though the rattling eaves wake the block (−2 ♡ Standing until you soften the curve).',
           boostLabel: '+5% Green Power'
         }
       ]
     },
     {
       id: 'sprint_leaf_gutter',
-      title: 'Wet-Leaf Downspout Flow',
+      title: 'Autumn Leaves in the Downspout',
       requires: { unit: 'micro_hydro', min: 1 },
       modelId: 'grid',
       boostKind: 'power',
-      prompt: 'Lumen’s flow model for your Rainwater Micro-Hydro Wheel assumes clean rainwater—but wet autumn ivy leaves keep swirling straight into the downspout intake:',
+      prompt: 'Lumen’s flow numbers for the Micro-Hydro Wheel assume spotless rainwater, but wet ivy leaves keep swirling straight into the downspout.',
       choices: [
         {
-          label: 'Keep Lumen’s narrow high-velocity intake curve and clear clogs by hand',
+          label: 'Keep the narrow high-pressure flow and pull stray leaves out by hand',
           sharpEye: false,
-          reply: 'Great pressure when clear, though one stray ivy leaf slows the wheel until you tap it loose.',
+          reply: 'Good pressure when clear, though one stray ivy leaf slows the wheel until you tap it loose.',
           boostLabel: '+5% Green Power'
         },
         {
-          label: 'Recalculate an angled spiral-flow lip so leaves wash past the wheel cleanly',
+          label: 'Angle the intake flow gently so leaves wash past while water still turns the wheel',
           sharpEye: true,
-          reply: 'Sharp eye! Lumen retunes the flow curve around your angled runoff—steady spin even in heavy showers.',
+          reply: 'Lumen retunes around the gentler runoff angle—steady spin even in leafy downpours.',
           boostLabel: '+8% Green Power',
           bonusReward: { credits: 5, water: 12 }
         },
         {
-          label: 'Throttle the hydro intake down whenever it rains',
+          label: 'Dial the downspout intake way back whenever rain starts',
           sharpEye: false,
-          reply: 'Never clogs, though you miss out on some easy rainy-day wattage.',
+          reply: 'Rarely clogs, though you miss out on some easy rainy-day wattage.',
           boostLabel: '+5% Green Power'
         }
       ]
     },
     {
       id: 'sprint_quiet_algae',
-      title: 'Quiet-Evening Algae Bubbler',
+      title: 'Late-Night Algae Pump',
       requires: { crop: 'algae' },
       modelId: 'botany',
       boostKind: 'scrub',
-      prompt: 'Lumen’s simulation runs your Algae Photobioreactor air pump at 100% around the clock—but after dusk the steady hum echoes right across the quiet lane:',
+      prompt: 'Lumen’s schedule runs the algae bubbler at full speed day and night, and after sunset the hum carries straight across the quiet lane.',
       choices: [
         {
-          label: 'Run the pump at 100% all night as simulated',
+          label: 'Leave the pump at full speed overnight to squeeze out every bit of growth',
           sharpEye: false,
           trustDelta: -2,
-          reply: 'Fast bubbles, though the all-night hum echoes across the quiet lane (−2 ♡ Standing until you soften the dusk cycle).',
+          reply: 'Lively bubbles, though the all-night hum echoes down the quiet lane (−2 ♡ Standing until you quiet it down).',
           boostLabel: '+5% Smog Clear'
         },
         {
-          label: 'Program gentle low-RPM dusk pulses—algae barely photosynthesize in the dark anyway',
+          label: 'Switch the bubbler completely off from dusk until late morning',
+          sharpEye: false,
+          reply: 'Peaceful and silent overnight, though the tubes take an extra push to perk up at sunrise.',
+          boostLabel: '+5% Smog Clear'
+        },
+        {
+          label: 'Drop the pump to soft pulses after dark—algae barely photosynthesize without sun anyway',
           sharpEye: true,
-          reply: 'Sharp eye! Soft evening duty cycles keep the lane whisper-quiet and the cultures thriving.',
+          reply: 'Gentle evening pulses keep the lane whisper-quiet and the algae cultures healthier by morning.',
           boostLabel: '+8% Smog Clear',
           bonusReward: { trust: 3 }
-        },
-        {
-          label: 'Shut the bubbler completely off from sunset until noon',
-          sharpEye: false,
-          reply: 'Peaceful and silent, though the tubes take an extra morning push to perk back up.',
-          boostLabel: '+5% Smog Clear'
         }
       ]
     },
     {
       id: 'sprint_recycled_brackets',
-      title: 'Brittle Recycled-Plastic Slicing',
+      title: 'Brittle Recycled Filament',
       requires: { coop: 'refurb_3d_printer' },
       modelId: 'vision',
       boostKind: 'scrap',
-      prompt: 'Lumen’s CAD export for Elena’s 3D Printer looks sleek and feather-light—great for factory filament, but recycled valley plastic tends to snap at sharp 90° inner corners:',
+      prompt: 'Lumen’s bracket files for Elena’s 3D printer are super thin and sleek—fine for fresh spool plastic, but recycled valley filament cracks at sharp inner corners.',
       choices: [
         {
-          label: 'Slice the ultra-thin sleek mesh anyway to save filament',
-          sharpEye: false,
-          reply: 'Prints super fast, though you have to baby the screws when tightening them.',
-          boostLabel: '+5% Rare Scrap Luck'
-        },
-        {
-          label: 'Update Lumen’s slicer profile to round inner corners & add 2 mm stress ribs',
+          label: 'Round the inner corners and add slim support ribs to Lumen’s print profile',
           sharpEye: true,
-          reply: 'Sharp eye! Lumen saves a “Recycled-Filament Safe” slicer preset for every future bracket—sturdy and snap-free.',
-          boostLabel: '+8% Rare Scrap Luck',
+          reply: 'Lumen saves a recycled-filament preset for every future bracket—sturdy and snap-free.',
+          boostLabel: '+8% Rare Scrap',
           bonusReward: { credits: 6 }
         },
         {
-          label: 'Switch every print to 100% solid infill blocks',
+          label: 'Keep the thin files to stretch the filament spool and handle them gently',
           sharpEye: false,
-          reply: 'Indestructible, if a little chunky and slow on the printer bed.',
-          boostLabel: '+5% Rare Scrap Luck'
+          reply: 'Prints quickly, though you have to baby every screw when tightening it down.',
+          boostLabel: '+5% Rare Scrap'
+        },
+        {
+          label: 'Print every part as a solid block so nothing can ever snap',
+          sharpEye: false,
+          reply: 'Rock-solid parts, if a bit chunky and slow on the print bed.',
+          boostLabel: '+5% Rare Scrap'
         }
       ]
     },
     {
       id: 'sprint_school_icons',
-      title: 'Readable Valley Air-Quality Board',
+      title: 'Air Quality on the Porch Board',
       requires: { minStage: 2 },
       modelId: 'botany',
       boostKind: 'scrub',
-      prompt: 'Lumen formatted a spotless scientific readout for the porch & schoolhouse air display: “PM2.5: 42 µg/m³ · RH: 64% · VPD: 0.9 kPa.” Passing kids squint at it in confusion:',
+      prompt: 'Lumen put a spotless readout on the neighborhood air board: “PM2.5: 42 µg/m³ · RH: 64% · VPD: 0.9 kPa.” Kids walking home from school just stare at it.',
       choices: [
         {
-          label: 'Keep only raw scientific units so students learn them early',
+          label: 'Leave the raw numbers up so people gradually pick up the science terms',
           sharpEye: false,
-          reply: 'The science teacher appreciates it, though the younger kids mostly stare at the decimals.',
+          reply: 'The science teacher likes it, though the younger kids mostly stare at the decimals.',
           boostLabel: '+5% Smog Clear'
         },
         {
-          label: 'Pair the numbers with simple leaf/sky icons & a plain “Good Recess Air” bar',
+          label: 'Pair the numbers with simple leaf and sky icons plus a plain air-quality bar',
           sharpEye: true,
-          reply: 'Sharp eye! Making AI data human-readable gets the whole class checking the sky and tending sprouts.',
+          reply: 'Clear icons alongside the numbers get the whole class checking the sky on their walk home.',
           boostLabel: '+8% Smog Clear',
           bonusReward: { trust: 4 }
         },
         {
-          label: 'Hide all numbers and show only a blinking green light',
+          label: 'Hide the numbers completely and show only a single status dot',
           sharpEye: false,
-          reply: 'Super simple, though curious kids keep asking what makes the light blink.',
+          reply: 'Easy to glance at, though curious kids keep asking what makes the dot change color.',
           boostLabel: '+5% Smog Clear'
         }
       ]

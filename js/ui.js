@@ -2279,11 +2279,11 @@
         el.tuningBoostBanner.hidden = tuningTotals.count <= 0;
         if (tuningTotals.count > 0) {
           var tBits = [];
-          if (tuningTotals.scrapPct > 0) tBits.push('+' + tuningTotals.scrapPct + '% Scrap');
-          if (tuningTotals.bayPct > 0) tBits.push('+' + tuningTotals.bayPct + '% Bays');
-          if (tuningTotals.powerPct > 0) tBits.push('+' + tuningTotals.powerPct + '% Power');
-          if (tuningTotals.scrubPct > 0) tBits.push('+' + tuningTotals.scrubPct + '% Smog');
-          el.tuningBoostText.textContent = '✨ Permanent Tunings (' + tuningTotals.count + '): ' + tBits.join(' · ');
+          if (tuningTotals.scrapPct > 0) tBits.push('+' + tuningTotals.scrapPct + '% Rare Scrap');
+          if (tuningTotals.bayPct > 0) tBits.push('+' + tuningTotals.bayPct + '% Bay Speed');
+          if (tuningTotals.powerPct > 0) tBits.push('+' + tuningTotals.powerPct + '% Green Power');
+          if (tuningTotals.scrubPct > 0) tBits.push('+' + tuningTotals.scrubPct + '% Smog Clear');
+          el.tuningBoostText.textContent = '✨ Field Tunings (' + tuningTotals.count + '): ' + tBits.join(' · ');
         }
       }
       var hasTuningTarget = Boolean(tuningStatus.nextUnsolved || tuningStatus.nextRetune);
@@ -2295,7 +2295,7 @@
         if (cs.phase === 'simulating') {
           el.codesignStatusChip.textContent = rates.aiLabPowerPaused ? 'Paused · Battery' : ('Live −' + csDrawW.toFixed(1) + 'W');
         } else if (cs.phase === 'review') {
-          el.codesignStatusChip.textContent = 'Pick a Fix!';
+          el.codesignStatusChip.textContent = 'Choose Approach';
         } else {
           el.codesignStatusChip.textContent = tuningStatus.solvedCount + '/' + tuningStatus.eligibleCount + ' Solved';
         }
