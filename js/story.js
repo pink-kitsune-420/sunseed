@@ -415,28 +415,28 @@
     },
     {
       id: 'chat_big_and_small',
-      title: 'Big Minds, Small Boards',
+      title: 'Elena’s Notebooks',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“I was looking through Elena’s old soil notebooks while the kettle warmed. There is no way my little board could have worked out all those spore ratios from scratch.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“She leaned on the big research models first to sort out the hard patterns, then folded what mattered onto a tiny chip that runs on window light. I like that—something huge and complicated turning gentle enough to share a desk with you.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I was flipping through Elena’s old soil notebooks while the kettle warmed up. She wrote out so many plant charts and test logs—my little board could never have figured all that out on its own.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“She used the big university lab servers to work through all the messy plant data first, then trimmed what actually mattered down to fit on my board. It’s funny—all that lab work ending up on a wooden desk next to a mug of tea.”' }
       ],
       choices: [
         {
-          label: '“Kind of like pressing a whole library into a pocket field guide.”',
+          label: '“Like turning a giant reference book into a pocket field guide.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Yes—exactly like that! All that careful science tucked into something light enough to carry out to the garden.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Yes! Something you can actually carry outside with dirty hands and still read.”' }
           ],
-          journal: 'Talked with Lumen over tea about how big research can fold down into gentle pocket-sized solar tools.',
-          reward: { solar: 20, trust: 3 }
+          journal: 'Looked through Elena’s old soil notebooks with Lumen over tea.',
+          reward: { solar: 20, trust: 2 }
         },
         {
-          label: '“And as cleaner power grows, the whole loop gets lighter too.”',
+          label: '“She’d be glad it’s being used out here instead of sitting on a shelf.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Mhm. Doing a lot more with a lot less—Elena underlined that line twice in her margin notes.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Mhm. She always said good notes don’t really count until they get a little dirt on the corners.”' }
           ],
-          journal: 'Shared a quiet moment with Lumen about building cleaner power and lighter local tools.',
-          reward: { bio: 18, trust: 3 }
+          journal: 'Talked with Lumen about putting Elena’s old plant notes to real use in the greenhouse.',
+          reward: { bio: 18, trust: 2 }
         }
       ]
     },
@@ -445,8 +445,8 @@
       title: 'What Fits on a Sunbeam',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Neighbors sometimes assume I am secretly phoning a giant server. Mostly it is a small leaf-and-soil vision net, a local weather table, and a compact language model.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“It fits neatly on salvaged boards, though I still sometimes forget which jar holds the brass washers.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Neighbors sometimes assume I am secretly phoning a giant server somewhere. Mostly it is just a small leaf-and-soil model, a local weather table, and my chat memory.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“It all fits neatly on salvaged boards, though I still forget which jar holds the brass washers.”' }
       ],
       choices: [
         {
@@ -458,9 +458,9 @@
           reward: { solar: 16, trust: 2 }
         },
         {
-          label: '“Honestly, fitting real care onto a salvaged board is pretty remarkable.”',
+          label: '“Honestly, it’s still wild how much Elena packed onto one little board.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Good distillation and careful pruning go a long way. That and a sunny sill.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“She spent months trimming out everything I didn’t need. That, and a sunny sill, goes a long way.”' }
           ],
           journal: 'Talked with Lumen about what actually runs on its tiny local solar board.',
           reward: { bio: 16, trust: 2 }
@@ -472,25 +472,25 @@
       title: 'Open Sky Data',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“When I check the rain tables, I still think about how many people helped write them. Open soil notes, weather curves, repair sketches—most of what Elena taught me came from strangers sharing freely.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“It makes the difference feel simple: keep the air, rain, and sunlight notes open for anyone who needs them, and leave people’s private lives alone.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“When I check the rain tables, I still think about how many people helped write them. Soil notes, weather charts, repair sketches—most of what Elena taught me came from strangers sharing what they learned.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“It makes the rule feel pretty simple: share the air, rain, and sunlight notes with anyone who needs them, and leave people’s private lives alone.”' }
       ],
       choices: [
         {
-          label: '“Sharing what helps the valley, without prying into anyone’s porch.”',
+          label: '“Share what helps the valley, without prying into anyone’s porch.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Open sky charts for neighbors and researchers, quiet doors everywhere else. That feels like a kind internet.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Open weather charts for neighbors and researchers, quiet doors everywhere else. Feels like how it ought to work.”' }
           ],
-          journal: 'Talked with Lumen about ethical open data—sharing environmental curves without tracking people.',
-          reward: { trust: 4, solar: 16 }
+          journal: 'Talked with Lumen about sharing open valley weather data while respecting neighbors’ privacy.',
+          reward: { trust: 2, solar: 16 }
         },
         {
-          label: '“And we only ever share valley readings once neighbors say it’s okay.”',
+          label: '“And we only share valley readings once neighbors say it’s okay.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Careful at home, generous with the world when everyone agrees.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Always ask first, share openly once everyone agrees.”' }
           ],
           journal: 'Agreed to share open valley air readings only with community consent.',
-          reward: { trust: 4, bio: 14 }
+          reward: { trust: 2, bio: 14 }
         }
       ]
     },
