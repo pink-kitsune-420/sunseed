@@ -1351,7 +1351,7 @@
           el.coopReadyWrap.hidden = true;
           var aLeft = Math.max(0, Math.ceil(coop.duration - coop.elapsed));
           var apct = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
-          el.coopPhaseLabel.textContent = st.lumenNapping ? 'Paused (Lumen sun-napping)…' : ('Lumen analyzing… ' + aLeft + 's left');
+          el.coopPhaseLabel.textContent = st.lumenNapping ? 'Paused (Lumen sun-napping)…' : ((activeProj.analyzeLabel || 'Lumen analyzing') + '… ' + aLeft + 's left');
           el.coopPhasePct.textContent = apct + '%';
           el.coopProgressFill.style.width = apct + '%';
         } else if (coop.phase === 'ready') {
@@ -1365,7 +1365,7 @@
           el.coopReadyWrap.hidden = true;
           var cLeft = Math.max(0, Math.ceil(coop.duration - coop.elapsed));
           var cpct = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
-          el.coopPhaseLabel.textContent = 'Assembling together… ' + cLeft + 's left';
+          el.coopPhaseLabel.textContent = (activeProj.craftLabel || 'Assembling together') + '… ' + cLeft + 's left';
           el.coopPhasePct.textContent = cpct + '%';
           el.coopProgressFill.style.width = cpct + '%';
         }
