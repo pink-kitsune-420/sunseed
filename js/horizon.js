@@ -679,10 +679,19 @@
         ctx.restore();
       }
 
-      // Soft slanted golden sunbeam through arched window
-      var sunAlpha = (introStage === 'sleeping' || introStage === 'explore') ? 0.03 : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
+      // Soft slanted sunbeam through arched window modulated by live weather cycle
+      var wInfo = (state && state.introComplete && Sunseed.getWeatherInfo)
+        ? Sunseed.getWeatherInfo(state)
+        : { phase: 'sun', sunMult: 1.0 };
+      var baseSunAlpha = (introStage === 'sleeping' || introStage === 'explore')
+        ? 0.03
+        : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
+      var sunAlpha = baseSunAlpha * (0.25 + 0.75 * wInfo.sunMult);
+      var sunRgb = wInfo.phase === 'dusk'
+        ? '255, 206, 140'
+        : (wInfo.phase === 'clouds' ? '232, 240, 234' : '255, 244, 188');
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 244, 188, ' + sunAlpha.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + sunRgb + ', ' + sunAlpha.toFixed(3) + ')';
       ctx.beginPath();
       ctx.moveTo(220, 26);
       ctx.lineTo(318, 26);
@@ -691,6 +700,12 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+
+      // Subtle cozy dusk atmosphere wash (lets warm fairy lights & Lumen glow)
+      if (state && state.introComplete && wInfo.phase === 'dusk') {
+        ctx.fillStyle = 'rgba(44, 30, 58, 0.08)';
+        ctx.fillRect(0, 0, W, H);
+      }
 
       // Twinkling warm golden fairy lights along window arch
       if (!reduced && (p > 0.1 || (state && state.introComplete))) {

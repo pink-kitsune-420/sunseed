@@ -26,8 +26,8 @@
       </div>
 
       <div class="resource-strip" aria-label="Resources">
-        <div class="r-pill r-solar" title="Battery Charge (Wh) from Roof Solar Panels">
-          <span>⚡</span><strong id="res-solar-val">0</strong><em id="res-solar-rate">+0/s</em>
+        <div class="r-pill r-solar" title="Greenhouse Battery Bank (Current / Max Wh) &amp; live charge/discharge rate">
+          <span>⚡</span><strong id="res-solar-val">60/120 Wh</strong><em id="res-solar-rate">+0W</em>
         </div>
         <div class="r-pill r-bio" title="Bio-Cultures grown in Greenhouse Planters">
           <span>🌱</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
@@ -252,12 +252,19 @@
               <div class="station-row">
                 <div class="station-card">
                   <div class="station-head">
-                    <strong>☀ Roof Solar</strong>
+                    <strong>☀ Solar &amp; Battery</strong>
                     <span id="clarity-pct-chip" class="tiny-chip soot-warn">20%</span>
                   </div>
-                  <div class="station-explain">Smog soot dims roof sunlight—wipe glass for full ⚡ power.</div>
-                  <div id="clarity-sub" class="station-sub">×0.50 ⚡ · Soot -2%/m</div>
-                  <div id="power-balance-line" class="station-sub power-balance-line">Gen +0.4 · Load −0.0 ⚡/s · Grid 100%</div>
+                  <div class="station-explain">Sunlight charges your battery bank; clouds, dusk &amp; rigs draw from it.</div>
+                  <div class="scrap-pile-row">
+                    <span id="weather-status" class="weather-status">☀ Bright Sun (100%)</span>
+                    <span id="battery-wh-label" class="battery-wh-label">60/120 Wh</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="battery-bank-fill" class="meter-fill solar-batt" style="width: 50%;"></div>
+                  </div>
+                  <div id="clarity-sub" class="station-sub">Glass ×0.50 · Soot -2%/m</div>
+                  <div id="power-balance-line" class="station-sub power-balance-line">Charging +0.4W · Gen +0.4 / Load −0.0W</div>
                   <button id="btn-wipe-panels" class="chore-btn" type="button">
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
                     <span id="wipe-btn-label" class="chore-label">🧹 Wipe Roof Panels</span>
@@ -313,7 +320,7 @@
                   </div>
                   <div class="lumen-batt-foot">
                     <span id="lumen-batt-sub" class="station-sub">Solar deck +0.5%/s</span>
-                    <button id="btn-charge-lumen" class="buy-btn" type="button">⚡ Top Up (-10 ⚡)</button>
+                    <button id="btn-charge-lumen" class="buy-btn" type="button">⚡ Top Up (-10 Wh)</button>
                   </div>
                 </div>
               </div>
@@ -323,7 +330,7 @@
             <div id="coop-card" class="lumen-card">
               <div class="ai-head">
                 <span class="bench-label">Co-Op Workbench</span>
-                <span id="coop-count-chip" class="tiny-chip">0/8 Done</span>
+                <span id="coop-count-chip" class="tiny-chip">0/9 Done</span>
               </div>
 
               <div id="coop-active-box" class="coop-active-box" hidden>
@@ -361,9 +368,9 @@
             <div id="printer-card" class="lumen-card" hidden>
               <div class="ai-head">
                 <span class="bench-label">Solar 3D Printer</span>
-                <span id="printer-status-chip" class="tiny-chip">Idle · 0 ⚡/s</span>
+                <span id="printer-status-chip" class="tiny-chip">Idle · 0W</span>
               </div>
-              <div class="card-sub">Lumen sketches custom CAD parts while the printer builds them from recycled plastic (−0.6 ⚡/s while printing).</div>
+              <div class="card-sub">Lumen sketches custom CAD parts while the printer builds them from recycled plastic (−0.6W while printing).</div>
               <div id="printer-active-wrap" class="coop-progress-wrap" hidden>
                 <div class="scrap-pile-row">
                   <span id="printer-active-label">Printing…</span>

@@ -45,8 +45,9 @@
 
   function describeUnitOutput(u) {
     var parts = [];
-    if (u.solarPerSec > 0) parts.push('+' + u.solarPerSec + '⚡/s');
-    if (u.powerUse > 0) parts.push('−' + u.powerUse + '⚡/s');
+    if (u.batteryCap > 0) parts.push('+' + u.batteryCap + ' Wh max battery');
+    if (u.solarPerSec > 0) parts.push('+' + u.solarPerSec + 'W' + (u.sunIndependent ? ' (steady in clouds/dusk)' : ''));
+    if (u.powerUse > 0) parts.push('−' + u.powerUse + 'W');
     if (u.sproutsPerSec > 0) parts.push('+' + u.sproutsPerSec + '☘/s');
     if (u.algaePerSec > 0) parts.push('+' + u.algaePerSec + '🧪/s');
     if (u.biocharPerSec > 0) parts.push('+' + u.biocharPerSec + '🍄/s');
@@ -159,6 +160,9 @@
       btnUnlockCrop: document.getElementById('btn-unlock-crop'),
       plantersGrid: document.getElementById('planters-grid'),
       clarityPctChip: document.getElementById('clarity-pct-chip'),
+      weatherStatus: document.getElementById('weather-status'),
+      batteryWhLabel: document.getElementById('battery-wh-label'),
+      batteryBankFill: document.getElementById('battery-bank-fill'),
       claritySub: document.getElementById('clarity-sub'),
       powerBalanceLine: document.getElementById('power-balance-line'),
       btnWipePanels: document.getElementById('btn-wipe-panels'),
@@ -539,7 +543,7 @@
         updateNumbers();
         if (wasFirst && choiceObj.reward) {
           var parts = [];
-          if (choiceObj.reward.solar) parts.push('+' + choiceObj.reward.solar + '⚡');
+          if (choiceObj.reward.solar) parts.push('+' + choiceObj.reward.solar + ' Wh');
           if (choiceObj.reward.bio) parts.push('+' + choiceObj.reward.bio + '🌱');
           if (choiceObj.reward.parts) parts.push('+' + choiceObj.reward.parts + '⚙');
           if (choiceObj.reward.trust) parts.push('+' + choiceObj.reward.trust + '♡');
@@ -1102,11 +1106,14 @@
       var rates = engine.computeRates();
       var mode = Sunseed.getLumenMode(st.lumenMode);
 
-      // Top bar (4 physical meters)
+      // Top bar (4 physical meters + real battery capacity)
+      var curWh = Math.round(st.resources.solar || 0);
+      var maxWh = Math.round(rates.maxBattery || 120);
+      var battFull = curWh >= maxWh && rates.solar >= 0;
       el.biomeBadge.textContent = biome.eraLabel || biome.name;
       el.seasonBadge.textContent = 'S' + st.season;
-      el.resSolarVal.textContent = fmtNum(st.resources.solar);
-      el.resSolarRate.textContent = (rates.solar >= -0.001 ? '+' : '−') + fmtNum(Math.abs(rates.solar)) + '/s';
+      el.resSolarVal.textContent = curWh + '/' + maxWh + ' Wh';
+      el.resSolarRate.textContent = battFull ? 'Full' : ((rates.solar >= -0.005 ? '+' : '−') + fmtNum(Math.abs(rates.solar)) + 'W');
       var solarPillEl = el.resSolarVal.closest('.r-solar');
       if (solarPillEl) solarPillEl.classList.toggle('rate-deficit', rates.solar < -0.01 || rates.gridThrottle < 0.99);
       el.resBioVal.textContent = fmtNum(st.resources.bio);
@@ -1260,14 +1267,27 @@
         }
       }
 
-      // Roof Solar & Salvage chore cards
+      // Solar & Battery + Salvage chore cards
       var clarity = st.lumenTier >= 3 ? 100 : st.panelClarity;
       var sootMin = engine.getSootRatePerMin();
+      var weather = rates.weather || { icon: '☀', label: 'Bright Sun', sunMult: 1.0 };
       el.clarityPctChip.textContent = Math.round(clarity) + '%';
       el.clarityPctChip.classList.toggle('soot-warn', clarity < 45);
-      el.claritySub.textContent = '×' + engine.getClarityMult().toFixed(2) + ' ⚡ · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
+      el.weatherStatus.textContent = weather.icon + ' ' + weather.label + ' (' + Math.round(weather.sunMult * 100) + '%)';
+      el.batteryWhLabel.textContent = curWh + '/' + maxWh + ' Wh';
+      el.batteryBankFill.style.width = Math.round(rates.batteryPct || 0) + '%';
+      el.batteryBankFill.classList.toggle('low', (rates.batteryPct || 0) <= 20 || rates.gridThrottle < 0.99);
+      el.claritySub.textContent = 'Glass ×' + engine.getClarityMult().toFixed(2) + ' · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
       var isThrottled = rates.gridThrottle < 0.99;
-      el.powerBalanceLine.textContent = 'Gen +' + fmtNum(rates.solarGen) + ' · Load −' + fmtNum(rates.solarUse) + ' ⚡/s' + (isThrottled ? (' · Throttled ' + Math.round(rates.gridThrottle * 100) + '%') : ' · Grid 100%');
+      if (isThrottled) {
+        el.powerBalanceLine.textContent = 'Throttled ' + Math.round(rates.gridThrottle * 100) + '% · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+      } else if (rates.solar < -0.01) {
+        el.powerBalanceLine.textContent = 'Discharging −' + fmtNum(Math.abs(rates.solar)) + 'W · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+      } else if (battFull) {
+        el.powerBalanceLine.textContent = 'Full ✓ · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+      } else {
+        el.powerBalanceLine.textContent = 'Charging +' + fmtNum(rates.solar) + 'W · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+      }
       el.powerBalanceLine.classList.toggle('is-throttled', isThrottled || rates.solar < -0.01);
       el.partsInlineChip.textContent = fmtNum(st.resources.parts) + ' ⚙';
       var haul = engine.getScrapHaulInfo();
@@ -1436,14 +1456,14 @@
           var apDesign = (Sunseed.PRINTER_DESIGNS || []).find(function (d) { return d.id === ap.designId; });
           var pLeft = Math.max(0, Math.ceil((ap.duration - ap.elapsed) / Math.max(0.25, rates.gridThrottle)));
           var ppct = Math.min(100, Math.round((ap.elapsed / Math.max(1, ap.duration)) * 100));
-          el.printerStatusChip.textContent = 'Printing · −' + drawW.toFixed(2) + ' ⚡/s';
+          el.printerStatusChip.textContent = 'Printing · −' + drawW.toFixed(2) + 'W';
           el.printerStatusChip.classList.toggle('soot-warn', rates.gridThrottle < 0.99);
           el.printerActiveWrap.hidden = false;
           el.printerActiveLabel.textContent = (apDesign ? (apDesign.icon + ' ' + apDesign.name) : 'Printing') + '… ' + pLeft + 's left';
           el.printerActivePct.textContent = ppct + '%';
           el.printerProgressFill.style.width = ppct + '%';
         } else {
-          el.printerStatusChip.textContent = 'Idle · 0 ⚡/s';
+          el.printerStatusChip.textContent = 'Idle · 0W';
           el.printerStatusChip.classList.remove('soot-warn');
           el.printerActiveWrap.hidden = true;
         }
@@ -1958,7 +1978,7 @@
       onChoreComplete: function (res) {
         Sunseed.audio.playSunbeam();
         if (res.type === 'wipe_panels') {
-          showToast('Roof panels wiped to 100%! (+' + res.solar + '⚡)');
+          showToast(res.solar > 0 ? ('Roof panels wiped to 100%! (+' + res.solar + ' Wh)') : 'Roof panels wiped to 100%! (Battery full)');
         } else if (res.type === 'salvage') {
           showToast('Recycled +' + res.parts + ' ⚙ Parts' + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
         }
@@ -2071,8 +2091,9 @@
           'While {name} rested for ' + fmtDuration(off.seconds) + ', Lumen kept quiet watch at ' + Math.round(off.efficiency * 100) + '% efficiency.',
           st.profile
         );
+        var offSolarStr = (off.solar >= 0 ? '+' : '−') + fmtNum(Math.abs(off.solar)) + ' Wh';
         el.offlineGains.innerHTML =
-          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.solar) + '</strong><span>⚡ Battery</span></div>' +
+          '<div class="offline-gain-chip"><strong>' + offSolarStr + '</strong><span>⚡ Battery (Wh)</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.bio) + '</strong><span>🌱 Bio</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.parts) + '</strong><span>⚙ Parts</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.trust) + '</strong><span>♡ Trust</span></div>' +

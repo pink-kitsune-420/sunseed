@@ -1390,6 +1390,10 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 }
 .scrap-pile-status { font-weight: 700; color: #544128; }
 .scrap-refill-rate { color: var(--accent-strong); font-weight: 700; }
+.weather-status { font-weight: 700; color: #544128; }
+.battery-wh-label { color: #8c550a; font-weight: 800; }
+.meter-fill.solar-batt { background: linear-gradient(90deg, #d4961a, #e8b838); }
+.meter-fill.solar-batt.low { background: #c96c44; }
 .meter-fill.scrap { background: #9f7c4a; }
 .meter-fill.scrap.low { background: #c96c44; }
 .chore-btn {
