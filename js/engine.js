@@ -136,8 +136,8 @@
         grid: { lv: 0, xp: 0 }
       },
       activeTraining: null,
-      codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [] },
-      activeTuning: null,
+      codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false },
+      solvedTunings: {},
       engLevel: 1,
       engXp: 0,
       coop: { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 0 },
@@ -779,7 +779,7 @@
     }
     m.idleWorkers = idleWorkers;
 
-    // Local Mini-Models (Scrap Vision, Soil Botany, Grid Sense) & Active 3m Co-Design Tuning Boost
+    // Local Mini-Models (Scrap Vision, Soil Botany, Grid Sense) & Permanent Solved Field Tunings
     var mm = state.miniModels || {};
     var visionLv = (mm.vision && mm.vision.lv) || 0;
     var botanyLv = (mm.botany && mm.botany.lv) || 0;
@@ -792,13 +792,15 @@
     if (gridLv > 0) {
       m.powerUseMult *= Math.max(0.55, 1 - 0.03 * gridLv);
     }
-    if (state.activeTuning && state.activeTuning.remaining > 0) {
-      var tk = state.activeTuning.kind;
-      var tm = Math.max(1, Number(state.activeTuning.mult) || 1.2);
-      if (tk === 'scrap') m.rareScrapMult *= tm;
-      else if (tk === 'bay') m.planterSpeedMult *= tm;
-      else if (tk === 'power') m.solarMult *= tm;
-      else if (tk === 'scrub') m.scrubMult *= tm;
+    var solved = state.solvedTunings || {};
+    var solvedKeys = Object.keys(solved);
+    for (var si = 0; si < solvedKeys.length; si++) {
+      var sv = solved[solvedKeys[si]];
+      if (!sv || !sv.pct) continue;
+      if (sv.boostKind === 'scrap') m.rareScrapMult *= (1 + sv.pct);
+      else if (sv.boostKind === 'bay') m.planterSpeedMult *= (1 + sv.pct);
+      else if (sv.boostKind === 'power') m.solarMult *= (1 + sv.pct);
+      else if (sv.boostKind === 'scrub') m.scrubMult *= (1 + sv.pct);
     }
 
     m.powerUseMult = Math.max(0.25, m.powerUseMult);
@@ -862,6 +864,12 @@
     if (state.coop && state.coop.phase === 'analyzing' && !state.lumenNapping) {
       rawSolarUse += Sunseed.COOP_ANALYZE_POWER_DRAW || 0.9;
     }
+    if (state.codesign && state.codesign.phase === 'simulating' && !state.lumenNapping) {
+      rawSolarUse += Sunseed.CODESIGN_POWER_DRAW || 1.6;
+    }
+    if (state.activeTraining && !state.lumenNapping) {
+      rawSolarUse += Sunseed.MODEL_TRAIN_POWER_DRAW || 1.8;
+    }
     var rList = getActiveResearchList(state);
     if (!state.lumenNapping) {
       for (var ri = 0; ri < rList.length; ri++) {
@@ -874,6 +882,7 @@
     var hydroGen = rawHydroGen * m.solarMult * m.journeyBonus;
     var solarGen = sunGen + windGen + hydroGen;
     var solarUse = rawSolarUse * m.powerUseMult;
+    var aiLabPowerPaused = Boolean((state.resources.solar || 0) <= 0.5 && solarGen < solarUse);
     var gridThrottle = 1.0;
     if (solarUse > 0 && solarGen < solarUse && (state.resources.solar || 0) <= 0.5) {
       gridThrottle = clamp(solarGen / solarUse, 0.25, 1.0);
@@ -913,6 +922,7 @@
       solar: solarGen - solarUse,
       solarGen: solarGen,
       solarUse: solarUse,
+      aiLabPowerPaused: aiLabPowerPaused,
       sunGen: sunGen,
       windGen: windGen,
       hydroGen: hydroGen,
@@ -1588,25 +1598,33 @@
         base.codesign = {
           phase: csPhase,
           sprintId: raw.codesign.sprintId || null,
-          elapsed: Math.max(0, Math.min(csDur || 10, Number(raw.codesign.elapsed) || 0)),
+          elapsed: Math.max(0, Math.min(csDur || 14, Number(raw.codesign.elapsed) || 0)),
           duration: csDur,
-          cooldown: Math.max(0, Number(raw.codesign.cooldown) || 0),
-          lastIds: Array.isArray(raw.codesign.lastIds) ? raw.codesign.lastIds.slice(-4) : []
+          isRetune: Boolean(raw.codesign.isRetune)
         };
         if (base.codesign.phase !== 'idle' && !getCodesignSprintById(base.codesign.sprintId)) {
           base.codesign.phase = 'idle';
           base.codesign.sprintId = null;
+          base.codesign.isRetune = false;
         }
       }
-      if (raw.activeTuning && typeof raw.activeTuning === 'object' && raw.activeTuning.remaining > 0 && ['scrap', 'bay', 'power', 'scrub'].indexOf(raw.activeTuning.kind) >= 0) {
-        base.activeTuning = {
-          kind: raw.activeTuning.kind,
-          label: String(raw.activeTuning.label || 'Tuning Boost'),
-          mult: Math.max(1, Number(raw.activeTuning.mult) || 1.2),
-          remaining: Math.max(0, Number(raw.activeTuning.remaining) || 0)
-        };
-      } else {
-        base.activeTuning = null;
+      base.solvedTunings = {};
+      if (raw.solvedTunings && typeof raw.solvedTunings === 'object') {
+        var rawStKeys = Object.keys(raw.solvedTunings);
+        for (var sti = 0; sti < rawStKeys.length; sti++) {
+          var stk = rawStKeys[sti];
+          var defT = getCodesignSprintById(stk);
+          var rsv = raw.solvedTunings[stk];
+          if (defT && rsv && typeof rsv === 'object') {
+            var sharp = Boolean(rsv.sharpEye);
+            base.solvedTunings[stk] = {
+              sharpEye: sharp,
+              boostKind: defT.boostKind,
+              pct: sharp ? 0.08 : 0.05,
+              title: defT.title
+            };
+          }
+        }
       }
       if (raw.coopBuffs && typeof raw.coopBuffs === 'object') {
         base.coopBuffs = {
@@ -2250,9 +2268,9 @@
         }
       }
 
-      // Local Mini-Model Training progress (sped up +20% per Green Compute Node!)
+      // Local Mini-Model Training progress (live −1.8W draw; pauses safely if battery empties)
       var trSpd = getTrainingSpeedMult(state);
-      if (state.activeTraining && !state.lumenNapping) {
+      if (state.activeTraining && !state.lumenNapping && !rates.aiLabPowerPaused) {
         state.activeTraining.elapsed += dt * trSpd;
         if (state.activeTraining.elapsed >= state.activeTraining.duration) {
           var trId = state.activeTraining.modelId;
@@ -2268,21 +2286,13 @@
         }
       }
 
-      // Co-Design Sprint simulation & cooldown + Active 3m Tuning Boost timer
-      if (state.codesign) {
-        if (state.codesign.phase === 'idle' && state.codesign.cooldown > 0) {
-          state.codesign.cooldown = Math.max(0, state.codesign.cooldown - dt);
-        } else if (state.codesign.phase === 'simulating' && !state.lumenNapping) {
-          state.codesign.elapsed += dt * trSpd;
-          if (state.codesign.elapsed >= state.codesign.duration) {
-            state.codesign.phase = 'review';
-            state.codesign.elapsed = state.codesign.duration;
-          }
+      // Field Tuning simulation (live −1.6W draw; pauses safely if battery empties)
+      if (state.codesign && state.codesign.phase === 'simulating' && !state.lumenNapping && !rates.aiLabPowerPaused) {
+        state.codesign.elapsed += dt * trSpd;
+        if (state.codesign.elapsed >= state.codesign.duration) {
+          state.codesign.phase = 'review';
+          state.codesign.elapsed = state.codesign.duration;
         }
-      }
-      if (state.activeTuning) {
-        state.activeTuning.remaining -= dt;
-        if (state.activeTuning.remaining <= 0) state.activeTuning = null;
       }
 
       state.stats.timePlayedSec += dt;
@@ -2583,11 +2593,11 @@
       return Math.round(30 + Math.max(0, Number(lv) || 0) * 20);
     }
 
-    function getMiniModelWhCost(modelId) {
+    function getMiniModelTrainSec(modelId) {
       var def = getMiniModelDef(modelId);
-      if (!def) return 30;
+      if (!def) return 15;
       var slot = (state.miniModels && state.miniModels[modelId]) || { lv: 0, xp: 0 };
-      return def.baseWh + (slot.lv || 0) * def.whStep;
+      return (def.baseSec || def.trainSec || 15) + (slot.lv || 0) * (def.secStep || 2);
     }
 
     function getTrainingSpeedMult(st) {
@@ -2621,6 +2631,13 @@
       return (Sunseed.CODESIGN_SPRINTS || []).find(function (s) { return s.id === sprintId; }) || null;
     }
 
+    function canPowerAiLabDraw(drawW) {
+      if (state.lumenNapping) return false;
+      if ((state.resources.solar || 0) >= 2) return true;
+      var r = computeRates(state);
+      return r.solar >= drawW;
+    }
+
     function startModelTraining(modelId) {
       if (getUnlockStage(state) < 1) return null;
       if (state.activeTraining || state.lumenNapping) return null;
@@ -2628,13 +2645,21 @@
       if (!def) return null;
       var slot = (state.miniModels && state.miniModels[modelId]) || { lv: 0, xp: 0 };
       if (slot.lv >= def.maxLevel) return null;
-      var whCost = getMiniModelWhCost(modelId);
-      if ((state.resources.solar || 0) + 1e-6 < whCost) return null;
-      state.resources.solar = Math.max(0, state.resources.solar - whCost);
-      state.activeTraining = { modelId: modelId, elapsed: 0, duration: def.trainSec || 12 };
+      var drawW = Sunseed.MODEL_TRAIN_POWER_DRAW || 1.8;
+      if (!canPowerAiLabDraw(drawW)) return null;
+      var dur = getMiniModelTrainSec(modelId);
+      state.activeTraining = { modelId: modelId, elapsed: 0, duration: dur };
       save();
       if (callbacks.onChange) callbacks.onChange('train_start');
-      return { model: def, whCost: whCost };
+      return { model: def, drawW: drawW, duration: dur };
+    }
+
+    function cancelModelTraining() {
+      if (!state.activeTraining) return false;
+      state.activeTraining = null;
+      save();
+      if (callbacks.onChange) callbacks.onChange('train_cancel');
+      return true;
     }
 
     function isCodesignSprintEligible(sprint) {
@@ -2652,32 +2677,98 @@
       return (Sunseed.CODESIGN_SPRINTS || []).filter(isCodesignSprintEligible);
     }
 
-    function startCodesignSprint() {
-      if (getUnlockStage(state) < 1) return null;
-      if (!state.codesign) state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [], seenIds: {} };
-      if (state.codesign.phase !== 'idle' || (state.codesign.cooldown || 0) > 0 || state.lumenNapping) return null;
-      var whCost = Sunseed.CODESIGN_WH_COST || 30;
-      if ((state.resources.solar || 0) + 1e-6 < whCost) return null;
+    function getFieldTuningStatus() {
+      var all = Sunseed.CODESIGN_SPRINTS || [];
       var eligible = getEligibleCodesignSprints();
-      if (eligible.length === 0) eligible = (Sunseed.CODESIGN_SPRINTS || []).filter(function (s) { return !s.requires; });
-      if (eligible.length === 0) return null;
-      var recent = Array.isArray(state.codesign.lastIds) ? state.codesign.lastIds : [];
-      var seen = (state.codesign.seenIds && typeof state.codesign.seenIds === 'object') ? state.codesign.seenIds : {};
-      // Highlight newly unlocked gear/crop sprints first, then unseen sprints, then non-recent eligible sprints
-      var freshGear = eligible.filter(function (s) { return s.requires && !seen[s.id]; });
-      var freshAny = eligible.filter(function (s) { return !seen[s.id]; });
-      var nonRecent = eligible.filter(function (s) { return recent.indexOf(s.id) < 0; });
-      var pool = freshGear.length > 0 ? freshGear : (freshAny.length > 0 ? freshAny : (nonRecent.length > 0 ? nonRecent : eligible));
-      var pick = pool[Math.floor(Math.random() * pool.length)];
-      state.resources.solar = Math.max(0, state.resources.solar - whCost);
+      var solved = state.solvedTunings || {};
+      var unsolvedGear = [];
+      var unsolvedBase = [];
+      var retuneList = [];
+      var solvedList = [];
+      var sharpCount = 0;
+      for (var i = 0; i < eligible.length; i++) {
+        var sp = eligible[i];
+        var sv = solved[sp.id];
+        if (!sv) {
+          if (sp.requires) unsolvedGear.push(sp);
+          else unsolvedBase.push(sp);
+        } else {
+          solvedList.push({ id: sp.id, title: sp.title, sharpEye: Boolean(sv.sharpEye), pct: sv.pct, boostKind: sv.boostKind });
+          if (sv.sharpEye) sharpCount += 1;
+          else retuneList.push(sp);
+        }
+      }
+      return {
+        totalCount: all.length,
+        eligibleCount: eligible.length,
+        solvedCount: solvedList.length,
+        sharpCount: sharpCount,
+        nextUnsolved: unsolvedGear[0] || unsolvedBase[0] || null,
+        nextRetune: retuneList[0] || null,
+        solvedList: solvedList
+      };
+    }
+
+    function getPermanentTuningTotals() {
+      var solved = state.solvedTunings || {};
+      var totals = { count: 0, scrapPct: 0, bayPct: 0, powerPct: 0, scrubPct: 0 };
+      var ks = Object.keys(solved);
+      for (var i = 0; i < ks.length; i++) {
+        var sv = solved[ks[i]];
+        if (!sv || !sv.pct) continue;
+        totals.count += 1;
+        var p = Math.round(sv.pct * 100);
+        if (sv.boostKind === 'scrap') totals.scrapPct += p;
+        else if (sv.boostKind === 'bay') totals.bayPct += p;
+        else if (sv.boostKind === 'power') totals.powerPct += p;
+        else if (sv.boostKind === 'scrub') totals.scrubPct += p;
+      }
+      return totals;
+    }
+
+    function startCodesignSprint(targetId) {
+      if (getUnlockStage(state) < 1) return null;
+      if (!state.codesign) state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
+      if (state.codesign.phase !== 'idle' || state.lumenNapping) return null;
+      var drawW = Sunseed.CODESIGN_POWER_DRAW || 1.6;
+      if (!canPowerAiLabDraw(drawW)) return null;
+      var status = getFieldTuningStatus();
+      var solved = state.solvedTunings || {};
+      var pick = null;
+      var isRetune = false;
+      if (targetId) {
+        var explicit = getCodesignSprintById(targetId);
+        if (explicit && isCodesignSprintEligible(explicit) && (!solved[explicit.id] || !solved[explicit.id].sharpEye)) {
+          pick = explicit;
+          isRetune = Boolean(solved[explicit.id]);
+        }
+      }
+      if (!pick) {
+        if (status.nextUnsolved) {
+          pick = status.nextUnsolved;
+          isRetune = false;
+        } else if (status.nextRetune) {
+          pick = status.nextRetune;
+          isRetune = true;
+        }
+      }
+      if (!pick) return null;
       state.codesign.phase = 'simulating';
       state.codesign.sprintId = pick.id;
       state.codesign.elapsed = 0;
-      state.codesign.duration = Sunseed.CODESIGN_SIM_SEC || 10;
-      state.codesign.seenIds = seen;
+      state.codesign.duration = Sunseed.CODESIGN_SIM_SEC || 14;
+      state.codesign.isRetune = isRetune;
       save();
       if (callbacks.onChange) callbacks.onChange('codesign_start');
       return pick;
+    }
+
+    function cancelCodesignSprint() {
+      if (!state.codesign || state.codesign.phase !== 'simulating') return false;
+      state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
+      save();
+      if (callbacks.onChange) callbacks.onChange('codesign_cancel');
+      return true;
     }
 
     function pickCodesignChoice(choiceIdx) {
@@ -2686,39 +2777,53 @@
       if (!sprint || !sprint.choices || !sprint.choices[choiceIdx]) return null;
       var choice = sprint.choices[choiceIdx];
       var isSharp = Boolean(choice.sharpEye);
-      var boostSec = Sunseed.CODESIGN_BOOST_SEC || 180;
-      state.activeTuning = {
-        kind: sprint.boostKind,
-        label: choice.boostLabel,
-        mult: isSharp ? 1.35 : 1.20,
-        remaining: boostSec
+      if (!state.solvedTunings) state.solvedTunings = {};
+      var prev = state.solvedTunings[sprint.id] || null;
+      var upgradedToSharp = Boolean(prev && !prev.sharpEye && isSharp);
+      var firstSolve = !prev;
+      var pct = isSharp ? 0.08 : 0.05;
+      if (prev && prev.sharpEye) {
+        isSharp = true;
+        pct = 0.08;
+      }
+      state.solvedTunings[sprint.id] = {
+        sharpEye: isSharp,
+        boostKind: sprint.boostKind,
+        pct: pct,
+        title: sprint.title
       };
-      var engXp = isSharp ? 14 : 8;
-      var modelXp = isSharp ? 24 : 14;
-      addEngXp(state, engXp, callbacks);
-      var lvlRes = addMiniModelXp(state, sprint.modelId, modelXp, callbacks);
-      if (choice.bonusReward) {
+
+      var engXp = 0;
+      var modelXp = 0;
+      if (firstSolve) {
+        engXp = isSharp ? 14 : 8;
+        modelXp = isSharp ? 24 : 14;
+      } else if (upgradedToSharp) {
+        engXp = 6;
+        modelXp = 10;
+      }
+      if (engXp > 0) addEngXp(state, engXp, callbacks);
+      var lvlRes = modelXp > 0 ? addMiniModelXp(state, sprint.modelId, modelXp, callbacks) : { lv: (state.miniModels && state.miniModels[sprint.modelId] && state.miniModels[sprint.modelId].lv) || 0, leveled: false };
+
+      var trustDelta = 0;
+      if ((firstSolve || upgradedToSharp) && choice.bonusReward) {
         var br = choice.bonusReward;
         if (br.credits) state.resources.credits = (state.resources.credits || 0) + br.credits;
-        if (br.trust) state.resources.trust = (state.resources.trust || 0) + br.trust;
+        if (br.trust) {
+          state.resources.trust = (state.resources.trust || 0) + br.trust;
+          trustDelta += br.trust;
+        }
         if (br.water) state.resources.water = clamp((state.resources.water || 0) + br.water, 0, getMaxWater(state));
       }
-      state.stats.sprintsCompleted = (state.stats.sprintsCompleted || 0) + 1;
-      var lastIds = Array.isArray(state.codesign.lastIds) ? state.codesign.lastIds.slice() : [];
-      lastIds.push(sprint.id);
-      if (lastIds.length > 4) lastIds = lastIds.slice(-4);
-      var seenIds = Object.assign({}, (state.codesign && state.codesign.seenIds) || {});
-      seenIds[sprint.id] = true;
-      state.codesign = {
-        phase: 'idle',
-        sprintId: null,
-        elapsed: 0,
-        duration: 0,
-        cooldown: Sunseed.CODESIGN_COOLDOWN_SEC || 25,
-        lastIds: lastIds,
-        seenIds: seenIds
-      };
-      addJournal(state, 'Co-Design · ' + sprint.title, 'you', choice.reply);
+      if (choice.trustDelta && choice.trustDelta < 0) {
+        var beforeT = state.resources.trust || 0;
+        state.resources.trust = Math.max(0, beforeT + choice.trustDelta);
+        trustDelta += Math.round((state.resources.trust - beforeT) * 10) / 10;
+      }
+
+      if (firstSolve) state.stats.sprintsCompleted = (state.stats.sprintsCompleted || 0) + 1;
+      state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
+      addJournal(state, 'Field Tuning · ' + sprint.title, 'you', choice.reply);
       checkStoryTriggers(state, callbacks);
       save();
       if (callbacks.onChange) callbacks.onChange('codesign_pick');
@@ -2726,6 +2831,9 @@
         sprint: sprint,
         choice: choice,
         isSharp: isSharp,
+        firstSolve: firstSolve,
+        upgradedToSharp: upgradedToSharp,
+        trustDelta: trustDelta,
         engXp: engXp,
         modelXp: modelXp,
         modelLv: lvlRes.lv,
@@ -3203,7 +3311,8 @@
       state.activePrint = null;
       state.activeResearchList = [];
       state.activeTraining = null;
-      state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, cooldown: 0, lastIds: [] };
+      state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
+      state.activeTraining = null;
       state.activeTuning = null;
       state.scanProgress = 0;
       state.scanIndex = 0;
@@ -3269,12 +3378,17 @@
       toggleResearchPause: toggleResearchPause,
       setIdleWorkerPolicy: setIdleWorkerPolicy,
       getMiniModelXpNeeded: getMiniModelXpNeeded,
-      getMiniModelWhCost: getMiniModelWhCost,
+      getMiniModelTrainSec: getMiniModelTrainSec,
       getTrainingSpeedMult: function () { return getTrainingSpeedMult(state); },
+      canPowerAiLabDraw: canPowerAiLabDraw,
       getCodesignSprintById: getCodesignSprintById,
       startModelTraining: startModelTraining,
+      cancelModelTraining: cancelModelTraining,
       startCodesignSprint: startCodesignSprint,
+      cancelCodesignSprint: cancelCodesignSprint,
       getEligibleCodesignSprints: getEligibleCodesignSprints,
+      getFieldTuningStatus: getFieldTuningStatus,
+      getPermanentTuningTotals: getPermanentTuningTotals,
       pickCodesignChoice: pickCodesignChoice,
       getEngXpForNext: function (lv) { return getEngXpForNext(lv != null ? lv : state.engLevel); },
       getUnlockedCoopProjects: function () { return getUnlockedCoopProjects(state); },

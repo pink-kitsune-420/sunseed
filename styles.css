@@ -2322,7 +2322,7 @@ body.reduced-motion .tut-pulse { animation: none; }
 }
 .battery-wh-label { color: #8c550a; font-weight: 800; }
 
-/* Lumen AI Lab: Co-Design Sprints & Local Mini-Model Training */
+/* Lumen AI Lab: Permanent Field Tunings & Local Mini-Model Training */
 .tuning-boost-banner {
   padding: 6px 9px;
   border-radius: 8px;
@@ -2336,6 +2336,44 @@ body.reduced-motion .tut-pulse { animation: none; }
 .tuning-boost-banner[hidden] { display: none; }
 .codesign-actions { margin-top: 7px; display: flex; }
 .codesign-actions .buy-btn { width: 100%; padding: 7px 10px; }
+.sim-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+}
+.tunings-solved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+.tunings-solved-list[hidden] { display: none; }
+.tuning-chip {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.63rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1.5px solid #80b394;
+  background: #e9f6ec;
+  color: #1f5438;
+  line-height: 1.25;
+}
+.tuning-chip.is-retune {
+  border-color: #c9923d;
+  background: #fff6dc;
+  color: #6b4006;
+  cursor: pointer;
+}
+.tuning-chip.is-retune:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+.tuning-chip.is-retune:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .codesign-review-wrap {
   display: flex;
   flex-direction: column;

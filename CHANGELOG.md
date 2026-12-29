@@ -7,9 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- **Context-Gated, Grounded Co-Design Sprints**:
-  - Replaced unbuilt-hardware & free-parts sprint prompts with **12 realistic software, calibration, schedule & bench-technique Co-Design Sprints** (**6 baseline Stage 1** sprints + **6 unlock-gated** sprints that only appear once you actually own/unlock **Roof Solar Panel**, **Wind Turbine**, **Micro-Hydro Wheel**, **Algae Photobioreactor**, **Elena’s 3D Printer**, or **Stage 2**).
-  - Newly unlocked gear sprints automatically surface first so building new equipment unlocks fresh tuning topics with Lumen.
+- **Permanent Field Tunings, Live Continuous AI Lab Power Draw & Neighbor-Friction Consequences**:
+  - Replaced temporary 3-minute "Co-Design Sprints" with **12 Permanent Field Tunings** (`+5%` standard / `+8%` **`✨ Sharp Eye!`** permanent greenhouse & Lumen bonuses that persist across Eras, with 1-click **`🔄 Re-tune`** chips to refine any non-Sharp-Eye note later).
+  - Context-gated all 12 Field Tunings to owned/unlocked gear (**6 baseline Stage 1** tunings + **6 unlock-gated** tunings for **Roof Solar Panel**, **Wind Turbine**, **Micro-Hydro Wheel**, **Algae Photobioreactor**, **Elena’s 3D Printer**, and **Stage 2+**), with newly unlocked gear tunings surfacing first.
+  - Added realistic, reversible **`−2 ♡` Valley Standing** dips on blind-AI choices that bother neighbors (e.g., aiming Roof Solar glare into Mrs. Chen’s kitchen, running the Algae pump loud all night, or disabling Wind Turbine gust protection) — re-tuning the fix restores goodwill (`+3 ♡`) and upgrades it to `+8%`.
+  - Switched **both Field Tunings (`−1.6W`) and Mini-Model Training (`−1.8W`)** from instant Wh lump-sum deductions to **live continuous Watt draw** reflected in your top bar and Battery Bank, complete with automatic safe pause if the battery empties and 1-click **`⏹ Stop`** buttons to shed load anytime.
 - **Unified Desktop & Mobile Room + Live Bench Layout & Adaptive Full-Width Bays**:
   - Docked one shared **Greenhouse Care & Live Bays Tray** (`#greenhouse-bench-tray`) directly beneath the `16:9` room on **both desktop and mobile** (hidden cleanly during Prologue & Story Dialogue), eliminating the old desktop-vs-mobile DOM reparenting hack and filling desktop left-stage height cleanly with zero empty margins.
   - Unified the **LUMEN-OS Field Terminal** tabs identically on desktop and mobile: **`Supplies` · `Lumen` · `Build` · `Upgrades` · `Harmony` · `Journal`** (Tab 1 opens **Supplies** directly — no `Bench` tab or `Bays | Supplies` sub-tabs).

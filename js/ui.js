@@ -223,10 +223,13 @@
       codesignStatusChip: document.getElementById('codesign-status-chip'),
       codesignIdleWrap: document.getElementById('codesign-idle-wrap'),
       btnStartCodesign: document.getElementById('btn-start-codesign'),
+      tuningsSolvedList: document.getElementById('tunings-solved-list'),
       codesignSimWrap: document.getElementById('codesign-sim-wrap'),
       codesignSimTitle: document.getElementById('codesign-sim-title'),
       codesignSimPct: document.getElementById('codesign-sim-pct'),
       codesignSimFill: document.getElementById('codesign-sim-fill'),
+      codesignSimDraw: document.getElementById('codesign-sim-draw'),
+      btnCancelCodesign: document.getElementById('btn-cancel-codesign'),
       codesignReviewWrap: document.getElementById('codesign-review-wrap'),
       codesignRevTitle: document.getElementById('codesign-rev-title'),
       codesignRevPrompt: document.getElementById('codesign-rev-prompt'),
@@ -587,6 +590,7 @@
 
     var modelRowMap = {};
     var lastCodesignSprintSig = '';
+    var lastSolvedTuningsSig = '';
     function rebuildMiniModelsList() {
       if (!el.modelsList) return;
       modelRowMap = {};
@@ -625,10 +629,19 @@
         btn.type = 'button';
         btn.className = 'buy-btn';
         btn.addEventListener('click', function () {
+          var stNow = engine.getState();
+          if (stNow.activeTraining && stNow.activeTraining.modelId === def.id) {
+            if (engine.cancelModelTraining()) {
+              Sunseed.audio.playScrub();
+              showToast('⏹ Stopped ' + def.name + ' training (power draw released).');
+              updateNumbers();
+            }
+            return;
+          }
           var res = engine.startModelTraining(def.id);
           if (res) {
             Sunseed.audio.playScrub();
-            showToast('🧠 Training ' + def.name + ' (−' + res.whCost + ' Wh)…');
+            showToast('🧠 Training ' + def.name + ' (−' + res.drawW.toFixed(1) + 'W live draw)…');
             updateNumbers();
           }
         });
@@ -2255,55 +2268,104 @@
         el.quickWaterLabel.textContent = waterBusy ? 'Filtering…' : (curWater >= maxWater ? 'Cistern ✓' : ('💧 Well ' + curWater + '/' + maxWater + 'L'));
       }
 
-      // Lumen AI Lab: Active Tuning Banner, Co-Design Sprints & Local Mini-Model Training
-      var cs = st.codesign || { phase: 'idle', cooldown: 0 };
-      var tuning = st.activeTuning && st.activeTuning.remaining > 0 ? st.activeTuning : null;
+      // Lumen AI Lab: Permanent Field Tunings & Live-Draw Mini-Model Training
+      var cs = st.codesign || { phase: 'idle' };
+      var tuningTotals = engine.getPermanentTuningTotals();
+      var tuningStatus = engine.getFieldTuningStatus();
       var trainSpd = engine.getTrainingSpeedMult();
+      var csDrawW = Sunseed.CODESIGN_POWER_DRAW || 1.6;
+      var trDrawW = Sunseed.MODEL_TRAIN_POWER_DRAW || 1.8;
       if (el.tuningBoostBanner) {
-        el.tuningBoostBanner.hidden = !tuning;
-        if (tuning) {
-          el.tuningBoostText.textContent = '✨ Active Tuning: ' + tuning.label + ' · ' + fmtDuration(tuning.remaining) + ' left';
+        el.tuningBoostBanner.hidden = tuningTotals.count <= 0;
+        if (tuningTotals.count > 0) {
+          var tBits = [];
+          if (tuningTotals.scrapPct > 0) tBits.push('+' + tuningTotals.scrapPct + '% Scrap');
+          if (tuningTotals.bayPct > 0) tBits.push('+' + tuningTotals.bayPct + '% Bays');
+          if (tuningTotals.powerPct > 0) tBits.push('+' + tuningTotals.powerPct + '% Power');
+          if (tuningTotals.scrubPct > 0) tBits.push('+' + tuningTotals.scrubPct + '% Smog');
+          el.tuningBoostText.textContent = '✨ Permanent Tunings (' + tuningTotals.count + '): ' + tBits.join(' · ');
         }
       }
-      var csWh = Sunseed.CODESIGN_WH_COST || 30;
-      var csReady = Boolean(uStage >= 1 && cs.phase === 'idle' && (cs.cooldown || 0) <= 0 && !st.lumenNapping && (st.resources.solar || 0) >= csWh);
+      var hasTuningTarget = Boolean(tuningStatus.nextUnsolved || tuningStatus.nextRetune);
+      var csReady = Boolean(uStage >= 1 && cs.phase === 'idle' && hasTuningTarget && engine.canPowerAiLabDraw(csDrawW));
       if (el.labReadyDot) {
-        el.labReadyDot.hidden = !(cs.phase === 'review' || (csReady && (st.resources.solar || 0) >= maxWh * 0.75));
+        el.labReadyDot.hidden = !(cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
       }
       if (el.codesignStatusChip) {
         if (cs.phase === 'simulating') {
-          el.codesignStatusChip.textContent = 'Simulating…';
+          el.codesignStatusChip.textContent = rates.aiLabPowerPaused ? 'Paused · Battery' : ('Live −' + csDrawW.toFixed(1) + 'W');
         } else if (cs.phase === 'review') {
           el.codesignStatusChip.textContent = 'Pick a Fix!';
-        } else if ((cs.cooldown || 0) > 0) {
-          el.codesignStatusChip.textContent = 'Cooling ' + Math.ceil(cs.cooldown) + 's';
         } else {
-          el.codesignStatusChip.textContent = 'Ready · −' + csWh + ' Wh';
+          el.codesignStatusChip.textContent = tuningStatus.solvedCount + '/' + tuningStatus.eligibleCount + ' Solved';
         }
-        el.codesignStatusChip.classList.toggle('soot-warn', cs.phase === 'review');
+        el.codesignStatusChip.classList.toggle('soot-warn', cs.phase === 'review' || (cs.phase === 'simulating' && rates.aiLabPowerPaused));
       }
       if (el.codesignIdleWrap) el.codesignIdleWrap.hidden = cs.phase !== 'idle';
       if (el.codesignSimWrap) el.codesignSimWrap.hidden = cs.phase !== 'simulating';
       if (el.codesignReviewWrap) el.codesignReviewWrap.hidden = cs.phase !== 'review';
       if (cs.phase === 'idle' && el.btnStartCodesign) {
         el.btnStartCodesign.disabled = !csReady;
+        var estSim = Math.max(1, Math.ceil((Sunseed.CODESIGN_SIM_SEC || 14) / trainSpd));
         if (st.lumenNapping) {
           el.btnStartCodesign.textContent = 'Lumen Sun-Napping…';
-        } else if ((cs.cooldown || 0) > 0) {
-          el.btnStartCodesign.textContent = 'Next Sprint in ' + Math.ceil(cs.cooldown) + 's';
-        } else if ((st.resources.solar || 0) < csWh) {
-          el.btnStartCodesign.textContent = 'Needs ' + csWh + ' Wh (have ' + curWh + ')';
+        } else if (!hasTuningTarget) {
+          var lockedMore = tuningStatus.totalCount - tuningStatus.eligibleCount;
+          el.btnStartCodesign.textContent = lockedMore > 0
+            ? ('All ' + tuningStatus.eligibleCount + '/' + tuningStatus.eligibleCount + ' Mastered ✨ (Build new gear for more)')
+            : ('All ' + tuningStatus.totalCount + '/' + tuningStatus.totalCount + ' Field Tunings Mastered ✨');
+        } else if (!engine.canPowerAiLabDraw(csDrawW)) {
+          el.btnStartCodesign.textContent = 'Needs Battery Power (−' + csDrawW.toFixed(1) + 'W)';
+        } else if (tuningStatus.nextUnsolved) {
+          el.btnStartCodesign.textContent = '⚡ Run Field Tuning (−' + csDrawW.toFixed(1) + 'W · ~' + estSim + 's)';
         } else {
-          var estSim = Math.max(1, Math.ceil((Sunseed.CODESIGN_SIM_SEC || 10) / trainSpd));
-          el.btnStartCodesign.textContent = '⚡ Start Co-Design Sprint (−' + csWh + ' Wh · ~' + estSim + 's)';
+          el.btnStartCodesign.textContent = '🔄 Re-tune Saved Fix (−' + csDrawW.toFixed(1) + 'W · ~' + estSim + 's)';
+        }
+        if (el.tuningsSolvedList) {
+          var solvedSig = tuningStatus.solvedList.map(function (s) { return s.id + (s.sharpEye ? 'S' : 'N'); }).join(',') + '|' + (csReady ? '1' : '0');
+          el.tuningsSolvedList.hidden = tuningStatus.solvedList.length === 0;
+          if (solvedSig !== lastSolvedTuningsSig) {
+            lastSolvedTuningsSig = solvedSig;
+            el.tuningsSolvedList.innerHTML = '';
+            tuningStatus.solvedList.forEach(function (item) {
+              if (item.sharpEye) {
+                var spEl = document.createElement('span');
+                spEl.className = 'tuning-chip';
+                spEl.title = 'Mastered (+8% permanent)';
+                spEl.textContent = '✓ ' + item.title;
+                el.tuningsSolvedList.appendChild(spEl);
+              } else {
+                var rtBtn = document.createElement('button');
+                rtBtn.type = 'button';
+                rtBtn.className = 'tuning-chip is-retune';
+                rtBtn.disabled = !csReady;
+                rtBtn.title = 'Re-tune to refine from +5% to +8% Sharp Eye';
+                rtBtn.textContent = '🔄 ' + item.title;
+                rtBtn.addEventListener('click', function () {
+                  var started = engine.startCodesignSprint(item.id);
+                  if (started) {
+                    Sunseed.audio.playScrub();
+                    showToast('🔄 Re-tuning “' + started.title + '” (−' + csDrawW.toFixed(1) + 'W live draw)…');
+                    updateNumbers();
+                  }
+                });
+                el.tuningsSolvedList.appendChild(rtBtn);
+              }
+            });
+          }
         }
       } else if (cs.phase === 'simulating') {
         var simSp = engine.getCodesignSprintById(cs.sprintId);
         var simPct = Math.min(100, Math.round((cs.elapsed / Math.max(1, cs.duration)) * 100));
         var simLeft = Math.max(0, Math.ceil((cs.duration - cs.elapsed) / trainSpd));
-        el.codesignSimTitle.textContent = 'Simulating: ' + (simSp ? simSp.title : 'Prototype') + ' · ' + simLeft + 's';
+        el.codesignSimTitle.textContent = (cs.isRetune ? 'Re-tuning: ' : 'Simulating: ') + (simSp ? simSp.title : 'Field Tuning') + (rates.aiLabPowerPaused ? ' (Paused)' : (' · ' + simLeft + 's'));
         el.codesignSimPct.textContent = simPct + '%';
         el.codesignSimFill.style.width = simPct + '%';
+        if (el.codesignSimDraw) {
+          el.codesignSimDraw.textContent = rates.aiLabPowerPaused
+            ? 'Battery empty — paused until power returns'
+            : ('Drawing −' + csDrawW.toFixed(1) + 'W live power');
+        }
       } else if (cs.phase === 'review') {
         var revSp = engine.getCodesignSprintById(cs.sprintId);
         if (revSp && lastCodesignSprintSig !== revSp.id) {
@@ -2320,12 +2382,16 @@
               var picked = engine.pickCodesignChoice(idx);
               if (picked) {
                 lastCodesignSprintSig = '';
+                var xpBit = (picked.engXp > 0 || picked.modelXp > 0) ? (' (+' + picked.engXp + ' Eng XP · +' + picked.modelXp + ' Model XP)') : '';
                 if (picked.isSharp) {
                   Sunseed.audio.playComplete();
-                  showToast('✨ Sharp Eye! ' + picked.choice.boostLabel + ' (+' + picked.engXp + ' Eng XP · +' + picked.modelXp + ' Model XP)');
+                  showToast('✨ Sharp Eye! Permanent ' + picked.choice.boostLabel + xpBit);
+                } else if (picked.trustDelta < 0) {
+                  Sunseed.audio.playScrub();
+                  showToast('Saved ' + picked.choice.boostLabel + ' · ' + picked.trustDelta + ' ♡ Standing (you can re-tune anytime)');
                 } else {
                   Sunseed.audio.playSunbeam();
-                  showToast('Applied: ' + picked.choice.boostLabel + ' (+' + picked.engXp + ' Eng XP · +' + picked.modelXp + ' Model XP)');
+                  showToast('Saved Permanent ' + picked.choice.boostLabel + xpBit);
                 }
                 renderJournal();
                 updateNumbers();
@@ -2349,7 +2415,7 @@
         var slot = (st.miniModels && st.miniModels[mid]) || { lv: 0, xp: 0 };
         var needXp = engine.getMiniModelXpNeeded(slot.lv);
         var maxed = slot.lv >= def.maxLevel;
-        var whCost = engine.getMiniModelWhCost(mid);
+        var estSec = Math.max(1, Math.ceil(engine.getMiniModelTrainSec(mid) / trainSpd));
         var isThisTr = Boolean(activeTr && activeTr.modelId === mid);
         mr.row.classList.toggle('is-training', isThisTr);
         mr.row.classList.toggle('is-maxed', maxed);
@@ -2358,9 +2424,11 @@
           var trPct = Math.min(100, Math.round((activeTr.elapsed / Math.max(1, activeTr.duration)) * 100));
           var trLeft = Math.max(0, Math.ceil((activeTr.duration - activeTr.elapsed) / trainSpd));
           mr.fl.style.width = trPct + '%';
-          mr.sub.textContent = 'Training… ' + trPct + '% (' + trLeft + 's left)';
-          mr.btn.disabled = true;
-          mr.btn.textContent = 'Training…';
+          mr.sub.textContent = rates.aiLabPowerPaused
+            ? ('Paused · Battery empty (' + trPct + '%)')
+            : ('Training −' + trDrawW.toFixed(1) + 'W · ' + trPct + '% (' + trLeft + 's)');
+          mr.btn.disabled = false;
+          mr.btn.textContent = '⏹ Stop';
         } else if (maxed) {
           mr.fl.style.width = '100%';
           mr.sub.textContent = 'Maxed out ✓';
@@ -2369,9 +2437,9 @@
         } else {
           mr.fl.style.width = Math.min(100, Math.round((slot.xp / Math.max(1, needXp)) * 100)) + '%';
           mr.sub.textContent = 'XP ' + Math.floor(slot.xp) + '/' + needXp;
-          var canTr = !activeTr && !st.lumenNapping && (st.resources.solar || 0) >= whCost;
+          var canTr = !activeTr && engine.canPowerAiLabDraw(trDrawW);
           mr.btn.disabled = !canTr;
-          mr.btn.textContent = activeTr ? 'Busy…' : ('⚡ Train (−' + whCost + ' Wh)');
+          mr.btn.textContent = activeTr ? 'Busy…' : ('⚡ Train (−' + trDrawW.toFixed(1) + 'W · ~' + estSec + 's)');
         }
       });
 
@@ -3190,7 +3258,14 @@
       var sp = engine.startCodesignSprint();
       if (sp) {
         Sunseed.audio.playScrub();
-        showToast('🧪 Simulating “' + sp.title + '” (−' + (Sunseed.CODESIGN_WH_COST || 30) + ' Wh)…');
+        showToast('🧪 Simulating “' + sp.title + '” (−' + (Sunseed.CODESIGN_POWER_DRAW || 1.6).toFixed(1) + 'W live draw)…');
+        updateNumbers();
+      }
+    });
+    if (el.btnCancelCodesign) el.btnCancelCodesign.addEventListener('click', function () {
+      if (engine.cancelCodesignSprint()) {
+        Sunseed.audio.playScrub();
+        showToast('⏹ Stopped Field Tuning simulation (power draw released).');
         updateNumbers();
       }
     });
@@ -3610,7 +3685,7 @@
           unseenTabs.lumen = true;
           showUnlockBanner(
             'Unlocked: Build, Recycling & AI Lab',
-            'Sort scrap, build your first outdoor rig, or open Lumen → AI Lab to spend surplus solar ⚡ Wh on Co-Design Sprints & Mini-Model training!',
+            'Sort scrap, build your first outdoor rig, or open Lumen → AI Lab to run Field Tunings & train Lumen’s Mini-Models!',
             'lumen',
             'Open AI Lab →'
           );

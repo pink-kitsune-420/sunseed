@@ -211,16 +211,17 @@
     circuits: { creditCost: 18, yield: 1, unlockStage: 3, icon: '💾', name: 'Circuit Boards' }
   };
 
-  // 3 Local Mini-Models trained on Lumen's board using surplus Battery Wh (Lv.0 -> Lv.10)
+  // 3 Local Mini-Models trained on Lumen's board using live continuous Watt draw (Lv.0 -> Lv.10)
+  var MODEL_TRAIN_POWER_DRAW = 1.8; // W live compute draw while training a mini-model
   var MINI_MODELS = [
     {
       id: 'vision',
       icon: '🔍',
       name: 'Scrap Vision',
       maxLevel: 10,
-      baseWh: 30,
-      whStep: 5,
-      trainSec: 12,
+      baseSec: 15,
+      secStep: 2,
+      trainSec: 15,
       effectPerLv: '+12% rare scrap chance',
       desc: 'Spots intact glass panes, healthy solar cells, battery cells & circuit boards inside mill scrap.'
     },
@@ -229,9 +230,9 @@
       icon: '🌱',
       name: 'Soil Botany',
       maxLevel: 10,
-      baseWh: 30,
-      whStep: 5,
-      trainSec: 12,
+      baseSec: 15,
+      secStep: 2,
+      trainSec: 15,
       effectPerLv: '+6% bay speed & +5% yield',
       desc: 'Refines sprout, algae & mushroom micro-climate curves for faster, richer greenhouse harvests.'
     },
@@ -240,20 +241,19 @@
       icon: '⚡',
       name: 'Grid Sense',
       maxLevel: 10,
-      baseWh: 30,
-      whStep: 5,
-      trainSec: 12,
+      baseSec: 15,
+      secStep: 2,
+      trainSec: 15,
       effectPerLv: '−3% draw & +12 Wh cap',
       desc: 'Balances solar, wind, hydro & night loads cleanly while stretching battery cell health.'
     }
   ];
 
-  // 10 Handcrafted Human-in-the-Loop Co-Design Sprints (30 Wh to simulate, 10s, 25s cooldown)
-  // Every choice helps; catching the human insight earns a crisp "Sharp Eye!" bonus.
-  var CODESIGN_WH_COST = 30;
-  var CODESIGN_SIM_SEC = 10;
-  var CODESIGN_COOLDOWN_SEC = 25;
-  var CODESIGN_BOOST_SEC = 180;
+  // 12 Handcrafted Human-in-the-Loop Field Tunings (−1.6W live draw during 14s simulation)
+  // Solved fixes are PERMANENT (+5% standard, +8% Sharp Eye; non-Sharp-Eye notes can be re-tuned later).
+  // Blindly following AI at neighbors' expense lowers Valley Standing (−2 ♡) until you re-tune it.
+  var CODESIGN_POWER_DRAW = 1.6; // W live compute draw while simulating a Field Tuning
+  var CODESIGN_SIM_SEC = 14;
   var CODESIGN_SPRINTS = [
     {
       id: 'sprint_solar_cracks',
@@ -266,20 +266,20 @@
           label: 'Have Lumen reject any piece with dark lines just to stay cautious',
           sharpEye: false,
           reply: 'Lumen plays it safe and avoids bad pieces, though a few dusty keepers get skipped.',
-          boostLabel: '+20% Rare Scrap Luck (3m)'
+          boostLabel: '+5% Rare Scrap Luck'
         },
         {
           label: 'Wipe first and angle your desk lamp sideways so Lumen only flags real cracks',
           sharpEye: true,
           reply: 'Sharp eye! Side-lighting catches real hairlines while ignoring harmless dust—Lumen immediately updates its vision filter.',
-          boostLabel: '+35% Rare Scrap Luck (3m)',
+          boostLabel: '+8% Rare Scrap Luck',
           bonusReward: { credits: 6 }
         },
         {
           label: 'Lower the defect threshold so almost every piece passes automatically',
           sharpEye: false,
           reply: 'More pieces come through quickly, with a couple of duds you catch by hand on the bench.',
-          boostLabel: '+20% Rare Scrap Luck (3m)'
+          boostLabel: '+5% Rare Scrap Luck'
         }
       ]
     },
@@ -294,20 +294,20 @@
           label: 'Keep midday watering so moisture bars never dip below 60%',
           sharpEye: false,
           reply: 'The bays stay damp, though the warm afternoon glass drinks up a little extra cistern water.',
-          boostLabel: '+20% Bay Speed (3m)'
+          boostLabel: '+5% Bay Speed'
         },
         {
           label: 'Shift Lumen’s moisture cues to cool dawn & dusk windows so each pour lasts longer',
           sharpEye: true,
           reply: 'Sharp eye! Cool-hour watering cuts evaporation right away—Lumen recalibrates its soil-drying curve.',
-          boostLabel: '+35% Bay Speed (3m)',
+          boostLabel: '+8% Bay Speed',
           bonusReward: { water: 12 }
         },
         {
           label: 'Wait until trays are completely bone-dry before alerting',
           sharpEye: false,
           reply: 'Stretches the cistern a bit, though sprouts pause briefly before you catch them.',
-          boostLabel: '+20% Bay Speed (3m)'
+          boostLabel: '+5% Bay Speed'
         }
       ]
     },
@@ -322,20 +322,20 @@
           label: 'Copy all 4 pages of raw numbers verbatim onto scrap paper',
           sharpEye: false,
           reply: 'A couple of engineers down the lane love the tables, though most neighbors just skim line one.',
-          boostLabel: '+20% Bay Speed (3m)'
+          boostLabel: '+5% Bay Speed'
         },
         {
           label: 'Distill Lumen’s data into 3 simple leaf sketches & a finger-soil dampness check',
           sharpEye: true,
           reply: 'Sharp eye! Simple sketches and plain soil cues beat dense tables—neighbors jot them down right on the porch.',
-          boostLabel: '+35% Bay Speed (3m)',
+          boostLabel: '+8% Bay Speed',
           bonusReward: { trust: 3, credits: 5 }
         },
         {
           label: 'Just show folks the raw table on the terminal screen when they visit',
           sharpEye: false,
           reply: 'Neat and paper-free, though neighbors keep tapping the glass to ask follow-up questions.',
-          boostLabel: '+20% Bay Speed (3m)'
+          boostLabel: '+5% Bay Speed'
         }
       ]
     },
@@ -350,20 +350,20 @@
           label: 'Shut the bench warmer completely off after dusk for maximum Wh savings',
           sharpEye: false,
           reply: 'The battery stays cozy overnight, though the sunlit sprouts shiver and grow slowly at dawn.',
-          boostLabel: '+20% Green Power (3m)'
+          boostLabel: '+5% Green Power'
         },
         {
           label: 'Set a gentle 14°C minimum floor and pulse heat only under active bays',
           sharpEye: true,
           reply: 'Sharp eye! Targeted micro-pulses save almost all the wattage while keeping every root warm until sunrise.',
-          boostLabel: '+35% Green Power (3m)',
+          boostLabel: '+8% Green Power',
           bonusReward: { credits: 6 }
         },
         {
           label: 'Leave the warmer on full power all night just in case',
           sharpEye: false,
           reply: 'Toasty warm glasshouse! The battery works a little harder, though the sprouts look cheerful.',
-          boostLabel: '+20% Green Power (3m)'
+          boostLabel: '+5% Green Power'
         }
       ]
     },
@@ -378,20 +378,20 @@
           label: 'Stick with the generic regional weather table only',
           sharpEye: false,
           reply: 'Reliable enough on rainy weeks, though a little pessimistic during dry valley stretches.',
-          boostLabel: '+20% Bay Speed (3m)'
+          boostLabel: '+5% Bay Speed'
         },
         {
           label: 'Log 3 mornings of window-dew notes so Lumen calibrates local creek mist',
           sharpEye: true,
           reply: 'Sharp eye! Combining your local valley eyes with Lumen’s curve unlocks sharper dew timing right away.',
-          boostLabel: '+35% Bay Speed (3m)',
+          boostLabel: '+8% Bay Speed',
           bonusReward: { water: 14 }
         },
         {
           label: 'Guess by hand each morning without updating Lumen',
           sharpEye: false,
           reply: 'Good instincts! Lumen still tries to keep up with its older table.',
-          boostLabel: '+20% Bay Speed (3m)'
+          boostLabel: '+5% Bay Speed'
         }
       ]
     },
@@ -406,20 +406,20 @@
           label: 'Skip Lumen’s camera completely and sort every scrap pile blind',
           sharpEye: false,
           reply: 'Steady and reliable, though it takes longer to spot intact pieces under the soot.',
-          boostLabel: '+20% Rare Scrap Luck (3m)'
+          boostLabel: '+5% Rare Scrap Luck'
         },
         {
           label: 'Train Lumen’s lens on clean glass edges, brass screws & casing stamps instead',
           sharpEye: true,
           reply: 'Sharp eye! Simple visual cues beat fancy lab gear—Lumen spots reusable salvage way faster now.',
-          boostLabel: '+35% Rare Scrap Luck (3m)',
+          boostLabel: '+8% Rare Scrap Luck',
           bonusReward: { credits: 6 }
         },
         {
           label: 'Sort strictly by weight on the old kitchen scale',
           sharpEye: false,
           reply: 'Catches heavy chunks quickly, though delicate glass and cells slip past.',
-          boostLabel: '+20% Rare Scrap Luck (3m)'
+          boostLabel: '+5% Rare Scrap Luck'
         }
       ]
     },
@@ -434,21 +434,22 @@
         {
           label: 'Lock the panel to Lumen’s steepest peak-watt tilt anyway',
           sharpEye: false,
-          reply: 'Extra morning watts, right up until Mrs. Chen waves a dish towel from across the lane.',
-          boostLabel: '+20% Green Power (3m)'
+          trustDelta: -2,
+          reply: 'Extra morning watts, right up until Mrs. Chen waves a dish towel from across the lane (−2 ♡ Standing until you re-tune the angle).',
+          boostLabel: '+5% Green Power'
         },
         {
           label: 'Back the mount off 6° and add a no-glare angle rule to Lumen’s solver',
           sharpEye: true,
           reply: 'Sharp eye! Lumen updates its sun-angle constraints around neighbor windows—bright panels, zero glare.',
-          boostLabel: '+35% Green Power (3m)',
+          boostLabel: '+8% Green Power',
           bonusReward: { trust: 3, credits: 5 }
         },
         {
           label: 'Lay the panel completely flat so it never reflects anywhere',
           sharpEye: false,
           reply: 'Polite and simple, leaving a little easy morning light on the table.',
-          boostLabel: '+20% Green Power (3m)'
+          boostLabel: '+5% Green Power'
         }
       ]
     },
@@ -464,20 +465,21 @@
           label: 'Keep the hard all-or-nothing gust brake to play it safe',
           sharpEye: false,
           reply: 'Safe for the bearings, though every gust pauses charging for half a minute.',
-          boostLabel: '+20% Green Power (3m)'
+          boostLabel: '+5% Green Power'
         },
         {
           label: 'Tune a smooth load-feathering curve so the turbine sheds spikes without stopping',
           sharpEye: true,
           reply: 'Sharp eye! Soft electrical feathering keeps your turbine humming quietly right through breezy nights.',
-          boostLabel: '+35% Green Power (3m)',
+          boostLabel: '+8% Green Power',
           bonusReward: { credits: 6 }
         },
         {
           label: 'Turn off gust limiting completely for maximum RPM',
           sharpEye: false,
-          reply: 'Fast spin on windy nights, though the eaves hum loud enough to wake the sparrows.',
-          boostLabel: '+20% Green Power (3m)'
+          trustDelta: -2,
+          reply: 'Fast spin on windy nights, though the rattling eaves wake the whole block (−2 ♡ Standing until you re-tune the curve).',
+          boostLabel: '+5% Green Power'
         }
       ]
     },
@@ -493,20 +495,20 @@
           label: 'Keep Lumen’s narrow high-velocity intake curve and clear clogs by hand',
           sharpEye: false,
           reply: 'Great pressure when clear, though one stray ivy leaf slows the wheel until you tap it loose.',
-          boostLabel: '+20% Green Power (3m)'
+          boostLabel: '+5% Green Power'
         },
         {
           label: 'Recalculate an angled spiral-flow lip so leaves wash past the wheel cleanly',
           sharpEye: true,
           reply: 'Sharp eye! Lumen retunes the flow curve around your angled runoff—steady spin even in heavy showers.',
-          boostLabel: '+35% Green Power (3m)',
+          boostLabel: '+8% Green Power',
           bonusReward: { credits: 5, water: 12 }
         },
         {
           label: 'Throttle the hydro intake down whenever it rains',
           sharpEye: false,
           reply: 'Never clogs, though you miss out on some easy rainy-day wattage.',
-          boostLabel: '+20% Green Power (3m)'
+          boostLabel: '+5% Green Power'
         }
       ]
     },
@@ -521,21 +523,22 @@
         {
           label: 'Run the pump at 100% all night as simulated',
           sharpEye: false,
-          reply: 'Fast bubbles! A little buzzy after sunset, though the algae tubes stay lively.',
-          boostLabel: '+20% Smog Clear (3m)'
+          trustDelta: -2,
+          reply: 'Fast bubbles, though the all-night hum echoes across the quiet lane (−2 ♡ Standing until you soften the dusk cycle).',
+          boostLabel: '+5% Smog Clear'
         },
         {
           label: 'Program gentle low-RPM dusk pulses—algae barely photosynthesize in the dark anyway',
           sharpEye: true,
           reply: 'Sharp eye! Soft evening duty cycles keep the lane whisper-quiet and the cultures thriving.',
-          boostLabel: '+35% Smog Clear (3m)',
+          boostLabel: '+8% Smog Clear',
           bonusReward: { trust: 3 }
         },
         {
           label: 'Shut the bubbler completely off from sunset until noon',
           sharpEye: false,
           reply: 'Peaceful and silent, though the tubes take an extra morning push to perk back up.',
-          boostLabel: '+20% Smog Clear (3m)'
+          boostLabel: '+5% Smog Clear'
         }
       ]
     },
@@ -551,20 +554,20 @@
           label: 'Slice the ultra-thin sleek mesh anyway to save filament',
           sharpEye: false,
           reply: 'Prints super fast, though you have to baby the screws when tightening them.',
-          boostLabel: '+20% Rare Scrap Luck (3m)'
+          boostLabel: '+5% Rare Scrap Luck'
         },
         {
           label: 'Update Lumen’s slicer profile to round inner corners & add 2 mm stress ribs',
           sharpEye: true,
           reply: 'Sharp eye! Lumen saves a “Recycled-Filament Safe” slicer preset for every future bracket—sturdy and snap-free.',
-          boostLabel: '+35% Rare Scrap Luck (3m)',
+          boostLabel: '+8% Rare Scrap Luck',
           bonusReward: { credits: 6 }
         },
         {
           label: 'Switch every print to 100% solid infill blocks',
           sharpEye: false,
           reply: 'Indestructible, if a little chunky and slow on the printer bed.',
-          boostLabel: '+20% Rare Scrap Luck (3m)'
+          boostLabel: '+5% Rare Scrap Luck'
         }
       ]
     },
@@ -580,20 +583,20 @@
           label: 'Keep only raw scientific units so students learn them early',
           sharpEye: false,
           reply: 'The science teacher appreciates it, though the younger kids mostly stare at the decimals.',
-          boostLabel: '+20% Smog Clear (3m)'
+          boostLabel: '+5% Smog Clear'
         },
         {
           label: 'Pair the numbers with simple leaf/sky icons & a plain “Good Recess Air” bar',
           sharpEye: true,
           reply: 'Sharp eye! Making AI data human-readable gets the whole class checking the sky and tending sprouts.',
-          boostLabel: '+35% Smog Clear (3m)',
+          boostLabel: '+8% Smog Clear',
           bonusReward: { trust: 4 }
         },
         {
           label: 'Hide all numbers and show only a blinking green light',
           sharpEye: false,
           reply: 'Super simple, though curious kids keep asking what makes the light blink.',
-          boostLabel: '+20% Smog Clear (3m)'
+          boostLabel: '+5% Smog Clear'
         }
       ]
     }
@@ -2048,11 +2051,11 @@
   Sunseed.RECYCLE_RECIPES = RECYCLE_RECIPES;
   Sunseed.COOP_BARTER_SHOP = COOP_BARTER_SHOP;
   Sunseed.MINI_MODELS = MINI_MODELS;
-  Sunseed.CODESIGN_WH_COST = CODESIGN_WH_COST;
+  Sunseed.MODEL_TRAIN_POWER_DRAW = MODEL_TRAIN_POWER_DRAW;
+  Sunseed.CODESIGN_POWER_DRAW = CODESIGN_POWER_DRAW;
   Sunseed.CODESIGN_SIM_SEC = CODESIGN_SIM_SEC;
-  Sunseed.CODESIGN_COOLDOWN_SEC = CODESIGN_COOLDOWN_SEC;
-  Sunseed.CODESIGN_BOOST_SEC = CODESIGN_BOOST_SEC;
   Sunseed.CODESIGN_SPRINTS = CODESIGN_SPRINTS;
+  Sunseed.FIELD_TUNINGS = CODESIGN_SPRINTS;
   Sunseed.IDLE_WORKER_POLICIES = IDLE_WORKER_POLICIES;
   Sunseed.CARE_MOMENTS = CARE_MOMENTS;
   Sunseed.DAY_WEATHER_TYPES = DAY_WEATHER_TYPES;
