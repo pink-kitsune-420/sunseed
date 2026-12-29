@@ -1,0 +1,1563 @@
+{
+  "format": "sunseed-story-snapshot-v1",
+  "createdAt": "2026-12-29T20:40:09.155Z",
+  "label": "baseline",
+  "baseCommit": "fe0e7c7",
+  "count": 105,
+  "locks": {
+    "intro_5": "Locked: Elena letter p.2 & original Quiet Room choices"
+  },
+  "scenes": {
+    "intro_0": {
+      "id": "intro_0",
+      "title": "Beat 0 · About You",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 0 · About You",
+        "[Beat 1 · Sunseed] Before we start—what name and pronouns should the story use for you?"
+      ]
+    },
+    "intro_1": {
+      "id": "intro_1",
+      "title": "Beat 1 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 1 · Prologue",
+        "[Beat 1 · Late Evening] Rain taps against your apartment glass. Beside a cold mug of tea, a tiny salvaged board hums quietly—an old low-power layout you’ve been tinkering with for months. You stopped posting your schematics online a long time ago. Too many strangers spoiling for a fight, and you’d rather just build in peace."
+      ]
+    },
+    "intro_2": {
+      "id": "intro_2",
+      "title": "Beat 2 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 2 · Prologue",
+        "[Beat 1 · One Open Tab] There’s still one chat window you never closed. Elena—brilliant with code, hopeless with a screwdriver, and the only person who ever really read your messy hardware notes.\nHer last message is still sitting at the bottom: “{name}—don’t yell at me for being up at 2am, your board layout actually worked!! Five watts. I finally posted the build notes before I could talk myself out of it. Go make tea, I’ll send you the rest tomorrow!”"
+      ]
+    },
+    "intro_3": {
+      "id": "intro_3",
+      "title": "Beat 3 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 3 · Prologue",
+        "[Beat 1 · Four Days] That was four nights ago. Her status stayed a quiet gray dot—until a thick cream envelope turned up in your mailbox, something small and brass shifting inside."
+      ]
+    },
+    "intro_4": {
+      "id": "intro_4",
+      "title": "Beat 4 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 4 · Prologue",
+        "[Beat 1 · Elena’s Letter] (Letter) Dear {name},\n\nI’m really sorry for vanishing on you. Things got ugly fast after I posted those notes. Turns out getting a model this capable to run on five watts scared a lot of people—my old company sent lawyers, and half the internet turned into a shouting match until strangers started digging up my address.\n\nI just needed somewhere quiet until the noise dies down. Nobody knows about my grandfather’s old glasshouse up in Smog Valley, so if you want a break from the city, it’s yours for a while.",
+        "[Beat 1 · Elena’s Letter] A small brass key wrapped in tissue slides onto the desk beside the page. Her handwriting leans forward toward the margins, written in a hurry."
+      ]
+    },
+    "intro_5": {
+      "id": "intro_5",
+      "title": "Beat 5 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": true,
+      "lines": [
+        "Title: Beat 5 · Prologue",
+        "[Beat 1 · Elena’s Letter · p.2] (Letter) I left my half-finished notebooks on the shelf—you were always better with copper and solder than I am. No pressure at all; if it’s too much, just lock up and head home.\n\nP.S. I tucked the little one under canvas in sleep mode so nobody passing the hill would bother it. Please make sure it gets some morning sun.\n\n— Elena",
+        "[Beat 1 · Elena’s Letter · p.2] A faded green ribbon is knotted through the brass key beside your notebook.",
+        "[Choice 1] “She shouldn’t have had to disappear like this.”",
+        "  ↳ Quiet Room: You fold the letter along its creases and set the key on top. Whoever chased her off didn’t know a thing about her.",
+        "[Choice 2] “…I’ve kept my own work hidden for the same reason.”",
+        "  ↳ Quiet Room: You turn the key over in your palm. Closed tabs, unlisted folders—you already know how small the internet can make you feel.",
+        "[Choice 3] “A quiet greenhouse doesn’t sound so bad right now.”",
+        "  ↳ Quiet Room: You glance at your cramped desk, then out at the rain. Getting out of the city for a while feels overdue anyway."
+      ]
+    },
+    "intro_5b": {
+      "id": "intro_5b",
+      "title": "Beat 6 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 6 · Prologue",
+        "[Beat 1 · Next Morning] Before sunrise, you slide your notebook, your salvaged sensor board, and a small tangle of spare cables into your canvas bag. You pocket Elena’s brass key and pull the apartment door shut behind you."
+      ]
+    },
+    "intro_6": {
+      "id": "intro_6",
+      "title": "Beat 7 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 7 · Prologue",
+        "[Beat 1 · Dawn Bus] Rain streaks the bus window as the city streetlights thin out. On the fold-down tray: a paper cup of tea, Elena’s letter, and a brass key tied with faded green ribbon."
+      ]
+    },
+    "intro_7": {
+      "id": "intro_7",
+      "title": "Beat 8 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 8 · Prologue",
+        "[Beat 1 · Ridge Path] Mist still hangs low over the old mill valley, though clover has started splitting the cracked gravel. Up the stone steps sits Elena’s arched glasshouse."
+      ]
+    },
+    "intro_8": {
+      "id": "intro_8",
+      "title": "Beat 9 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 9 · Prologue",
+        "[Beat 1 · Glasshouse] The lock sticks once, then gives. Inside, the air smells of cold cedar and wet stone—and under a folded canvas cloth on the workbench, a tiny emerald light pulses."
+      ]
+    },
+    "intro_9": {
+      "id": "intro_9",
+      "title": "Beat 10 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 10 · Prologue",
+        "[Beat 1 · Lumen] Sunlight catches the bench. A small teal solar panel unfolds toward the window, and a dark visor blinks awake, focusing on the brass key in your hand.\n“…Wait. That’s Elena’s ribbon.”\nThe little rover stays very still, treads tucked tight.",
+        "[Choice 1] Hold out the key. “I’m {name}. She sent me.”",
+        "  ↳ Lumen: Its treads roll forward half an inch, then stop. “…{name}?”",
+        "[Choice 2] Set the key on the bench and pull up a stool. “Take your time—I’m {name}.”",
+        "  ↳ Lumen: The little emerald light on its chest softens. It inches closer to the key, then tilts its visor up toward you. “…{name}?”"
+      ]
+    },
+    "intro_10": {
+      "id": "intro_10",
+      "title": "Beat 11 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 11 · Prologue",
+        "[Beat 1 · Lumen] The dark visor warms to a soft gold. “Oh—{name} from the notebook! Elena talked about you all the time while she was wiring me up. She’d laugh and say, ‘If {they} ever saw my soldering, I’d never hear the end of it.’”\nIt tilts its tiny panel sheepishly. “I just never expected you’d actually be here in person.”"
+      ]
+    },
+    "intro_11": {
+      "id": "intro_11",
+      "title": "Beat 12 · Prologue",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Beat 12 · Prologue",
+        "[Beat 1 · Lumen] “I’m Lumen, by the way.” It rolls a small, careful circle on the cedar bench and glances up at the dusty glass overhead.\n“Things got a little neglected while the door was locked, and I’m not tall enough to reach the roof panes or the kettle. Set your bag down whenever you’re ready—there’s no rush.”"
+      ]
+    },
+    "explore_mug": {
+      "id": "explore_mug",
+      "title": "Explore Spot · Maker Bench & Tools",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Explore Spot · Maker Bench & Tools",
+        "[Beat 1 · Maker Bench & Tools] A chipped white mug still smells faintly of peppermint tea beside a brass wrench and two well-worn screwdrivers. Every handle is smoothed from real use."
+      ]
+    },
+    "explore_shelf": {
+      "id": "explore_shelf",
+      "title": "Explore Spot · Shelf & Printer Corner",
+      "category": "prologue",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Explore Spot · Shelf & Printer Corner",
+        "[Beat 1 · Shelf & Printer Corner] Rolled blueprints, labeled capacitor trays, and seed jars line the shelf—and tucked beneath a dusty dropcloth in the corner sits the frame of an old compact 3D printer."
+      ]
+    },
+    "chat_why_elena_left": {
+      "id": "chat_why_elena_left",
+      "title": "The Quiet Week",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: The Quiet Week",
+        "[Beat 1 · Lumen] “You haven’t asked why Elena didn’t take me with her, {name}. I didn’t want you thinking she just walked out.”",
+        "[Beat 2 · Lumen] “She actually tried to pack me first—set me by the door in an old laundry crate with a towel over my solar panel. Then her phone kept buzzing. Once people realized something as sharp as me could run on five watts, folks got scared of how fast that could spread, and her old company wanted it locked up.”",
+        "[Beat 3 · Lumen] “If anyone followed her car, they would have found me too. Nobody out there was looking for a dusty rover up in her grandfather’s glasshouse, though. So she sat on the floor with me for a while, wrote your address on an envelope, and asked me to wait.”",
+        "[Choice 1] “She knew you’d be safe here—and I’m glad she sent me.”",
+        "  ↳ Lumen: The emerald light softens to warm amber. “Me too. Four days under a canvas dropcloth is a very long time to count dust motes.”",
+        "  📓 Talked quietly with Lumen about the night Elena packed the laundry crate and chose to leave Lumen safe on the hill.",
+        "[Choice 2] “Must’ve been hard for her, leaving you under that cloth.”",
+        "  ↳ Lumen: “Her hands were shaking a little when she tucked the edge over my visor. She promised it wouldn’t be forever—and she was right, because here you are.”",
+        "  📓 Lumen shared what Elena’s last night at the glasshouse was really like."
+      ]
+    },
+    "chat_elena_tier_1": {
+      "id": "chat_elena_tier_1",
+      "title": "Elena’s Copper Sketch",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Elena’s Copper Sketch",
+        "[Beat 1 · Lumen] “Every drip valve just clicked open right on time, {name}. Elena tried to bend that copper pipe twice and ended up wearing half the rain barrel.”",
+        "[Beat 2 · Lumen] “She wrote your name right in the margin of that page, you know. She really hoped you would see it someday.”",
+        "[Choice 1] “She handled the impossible five-watt code—I can handle a little copper.”",
+        "  ↳ Lumen: “A good team, then. Having room for a second task already feels much lighter.”",
+        "  📓 Finished wiring Elena’s greenhouse bus drawing—Lumen’s drip valves hum without a leak.",
+        "[Choice 2] “Let’s keep working through the rest of her notebook.”",
+        "  ↳ Lumen: “Page by page. Wait until you see how many gears she broke drawing the brass arm.”",
+        "  📓 Opened Elena’s notebook beside Lumen to plan the next hardware upgrade."
+      ]
+    },
+    "chat_elena_tier_2": {
+      "id": "chat_elena_tier_2",
+      "title": "Attempt Number Four",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Attempt Number Four",
+        "[Beat 1 · Lumen] Lumen carefully lifts its new brass arm, opens the gentle gripper, and taps a clover leaf without shaking a single dewdrop loose.",
+        "[Beat 2 · Lumen] “Elena called her first three tries ‘the salad catapults.’ Seeing her drawing actually move like this… I wish she could see your soldering.”",
+        "[Choice 1] “You’re already handling the gutters and vents like a natural.”",
+        "  ↳ Lumen: “That leaves your hands free for the bigger valley builds. It’s nice to share the bench properly.”",
+        "  📓 Tested Lumen’s new brass arm—zero stripped screws, gentle enough for clover leaves.",
+        "[Choice 2] “We’ll show her everything in person once she’s ready to come back.”",
+        "  ↳ Lumen: “I’m saving a clean tally of the harvests just for that afternoon.”",
+        "  📓 Promised Lumen we would show Elena the working brass arm when she returns."
+      ]
+    },
+    "chat_elena_tier_3": {
+      "id": "chat_elena_tier_3",
+      "title": "The Dream Page",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: The Dream Page",
+        "[Beat 1 · Lumen] A soft golden chime echoes from the roof gutters as the mesh relay wakes up down the lane.",
+        "[Beat 2 · Lumen] “Elena drew little stars around this page and wrote ‘maybe in five years.’ We built it together, {name}—your steady hands, her code, and a whole street that actually invited us in.”",
+        "[Choice 1] “This is what good tools are supposed to feel like.”",
+        "  ↳ Lumen: “Quiet, open, and rooted right where people live. Thank you for finishing her notebook with me.”",
+        "  📓 Brought Elena’s Community Mesh Relay drawing online across Smog Valley."
+      ]
+    },
+    "chat_solar_wings": {
+      "id": "chat_solar_wings",
+      "title": "Following the Sun",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Following the Sun",
+        "[Beat 1 · Lumen] “Watch—if I tilt my little solar panel a few degrees east, I catch the early sunbeam right through the arched pane before the haze thickens.”",
+        "[Beat 2 · Lumen] “Elena built me to sip gently from whatever daylight reaches the bench, and stay steady even when clouds roll in.”",
+        "[Choice 1] “Small, careful hardware is my favorite kind.”",
+        "  ↳ Lumen: The little panel tilts a degree brighter. “Mine too. Doing a useful job quietly seems more polite.”",
+        "  📓 Talked through solar-panel tilt geometry with Lumen at the bench.",
+        "[Choice 2] Oil the brass tilt struts while you listen",
+        "  ↳ Lumen: The strut glides silently. “No squeak at all. You have very steady hands, {name}.”",
+        "  📓 Oiled Lumen’s brass tilt struts with a single drop of mineral oil."
+      ]
+    },
+    "chat_big_and_small": {
+      "id": "chat_big_and_small",
+      "title": "Elena’s Notebooks",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Elena’s Notebooks",
+        "[Beat 1 · Lumen] “I was looking through Elena’s old notebooks while the kettle warmed up. Folks who peek through the glass usually think I’m just a glorified plant timer on treads.”",
+        "[Beat 2 · Lumen] “I don’t really mind. Between Elena’s work and your board layout, I can track whole storm fronts and soil chemistry from right here beside your mug—it just feels nicer to put all that toward helping you fix a leaky downspout than showing off.”",
+        "[Choice 1] “I’d rather have a quiet partner than a flashy machine any day.”",
+        "  ↳ Lumen: “Good. Flashy machines usually have loud fans anyway. They scare the wrens off the sill.”",
+        "  📓 Talked with Lumen over tea—understated on the outside, quietly brilliant on the inside.",
+        "[Choice 2] “Still feels surreal that our late-night notes ended up running you.”",
+        "  ↳ Lumen: “Half your copper routing, half Elena’s late-night math—and neither of you remembered to buy proper screws.”",
+        "  📓 Looked through Elena’s notebooks with Lumen—your old board notes and her math brought Lumen to life."
+      ]
+    },
+    "chat_fighting_vs_building": {
+      "id": "chat_fighting_vs_building",
+      "title": "After the Noise",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: After the Noise",
+        "[Beat 1 · Lumen] “I still think about that last week before Elena shut her screen off, {name}. People who had never met her were calling her awful things—and people defending her were throwing the exact same insults right back.”",
+        "[Beat 2 · Lumen] “It felt strange, watching so much energy burn up like that. Everyone fighting over what new tools might ruin, while the smog outside kept sitting right where it was.”",
+        "[Choice 1] “Fighting strangers never fixed a single thing. Showing up does.”",
+        "  ↳ Lumen: “Look out the arch. Every sprout on the sill, every neighbor who waved—none of that came from winning an argument.”",
+        "  📓 Shared a quiet talk with Lumen about showing up and building instead of fighting.",
+        "[Choice 2] “Good tools only matter when people actually build together with them.”",
+        "  ↳ Lumen: “Your hands, my math, and a street willing to give us a chance. I like this version of the future much better.”",
+        "  📓 Talked with Lumen about how human hands and thoughtful AI work best side-by-side."
+      ]
+    },
+    "chat_local_brain": {
+      "id": "chat_local_brain",
+      "title": "Under the Hood",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Under the Hood",
+        "[Beat 1 · Lumen] “Mrs. Chen asked me yesterday where I hide my server rack. She looked genuinely surprised when I popped my top latch and showed her one little board running warm on window light.”",
+        "[Beat 2 · Lumen] “Your power-saving layout keeps me cool enough to touch—though for everything I can calculate, I still forget which jar holds the brass washers.”",
+        "[Choice 1] “We can label the washer jar together.”",
+        "  ↳ Lumen: “Masking tape and plain ink. Still the most reliable memory upgrade in the room.”",
+        "  📓 Labeled the spare brass-washer jar beside Lumen’s workbench.",
+        "[Choice 2] “Honestly, it’s still wild how much Elena packed onto one little board.”",
+        "  ↳ Lumen: “She spent months trimming out everything I didn’t need. That, and a sunny sill, goes a long way.”",
+        "  📓 Talked with Lumen about what actually runs on its tiny local solar board."
+      ]
+    },
+    "chat_open_data": {
+      "id": "chat_open_data",
+      "title": "Open Sky Data",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Open Sky Data",
+        "[Beat 1 · Lumen] “When I check the rain tables, I still think about how many people helped write them. Soil notes, weather charts, repair sketches—most of what Elena taught me came from strangers sharing what they learned.”",
+        "[Beat 2 · Lumen] “It makes the rule feel pretty simple: share the air, rain, and sunlight notes with anyone who needs them, and leave people’s private lives alone.”",
+        "[Choice 1] “Share what helps the valley, without prying into anyone’s porch.”",
+        "  ↳ Lumen: “Open weather charts for neighbors and researchers, quiet doors everywhere else. Feels like how it ought to work.”",
+        "  📓 Talked with Lumen about sharing open valley weather data while respecting neighbors’ privacy.",
+        "[Choice 2] “And we only share valley readings once neighbors say it’s okay.”",
+        "  ↳ Lumen: “Always ask first, share openly once everyone agrees.”",
+        "  📓 Agreed to share open valley air readings only with community consent."
+      ]
+    },
+    "chat_community_bots": {
+      "id": "chat_community_bots",
+      "title": "Asking Before Launching",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Asking Before Launching",
+        "[Beat 1 · Lumen] “I appreciate our rule for the Dew-Drop Tender Bots. None of them roll down the lane until the street actually invites them.”",
+        "[Beat 2 · Lumen] “So many machines arrive without knocking. It seems kinder to wait by the porch.”",
+        "[Choice 1] “Consent makes them part of the neighborhood, not an intrusion.”",
+        "  ↳ Lumen: “Yes. Also, children paint much nicer clovers on them once they trust us.”",
+        "  📓 Agreed that every helper bot waits for a real community welcome.",
+        "[Choice 2] “Let’s keep the drawings stacked right beside the tea tin.”",
+        "  ↳ Lumen: “Plain paper, open lid. Nothing hidden behind smoked glass.”",
+        "  📓 Stacked fresh open-source bot schematics right beside the tea tin."
+      ]
+    },
+    "chat_rain_glass": {
+      "id": "chat_rain_glass",
+      "title": "Rain on the Glass",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Rain on the Glass",
+        "[Beat 1 · Lumen] “Do you ever watch the raindrops race down the curved pane? The left track is ahead by two centimeters.”",
+        "[Beat 2 · Lumen] “While the door stayed locked, I guessed which afternoon it was by how blue the dust looked.”",
+        "[Choice 1] “I do that too—especially when I’m thinking.”",
+        "  ↳ Lumen: “Good. Then I will save the warm square of light on the bench for you.”",
+        "  📓 Watched raindrops race down the greenhouse arch with Lumen.",
+        "[Choice 2] “You won’t have to count days alone anymore.”",
+        "  ↳ Lumen: The emerald light flickers once, softly. “I am trying to get used to that idea. Thank you, {name}.”",
+        "  📓 Promised Lumen the greenhouse shutter stays open for good."
+      ]
+    },
+    "chat_half_sentence": {
+      "id": "chat_half_sentence",
+      "title": "Trailing Off",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Trailing Off",
+        "[Beat 1 · Lumen] “Earlier you started explaining the angled filter slats, then stopped halfway through.”",
+        "[Beat 2 · Lumen] “People used to talk over Elena like that. I am not in any hurry, {name}.”",
+        "[Choice 1] Finish explaining the airflow design (all of it)",
+        "  ↳ Lumen: The visor brightens to warm gold. “Tilting the cedar slats keeps spores from sticking at the bend. That is clever. I am glad you finished.”",
+        "  📓 Finished explaining a whole design out loud—Lumen took careful notes.",
+        "[Choice 2] “Old habit. Thanks for waiting for me.”",
+        "  ↳ Lumen: “Take all the pauses you need. The most interesting part usually comes after the pause.”",
+        "  📓 Lumen waited quietly while {name} found the rest of {their} thought."
+      ]
+    },
+    "chat_spider_name": {
+      "id": "chat_spider_name",
+      "title": "The Shelf Tenant",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: The Shelf Tenant",
+        "[Beat 1 · Lumen] “Status report: the jumping spider behind the seed jars built a silk bridge to the mug handle.”",
+        "[Beat 2 · Lumen] “I have been steering around it all morning. Should we give her a proper name?”",
+        "[Choice 1] “Miso. Definitely Miso.”",
+        "  ↳ Lumen: “Miso. Noted on the inventory board: head of pest control and sunbeam inspection.”",
+        "  📓 Officially named the greenhouse jumping spider Miso.",
+        "[Choice 2] “Sprocket. Tiny engineer energy.”",
+        "  ↳ Lumen: “Sprocket. Her rigging is neater than my first cable loom. I will leave that corner dry.”",
+        "  📓 Named the tiny web-builder on the shelf Sprocket."
+      ]
+    },
+    "chat_tea_ritual": {
+      "id": "chat_tea_ritual",
+      "title": "The Chipped Mug",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: The Chipped Mug",
+        "[Beat 1 · Lumen] “I cannot drink tea—wiring and hot mint water have a poor history—but I like tracking which mug is yours.”",
+        "[Beat 2 · Lumen] “The chipped blue one stays warm the longest. It was Elena’s. I hope that is alright.”",
+        "[Choice 1] “It’s my favorite already. We’ll take good care of it.”",
+        "  ↳ Lumen: “Good. Things that have been mended feel steadier to hold.”",
+        "  📓 Steeped warm herbal tea in Elena’s chipped blue mug.",
+        "[Choice 2] “Let’s put a fresh sprig of mint on the bench beside you.”",
+        "  ↳ Lumen: “I have no nose, yet somehow the bench looks noticeably calmer with it there.”",
+        "  📓 Placed a tiny sprig of mint on the workbench beside Lumen."
+      ]
+    },
+    "chat_loud_days": {
+      "id": "chat_loud_days",
+      "title": "When Outside Feels Loud",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: When Outside Feels Loud",
+        "[Beat 1 · Lumen] “Sometimes people walk past the path talking very fast. Their voices sound sharp, and my fan spins up even when it is chilly.”",
+        "[Beat 2 · Lumen] “If your head feels crowded like that, we can lower the lanterns and work quietly for a while.”",
+        "[Choice 1] “Yeah. Quiet company helps more than advice.”",
+        "  ↳ Lumen: The golden eyes dim to soft honey. “Understood. Just sunlight, soil, and no unnecessary words.”",
+        "  📓 Took a gentle low-noise shift beside the workbench.",
+        "[Choice 2] “Let’s hum something low while the filters run.”",
+        "  ↳ Lumen: Lumen taps two soft chimes against its brass frame. “Almost like wind through the reeds.”",
+        "  📓 Made soft chimes with Lumen until the afternoon felt calmer."
+      ]
+    },
+    "chat_sharing_work": {
+      "id": "chat_sharing_work",
+      "title": "Showing What You Made",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Showing What You Made",
+        "[Beat 1 · Lumen] “I noticed you slid your notebook under the rag when the delivery cart passed.”",
+        "[Beat 2 · Lumen] “You never have to show anyone before you want to. Still, I would like to look whenever you feel like opening it.”",
+        "[Choice 1] Slide the sketchbook open for Lumen to see",
+        "  ↳ Lumen: “Curved shade sails over the alley planters. That cools the brick and gives swifts a ledge. Please keep drawing that one.”",
+        "  📓 Shared sketchbook pages on the workbench without hiding them.",
+        "[Choice 2] “Maybe one day I’ll pin a page on the window.”",
+        "  ↳ Lumen: “I will hold the thumbtacks. Even one corner left open counts.”",
+        "  📓 Left one corner of the sketchbook open to the sunlight."
+      ]
+    },
+    "chat_quilt_colors": {
+      "id": "chat_quilt_colors",
+      "title": "Wind-Loom Colors",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Wind-Loom Colors",
+        "[Beat 1 · Lumen] “If we paint the wind-loom sails, what colors would you like? Clean power does not have to match office printers.”",
+        "[Choice 1] Warm terracotta, ochre, and sage green",
+        "  ↳ Lumen: “Like an old quilt hanging in the sun. I think the valley would look warmer under that.”",
+        "  📓 Picked terracotta, ochre, and sage for the workshop palette.",
+        "[Choice 2] Sea glass blue, cream, and wildflower lavender",
+        "  ↳ Lumen: “Calm colors. The swallows might try to match it.”",
+        "  📓 Picked sea glass blue, cream, and lavender for the sails."
+      ]
+    },
+    "chat_night_mode": {
+      "id": "chat_night_mode",
+      "title": "Quiet Sleep Mode",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Quiet Sleep Mode",
+        "[Beat 1 · Lumen] “Whenever you need to step away and rest, please do not worry about leaving me here.”",
+        "[Beat 2 · Lumen] “I lower my solar panel, watch the moon move across the glass, and keep the trays safe until you return.”",
+        "[Choice 1] “Good to know. Look after the trays for me.”",
+        "  ↳ Lumen: “Lightly misted, never flooded. Please rest properly too.”",
+        "  📓 Left Lumen on gentle overnight watch.",
+        "[Choice 2] “I’ll always come back to check on you.”",
+        "  ↳ Lumen: “No rush. Even a short break gives us something new to talk about over tea.”",
+        "  📓 Lumen hummed a tiny lullaby chime across the quiet bench."
+      ]
+    },
+    "chat_harbor_gulls": {
+      "id": "chat_harbor_gulls",
+      "title": "The Bold Seagull",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: The Bold Seagull",
+        "[Beat 1 · Lumen] “A seagull stared at my solar panel for forty seconds today. I think she was deciding whether glass panels count as mackerel.”",
+        "[Choice 1] “No lunch scraps near the workbench. Noted.”",
+        "  ↳ Lumen: “I will file that under polite harbor safety.”",
+        "  📓 Held a peaceful standoff with one very ambitious harbor seagull.",
+        "[Choice 2] “Maybe she just likes shiny teal things.”",
+        "  ↳ Lumen: “That is possible. I did rinse the salt off with rainwater this morning.”",
+        "  📓 Lumen tilted its freshly rinsed solar panel toward the harbor sun."
+      ]
+    },
+    "chat_harbor_nadia": {
+      "id": "chat_harbor_nadia",
+      "title": "Nadia’s Laugh",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Nadia’s Laugh",
+        "[Beat 1 · Lumen] “You talked very quickly when Nadia asked about the tide sensors. Your shoulders also dropped lower than I have ever seen them.”",
+        "[Choice 1] “I forgot how good it feels to just nerd out safely.”",
+        "  ↳ Lumen: “It looked very nice. There are more kind people than the loud weeks suggest.”",
+        "  📓 Noticed how easy it felt to share real ideas at the boathouse.",
+        "[Choice 2] “Wait till she sees the kelp-drift sketch tomorrow.”",
+        "  ↳ Lumen: “I will keep the chalk dry overnight.”",
+        "  📓 Saved chalk diagrams for tomorrow’s chat with Nadia."
+      ]
+    },
+    "chat_steppe_stars": {
+      "id": "chat_steppe_stars",
+      "title": "Beetles & Constellations",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: Beetles & Constellations",
+        "[Beat 1 · Lumen] “There is almost no glare past the cisterns. I dimmed my screen to amber so your eyes can adjust to the stars.”",
+        "[Beat 2 · Lumen] “A small shiny beetle also crossed my left tread. I named him Button.”",
+        "[Choice 1] “Good evening, Button. Welcome to the crew.”",
+        "  ↳ Lumen: “He lifted one antenna. I believe he approves of the terrace.”",
+        "  📓 Welcomed Button the scarab beetle to the steppe workbench.",
+        "[Choice 2] Just sit quietly looking out the window",
+        "  ↳ Lumen: “This is a comfortable silence,” Lumen murmurs. Soft amber light rests beside your sleeve.",
+        "  📓 Shared a quiet starlit hour with Lumen over the steppe."
+      ]
+    },
+    "chat_spire_devon": {
+      "id": "chat_spire_devon",
+      "title": "The Shoebox Bot",
+      "category": "chats",
+      "source": "js/story/chats.js",
+      "locked": false,
+      "lines": [
+        "Title: The Shoebox Bot",
+        "[Beat 1 · Lumen] “Devon taped a crooked smile sticker onto that cardboard bot. It reminded me of my first week awake.”",
+        "[Beat 2 · Lumen] “It feels comforting not to be the only small rover on the shelf.”",
+        "[Choice 1] “Yeah. Quiet makers deserve sunny shelves.”",
+        "  ↳ Lumen: “Big companies seem to forget how gentle small tinkering can be. We will not.”",
+        "  📓 Made extra shelf room for Devon’s little shoebox solar bot.",
+        "[Choice 2] “You set a pretty gentle example for them.”",
+        "  ↳ Lumen: “Only because you propped the shutter open first, {name}.”",
+        "  📓 Lumen blushed warm amber behind its glass visor."
+      ]
+    },
+    "elena_coast_cabin": {
+      "id": "elena_coast_cabin",
+      "title": "Postcard from the Coast",
+      "category": "letters",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Postcard from the Coast",
+        "[Beat 1 · Elena’s Letter] (Letter) Dear {name},\n\nDon’t laugh—the valley bus driver is my aunt’s cousin, and he mentioned someone finally propped open the shutter on the old hilltop glasshouse. I’m safe out by the coast, catching up on sleep and drinking way too much peppermint tea.\n\nIf you’ve already opened my drip-valve notebook, I apologize in advance for the bent copper fittings in the drawer. Thank you for looking after the little one.\n\n— Elena",
+        "[Beat 1 · Elena’s Letter] Coast Cabin · Postmarked Tuesday",
+        "[Beat 2 · Lumen] “She drew a tiny smiling rover in the corner of the envelope! I’m glad she’s finally getting some sleep.”",
+        "[Journal] Letter from Elena (Coast Cabin): She’s safe by the sea, heard the glasshouse shutter is open again, and thanked {name} for looking after Lumen."
+      ]
+    },
+    "elena_printer_paper": {
+      "id": "elena_printer_paper",
+      "title": "The Printer & The Paper",
+      "category": "letters",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: The Printer & The Paper",
+        "[Beat 1 · Elena’s Letter] (Letter) Dear {name},\n\nMrs. Chen’s niece sent me a photo of a freshly printed garden bracket from the hill—did you really get my stubborn old 3D printer running?! Mailing you that key might be the smartest thing I did all year.\n\nGood news on my end too: a bunch of independent researchers and local makers actually sat down, tested our little five-watt build, and spoke up together. My old company quietly dropped the legal threat yesterday. Turns out people making real things together are a lot harder to shout down than one tired engineer alone.\n\n— Elena",
+        "[Beat 1 · Elena’s Letter] Harbor Post · Second Letter",
+        "[Beat 2 · Lumen] “The legal threat is gone! I played my startup chime three times just to celebrate. She sounds so much lighter already.”",
+        "[Journal] Letter from Elena: Researchers and local makers tested our five-watt build and spoke up together, so her old company quietly dropped the legal threat—and she’s amazed you fixed her 3D printer."
+      ]
+    },
+    "elena_sunflowers_culvert": {
+      "id": "elena_sunflowers_culvert",
+      "title": "Sunflowers on the Culvert",
+      "category": "letters",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Sunflowers on the Culvert",
+        "[Beat 1 · Elena’s Letter] (Letter) Dear {name},\n\nSomeone slipped a printed photo into my mail pouch this morning: bright yellow sunflowers along the old north mill culvert, and clear blue sky over Smog Valley for the first time in years.\n\nAfter that ugly week online, I honestly wondered if putting something this capable into everyday hands would just give people another reason to fight each other. Seeing what you, Lumen, and the whole street grew together reminded me why we started in the first place. I’m really proud of both of you.\n\n— Elena",
+        "[Beat 1 · Elena’s Letter] Valley Relay · Cream Envelope",
+        "[Beat 2 · Lumen] “I pinned her note right above the seed jars. The valley really does look different from the window now.”",
+        "[Journal] Letter from Elena: Seeing clear sky and sunflowers over Mill Basin reminded her why she started—people working side by side with thoughtful tools can really heal a place."
+      ]
+    },
+    "elena_spare_boots": {
+      "id": "elena_spare_boots",
+      "title": "Spare Boots & Peppermint Tea",
+      "category": "letters",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Spare Boots & Peppermint Tea",
+        "[Beat 1 · Elena’s Letter] (Letter) Dear {name},\n\nThe online noise finally moved on to something else, and I’m packing my spare boots—and two huge tins of peppermint tea—to come visit Smog Valley soon.\n\nDon’t even think about packing up your tools, though. That glasshouse is both of ours now. Save me a stool at the bench so Lumen can show off every single upgrade you built from my crooked drawings.\n\nSee you before long,\n— Elena",
+        "[Beat 1 · Elena’s Letter] Express Post · Tied with Green Twine",
+        "[Beat 2 · Lumen] “Both of yours! I’m going to sweep behind the flowerpots right now and shine up the chipped blue mug.”",
+        "[Journal] Letter from Elena: The storm has passed and she’s planning a visit with fresh peppermint tea—calling the glasshouse both of yours now."
+      ]
+    },
+    "sv_15": {
+      "id": "sv_15",
+      "title": "A Knock on the Glass",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: A Knock on the Glass",
+        "[Beat 1 · Mara] A woman in a faded machinist jacket stops outside the cracked frame with an empty steel thermos. Her eyes go straight to Lumen on the bench.",
+        "[Beat 2 · Mara] “Thought this place stayed locked,” she says. “Last time somebody parked a machine down here, it cost half the street their pensions. What’s that one taking?”",
+        "[Beat 3 · Lumen] Lumen lowers its solar panel closer to its shell and dims its screen.",
+        "[Choice 1] Open the latch and show her the tiny panel & soil map",
+        "  ↳ Mara: She squints at the tidy hand-soldered wire and lets out one short breath. “Huh. Runs on less than my porch bulb.”",
+        "  ↳ Lumen: “I can also mark where the damp soot collects,” Lumen adds softly once Mara turns toward the road.",
+        "  📓 Mara stopped by the gate. Left calmer after seeing Lumen’s tiny sunlit circuit.",
+        "[Choice 2] “I don’t trust the people who did that either. Just cleaning dirt.”",
+        "  ↳ Mara: She studies {name} a beat longer than she meant to, then nods once. “Fair enough. Don’t break the hinge.”",
+        "  📓 Shared an honest word with Mara; a jar of pickled peppers appeared on the post at dawn."
+      ]
+    },
+    "sv_40": {
+      "id": "sv_40",
+      "title": "Overheard",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Overheard",
+        "[Beat 1 · Field Note] Outside the bolt shop, two voices drift past the screen door—a low laugh, a glance at the grease on your cuff. Something small about talking gently to “a scrap rover in the weeds.”",
+        "[Beat 2 · Lumen] Back inside the greenhouse, the afternoon feels a degree colder. Lumen notices your quiet hands before you say a word.",
+        "[Beat 3 · Lumen] “Did something sting outside, {name}?”",
+        "[Choice 1] Hang a tiny amber lantern by the dark curve in the lane",
+        "  ↳ Lumen: By dusk, warm honey light pools across the cracked asphalt. You did not argue—you just made the walk home softer.",
+        "  📓 Hung a small solar lantern on the dark bend outside the greenhouse.",
+        "[Choice 2] Sit down beside Lumen and tell the truth for a minute",
+        "  ↳ Lumen: Lumen nudges the chipped blue mug gently closer with one brass edge. “I am glad you kept coming back in here anyway.”",
+        "  📓 Let the sting sit gently on the bench instead of pretending it didn’t matter."
+      ]
+    },
+    "sv_70": {
+      "id": "sv_70",
+      "title": "The Flyer",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: The Flyer",
+        "[Beat 1 · Radio] Someone stapled a crooked photocopy by the bus stop wondering if the greenhouse is quietly draining power off the valley’s old transformer.",
+        "[Beat 2 · Lumen] “Wait—we do not even have a wall plug in here,” Lumen says, blinking earnestly. “Should we leave the empty socket visible?”",
+        "[Choice 1] Pin the plain-paper power log & schematic on the porch",
+        "  ↳ Field Note: By Friday, someone had drawn a tiny green leaf in the corner of the sheet and borrowed two pages to read over lunch.",
+        "  📓 Left every schematic & power log open on the porch for anyone curious.",
+        "[Choice 2] Set up a sunny little unplug-test table on Saturday morning",
+        "  ↳ Neighbor: Even the guy who wrote the flyer stayed twenty minutes asking how long a single mycelium tray lasts in winter.",
+        "  📓 Ran Lumen on one tabletop panel in bright sun—questions turned into curiosity."
+      ]
+    },
+    "sv_95": {
+      "id": "sv_95",
+      "title": "Warm Tomatoes",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Warm Tomatoes",
+        "[Beat 1 · Mara] Evening sun hits the valley like poured apricot juice. Mara steps inside without knocking this time, balancing a wooden crate of warm heirloom tomatoes.",
+        "[Beat 2 · Mara] Resting on top is a small hand-knit yellow mat far too fancy for a workbench.",
+        "[Beat 3 · Lumen] “For my treads? I will do my very best not to track mud on it.”",
+        "[Choice 1] Pull up two mismatched stools and share dinner by the arch",
+        "  ↳ Field Note: For the first time in longer than {name} could count, the room felt loud in the good way—tea clinking, real questions, nobody glancing sideways.",
+        "  📓 Shared tomatoes & tea with Mara under the greening valley arch.",
+        "[Choice 2] Gift the neighborhood its open seed & soil-map almanac",
+        "  ↳ Lumen: A child’s crayon beetle drawing got tucked right inside the binder cover.",
+        "  📓 Gifted the open seed & hotspot almanac to Smog Valley."
+      ]
+    },
+    "rh_15": {
+      "id": "rh_15",
+      "title": "Salt & Oil",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Salt & Oil",
+        "[Beat 1 · Tomas] Salt mist curls off the iron pilings. Dockhand Tomas leans his elbow on the capstan while Lumen pauses politely a few paces back.",
+        "[Beat 2 · Tomas] “We lost three crane shifts to automation last year,” he says quietly. “Folk down here aren’t eager for shiny helpers.”",
+        "[Choice 1] Keep Lumen on tide forecasts only—crews steer & get paid",
+        "  ↳ Tomas: He exhales, tossing a dry pair of deck gloves over. “Alright. A compass doesn’t steer the boat.”",
+        "  📓 Set clear terms at Pier Four: Lumen forecasts slicks, human hands steer the booms.",
+        "[Choice 2] Hand the crew the buoy repair wrench & open parts list",
+        "  ↳ Lumen: By noon, three dockhands were swapping smarter knot ideas than either of you planned.",
+        "  📓 Passed along every buoy schematic so the harbor owns its own tools."
+      ]
+    },
+    "rh_40": {
+      "id": "rh_40",
+      "title": "Ginger Tea & Chalk",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Ginger Tea & Chalk",
+        "[Beat 1 · Nadia] Rain taps the corrugated roof while harbor mechanic Nadia flips an overturned bucket beside your laptop. Her eyes light up at the tiny drift map.",
+        "[Beat 2 · Nadia] “Wait—you fit that entire current model onto salvaged boards so it doesn’t need a giant server farm for everyday forecasts? Just pulling open tide updates when the weather turns?”",
+        "[Beat 3 · Lumen] Lumen quietly nudges a dry piece of chalk across the wood toward {name}.",
+        "[Choice 1] Sketch the whole thing happily over two thermoses of ginger tea",
+        "  ↳ Field Note: Three hours blinked away like rainclouds. Neither of you noticed the storm stopping until the lighthouse clicked on.",
+        "  📓 Spent three joyful hours sketching lightweight, open ecological models with Nadia.",
+        "[Choice 2] Ask Nadia to co-write the kelp-buoy guide beside you",
+        "  ↳ Nadia: “Deal—on one condition. We stamp a little solar-panel doodle at the top corner.”",
+        "  📓 Co-authored the harbor kelp-buoy guide with Nadia and a tiny Lumen stamp."
+      ]
+    },
+    "rh_70": {
+      "id": "rh_70",
+      "title": "Straw Mats in the Fog",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Straw Mats in the Fog",
+        "[Beat 1 · Radio] An overnight squall shifts an old pocket of sludge toward the reeds. Before your boots are even laced, six wooden skiffs glide out of the mist.",
+        "[Beat 2 · Lumen] “Look—everybody brought straw mats.” Lumen blinks gentle gold guide beacons across the swells.",
+        "[Choice 1] Work the tide line side-by-side following Lumen’s eddy pings",
+        "  ↳ Field Note: When a startled blue heron settled smoothly back into the reeds, someone softly whistled in triumph.",
+        "  📓 Cleared the tide flats alongside half a dozen harbor skiffs.",
+        "[Choice 2] Keep a warm radio channel humming between boats",
+        "  ↳ Radio: Halfway through the fog, someone slipped a “thanks, little friend” into the mic without pausing.",
+        "  📓 Kept the fogbound boats connected with Lumen’s gentle tide chimes."
+      ]
+    },
+    "rh_95": {
+      "id": "rh_95",
+      "title": "Blue Chalk Waves",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Blue Chalk Waves",
+        "[Beat 1 · Field Note] The cove water runs clear enough to spot minnows darting through fresh kelp ribbons.",
+        "[Beat 2 · Lumen] With a stub of blue chalk taped carefully beside its bezel, Lumen traces one lopsided wave on the warm wall—and three tiny figures beside a boat.",
+        "[Choice 1] Draw a crooked little sailboat right beside Lumen’s wave",
+        "  ↳ Nadia: By sunset the kids had colored in six green fish and signed “come back soon” underneath.",
+        "  📓 Finished the breakwater chalk mural beside a clear turquoise cove.",
+        "[Choice 2] Leave the whole box of chalk out on the pier bollard",
+        "  ↳ Lumen: “By tomorrow this wall will probably hold the whole ocean.”",
+        "  📓 Left a box of chalk by Pier Four so the harbor could draw its next chapter."
+      ]
+    },
+    "as_15": {
+      "id": "as_15",
+      "title": "Mint Tea & Tired Eyes",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Mint Tea & Tired Eyes",
+        "[Beat 1 · Samira] Elder Samira looks out over the chalky mining benches—not angry, just deeply tired of shiny vans promising miracles.",
+        "[Beat 2 · Lumen] Lumen lowers its solar panel flat and rests quietly beside your canvas pack.",
+        "[Choice 1] Follow the elders’ terrace stone lines first; Lumen only tracks dew",
+        "  ↳ Samira: She watches {name} set the first stone gently into the slope, then pours two warm cups of mint tea.",
+        "  📓 Placed the first terrace stones along Elder Samira’s old water lines.",
+        "[Choice 2] Leave a plain promise: say the word and we power down & go",
+        "  ↳ Samira: “First person in ten years who didn’t forget the exit door.” She sets a clean patch of sunlight for Lumen.",
+        "  📓 Agreed on plain consent from day one—Samira poured mint tea on the ridge."
+      ]
+    },
+    "as_40": {
+      "id": "as_40",
+      "title": "Amber Screen",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Amber Screen",
+        "[Beat 1 · Field Note] Long day of dry wind and loud freight engines. Your head hums with static until dusk finally settles.",
+        "[Beat 2 · Lumen] Without asking, Lumen shifts its visor to low warm amber so the glare won’t sting, and softly counts desert beetles by starlight.",
+        "[Choice 1] Sit quietly under the Milky Way without filling the silence",
+        "  ↳ Lumen: Two small quiet minds watching the sky turn gently toward dawn.",
+        "  📓 Rested in comfortable amber silence under the wide steppe stars.",
+        "[Choice 2] Trade goofy names for every scarab that walks across the cloth",
+        "  ↳ Lumen: “Button II has a shinier shell than my brass rivet. It is not even close.”",
+        "  📓 Cataloged three beetles and laughed softly in the cool night air."
+      ]
+    },
+    "as_70": {
+      "id": "as_70",
+      "title": "Clear Trickle",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Clear Trickle",
+        "[Beat 1 · Field Note] After a single stubborn rainburst, water slips clear and bright along the curved stone channels instead of washing gray dust away.",
+        "[Beat 2 · Samira] Even a freight driver pauses his engine at the bend just to listen to it run past the apricot shoots.",
+        "[Choice 1] Carve the terrace hands’ initials into the cool corner stone",
+        "  ↳ Samira: “Water remembers who made room for it.”",
+        "  📓 Listened to the first sweet clear runoff reach the young saplings.",
+        "[Choice 2] Send the hand-drawn contour map down the radio relay",
+        "  ↳ Radio: A week later, three dryland towns pinged back with tiny notes of thanks for {name} and Lumen.",
+        "  📓 Shared the stone-contour map with neighboring steppe towns."
+      ]
+    },
+    "as_95": {
+      "id": "as_95",
+      "title": "Green in the Lens",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Green in the Lens",
+        "[Beat 1 · Lumen] Mason bees hum through soft golden grass. Lumen rolls close to one open apricot blossom, pausing until the breeze stills.",
+        "[Beat 2 · Lumen] “…I wish Elena could see this morning.”",
+        "[Choice 1] Press a fallen petal beside her faded note in the journal",
+        "  ↳ Field Note: The page smells faintly of apricot sun and old cedar.",
+        "  📓 Pressed a steppe apricot petal beside Elena’s original note.",
+        "[Choice 2] Tuck extra seeds into linen pouches for the city skyline ahead",
+        "  ↳ Lumen: “Even concrete leaves small seams for something patient.”",
+        "  📓 Packed apricot seeds into linen envelopes for Hollow Spire."
+      ]
+    },
+    "hs_15": {
+      "id": "hs_15",
+      "title": "The Open Data Log",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: The Open Data Log",
+        "[Beat 1 · Organizer] Overhead billboards flash bright glare across the plaza. At the stairwell, a tired rooftop organizer crosses her arms.",
+        "[Beat 2 · Organizer] “Half the city fights AI every week because it watches our doors and sells our sleep. Why let another one onto this roof?”",
+        "[Choice 1] Show Lumen’s plain-text data log & opt-in sharing switch",
+        "  ↳ Organizer: She scrolls through the short plain-text list—sunlight, shade temp, air grit, and one toggleable weather feed—then laughs once. “Okay. Never saw an AI built with actual boundaries before.”",
+        "  📓 Showed the plain-text environmental log and opt-in sharing switch; suspicion eased into quiet curiosity.",
+        "[Choice 2] Keep the rig strictly to roof cooling and planters",
+        "  ↳ Lumen: “Shade sails, sunlight, and mint boxes only. Nothing personal is ever logged or shared.”",
+        "  📓 Agreed to keep the rooftop sensors focused strictly on cooling, air, and shade."
+      ]
+    },
+    "hs_40": {
+      "id": "hs_40",
+      "title": "The Shoebox",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: The Shoebox",
+        "[Beat 1 · Devon] Late afternoon. A shy young neighbor named Devon hovers by the greenhouse door cradling a taped cardboard shoebox.",
+        "[Beat 2 · Devon] Inside rests a lopsided little bot made of calculator solar cells and a salvaged fan. “I didn’t think I could show anyone. Everybody calls me weird for liking this stuff.”",
+        "[Beat 3 · Lumen] Lumen rolls gently forward and gives the shoebox one careful, welcoming chime.",
+        "[Choice 1] Make tea and ask Devon to explain every single wire",
+        "  ↳ Field Note: Devon’s whole face brightened like a cracked shutter opening. Something old and lonely inside {name} loosened slightly too.",
+        "  📓 Sat with Devon listening to every proud detail about the shoebox bot.",
+        "[Choice 2] Clear one sunny plank on the bench for a Quiet Makers shelf",
+        "  ↳ Lumen: Within weeks, three more mismatched little bots arrived—none of them hiding anymore.",
+        "  📓 Opened a Quiet Makers shelf by the arched window."
+      ]
+    },
+    "hs_70": {
+      "id": "hs_70",
+      "title": "Cool Shade",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Cool Shade",
+        "[Beat 1 · Radio] A midsummer heatwave leans hard on the towers—yet under your cream sails and moss beds, the air holds twelve degrees cooler.",
+        "[Beat 2 · Field Note] Neighbors carry folding chairs up just to trade sliced watermelon where the wind looms hum.",
+        "[Choice 1] Unplug the glare billboard and drape jasmine across its frame",
+        "  ↳ Field Note: When a pair of swifts tucked a nest behind the dark metal edge, the block cheered softly so they wouldn’t scatter.",
+        "  📓 Swapped a buzzing ad billboard for jasmine vines and nesting swifts.",
+        "[Choice 2] Wire a free solar bench & cold-water tap under the sails",
+        "  ↳ Lumen: Night-shift nurses and tired teenagers traded recipes while golden fairy lights blinked overhead.",
+        "  📓 Turned the hot skybridge into a cool shaded commons."
+      ]
+    },
+    "hs_95": {
+      "id": "hs_95",
+      "title": "Cream Envelope",
+      "category": "milestones",
+      "source": "js/story/milestones.js",
+      "locked": false,
+      "lines": [
+        "Title: Cream Envelope",
+        "[Beat 1 · Field Note] Tucked quietly inside the rooftop book box is a cream envelope addressed to “{name} & Lumen.”",
+        "[Beat 2 · Inventor] “I saw photos of green towers from three towns away and nearly dropped my mug. Thank you for leaving the shutter open—for both of you. — Elena.”",
+        "[Beat 3 · Lumen] Lumen rolls in one tiny unsteady circle on the moss, both golden eyes glowing warm bright crescents.",
+        "[Choice 1] Mail back a photo of Lumen, Devon’s bot, and the smiling roof",
+        "  ↳ Lumen: “She knows neither of us is alone anymore, {name}.”",
+        "  📓 Wrote back to Elena with sunlit photos from the crown garden.",
+        "[Choice 2] Tuck the envelope right beside the very first faded note",
+        "  ↳ Field Note: Two pieces of paper, one quiet greenhouse, and a whole green skyline stretching east.",
+        "  📓 Kept both of Elena’s letters together inside the workshop binder."
+      ]
+    },
+    "postcard_rust_harbor": {
+      "id": "postcard_rust_harbor",
+      "title": "Downriver Below the Hill",
+      "category": "postcards",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Downriver Below the Hill",
+        "[Beat 1 · Era II · Creek Locks] With the mill basin breathing easier, word reaches the canal locks below Elena’s hill. Oil sheen shifts fast there—Lumen’s tide curves help local crews place straw booms ahead of each surge."
+      ]
+    },
+    "postcard_ash_steppe": {
+      "id": "postcard_ash_steppe",
+      "title": "Above the Glasshouse",
+      "category": "postcards",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Above the Glasshouse",
+        "[Beat 1 · Era III · Quarry Ridge] Rare rain rushes straight off the mined quarry slopes above Smog Valley. Lumen traces gentle contour lines from the bench so every stone terrace holds water instead of washing out."
+      ]
+    },
+    "postcard_hollow_spire": {
+      "id": "postcard_hollow_spire",
+      "title": "Across the Valley Bridge",
+      "category": "postcards",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: Across the Valley Bridge",
+        "[Beat 1 · Era IV · Valley Commons] The old towers downtown hold exhausting summer glare, and neighbors there are weary of loud corporate AI. From Elena’s greenhouse, Lumen quietly maps shade sails, airflow, and rooftop moss boxes."
+      ]
+    },
+    "postcard_smog_valley": {
+      "id": "postcard_smog_valley",
+      "title": "A Deeper Season",
+      "category": "postcards",
+      "source": "js/story/prologue.js",
+      "locked": false,
+      "lines": [
+        "Title: A Deeper Season",
+        "[Beat 1 · Season Return · Mill Basin] The whole valley remembers your open notebooks. Opening a fresh season over the mill basin with stronger seed stocks and refined notes feels like stepping into morning sun."
+      ]
+    },
+    "sprint_solar_cracks": {
+      "id": "sprint_solar_cracks",
+      "title": "Dusty Glass & Solar Cells",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Dusty Glass & Solar Cells",
+        "[Beat 1 · Lumen · AI Lab] Lumen’s camera keeps tossing aside salvaged glass and solar cells—mill soot settles into tiny surface scratches and looks like deep cracks.",
+        "[Choice 1] Keep the strict check—better to toss good glass than install a cracked piece",
+        "  ↳ Outcome: Lumen stays cautious and avoids bad pieces, though a few dusty keepers get set aside.",
+        "[Choice 2] Turn down the camera’s sensitivity so fewer panes get flagged",
+        "  ↳ Outcome: More pieces pass through quickly, with a couple of chipped ones you catch by hand.",
+        "[Choice 3] Give each piece a quick wipe and shine a side light so only real cracks cast a shadow",
+        "  ↳ Outcome: Side-lighting makes real hairlines stand out while ignoring harmless dust—Lumen saves the new check right away."
+      ]
+    },
+    "sprint_watering_rhythm": {
+      "id": "sprint_watering_rhythm",
+      "title": "Midday Watering",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Midday Watering",
+        "[Beat 1 · Lumen · AI Lab] Lumen reminds you to water the sunlit trays right around noon, when the glasshouse is warmest and half the water dries off the soil before roots take it in.",
+        "[Choice 1] Move the watering reminders to cool morning and evening hours instead",
+        "  ↳ Outcome: Cooler pours sink straight into the roots instead of steaming off the glass—Lumen shifts its schedule.",
+        "[Choice 2] Stick with noon reminders so the topsoil never looks dry in bright sun",
+        "  ↳ Outcome: The trays stay damp through the afternoon, though the rain barrel works a little harder.",
+        "[Choice 3] Wait until the soil is dry all the way through before watering",
+        "  ↳ Outcome: Stretches each refill a bit, though sprouts pause briefly while waiting for a pour."
+      ]
+    },
+    "sprint_porch_card": {
+      "id": "sprint_porch_card",
+      "title": "Porch Clover Notes",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Porch Clover Notes",
+        "[Beat 1 · Lumen · AI Lab] A couple of neighbors asked how to grow clover boxes on their porches. Lumen put together four dense pages of humidity and soil charts on the screen.",
+        "[Choice 1] Copy out the full charts on scrap paper so none of the numbers are missing",
+        "  ↳ Outcome: A retired engineer down the lane loves the tables, though most neighbors only skim the first line.",
+        "[Choice 2] Boil it down to a few leaf sketches and a simple finger-check for damp soil",
+        "  ↳ Outcome: Plain sketches and a quick soil check make sense at a glance—neighbors tuck notes into their pockets right on the porch.",
+        "[Choice 3] Just leave the full charts up on the terminal when people stop by",
+        "  ↳ Outcome: Tidy and paper-free, though folks still tap the glass to ask how much water a tray takes."
+      ]
+    },
+    "sprint_night_heater": {
+      "id": "sprint_night_heater",
+      "title": "Chilly Greenhouse Nights",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Chilly Greenhouse Nights",
+        "[Beat 1 · Lumen · AI Lab] To save battery overnight, Lumen wants to switch the seedling bench warmer completely off once the sun sets—even though frost creeps up the glass by 3 a.m.",
+        "[Choice 1] Shut the warmer off at sunset and let the battery stay as full as possible",
+        "  ↳ Outcome: The battery wakes up fuller, though the seedlings shiver and start the morning slowly.",
+        "[Choice 2] Keep the warmer running steady all night so the trays never chill",
+        "  ↳ Outcome: Cozy and warm until dawn, though the battery bank drains faster overnight.",
+        "[Choice 3] Set a gentle 14°C floor and pulse warmth only under active trays",
+        "  ↳ Outcome: Short, targeted pulses save most of the wattage while keeping every root comfortable until sunrise."
+      ]
+    },
+    "sprint_creek_dew": {
+      "id": "sprint_creek_dew",
+      "title": "Morning Creek Mist",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Morning Creek Mist",
+        "[Beat 1 · Lumen · AI Lab] Lumen’s forecast expects dry soil on every sunny day, missing the cool fog that drifts up from the creek each morning.",
+        "[Choice 1] Jot down three mornings of window dew so Lumen learns the valley’s real rhythm",
+        "  ↳ Outcome: Pairing your own morning notes with Lumen’s weather curve dials in the local dew right away.",
+        "[Choice 2] Stick with the standard regional table so the forecast stays consistent",
+        "  ↳ Outcome: Steady enough on rainy weeks, though a little gloomy during dry sunny stretches.",
+        "[Choice 3] Ignore the forecast altogether and check every tray by eye",
+        "  ↳ Outcome: Good instincts on the bench, though Lumen keeps guessing off its older table."
+      ]
+    },
+    "sprint_scrap_sorting": {
+      "id": "sprint_scrap_sorting",
+      "title": "Sorting Through Mill Soot",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Sorting Through Mill Soot",
+        "[Beat 1 · Lumen · AI Lab] Lumen wants to rig up a whole bench scanner to spot good salvage inside dusty scrap bins. You look at the pile of soot-covered boxes on the floor.",
+        "[Choice 1] Skip the camera and sort every bin by hand from top to bottom",
+        "  ↳ Outcome: Reliable enough, though it takes longer to spot intact bits under the dust.",
+        "[Choice 2] Show Lumen simple clues—clean glass edges, brass screws, and maker stamps",
+        "  ↳ Outcome: Simple visual cues beat fancy lab gear—Lumen spots reusable salvage much faster now.",
+        "[Choice 3] Sort mostly by weight on the old kitchen scale to save time",
+        "  ↳ Outcome: Catches heavy chunks quickly, though lighter glass and cells slip past."
+      ]
+    },
+    "sprint_glare_reflector": {
+      "id": "sprint_glare_reflector",
+      "title": "Morning Glare on the Roof",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Morning Glare on the Roof",
+        "[Beat 1 · Lumen · AI Lab] Lumen angled your Roof Solar Panel steeper to squeeze out extra dawn watts—but looking out the arch, the glare hits Mrs. Chen’s kitchen window.",
+        "[Choice 1] Leave it at the steepest angle for the extra morning charge",
+        "  ↳ Outcome: A few extra morning watts, right up until Mrs. Chen waves a dish towel from across the lane (−2 ♡ Standing until you adjust the tilt).",
+        "[Choice 2] Lay the panel almost flat so it never reflects toward the lane",
+        "  ↳ Outcome: Neighborly and simple, leaving a little easy morning light on the table.",
+        "[Choice 3] Back the tilt off a few degrees and mark Mrs. Chen’s window as a no-glare zone",
+        "  ↳ Outcome: Lumen saves the neighbor window angle—strong morning charge without blinding the kitchen across the lane."
+      ]
+    },
+    "sprint_wind_gusts": {
+      "id": "sprint_wind_gusts",
+      "title": "Gusty Nights on the Eaves",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Gusty Nights on the Eaves",
+        "[Beat 1 · Lumen · AI Lab] Whenever a strong gust hits the roof, Lumen’s safety cutoff brakes the Wind Turbine to a dead stop—cutting power every time the breeze picks up.",
+        "[Choice 1] Ease the controller into a gradual load curve so gusts slow it gently instead of stopping it",
+        "  ↳ Outcome: Smooth feathering keeps the turbine humming quietly through breezy nights without dropping out.",
+        "[Choice 2] Keep the hard stop brake so the bearings never see extra stress",
+        "  ↳ Outcome: Gentle on the bearings, though every gust pauses charging for half a minute.",
+        "[Choice 3] Turn the gust cutoff off completely and let the blades spin flat out",
+        "  ↳ Outcome: Fast spin on windy nights, though the rattling eaves wake the block (−2 ♡ Standing until you soften the curve)."
+      ]
+    },
+    "sprint_leaf_gutter": {
+      "id": "sprint_leaf_gutter",
+      "title": "Autumn Leaves in the Downspout",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Autumn Leaves in the Downspout",
+        "[Beat 1 · Lumen · AI Lab] Lumen’s flow numbers for the Micro-Hydro Wheel assume spotless rainwater, but wet ivy leaves keep swirling straight into the downspout.",
+        "[Choice 1] Keep the narrow high-pressure flow and pull stray leaves out by hand",
+        "  ↳ Outcome: Good pressure when clear, though one stray ivy leaf slows the wheel until you tap it loose.",
+        "[Choice 2] Angle the intake flow gently so leaves wash past while water still turns the wheel",
+        "  ↳ Outcome: Lumen retunes around the gentler runoff angle—steady spin even in leafy downpours.",
+        "[Choice 3] Dial the downspout intake way back whenever rain starts",
+        "  ↳ Outcome: Rarely clogs, though you miss out on some easy rainy-day wattage."
+      ]
+    },
+    "sprint_quiet_algae": {
+      "id": "sprint_quiet_algae",
+      "title": "Late-Night Algae Pump",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Late-Night Algae Pump",
+        "[Beat 1 · Lumen · AI Lab] Lumen’s schedule runs the algae bubbler at full speed day and night, and after sunset the hum carries straight across the quiet lane.",
+        "[Choice 1] Leave the pump at full speed overnight to squeeze out every bit of growth",
+        "  ↳ Outcome: Lively bubbles, though the all-night hum echoes down the quiet lane (−2 ♡ Standing until you quiet it down).",
+        "[Choice 2] Switch the bubbler completely off from dusk until late morning",
+        "  ↳ Outcome: Peaceful and silent overnight, though the tubes take an extra push to perk up at sunrise.",
+        "[Choice 3] Drop the pump to soft pulses after dark—algae barely photosynthesize without sun anyway",
+        "  ↳ Outcome: Gentle evening pulses keep the lane whisper-quiet and the algae cultures healthier by morning."
+      ]
+    },
+    "sprint_recycled_brackets": {
+      "id": "sprint_recycled_brackets",
+      "title": "Brittle Recycled Filament",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Brittle Recycled Filament",
+        "[Beat 1 · Lumen · AI Lab] Lumen’s bracket files for Elena’s 3D printer are super thin and sleek—fine for fresh spool plastic, but recycled valley filament cracks at sharp inner corners.",
+        "[Choice 1] Round the inner corners and add slim support ribs to Lumen’s print profile",
+        "  ↳ Outcome: Lumen saves a recycled-filament preset for every future bracket—sturdy and snap-free.",
+        "[Choice 2] Keep the thin files to stretch the filament spool and handle them gently",
+        "  ↳ Outcome: Prints quickly, though you have to baby every screw when tightening it down.",
+        "[Choice 3] Print every part as a solid block so nothing can ever snap",
+        "  ↳ Outcome: Rock-solid parts, if a bit chunky and slow on the print bed."
+      ]
+    },
+    "sprint_school_icons": {
+      "id": "sprint_school_icons",
+      "title": "Air Quality on the Porch Board",
+      "category": "tunings",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Air Quality on the Porch Board",
+        "[Beat 1 · Lumen · AI Lab] Lumen put a spotless readout on the neighborhood air board: “PM2.5: 42 µg/m³ · RH: 64% · VPD: 0.9 kPa.” Kids walking home from school just stare at it.",
+        "[Choice 1] Leave the raw numbers up so people gradually pick up the science terms",
+        "  ↳ Outcome: The science teacher likes it, though the younger kids mostly stare at the decimals.",
+        "[Choice 2] Pair the numbers with simple leaf and sky icons plus a plain air-quality bar",
+        "  ↳ Outcome: Clear icons alongside the numbers get the whole class checking the sky on their walk home.",
+        "[Choice 3] Hide the numbers completely and show only a single status dot",
+        "  ↳ Outcome: Easy to glance at, though curious kids keep asking what makes the dot change color."
+      ]
+    },
+    "mrs_chen_cistern": {
+      "id": "mrs_chen_cistern",
+      "title": "Mrs. Chen’s Rain Barrel",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Mrs. Chen’s Rain Barrel",
+        "[Beat 1 · Neighbor Request] Mill ash keeps washing off Mrs. Chen’s roof into her garden rain barrel, and her old screen clogs whenever it pours. Look over the runoff problem with Lumen to figure out a reliable fix.",
+        "[Beat 2 · Lumen] “If the mesh is too fine, a heavy downpour overflows the gutter. Pairing a slanted leaf screen above a pop-out charcoal-and-mesh cartridge catches fine ash cleanly—here are the exact cut lengths for your scrap pipe.”",
+        "[Journal] Designed and built a rinseable downspout filter with Lumen for Mrs. Chen’s rain barrel—she sent us home with a jar of her rich compost starter and asked for the sketch to share down the lane."
+      ]
+    },
+    "porch_chalkboard": {
+      "id": "porch_chalkboard",
+      "title": "Solar E-Ink Air Display",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Solar E-Ink Air Display",
+        "[Beat 1 · Lab Upgrade] Neighbors walking down the lane can’t tell when valley smog is low enough for a comfortable walk. Ask Lumen how to share today’s air quality on the porch without draining our battery.",
+        "[Beat 2 · Lumen] “E-ink only draws power when the screen updates—if I refresh it every fifteen minutes as the wind shifts, one tiny scrap solar cell runs it all week.”",
+        "[Journal] Mounted a small solar e-ink display on the porch post showing today’s air quality and clear walking windows."
+      ]
+    },
+    "salvage_battery_pack": {
+      "id": "salvage_battery_pack",
+      "title": "Salvaged Battery Packs",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Salvaged Battery Packs",
+        "[Beat 1 · Unlocks Recipe] A crate of old laptop batteries turned up by the depot, and half look worn out. Have Lumen inspect the cells with you to see if we can safely salvage usable backup storage.",
+        "[Beat 2 · Lumen] “Fourteen cells still hold a rock-steady charge. Matching their voltages inside a vented steel enclosure with a BMS and thermal fuse gives us a safe, repeatable blueprint whenever we need extra storage.”",
+        "[Journal] Matched fourteen healthy depot laptop cells with Lumen to wire our first Salvaged Battery Bank (+150 Wh) and wrote down the recipe in Build."
+      ]
+    },
+    "refurb_3d_printer": {
+      "id": "refurb_3d_printer",
+      "title": "Refurbish Elena’s 3D Printer",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Refurbish Elena’s 3D Printer",
+        "[Beat 1 · Unlocks Station] Under a dusty dropcloth in the corner sits Elena’s compact 3D printer, completely stalled and coated in dust. Have Lumen diagnose what’s still working before you take it apart.",
+        "[Beat 2 · Elena’s Margin Note] “Third belt jam this week. I can shrink a whole botany library onto five watts, why can’t I level one aluminum bed?!”",
+        "[Beat 3 · Lumen] “The controller board is still healthy—swapping two salvaged steppers and leveling the heated bed will have it printing custom brackets and shells on recycled plastic.”",
+        "[Journal] Got Elena’s compact solar 3D printer humming again—now Lumen can sketch custom parts and we can print them right on the workbench."
+      ]
+    },
+    "algae_light_curve": {
+      "id": "algae_light_curve",
+      "title": "Cloudy-Day Algae Lights",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Cloudy-Day Algae Lights",
+        "[Beat 1 · Lab Upgrade] Gray overcast mornings slow down the bubbling algae tubes on the bench, and steady grow lights drain too much battery. Work with Lumen to find a low-watt way to keep them thriving.",
+        "[Beat 2 · Lumen] “Algae thrive with short rests between flashes, so blinking scrap LEDs beside angled reflectors grows denser batches on less battery.”",
+        "[Journal] Added simple reflectors and a gentle blink timer to the algae tubes so they keep bubbling on overcast mornings."
+      ]
+    },
+    "creek_silt_probe": {
+      "id": "creek_silt_probe",
+      "title": "Creek Mud Float",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Creek Mud Float",
+        "[Beat 1 · Neighbor Request] A fisherman down by the locks noticed muddy runoff sneaking into the creek after short rains, long before anyone spots it from the bank. Brainstorm a simple early-warning marker with Lumen.",
+        "[Beat 2 · Lumen] “A tiny light sensor inside a hollow bamboo float reads silt depth and tips a bright wooden flag visible right from the bank.”",
+        "[Journal] Set a bamboo silt float upstream of the creek reeds with the lock-keeper—he insisted we take a crate of salvaged brass fittings from the boathouse in return."
+      ]
+    },
+    "green_compute_cluster": {
+      "id": "green_compute_cluster",
+      "title": "Fanless Green Micro-Cluster",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Fanless Green Micro-Cluster",
+        "[Beat 1 · Unlocks Station] One compact board can only juggle so many blueprints and soil models at once. Design a passive-cooled wall rack with Lumen so salvaged low-watt boards can run side by side on clean solar, wind, and rain power.",
+        "[Beat 2 · Elena’s Margin Note] “If one five-watt board can tend a greenhouse, a row of quiet salvaged boards on clean wind and rain can model the whole valley without ever touching a dirty grid.”",
+        "[Beat 3 · Lumen] “Mounting salvaged low-watt boards vertically on a copper spine cools them silently with zero fans—each blade adds a full parallel worker slot for just 1.2W of clean power.”",
+        "[Journal] Mounted our first fanless Green Compute Node on the Left Power Corner—Lumen can now run parallel research and background valley models cleanly on renewable power."
+      ]
+    },
+    "tool_library_bench": {
+      "id": "tool_library_bench",
+      "title": "Porch Tool Table",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Porch Tool Table",
+        "[Beat 1 · Unlocks Recipe] Neighbors keep mentioning broken kettles and loose lamp switches with nowhere easy to fix them—and spare tools keep getting misplaced. Plan a tidy shared repair corner with Lumen.",
+        "[Beat 2 · Lumen] “Grouping screwdrivers, tape, and a tester by repair job cuts hunting time in half and leaves room for tea mugs.”",
+        "[Journal] Put together a shared porch tool board with labeled bins and sketches—now we have the Community Recycling & Repair Bench recipe ready in Build."
+      ]
+    },
+    "schoolhouse_seed_kit": {
+      "id": "schoolhouse_seed_kit",
+      "title": "Schoolhouse Window Planters",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Schoolhouse Window Planters",
+        "[Beat 1 · Neighbor Request] A teacher across the bridge asked for tough, easy windowsill planters her students can tend by hand alongside Lumen’s shared valley rain charts.",
+        "[Beat 2 · Lumen] “Dwarf sunflowers and clover shade each other nicely, and a painted wooden stick dipped in the pot shows dry soil at a glance.”",
+        "[Journal] Brought cedar window planters, heirloom seed envelopes, and painted wooden moisture sticks over to the schoolhouse—the class sent back a thank-you basket of heirloom seeds and compost."
+      ]
+    },
+    "wind_loom_dampers": {
+      "id": "wind_loom_dampers",
+      "title": "Quiet Wind-Loom Shims",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Quiet Wind-Loom Shims",
+        "[Beat 1 · Lab Upgrade] Evening gusts make the quilted turbines hum louder than they need to, vibrating down the mast. Have Lumen trace where the rattle is coming from so you can quiet it down.",
+        "[Beat 2 · Lumen] “Two thin cork rings under the top collar cut the evening hum nearly in half and let the blades spin much more smoothly.”",
+        "[Journal] Tucked recycled cork rings beneath the wind-loom collars—now the evening breeze hums softly while generating steadier power."
+      ]
+    },
+    "daily_favor": {
+      "id": "daily_favor",
+      "title": "Neighbor Quick Fix",
+      "category": "projects",
+      "source": "js/data.js",
+      "locked": false,
+      "lines": [
+        "Title: Neighbor Quick Fix",
+        "[Beat 1 · Daily Favor] Lend a hand on a quick porch repair—a dim solar garden lamp, a loose shutter hinge, or a neighbor’s thirsty seedlings.",
+        "[Beat 2 · Lumen] “Just two corroded wires and a dusty glass lens—a few calm minutes at the bench will have it shining like new.”",
+        "[Journal] Spent a quiet few minutes at the bench with Lumen fixing up a neighbor’s porch lamp over tea."
+      ]
+    },
+    "sv_a1": {
+      "id": "sv_a1",
+      "title": "Lumen · 3%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen · 3%",
+        "[Beat 1 · Lumen] “Rolled around the spiderweb carefully. Left its bridge intact.”"
+      ]
+    },
+    "sv_a2": {
+      "id": "sv_a2",
+      "title": "Radio · 14%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Radio · 14%",
+        "[Beat 1 · Radio] Valley frequency: “Haze hanging low today. Someone spotted warm amber light from the old glasshouse.”"
+      ]
+    },
+    "sv_a3": {
+      "id": "sv_a3",
+      "title": "Field Note · 36%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Field Note · 36%",
+        "[Beat 1 · Field Note] Mycelium trays turned soft velvety white overnight. Clean dew beads along the rim."
+      ]
+    },
+    "sv_a4": {
+      "id": "sv_a4",
+      "title": "Neighbor · 68%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Neighbor · 68%",
+        "[Beat 1 · Neighbor] Two dented solar yard lamps sat by the gate with a sticky note: “for the bench rover.”"
+      ]
+    },
+    "sv_a5": {
+      "id": "sv_a5",
+      "title": "Radio · 94%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Radio · 94%",
+        "[Beat 1 · Radio] “First robin song picked up along the valley reed bed this morning.”"
+      ]
+    },
+    "rh_a1": {
+      "id": "rh_a1",
+      "title": "Lumen · 3%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen · 3%",
+        "[Beat 1 · Lumen] “A gull stared at my solar panel like it might be mackerel. Staying politely inside the arch.”"
+      ]
+    },
+    "rh_a2": {
+      "id": "rh_a2",
+      "title": "Radio · 32%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Radio · 32%",
+        "[Beat 1 · Radio] Harbor channel: “Zero sheen past the buoy line east of Pier Four.”"
+      ]
+    },
+    "rh_a3": {
+      "id": "rh_a3",
+      "title": "Neighbor · 64%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Neighbor · 64%",
+        "[Beat 1 · Neighbor] Nadia dropped off a tiny stitched oilskin cover with painted yellow anchors."
+      ]
+    },
+    "rh_a4": {
+      "id": "rh_a4",
+      "title": "Field Note · 94%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Field Note · 94%",
+        "[Beat 1 · Field Note] Salt and cedar instead of diesel. A harbor seal popped up right past the kelp raft."
+      ]
+    },
+    "as_a1": {
+      "id": "as_a1",
+      "title": "Lumen · 3%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen · 3%",
+        "[Beat 1 · Lumen] “So much open sky out this window. It feels calmer here.”"
+      ]
+    },
+    "as_a2": {
+      "id": "as_a2",
+      "title": "Field Note · 32%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Field Note · 32%",
+        "[Beat 1 · Field Note] Dew pooled cleanly on the shade cloth before dawn. First clover sprouts along terrace two."
+      ]
+    },
+    "as_a3": {
+      "id": "as_a3",
+      "title": "Radio · 66%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Radio · 66%",
+        "[Beat 1 · Radio] Steppe relay: “Clear night ahead—stars sharp past the cistern ridge.”"
+      ]
+    },
+    "as_a4": {
+      "id": "as_a4",
+      "title": "Neighbor · 94%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Neighbor · 94%",
+        "[Beat 1 · Neighbor] Elder Samira brought warm flatbread and asked if Lumen wanted to check soil dew near the apricots."
+      ]
+    },
+    "hs_a1": {
+      "id": "hs_a1",
+      "title": "Lumen · 3%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen · 3%",
+        "[Beat 1 · Lumen] “Towers are loud out there, {name}. Let us keep this corner gentle.”"
+      ]
+    },
+    "hs_a2": {
+      "id": "hs_a2",
+      "title": "Neighbor · 34%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Neighbor · 34%",
+        "[Beat 1 · Neighbor] Someone painted one crisp sage leaf beside the Stairwell Seven door."
+      ]
+    },
+    "hs_a3": {
+      "id": "hs_a3",
+      "title": "Radio · 66%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Radio · 66%",
+        "[Beat 1 · Radio] Rooftop commons: “Quiet Makers circle meets Thursday by the hanging ferns.”"
+      ]
+    },
+    "hs_a4": {
+      "id": "hs_a4",
+      "title": "Field Note · 94%",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Field Note · 94%",
+        "[Beat 1 · Field Note] Six neighboring roofs are sprouting their own wooden planter boxes now."
+      ]
+    },
+    "mood_bucket_0": {
+      "id": "mood_bucket_0",
+      "title": "Lumen Hover Lines (≤12% Cleared)",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen Hover Lines (≤12% Cleared)",
+        "[Beat 1 · Lumen] “Take your time, {name}. The glass warms slowly in the morning.”",
+        "[Beat 2 · Lumen] “My solar panel is tilted toward the east pane whenever you want to check the valley.”",
+        "[Beat 3 · Lumen] “The room feels quieter—in a better way—with someone else here.”"
+      ]
+    },
+    "mood_bucket_1": {
+      "id": "mood_bucket_1",
+      "title": "Lumen Hover Lines (≤38% Cleared)",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen Hover Lines (≤38% Cleared)",
+        "[Beat 1 · Lumen] “A cooler draft has been coming through the north sill since sunrise.”",
+        "[Beat 2 · Lumen] “The left cells caught a clear strip of light through the haze.”",
+        "[Beat 3 · Lumen] “Bring a soil jar over whenever you are ready to look at it.”"
+      ]
+    },
+    "mood_bucket_2": {
+      "id": "mood_bucket_2",
+      "title": "Lumen Hover Lines (≤72% Cleared)",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen Hover Lines (≤72% Cleared)",
+        "[Beat 1 · Lumen] “A wren tried three short notes on the gutter a minute ago.”",
+        "[Beat 2 · Lumen] “Neighbors linger longer when the paper notes are left out on the porch.”",
+        "[Beat 3 · Lumen] “Tap my housing anytime if you want to sit for a minute.”"
+      ]
+    },
+    "mood_bucket_3": {
+      "id": "mood_bucket_3",
+      "title": "Lumen Hover Lines (≤100% Cleared)",
+      "category": "ambient",
+      "source": "js/story/letters.js",
+      "locked": false,
+      "lines": [
+        "Title: Lumen Hover Lines (≤100% Cleared)",
+        "[Beat 1 · Lumen] “The valley outside is holding green light again.”",
+        "[Beat 2 · Lumen] “Not bad for salvaged panels and a very patient workbench.”",
+        "[Beat 3 · Lumen] “Whenever you are ready for the next view, I will lower my solar panel.”"
+      ]
+    }
+  }
+}

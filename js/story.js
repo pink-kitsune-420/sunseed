@@ -327,6 +327,12 @@
       });
     });
 
+    var locks = Sunseed.STORY_LOCKS || {};
+    scenes.forEach(function (sc) {
+      sc.locked = Boolean(locks[sc.id]);
+      sc.lockNote = locks[sc.id] || '';
+    });
+
     return scenes;
   }
 

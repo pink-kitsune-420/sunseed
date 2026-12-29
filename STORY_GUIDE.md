@@ -1,0 +1,66 @@
+# Sunseed — Story Writing & Version Control Guide
+
+A lightweight writer's bible and safety net for collaborating on Sunseed's story (solo or with AI writing assistants) without accidentally overwriting scenes you already love.
+
+---
+
+## 1. Story Architecture
+
+All game dialogue lives in small, focused modules under `js/story/`:
+
+- `js/story/prologue.js` — Opening beats (`intro_0`..`intro_11`), inspect flavor, and Era postcards
+- `js/story/chats.js` — Anytime workbench chats with Lumen (`chat_*`)
+- `js/story/milestones.js` — Multi-beat neighborhood milestones across all 4 Eras
+- `js/story/letters.js` — Elena's 4 handwritten follow-up letters, ambient notes, and Lumen moods
+- `js/story/locks.js` — **Approved/Locked scene IDs** (protected from accidental edits)
+- `story-review.html` — Live browser reader, interactive scene previewer, and Before/After diff tool
+
+---
+
+## 2. Character Voice Cards
+
+- **Prologue / Field Narrator**: Spare, sensory, unhurried. Rain on glass, cold tea, cedar, brass keys. Show small lived-in details instead of explaining the theme.
+- **Elena**: Warm, messy, casual friend texting or writing fast in pen. Brilliant with code, hopeless with copper and solder. Never uses corporate buzzwords or press-release phrasing.
+- **Lumen**: Gentle, modest, slightly literal (*Mosscap / Baymax* warmth). Deeply capable on a tiny 5-watt board, yet quietly forgets which jar holds the brass washers.
+- **Player (`{name}`)**: A quiet maker with steady hands. Short, natural replies — never thesis statements.
+
+---
+
+## 3. Rules for AI Writing Assistance
+
+1. **Edit only the scene ID(s) requested.** Never rewrite neighboring scenes unless explicitly asked.
+2. **Respect `js/story/locks.js`.** Never alter any scene listed in `STORY_LOCKS` without explicit permission.
+3. **Run the story guard before committing:**
+   ```bash
+   node scripts/story-guard.js check
+   ```
+   This prints a clean line-by-line `BEFORE` / `AFTER` dialogue diff and fails with exit code `2` if any locked scene was modified.
+
+---
+
+## 4. Helpful Story Version-Control Commands
+
+- **Save a named story checkpoint** (updates `story-snapshots/baseline.json` + timestamped archive):
+  ```bash
+  node scripts/story-guard.js snapshot "prologue-v1"
+  ```
+- **See exact dialogue changes** since `HEAD`, `baseline`, or any commit:
+  ```bash
+  node scripts/story-guard.js diff HEAD
+  node scripts/story-guard.js diff baseline
+  ```
+- **View every past draft of a single scene** (great for restoring a favorite line!):
+  ```bash
+  node scripts/story-guard.js history intro_5
+  node scripts/story-guard.js history chat_why_elena_left
+  ```
+- **List locked scenes**:
+  ```bash
+  node scripts/story-guard.js locks
+  ```
+- **Export the full script as readable Markdown**:
+  ```bash
+  node scripts/story-guard.js export-md
+  ```
+
+You can also use the **📸 Save Snapshot** and **🔍 Diff** controls directly inside `story-review.html` to compare changes visually in your browser and copy surgical AI prompts for any single scene.

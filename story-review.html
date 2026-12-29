@@ -189,6 +189,71 @@
       cursor: pointer;
     }
     .btn-preview:hover { filter: brightness(1.06); }
+    .scene-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn-mini {
+      border: 2px solid #8aa496;
+      border-radius: 7px;
+      padding: 4px 8px;
+      background: #fffdf7;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-mini:hover { background: var(--accent-soft); border-color: var(--border); }
+    .tag.locked {
+      background: #efe3c2;
+      border-color: #a67c2e;
+      color: #5c4010;
+    }
+    .tag.changed {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: #7d2538;
+    }
+    .diff-box {
+      margin-top: 4px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #fff9f2;
+      border: 2px dashed #c9923d;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .diff-line-old {
+      background: #fde8ed;
+      color: #742133;
+      padding: 3px 6px;
+      border-radius: 5px;
+      white-space: pre-line;
+    }
+    .diff-line-new {
+      background: #dff4e4;
+      color: #194d32;
+      padding: 3px 6px;
+      border-radius: 5px;
+      white-space: pre-line;
+    }
+    .snapshot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1.5px dashed #cfc3a8;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.72rem;
+    }
+    .snapshot-meta { color: var(--muted); font-weight: 700; }
     .beat-row {
       display: flex;
       gap: 10px;
@@ -398,7 +463,18 @@
           <option value="ash_steppe">Era III · Quarry Ridge</option>
           <option value="hollow_spire">Era IV · Valley Commons</option>
         </select>
+        <select id="status-filter" class="pill-btn">
+          <option value="all">All Status</option>
+          <option value="locked">🔒 Locked</option>
+          <option value="draft">✏️ Unlocked</option>
+          <option value="changed">📝 Changed</option>
+        </select>
         <span id="stats-badge" class="stats-badge">0 scenes</span>
+      </div>
+      <div class="snapshot-bar">
+        <button id="btn-save-snap" class="pill-btn" type="button">📸 Save Snapshot</button>
+        <button id="btn-clear-snap" class="btn-mini" type="button" hidden>✕ Clear</button>
+        <span id="snap-status" class="snapshot-meta">No browser snapshot saved yet — click Save Snapshot before making edits to highlight changes.</span>
       </div>
     </section>
 
@@ -428,21 +504,65 @@
     </div>
   </div>
 
-  <!-- Exact same modular scripts as index.html -->
-  <script defer src="js/pronouns.js?v=20261229w"></script>
-  <script defer src="js/data.js?v=20261229w"></script>
-  <script defer src="js/story/prologue.js?v=20261229w"></script>
-  <script defer src="js/story/chats.js?v=20261229w"></script>
-  <script defer src="js/story/milestones.js?v=20261229w"></script>
-  <script defer src="js/story/letters.js?v=20261229w"></script>
-  <script defer src="js/story.js?v=20261229w"></script>
+  <!-- Exact same modular scripts as index.html (+ editorial locks) -->
+  <script defer src="js/pronouns.js?v=20261229x"></script>
+  <script defer src="js/data.js?v=20261229x"></script>
+  <script defer src="js/story/locks.js?v=20261229x"></script>
+  <script defer src="js/story/prologue.js?v=20261229x"></script>
+  <script defer src="js/story/chats.js?v=20261229x"></script>
+  <script defer src="js/story/milestones.js?v=20261229x"></script>
+  <script defer src="js/story/letters.js?v=20261229x"></script>
+  <script defer src="js/story.js?v=20261229x"></script>
   <script defer>
     window.addEventListener('DOMContentLoaded', function () {
       var Sunseed = window.Sunseed || {};
       var allScenes = Sunseed.getStoryCatalog ? Sunseed.getStoryCatalog() : [];
       var activeCat = 'all';
       var activeBiome = 'all';
+      var activeStatus = 'all';
       var searchTerm = '';
+      var SNAP_KEY = 'sunseed_story_snapshot_v1';
+
+      function flattenSceneLines(sc) {
+        var out = ['Title: ' + (sc.title || '')];
+        (sc.beats || []).forEach(function (b, i) {
+          var p = b.speaker ? ('[Beat ' + (i + 1) + ' · ' + b.speaker + ']') : ('[Beat ' + (i + 1) + ']');
+          if (b.letter) out.push(p + ' (Letter) ' + b.letter);
+          if (b.text) out.push(p + ' ' + b.text);
+        });
+        (sc.choices || []).forEach(function (c, i) {
+          out.push('[Choice ' + (i + 1) + '] ' + (c.label || ''));
+          (c.reply || []).forEach(function (r) {
+            out.push('  ↳ ' + (r.speaker ? (r.speaker + ': ') : '') + (r.text || ''));
+          });
+          if (c.journal) out.push('  📓 ' + c.journal);
+        });
+        if (sc.journal) out.push('[Journal] ' + sc.journal);
+        return out;
+      }
+
+      function loadSnapshot() {
+        try {
+          var raw = localStorage.getItem(SNAP_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+
+      var savedSnap = loadSnapshot();
+
+      function getSceneDiff(sc) {
+        if (!savedSnap || !savedSnap.scenes) return null;
+        var prev = savedSnap.scenes[sc.id];
+        var cur = flattenSceneLines(sc);
+        if (!prev) return { isNew: true, pairs: cur.map(function (l) { return { oldLine: null, newLine: l }; }) };
+        if (prev.join('\n') === cur.join('\n')) return null;
+        var pairs = [];
+        var maxLen = Math.max(prev.length, cur.length);
+        for (var i = 0; i < maxLen; i++) {
+          if (prev[i] !== cur[i]) pairs.push({ oldLine: prev[i], newLine: cur[i] });
+        }
+        return { isNew: false, pairs: pairs };
+      }
 
       var CATS = [
         { id: 'all', label: 'All' },
@@ -474,8 +594,24 @@
       var catWrap = document.getElementById('cat-filters');
       var searchEl = document.getElementById('search-input');
       var biomeEl = document.getElementById('biome-filter');
+      var statusEl = document.getElementById('status-filter');
       var statsEl = document.getElementById('stats-badge');
+      var snapBtn = document.getElementById('btn-save-snap');
+      var clearSnapBtn = document.getElementById('btn-clear-snap');
+      var snapStatusEl = document.getElementById('snap-status');
       var listEl = document.getElementById('scene-list');
+
+      function updateSnapStatus() {
+        var lockedCnt = allScenes.filter(function (s) { return s.locked; }).length;
+        if (!savedSnap) {
+          clearSnapBtn.hidden = true;
+          snapStatusEl.textContent = '🔒 ' + lockedCnt + ' locked · No browser snapshot saved yet — click Save Snapshot before making edits to highlight changes.';
+          return;
+        }
+        var changedCnt = allScenes.filter(function (s) { return Boolean(getSceneDiff(s)); }).length;
+        clearSnapBtn.hidden = false;
+        snapStatusEl.textContent = '🔒 ' + lockedCnt + ' locked · Snapshot: ' + savedSnap.savedLabel + ' · ' + (changedCnt ? ('📝 ' + changedCnt + ' scene' + (changedCnt === 1 ? '' : 's') + ' changed') : 'No changes since snapshot');
+      }
 
       // Preview Modal state
       var pvModal = document.getElementById('preview-modal');
@@ -650,12 +786,16 @@
         var filtered = allScenes.filter(function (s) {
           if (activeCat !== 'all' && s.category !== activeCat) return false;
           if (activeBiome !== 'all' && s.biome !== activeBiome) return false;
+          if (activeStatus === 'locked' && !s.locked) return false;
+          if (activeStatus === 'draft' && s.locked) return false;
+          if (activeStatus === 'changed' && !getSceneDiff(s)) return false;
           return sceneMatchesSearch(s, q);
         });
         statsEl.textContent = filtered.length + ' / ' + allScenes.length + ' scenes';
         listEl.innerHTML = '';
 
         filtered.forEach(function (scene) {
+          var diff = getSceneDiff(scene);
           var card = document.createElement('article');
           card.className = 'scene-card';
 
@@ -667,6 +807,21 @@
           ttl.className = 'scene-title';
           ttl.textContent = scene.title;
           tw.appendChild(ttl);
+
+          if (scene.locked) {
+            var lkTag = document.createElement('span');
+            lkTag.className = 'tag locked';
+            lkTag.textContent = '🔒 Locked';
+            lkTag.title = scene.lockNote || 'Protected in js/story/locks.js';
+            tw.appendChild(lkTag);
+          }
+
+          if (diff) {
+            var dfTag = document.createElement('span');
+            dfTag.className = 'tag changed';
+            dfTag.textContent = diff.isNew ? '✨ New' : '📝 Changed';
+            tw.appendChild(dfTag);
+          }
 
           var cTag = document.createElement('span');
           cTag.className = 'tag cat';
@@ -688,15 +843,59 @@
           trTag.textContent = scene.trigger;
           tw.appendChild(trTag);
 
+          var acts = document.createElement('div');
+          acts.className = 'scene-actions';
+
+          var copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn-mini';
+          copyBtn.textContent = '📋 Copy for AI';
+          copyBtn.title = 'Copy a surgical prompt with this scene ID & text';
+          copyBtn.addEventListener('click', function () {
+            var promptTxt = 'Please revise ONLY scene "' + scene.id + '" in ' + scene.source + ' (do not touch other scenes or locked beats in js/story/locks.js).\n\nCurrent text:\n' + flattenSceneLines(scene).join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(promptTxt).then(function () {
+                copyBtn.textContent = '✓ Copied';
+                setTimeout(function () { copyBtn.textContent = '📋 Copy for AI'; }, 1400);
+              });
+            }
+          });
+          acts.appendChild(copyBtn);
+
           var pvBtn = document.createElement('button');
           pvBtn.type = 'button';
           pvBtn.className = 'btn-preview';
           pvBtn.textContent = '▶ Preview';
           pvBtn.addEventListener('click', function () { openPreview(scene); });
+          acts.appendChild(pvBtn);
 
           head.appendChild(tw);
-          head.appendChild(pvBtn);
+          head.appendChild(acts);
           card.appendChild(head);
+
+          if (diff && diff.pairs.length > 0) {
+            var db = document.createElement('div');
+            db.className = 'diff-box';
+            var dh = document.createElement('div');
+            dh.style.fontWeight = '900';
+            dh.textContent = diff.isNew ? '✨ New scene since snapshot:' : '📝 Changes since snapshot:';
+            db.appendChild(dh);
+            diff.pairs.forEach(function (pair) {
+              if (pair.oldLine !== undefined && pair.oldLine !== null) {
+                var oEl = document.createElement('div');
+                oEl.className = 'diff-line-old';
+                oEl.textContent = '− ' + pair.oldLine;
+                db.appendChild(oEl);
+              }
+              if (pair.newLine !== undefined && pair.newLine !== null) {
+                var nEl = document.createElement('div');
+                nEl.className = 'diff-line-new';
+                nEl.textContent = '+ ' + pair.newLine;
+                db.appendChild(nEl);
+              }
+            });
+            card.appendChild(db);
+          }
 
           if (scene.sceneImage) {
             var thumb = document.createElement('img');
@@ -785,8 +984,28 @@
       pronEl.addEventListener('change', renderList);
       searchEl.addEventListener('input', function () { searchTerm = searchEl.value; renderList(); });
       biomeEl.addEventListener('change', function () { activeBiome = biomeEl.value; renderList(); });
+      statusEl.addEventListener('change', function () { activeStatus = statusEl.value; renderList(); });
+      snapBtn.addEventListener('click', function () {
+        var scenesMap = {};
+        allScenes.forEach(function (s) { scenesMap[s.id] = flattenSceneLines(s); });
+        savedSnap = {
+          savedLabel: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          scenes: scenesMap
+        };
+        try { localStorage.setItem(SNAP_KEY, JSON.stringify(savedSnap)); } catch (_) {}
+        updateSnapStatus();
+        renderList();
+      });
+      clearSnapBtn.addEventListener('click', function () {
+        savedSnap = null;
+        try { localStorage.removeItem(SNAP_KEY); } catch (_) {}
+        if (activeStatus === 'changed') { activeStatus = 'all'; statusEl.value = 'all'; }
+        updateSnapStatus();
+        renderList();
+      });
 
       buildCatFilters();
+      updateSnapStatus();
       renderList();
     });
   </script>

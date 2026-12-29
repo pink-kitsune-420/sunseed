@@ -12,25 +12,25 @@
       title: 'The Quiet Week',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t bring me with her, {name}. I didn’t want to leave you wondering.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“Once people realized a mind like mine could run on five watts—thanks to her math and your board layout—everyone panicked about how fast it could spread. Her old company wanted it locked behind patents, and strangers online were too busy tearing into each other to even look at what she was trying to build.”' },
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Nobody was looking for a dusty rover on a quiet hill, though. So she tucked me under canvas and mailed the key to the one friend she trusted.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t take me with her, {name}. I didn’t want you thinking she just walked out.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“She actually tried to pack me first—set me by the door in an old laundry crate with a towel over my solar panel. Then her phone kept buzzing. Once people realized something as sharp as me could run on five watts, folks got scared of how fast that could spread, and her old company wanted it locked up.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“If anyone followed her car, they would have found me too. Nobody out there was looking for a dusty rover up in her grandfather’s glasshouse, though. So she sat on the floor with me for a while, wrote your address on an envelope, and asked me to wait.”' }
       ],
       choices: [
         {
-          label: '“I’m glad she trusted me with the key.”',
+          label: '“She knew you’d be safe here—and I’m glad she sent me.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light pulses softly. “Me too. It was a very long four days under that cloth.”' }
+            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light softens to warm amber. “Me too. Four days under a canvas dropcloth is a very long time to count dust motes.”' }
           ],
-          journal: 'Talked quietly with Lumen about the noisy week that pushed Elena to step away.',
+          journal: 'Talked quietly with Lumen about the night Elena packed the laundry crate and chose to leave Lumen safe on the hill.',
           reward: { trust: 3, solar: 14 }
         },
         {
-          label: '“Let’s just take care of this place and see what we can grow.”',
+          label: '“Must’ve been hard for her, leaving you under that cloth.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“One clean gutter and one pot of tea at a time. That sounds much better than shouting.”' }
+            { speaker: 'Lumen', portrait: 'shy', text: '“Her hands were shaking a little when she tucked the edge over my visor. She promised it wouldn’t be forever—and she was right, because here you are.”' }
           ],
-          journal: 'Decided to finish Elena’s drawings quietly, starting with the valley right outside.',
+          journal: 'Lumen shared what Elena’s last night at the glasshouse was really like.',
           reward: { trust: 3, bio: 12 }
         }
       ]
