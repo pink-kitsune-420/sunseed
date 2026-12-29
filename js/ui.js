@@ -138,6 +138,7 @@
       mobTutSpeaker: document.getElementById('mob-tut-speaker'),
       mobHintLine: document.getElementById('mob-hint-line'),
       btnSkipTutMob: document.getElementById('btn-skip-tut-mob'),
+      btnMobLetter: document.getElementById('btn-mob-letter'),
       btnMobWipe: document.getElementById('btn-mob-wipe'),
       mobWipeFill: document.getElementById('mob-wipe-fill'),
       mobWipeLabel: document.getElementById('mob-wipe-label'),
@@ -181,6 +182,7 @@
       dlgTag: document.getElementById('dlg-tag'),
       dlgSkipBtn: document.getElementById('dlg-skip-btn'),
       dlgNextBtn: document.getElementById('dlg-next-btn'),
+      dlgLetterCard: document.getElementById('dlg-letter-card'),
       dlgText: document.getElementById('dlg-text'),
       dlgChoices: document.getElementById('dlg-choices'),
       dlgInlineIdentity: document.getElementById('dlg-inline-identity'),
@@ -357,6 +359,7 @@
       lumenTierName: document.getElementById('lumen-tier-name'),
       lumenTierEff: document.getElementById('lumen-tier-eff'),
       lumenTierDesc: document.getElementById('lumen-tier-desc'),
+      lumenTierSketch: document.getElementById('lumen-tier-sketch'),
       lumenTierProgressWrap: document.getElementById('lumen-tier-progress-wrap'),
       lumenTierProgressLabel: document.getElementById('lumen-tier-progress-label'),
       lumenTierProgressPct: document.getElementById('lumen-tier-progress-pct'),
@@ -364,6 +367,7 @@
       lumenTierCosts: document.getElementById('lumen-tier-costs'),
       btnLumenTier: document.getElementById('btn-lumen-tier'),
 
+      btnElenaLetter: document.getElementById('btn-elena-letter'),
       btnChatLumen: document.getElementById('btn-chat-lumen'),
       chatUnreadDot: document.getElementById('chat-unread-dot'),
       lumenModeRow: document.getElementById('lumen-mode-row'),
@@ -613,6 +617,7 @@
         el.workshopShell.hidden = false;
         el.workshopDeck.hidden = true;
         el.btnChatLumen.hidden = true;
+        if (el.btnElenaLetter) el.btnElenaLetter.hidden = true;
         el.cabinetRoot.classList.remove('mode-dialogue');
         el.cabinetRoot.classList.remove('mode-identity');
       } else if (open && isPrologue) {
@@ -625,6 +630,7 @@
         el.workshopDeck.hidden = true;
         el.workshopShell.hidden = true;
         el.btnChatLumen.hidden = true;
+        if (el.btnElenaLetter) el.btnElenaLetter.hidden = true;
         el.cabinetRoot.classList.add('mode-dialogue');
       } else {
         if (mobileDialogueWasOpen) {
@@ -654,7 +660,7 @@
       hasUnreadChat: function () {
         var st = engine.getState();
         var biome = Sunseed.getBiome(st.biomeIndex);
-        return Boolean(st.activeMilestoneId || Sunseed.getNextChat(biome.id, st.seenChats).hasUnread);
+        return Boolean(st.activeMilestoneId || Sunseed.getNextChat(biome.id, st.seenChats, st).hasUnread);
       },
       canOpenTab: function (tab) {
         var s = engine.getUnlockStage();
@@ -896,6 +902,7 @@
           horizon.setSceneImage(null);
           horizon.setIntroStage('awake');
           el.letterOverlay.hidden = true;
+          if (el.dlgLetterCard) el.dlgLetterCard.hidden = true;
           el.stageLabel.hidden = false;
           syncDialoguePresentation(false, activeQueue);
           return;
@@ -908,10 +915,19 @@
         if (step.hubIntroStage) horizon.setIntroStage(step.hubIntroStage);
         if (step.exploreMode) inspectedExplore = {};
         if (step.letter) {
-          el.letterBody.textContent = Sunseed.formatText(step.letter, engine.getState().profile);
-          el.letterOverlay.hidden = false;
+          var formattedLetter = Sunseed.formatText(step.letter, engine.getState().profile);
+          if (activeQueue && activeQueue.mode === 'letter' && isMobileViewport() && el.dlgLetterCard) {
+            el.dlgLetterCard.textContent = formattedLetter;
+            el.dlgLetterCard.hidden = false;
+            el.letterOverlay.hidden = true;
+          } else {
+            el.letterBody.textContent = formattedLetter;
+            el.letterOverlay.hidden = false;
+            if (el.dlgLetterCard) el.dlgLetterCard.hidden = true;
+          }
         } else {
           el.letterOverlay.hidden = true;
+          if (el.dlgLetterCard) el.dlgLetterCard.hidden = true;
         }
       },
       onExploreRender: function (container, onLiftCloth) {
@@ -951,6 +967,7 @@
           if (choiceObj.reward.solar) parts.push('+' + choiceObj.reward.solar + ' Wh');
           if (choiceObj.reward.bio) parts.push('+' + choiceObj.reward.bio + '🌱');
           if (choiceObj.reward.parts) parts.push('+' + choiceObj.reward.parts + '⚙');
+          if (choiceObj.reward.credits) parts.push('+' + choiceObj.reward.credits + '🪙');
           if (choiceObj.reward.trust) parts.push('+' + choiceObj.reward.trust + '♡');
           if (parts.length > 0) showToast('Warm moment · ' + parts.join(' '));
         }
@@ -982,12 +999,34 @@
         return;
       }
       var biome = Sunseed.getBiome(st.biomeIndex);
-      var pick = Sunseed.getNextChat(biome.id, st.seenChats);
+      var pick = Sunseed.getNextChat(biome.id, st.seenChats, st);
       if (!pick.chat) return;
       Sunseed.audio.playMilestone();
       dialogue.startChat(pick.chat, function () {
         syncDeckMode();
         updateNumbers();
+        checkAndShowPendingMilestone();
+      });
+      syncDeckMode();
+    }
+
+    function openElenaLetter() {
+      var st = engine.getState();
+      if (!st.introComplete || dialogue.isOpen()) return;
+      var lt = engine.getPendingElenaLetter();
+      if (!lt) return;
+      Sunseed.audio.playMilestone();
+      dialogue.startLetter(lt, function () {
+        var wasFirst = engine.markLetterRead(lt);
+        renderJournal();
+        syncDeckMode();
+        updateNumbers();
+        if (wasFirst && lt.reward) {
+          var bits = [];
+          if (lt.reward.trust) bits.push('+' + lt.reward.trust + ' ♡');
+          if (lt.reward.credits) bits.push('+' + lt.reward.credits + ' 🪙');
+          showToast('✉ Saved Elena’s letter' + (bits.length ? (' (' + bits.join(' · ') + ')') : '') + '!');
+        }
         checkAndShowPendingMilestone();
       });
       syncDeckMode();
@@ -2087,6 +2126,13 @@
           pr.textContent = p.prompt;
           item.appendChild(pr);
 
+          if (p.elenaSketch) {
+            var sk = document.createElement('div');
+            sk.className = 'elena-sketch-note';
+            sk.textContent = 'Elena’s note: ' + Sunseed.formatText(p.elenaSketch, st.profile);
+            item.appendChild(sk);
+          }
+
           var foot = document.createElement('div');
           foot.className = 'coop-item-foot';
           var rw = document.createElement('span');
@@ -2257,6 +2303,7 @@
         el.lumenTierName.textContent = '✓ Lumen Fully Upgraded';
         el.lumenTierEff.textContent = 'Auto-Water + Brass Arm + Auto-Wash';
         el.lumenTierDesc.textContent = 'Auto-waters & auto-harvests bays, auto-washes roof panels, and boosts invited valley bots.';
+        if (el.lumenTierSketch) el.lumenTierSketch.hidden = true;
         el.lumenTierProgressWrap.hidden = true;
         el.lumenTierCosts.innerHTML = '';
         el.btnLumenTier.disabled = true;
@@ -2266,6 +2313,14 @@
         el.lumenTierName.textContent = 'Next: ' + nextTier.name;
         el.lumenTierEff.textContent = nextTier.effectLabel;
         el.lumenTierDesc.textContent = nextTier.desc;
+        if (el.lumenTierSketch) {
+          if (nextTier.elenaSketch) {
+            el.lumenTierSketch.textContent = 'Elena’s note: ' + Sunseed.formatText(nextTier.elenaSketch, st.profile);
+            el.lumenTierSketch.hidden = false;
+          } else {
+            el.lumenTierSketch.hidden = true;
+          }
+        }
         var reqLv = nextTier.reqEngLevel || 1;
         var meetsLv = engLv >= reqLv;
         if (queuedTier) {
@@ -2309,10 +2364,19 @@
       });
       el.modeDescLine.textContent = mode.desc + ' (' + mode.effectLabel + ')';
 
-      // Inline bezel chat button & Field Terminal status LED
-      var nextChat = Sunseed.getNextChat(biome.id, st.seenChats);
+      // Inline bezel chat & Elena letter buttons + Field Terminal status LED
+      var nextChat = Sunseed.getNextChat(biome.id, st.seenChats, st);
       var hasUnread = Boolean(st.introComplete && (nextChat.hasUnread || st.activeMilestoneId));
       el.chatUnreadDot.hidden = !hasUnread;
+      var pendingLetter = engine.getPendingElenaLetter();
+      if (el.btnElenaLetter) {
+        el.btnElenaLetter.hidden = !pendingLetter || dialogue.isOpen();
+        if (pendingLetter) el.btnElenaLetter.title = 'New letter from Elena: ' + pendingLetter.title;
+      }
+      if (el.btnMobLetter) {
+        el.btnMobLetter.hidden = !pendingLetter;
+        if (pendingLetter) el.btnMobLetter.textContent = '✉ Letter from Elena: ' + pendingLetter.title;
+      }
       var nextSeed = Math.floor(moodTick / 16);
       if (nextSeed !== lastMoodSeed) {
         lastMoodSeed = nextSeed;
@@ -2664,6 +2728,8 @@
       }
     });
     el.btnMobChat.addEventListener('click', openChatWithLumen);
+    el.btnMobLetter.addEventListener('click', openElenaLetter);
+    el.btnElenaLetter.addEventListener('click', openElenaLetter);
     var handleSkipTutorial = function () {
       engine.skipTutorial();
       Sunseed.audio.playScrub();
@@ -2990,8 +3056,11 @@
         renderJournal();
         updateNumbers();
         if (lastItem) {
-          var prefix = lastItem.kind === 'lumen_tier' ? '✨ Installed ' : '✅ Built ';
-          showToast(prefix + lastItem.label + '!');
+          if (lastItem.kind === 'lumen_tier') {
+            showToast('✨ Installed ' + lastItem.label + ' — Lumen wants to talk about Elena’s sketch!');
+          } else {
+            showToast('✅ Built ' + lastItem.label + '!');
+          }
         }
       },
       onAutoTend: function (kind) {

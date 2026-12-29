@@ -76,6 +76,7 @@
       },
       introComplete: false,
       seenChats: {},
+      readLetters: {},
       lumenMode: 'soil_model',
       lumenTier: 0,
       panelClarity: 20,
@@ -1139,6 +1140,7 @@
       }
       base.introComplete = Boolean(raw.introComplete != null ? raw.introComplete : (base.profile && base.profile.created));
       base.seenChats = raw.seenChats && typeof raw.seenChats === 'object' ? Object.assign({}, raw.seenChats) : {};
+      base.readLetters = raw.readLetters && typeof raw.readLetters === 'object' ? Object.assign({}, raw.readLetters) : {};
       base.lumenMode = ['sun_track', 'soil_model', 'telemetry'].indexOf(raw.lumenMode) >= 0 ? raw.lumenMode : 'soil_model';
       base.lumenTier = Math.max(0, Math.min(3, Math.floor(Number(raw.lumenTier) || 0)));
       base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 0, 100) : 20;
@@ -2461,6 +2463,7 @@
         if (r.solar) state.resources.solar = clamp((state.resources.solar || 0) + r.solar, 0, getMaxBattery(state));
         if (r.bio) state.resources.bio += r.bio;
         if (r.parts) state.resources.parts += r.parts;
+        if (r.credits) state.resources.credits = (state.resources.credits || 0) + r.credits;
         if (r.trust) state.resources.trust += r.trust;
       }
       if (choiceObj && choiceObj.journal) {
@@ -2470,6 +2473,33 @@
       save();
       if (callbacks.onChange) callbacks.onChange('chat');
       return isFirst;
+    }
+
+    function markLetterRead(letterObj) {
+      if (!letterObj || !letterObj.id) return false;
+      if (!state.readLetters) state.readLetters = {};
+      var isFirst = !state.readLetters[letterObj.id];
+      state.readLetters[letterObj.id] = true;
+      if (isFirst && letterObj.reward) {
+        var lr = letterObj.reward;
+        if (lr.trust) state.resources.trust += lr.trust;
+        if (lr.credits) state.resources.credits = (state.resources.credits || 0) + lr.credits;
+        if (lr.bio) state.resources.bio += lr.bio;
+        if (lr.parts) state.resources.parts += lr.parts;
+      }
+      if (isFirst && letterObj.journal) {
+        addJournal(state, 'Letter · ' + (letterObj.title || 'Elena'), 'inventor', letterObj.journal);
+      }
+      checkCommunityWelcomes(state, callbacks);
+      save();
+      if (callbacks.onChange) callbacks.onChange('letter');
+      return isFirst;
+    }
+
+    function getPendingElenaLetter() {
+      var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
+      var progress = Math.max(0, Math.min(1, state.scrubbed / goal));
+      return Sunseed.getNextUnreadLetter ? Sunseed.getNextUnreadLetter(state, progress) : null;
     }
 
     function updateProfile(profileData) {
@@ -2667,6 +2697,8 @@
       resolveMilestone: resolveMilestone,
       completeIntro: completeIntro,
       markChatSeen: markChatSeen,
+      markLetterRead: markLetterRead,
+      getPendingElenaLetter: getPendingElenaLetter,
       journeyOnward: journeyOnward,
       updateProfile: updateProfile,
       applyOfflineProgress: applyOfflineProgress,

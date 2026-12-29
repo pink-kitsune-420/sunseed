@@ -402,6 +402,22 @@
       });
     }
 
+    function startLetter(letterObj, onComplete) {
+      startSequence({
+        mode: 'letter',
+        id: letterObj.id,
+        tag: letterObj.postmark || 'Letter from Elena',
+        steps: [{
+          speaker: 'Lumen',
+          portrait: 'happy',
+          letter: letterObj.letter,
+          text: letterObj.lumenReply,
+          actionLabel: 'Fold & Keep in Journal'
+        }],
+        onFinish: onComplete
+      });
+    }
+
     return {
       isOpen: function () { return Boolean(activeQueue); },
       getMode: function () { return activeQueue ? activeQueue.mode : null; },
@@ -409,6 +425,7 @@
       startPostcard: startPostcard,
       startFinding: startFinding,
       startChat: startChat,
+      startLetter: startLetter,
       startMilestone: startMilestone,
       advance: advance,
       setTemporaryLine: setTemporaryLine,

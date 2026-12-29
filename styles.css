@@ -638,6 +638,81 @@ html, body {
 }
 .letter-body { padding-right: 18px; }
 
+/* Inline handwritten letter sheet inside the mobile Field Tablet dialogue */
+.dlg-letter-card {
+  position: relative;
+  background: linear-gradient(175deg, #fffaf0 0%, #f5ebd2 100%);
+  border: 2px solid #7d6241;
+  border-radius: 7px;
+  padding: 12px 14px;
+  margin-bottom: 4px;
+  color: #2f261e;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-size: 0.86rem;
+  line-height: 1.54;
+  white-space: pre-line;
+  box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.16);
+}
+.dlg-letter-card[hidden] { display: none; }
+
+/* Elena's handwritten margin sketches on Lumen Tiers & 3D Printer */
+.elena-sketch-note {
+  margin-top: 2px;
+  padding: 5px 8px;
+  border-left: 3px solid #b58946;
+  border-radius: 0 5px 5px 0;
+  background: #fdf6e3;
+  color: #5a4326;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-style: italic;
+  font-size: 0.74rem;
+  line-height: 1.38;
+}
+.elena-sketch-note[hidden] { display: none; }
+
+/* Glowing non-interrupting Elena Letter button (desktop bezel + mobile tray) */
+.btn-bezel-letter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 2px solid #8a6427;
+  background: linear-gradient(180deg, #fff9e3 0%, #f6df9e 100%);
+  color: #4f3309;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.73rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.22);
+  white-space: nowrap;
+  animation: readyGlow 2.1s ease-in-out infinite;
+}
+.btn-bezel-letter:hover { filter: brightness(1.04); }
+.btn-bezel-letter[hidden] { display: none; }
+.mob-letter-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 2px solid #8a6427;
+  background: linear-gradient(180deg, #fff9e3 0%, #f6df9e 100%);
+  color: #4f3309;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.18);
+  animation: readyGlow 2.1s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+.mob-letter-banner[hidden] { display: none; }
+body.reduced-motion .btn-bezel-letter,
+body.reduced-motion .mob-letter-banner { animation: none; }
+
 /* Integrated Slim Bezel Progress Bar */
 .bezel-progress {
   display: grid;
@@ -2314,7 +2389,8 @@ body.reduced-motion .tut-pulse { animation: none; }
   .bezel-right { gap: 5px; flex-wrap: nowrap; }
   .bezel-pct { font-size: 0.76rem; white-space: nowrap; }
   .bezel-rate { font-size: 0.66rem; }
-  .bezel-right .btn-bezel-chat { display: none; }
+  .bezel-right .btn-bezel-chat,
+  .bezel-right .btn-bezel-letter { display: none; }
 
   /* Live Greenhouse Care Tray filling 100% of remaining home height below the room (zero empty green voids!) */
   .cabinet:not(.mode-dialogue):not(.mode-prologue) .mobile-quick-card {

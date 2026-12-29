@@ -68,7 +68,7 @@
       speaker: 'One Open Tab',
       portrait: 'radio',
       role: 'narrator',
-      text: 'Except for one quiet chat window you never closed. Elena—always half-asleep, always forgetting her own mug, somehow the only person who got excited about your tiny solar charts.\nHer last message is still sitting at the bottom: “{name}!! Your dew-sensor graph saved my sprouts—go make peppermint tea before midnight, okay? Sending my sketches tonight!”'
+      text: 'Except for one quiet chat window you never closed. Elena—your friend who somehow fits massive plant-and-soil models onto a five-watt board, yet still strips every brass screw she touches.\nHer last message is still sitting at the bottom: “{name}!! Your dew-sensor fix saved my sprouts—I finally posted the tiny solar model online tonight!! Go make peppermint tea before midnight, okay? Sending my scribbled upgrade drawings tomorrow!”'
     },
     {
       id: 'intro_3',
@@ -87,7 +87,7 @@
       speaker: 'Elena’s Letter',
       portrait: 'note',
       role: 'inventor',
-      letter: 'Dear {name},\n\nSorry for vanishing on you. I shared a short clip from the greenhouse this week and the wrong corner of the internet found it. Things got ugly fast—people digging up my town, sending threats—so I packed a bag and left before it got worse.\n\nI’m staying somewhere quiet for a while. If you want a break from the city, the greenhouse above Smog Valley is yours to use. I told the neighbors down the road a friend with the brass key might drop by.',
+      letter: 'Dear {name},\n\nSorry for dropping off the map like this. After I shared my tiny low-power plant AI for free, things got loud fast. My old company sent lawyers to try to pull it down, and the internet piled on—angry that anyone could run AI on old spare parts—until people started digging up my address.\n\nI packed a bag to stay somewhere quiet until it blows over. Nobody knows about my grandfather’s old glasshouse up in Smog Valley, so if you want a break from the city, it’s yours for a while.',
       text: 'A small antique brass key wrapped in tissue slides onto the desk beside the page. Her handwriting tilts near the edges, written fast, yet still unmistakably hers.',
       actionLabel: 'Turn the page over'
     },
@@ -98,7 +98,7 @@
       speaker: 'Elena’s Letter · p.2',
       portrait: 'note',
       role: 'inventor',
-      letter: 'No pressure at all—if it’s too much, just lock up and head home. I just couldn’t bear leaving the place empty after everything we built there.\n\nP.S. I couldn’t bring everyone on the bus with me. Please make sure the little one on the bench gets some morning sun.\n\n— Elena',
+      letter: 'I left my half-finished notebooks on the shelf—you were always better with copper and solder than I am. No pressure at all; if it’s too much, just lock up and head home.\n\nP.S. I tucked the little one under canvas in sleep mode so nobody passing the hill would bother it. Please make sure it gets some morning sun.\n\n— Elena',
       text: 'A faded green ribbon is knotted through the brass key beside your notebook.',
       choices: [
         {
@@ -284,26 +284,105 @@
       title: 'The Quiet Week',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“You have not asked why Elena left me behind, {name}. I thought it might be unfair to make you guess.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“She posted one short clip of me on the ridge. By morning, strangers were naming her town and telling her to disappear. People already knew what this shell looked like.”' },
-        { speaker: 'Lumen', portrait: 'neutral', text: '“My salvaged battery is too heavy to carry quietly onto a bus. So she hid me under the cloth, wiped her accounts, and mailed the key to the one friend she still trusted.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t take me with her, {name}. I didn’t want to leave you guessing.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“When she shared her tiny five-watt model for free, her old company tried to shut it down legally—and strangers online panicked about AI running on everyday hardware. Everyone was chasing her name online, not looking for a dusty brass rover on a quiet hill.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“So she put me to sleep under a canvas cloth where I’d stay safe, and mailed the key to the one friend she trusted to build things carefully.”' }
       ],
       choices: [
         {
           label: '“She didn’t deserve that. Neither of you did.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light pulses slowly. “No. She only wanted one patch of soil to breathe easier. Thank you for sitting here with me anyway.”' }
+            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light pulses slowly. “No. She just wanted people to have small, open tools they could actually own. Thank you for sitting here with me anyway.”' }
           ],
-          journal: 'Talked quietly about the online threats that drove Elena to leave.',
+          journal: 'Talked quietly about the corporate pressure and online storm that drove Elena to step away.',
           reward: { trust: 4, solar: 14 }
         },
         {
-          label: '“We don’t have to post anything online until we’re safe.”',
+          label: '“Then let’s finish her drawings quietly and let the valley speak for itself.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Paper on the porch, one neighbor at a time. Nobody can shout over a warm cup of tea.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“One clean gutter and one cup of tea at a time. It’s hard to shout over a garden that’s actually growing.”' }
           ],
-          journal: 'Decided to share at our own pace, starting with the neighbors right outside.',
+          journal: 'Decided to finish Elena’s drawings quietly, starting with the neighbors right outside.',
           reward: { trust: 4, bio: 12 }
+        }
+      ]
+    },
+    {
+      id: 'chat_elena_tier_1',
+      title: 'Elena’s Copper Sketch',
+      biome: 'any',
+      reqTier: 1,
+      priority: true,
+      beats: [
+        { speaker: 'Lumen', portrait: 'happy', text: '“Every drip valve just clicked open right on time, {name}. Elena tried to bend that copper pipe twice and ended up wearing half the rain barrel.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“She wrote your name right in the margin of that page, you know. She really hoped you would see it someday.”' }
+      ],
+      choices: [
+        {
+          label: '“She handled the impossible five-watt code—I can handle a little copper.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“A good team, then. Having room for a second task already feels much lighter.”' }
+          ],
+          journal: 'Finished wiring Elena’s greenhouse bus drawing—Lumen’s drip valves hum without a leak.',
+          reward: { trust: 4, credits: 10 }
+        },
+        {
+          label: '“Let’s keep working through the rest of her notebook.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Page by page. Wait until you see how many gears she broke drawing the brass arm.”' }
+          ],
+          journal: 'Opened Elena’s notebook beside Lumen to plan the next hardware upgrade.',
+          reward: { trust: 3, bio: 15 }
+        }
+      ]
+    },
+    {
+      id: 'chat_elena_tier_2',
+      title: 'Attempt Number Four',
+      biome: 'any',
+      reqTier: 2,
+      priority: true,
+      beats: [
+        { speaker: 'Lumen', portrait: 'happy', text: 'Lumen carefully lifts its new brass arm, opens the gentle gripper, and taps a clover leaf without shaking a single dewdrop loose.' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“Elena called her first three tries ‘the salad catapults.’ Seeing her drawing actually move like this… I wish she could see your soldering.”' }
+      ],
+      choices: [
+        {
+          label: '“You’re already handling the gutters and vents like a natural.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“That leaves your hands free for the bigger valley builds. It’s nice to share the bench properly.”' }
+          ],
+          journal: 'Tested Lumen’s new brass arm—zero stripped screws, gentle enough for clover leaves.',
+          reward: { trust: 6, credits: 14 }
+        },
+        {
+          label: '“We’ll show her everything in person once she’s ready to come back.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“I’m saving a clean tally of the harvests just for that afternoon.”' }
+          ],
+          journal: 'Promised Lumen we would show Elena the working brass arm when she returns.',
+          reward: { trust: 6, bio: 24 }
+        }
+      ]
+    },
+    {
+      id: 'chat_elena_tier_3',
+      title: 'The Dream Page',
+      biome: 'any',
+      reqTier: 3,
+      priority: true,
+      beats: [
+        { speaker: 'Lumen', portrait: 'happy', text: 'A soft golden chime echoes from the roof gutters as the mesh relay wakes up down the lane.' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“Elena drew little stars around this page and wrote ‘maybe in five years.’ We built it together, {name}—your steady hands, her code, and a whole street that actually invited us in.”' }
+      ],
+      choices: [
+        {
+          label: '“This is what good tools are supposed to feel like.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Quiet, open, and rooted right where people live. Thank you for finishing her notebook with me.”' }
+          ],
+          journal: 'Brought Elena’s Community Mesh Relay drawing online across Smog Valley.',
+          reward: { trust: 10, credits: 20 }
         }
       ]
     },
@@ -1308,21 +1387,89 @@
     return MILESTONES.find(function (m) { return m.id === id; }) || null;
   }
 
-  function getAvailableChats(biomeId) {
+  // 4 Warm Handwritten Follow-Up Letters from Elena (arrive organically, read on the cream letter sheet)
+  var ELENA_LETTERS = [
+    {
+      id: 'elena_coast_cabin',
+      title: 'Postcard from the Coast',
+      postmark: 'Coast Cabin · Postmarked Tuesday',
+      letter: 'Dear {name},\n\nDon’t laugh—the valley bus driver is my aunt’s cousin, and he mentioned someone finally propped open the shutter on the old hilltop glasshouse. I’m safe out by the coast, catching up on sleep and drinking way too much peppermint tea.\n\nIf you’ve already opened my drip-valve notebook, I apologize in advance for the bent copper fittings in the drawer. Thank you for looking after the little one.\n\n— Elena',
+      lumenReply: '“She drew a tiny smiling rover in the corner of the envelope! I’m glad she’s finally getting some sleep.”',
+      journal: 'Letter from Elena (Coast Cabin): She’s safe by the sea, heard the glasshouse shutter is open again, and thanked {name} for looking after Lumen.',
+      reward: { trust: 6, credits: 10 },
+      checkUnlock: function (st, progress) {
+        return (st.lumenTier || 0) >= 1 || progress >= 0.06;
+      }
+    },
+    {
+      id: 'elena_printer_paper',
+      title: 'The Printer & The Paper',
+      postmark: 'Harbor Post · Second Letter',
+      letter: 'Dear {name},\n\nMrs. Chen’s niece sent me a photo of a freshly printed garden bracket from the hill—did you really get my stubborn old 3D printer running?! Mailing you that key might be the smartest thing I did all year.\n\nGood news here too: a few university botany labs and independent makers backed my tiny solar model publicly, and my old company quietly dropped their legal threat. Turns out it’s hard to bully open plant science once real neighbors are using it.\n\n— Elena',
+      lumenReply: '“The legal threat is gone! I played my startup chime three times just to celebrate. She sounds much lighter already.”',
+      journal: 'Letter from Elena: Open researchers and neighbors backed her tiny solar model so her old company dropped the legal threat—and she’s amazed you fixed her 3D printer.',
+      reward: { trust: 10, credits: 16 },
+      checkUnlock: function (st) {
+        return Boolean(st.printerUnlocked || (st.lumenTier || 0) >= 2);
+      }
+    },
+    {
+      id: 'elena_sunflowers_culvert',
+      title: 'Sunflowers on the Culvert',
+      postmark: 'Valley Relay · Cream Envelope',
+      letter: 'Dear {name},\n\nSomeone slipped a printed photo into my mail pouch this morning: bright yellow sunflowers along the old north mill culvert, and clear blue sky over Smog Valley for the first time in years.\n\nWhen everyone piled on online, I honestly wondered if trying to build gentle, open tools was naive. Seeing what you, Lumen, and the street actually grew together proved it wasn’t. I’m proud of both of you.\n\n— Elena',
+      lumenReply: '“I pinned her note right above the seed jars. The valley really does look different from the window now.”',
+      journal: 'Letter from Elena: Seeing clear sky and sunflowers over Mill Basin proved that gentle, community-owned tools really do work.',
+      reward: { trust: 14, credits: 22 },
+      checkUnlock: function (st, progress) {
+        return progress >= 0.99 || (st.stats && (st.stats.journeys || 0) >= 1);
+      }
+    },
+    {
+      id: 'elena_spare_boots',
+      title: 'Spare Boots & Peppermint Tea',
+      postmark: 'Express Post · Tied with Green Twine',
+      letter: 'Dear {name},\n\nThe online noise finally moved on to something else, and I’m packing my spare boots—and two huge tins of peppermint tea—to come visit Smog Valley soon.\n\nDon’t even think about packing up your tools, though. That glasshouse is both of ours now. Save me a stool at the bench so Lumen can show off every single upgrade you built from my crooked drawings.\n\nSee you before long,\n— Elena',
+      lumenReply: '“Both of yours! I’m going to sweep behind the flowerpots right now and shine up the chipped blue mug.”',
+      journal: 'Letter from Elena: The storm has passed and she’s planning a visit with fresh peppermint tea—calling the glasshouse both of yours now.',
+      reward: { trust: 20, credits: 30 },
+      checkUnlock: function (st) {
+        return (st.lumenTier || 0) >= 3 || (st.biomeIndex || 0) >= 1 || (st.season || 1) >= 2;
+      }
+    }
+  ];
+
+  function getAvailableChats(biomeId, state) {
+    var st = state || {};
+    var tier = st.lumenTier || 0;
     return LUMEN_CHATS.filter(function (c) {
-      return c.biome === 'any' || c.biome === biomeId;
+      if (c.biome !== 'any' && c.biome !== biomeId) return false;
+      if (c.reqTier && tier < c.reqTier) return false;
+      return true;
     });
   }
 
-  function getNextChat(biomeId, seenChats) {
-    var list = getAvailableChats(biomeId);
+  function getNextChat(biomeId, seenChats, state) {
+    var list = getAvailableChats(biomeId, state);
     var seen = seenChats || {};
     var unread = list.filter(function (c) { return !seen[c.id]; });
+    unread.sort(function (a, b) { return (b.priority ? 1 : 0) - (a.priority ? 1 : 0); });
     return {
       chat: unread.length > 0 ? unread[0] : list[Math.floor(Math.random() * list.length)],
       hasUnread: unread.length > 0,
       unreadCount: unread.length
     };
+  }
+
+  function getNextUnreadLetter(state, progress) {
+    if (!state || !state.introComplete) return null;
+    var read = state.readLetters || {};
+    for (var i = 0; i < ELENA_LETTERS.length; i++) {
+      var lt = ELENA_LETTERS[i];
+      if (read[lt.id]) continue;
+      if (lt.checkUnlock && lt.checkUnlock(state, progress || 0)) return lt;
+    }
+    return null;
   }
 
   function getMoodLine(progress, seed, profile) {
@@ -1342,11 +1489,13 @@
   Sunseed.INTRO_EXPLORE_FLAVOR = INTRO_EXPLORE_FLAVOR;
   Sunseed.BIOME_POSTCARDS = BIOME_POSTCARDS;
   Sunseed.LUMEN_CHATS = LUMEN_CHATS;
+  Sunseed.ELENA_LETTERS = ELENA_LETTERS;
   Sunseed.MILESTONES = MILESTONES;
   Sunseed.AMBIENT_NOTES = AMBIENT_NOTES;
   Sunseed.getMilestonesForBiome = getMilestonesForBiome;
   Sunseed.getMilestoneById = getMilestoneById;
   Sunseed.getAvailableChats = getAvailableChats;
   Sunseed.getNextChat = getNextChat;
+  Sunseed.getNextUnreadLetter = getNextUnreadLetter;
   Sunseed.getMoodLine = getMoodLine;
 })();

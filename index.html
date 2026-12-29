@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229a">
+  <link rel="stylesheet" href="styles.css?v=20261229b">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -96,6 +96,9 @@
           <span id="restoration-pct" class="bezel-pct">100.0% Smog</span>
           <span id="scrub-rate" class="bezel-rate">0/s</span>
           <button id="btn-journey-open" class="btn btn-harmony btn-sm" type="button" hidden>Advance Era ✿</button>
+          <button id="btn-elena-letter" class="btn-bezel-letter" type="button" hidden title="New handwritten letter from Elena">
+            ✉ Elena
+          </button>
           <button id="btn-chat-lumen" class="btn-bezel-chat" type="button" hidden title="Talk with Lumen">
             💬 Lumen <span id="chat-unread-dot" class="chat-dot" hidden></span>
           </button>
@@ -115,6 +118,7 @@
             <span id="mob-hint-line" class="tut-hint-text"></span>
           </div>
         </div>
+        <button id="btn-mob-letter" class="mob-letter-banner" type="button" hidden>✉ New Letter from Elena</button>
         <div class="mob-quick-actions">
           <button id="btn-mob-wipe" class="chore-btn mob-quick-btn" type="button">
             <span id="mob-wipe-fill" class="chore-fill" style="width: 0%;"></span>
@@ -152,6 +156,7 @@
               <button id="dlg-next-btn" class="dlg-next-btn" type="button" hidden>Next ▸</button>
             </div>
           </div>
+          <div id="dlg-letter-card" class="dlg-letter-card" hidden></div>
           <p id="dlg-text" class="dlg-text"></p>
           <div id="dlg-choices" class="dlg-choices" hidden></div>
 
@@ -538,6 +543,7 @@
                   <span id="lumen-tier-eff" class="lumen-tier-eff"></span>
                 </div>
                 <div id="lumen-tier-desc" class="item-desc"></div>
+                <div id="lumen-tier-sketch" class="elena-sketch-note" hidden></div>
                 <div id="lumen-tier-progress-wrap" class="coop-progress-wrap" hidden>
                   <div class="scrap-pile-row">
                     <span id="lumen-tier-progress-label">Installing upgrade…</span>
@@ -835,13 +841,13 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229a"></script>
-  <script defer src="js/data.js?v=20261229a"></script>
-  <script defer src="js/story.js?v=20261229a"></script>
-  <script defer src="js/dialogue.js?v=20261229a"></script>
-  <script defer src="js/audio.js?v=20261229a"></script>
-  <script defer src="js/engine.js?v=20261229a"></script>
-  <script defer src="js/horizon.js?v=20261229a"></script>
-  <script defer src="js/ui.js?v=20261229a"></script>
+  <script defer src="js/pronouns.js?v=20261229b"></script>
+  <script defer src="js/data.js?v=20261229b"></script>
+  <script defer src="js/story.js?v=20261229b"></script>
+  <script defer src="js/dialogue.js?v=20261229b"></script>
+  <script defer src="js/audio.js?v=20261229b"></script>
+  <script defer src="js/engine.js?v=20261229b"></script>
+  <script defer src="js/horizon.js?v=20261229b"></script>
+  <script defer src="js/ui.js?v=20261229b"></script>
 </body>
 </html>

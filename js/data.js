@@ -260,6 +260,7 @@
       reqEngLevel: 2,
       buildSec: 35,
       cost: { parts: 10, cells: 2, electronics: 3 },
+      elenaSketch: '“Hook Lumen straight into the drip valves so the sprouts don’t dry out whenever I forget my timer. Note to self: ask {name} how to bend copper without kinking it.”',
       effectLabel: '2 Lumen tasks · Smart drip valves (−35% 💧) · −15% ⚡ draw · Auto-Process',
       desc: 'Wires Lumen into smart moisture drip valves, pantry composter & a second compute channel—auto-waters bays with 35% less water, runs 2 tasks at once, and trims draw by 15%.'
     },
@@ -272,6 +273,7 @@
       reqEngLevel: 3,
       buildSec: 55,
       cost: { bio: 90, parts: 24, cells: 5, electronics: 8, circuits: 2 },
+      elenaSketch: '“A light brass arm so Lumen can tend the bench too! Attempt #3 snapped a gear—definitely leaving this one for steadier hands than mine.”',
       effectLabel: 'Auto-harvests bays · ×1.6 yield · Auto-handles Gutter/Vent · +30% Research',
       desc: 'Mounts a delicate brass tending arm and faster co-processor—auto-harvests ripe bays (×1.6 yield), auto-handles routine gutter & vent checks, and speeds up Deep Research by 30%.'
     },
@@ -284,6 +286,7 @@
       reqEngLevel: 5,
       buildSec: 85,
       cost: { bio: 380, parts: 75, cells: 14, electronics: 20, circuits: 8, trust: 20 },
+      elenaSketch: '“Maybe someday, once the street trusts us, we link the rain rinse and helper bots on one tiny open radio. Worth dreaming about.”',
       effectLabel: 'Auto-rinses roof & glass (100%) · ×1.5 Bots & ×1.35 ♡',
       desc: 'Automates rainwater roof & glass rinsing (stays 100%) and boosts all invited community bots & Trust.'
     }
@@ -363,6 +366,7 @@
       badge: 'Unlocks Station',
       title: 'Refurbish Elena’s 3D Printer',
       prompt: 'Under a dusty dropcloth in the corner sits Elena’s compact 3D printer, completely stalled and coated in dust. Have Lumen diagnose what’s still working before you take it apart.',
+      elenaSketch: '“Third belt jam this week. I can shrink a whole botany library onto five watts, why can’t I level one aluminum bed?!”',
       minEng: 2,
       minTier: 0,
       analyzeSec: 32,
