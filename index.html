@@ -227,6 +227,9 @@
           </button>
         </div>
 
+        <!-- Pinned 1-line Material Stock Strip (visible on Build, Upgrades & Lumen so you always see exact counts) -->
+        <div id="tablet-stock-strip" class="tablet-stock-strip" hidden aria-label="Current workshop materials"></div>
+
         <!-- Dismissible Lumen Note banner when a new tab or mechanic unlocks -->
         <div id="lumen-unlock-banner" class="lumen-unlock-banner" hidden role="status" aria-live="polite">
           <img src="assets/lumen-happy.png" alt="Lumen" class="banner-lumen-img">
@@ -247,7 +250,7 @@
           <div id="bench-subtabs" class="bench-subtabs" role="tablist" aria-label="Bench sections">
             <button id="btn-bench-sub-bays" class="bench-sub-btn active" type="button" data-bench-sub="bays">🌿 Bays</button>
             <button id="btn-bench-sub-supply" class="bench-sub-btn" type="button" data-bench-sub="supply">
-              ♻️ Supply &amp; Co-Op <span id="supply-alert-dot" class="chat-dot" hidden></span>
+              🧰 Supplies <span id="supply-alert-dot" class="chat-dot" hidden></span>
             </button>
           </div>
 
@@ -332,15 +335,15 @@
                   </div>
                   <button id="btn-filter-water" class="chore-btn chore-water" type="button">
                     <span id="water-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="water-btn-label" class="chore-label">💧 Filter Rainwater (+35 L)</span>
+                    <span id="water-btn-label" class="chore-label">💧 Filter Rainwater (+22 L)</span>
                   </button>
                 </div>
                 <div id="station-salvage" class="station-card" hidden>
                   <div class="station-head">
-                    <strong>♻️ Recycling &amp; Co-Op</strong>
+                    <strong>♻️ Recycling &amp; Market</strong>
                     <span id="coop-credits-chip" class="tiny-chip chip-credits">0 🪙</span>
                   </div>
-                  <div class="station-explain">Sort mill salvage or trade 🪙 Co-Op Credits for specific building materials.</div>
+                  <div class="station-explain">Sort mill salvage or barter 🪙 Credits for specific building materials.</div>
                   <div class="scrap-pile-row">
                     <span id="scrap-pile-status" class="scrap-pile-status">Scrap pile: 100/100 · Cluttered</span>
                     <span id="scrap-refill-rate" class="scrap-refill-rate">+10.0/m</span>
@@ -429,10 +432,10 @@
               </div>
             </div>
 
-            <!-- Card 1: Co-Op Project Checklist (Zero-FOMO, Single Cozy Upgrade per Project) -->
+            <!-- Card 1: Team Projects Checklist (Zero-FOMO, Single Cozy Upgrade per Project) -->
             <div id="coop-card" class="lumen-card">
               <div class="ai-head">
-                <span class="bench-label">Co-Op Workbench</span>
+                <span class="bench-label">🤝 Team Projects</span>
                 <span id="coop-count-chip" class="tiny-chip">0/9 Done</span>
               </div>
 
@@ -659,7 +662,7 @@
     <!-- Persistent Matte-Black Mobile App Bottom Nav Bar (1-tap open/switch/minimize) -->
     <nav id="mobile-tablet-dock" class="mobile-tablet-dock" aria-label="Field Tablet navigation">
       <div class="mobile-dock-tabs" role="group" aria-label="Open Field Tablet section">
-        <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Co-Op<span id="dock-dot-supply" class="dock-badge" hidden></span></button>
+        <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Supplies<span id="dock-dot-supply" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="lumen" id="dock-btn-lumen" type="button" hidden>Lumen<span id="dock-dot-lumen" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="build" id="dock-btn-build" type="button" hidden>Build<span id="dock-dot-build" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="upgrades" id="dock-btn-upgrades" type="button" hidden>Upgr<span id="dock-dot-upgrades" class="dock-badge" hidden></span></button>

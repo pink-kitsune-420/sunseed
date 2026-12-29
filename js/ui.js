@@ -167,6 +167,7 @@
       btnJourneyOpen: document.getElementById('btn-journey-open'),
 
       workshopDeck: document.getElementById('workshop-deck'),
+      tabletStockStrip: document.getElementById('tablet-stock-strip'),
       dlgBox: document.getElementById('dialogue-box'),
       dlgPortraitFrame: document.getElementById('dlg-portrait-frame'),
       dlgPortraitImg: document.getElementById('dlg-portrait-img'),
@@ -534,7 +535,7 @@
         return;
       }
       var names = {
-        bench: 'SUPPLY & CO-OP',
+        bench: 'SUPPLIES',
         lumen: 'LUMEN',
         build: 'BUILD',
         upgrades: 'UPGRADES',
@@ -754,7 +755,7 @@
           } else if ((stB.resources.water || 0) < engine.getWaterCostPerTend()) {
             if (engine.startChore('filter_water')) {
               Sunseed.audio.playScrub();
-              showToast('💧 Cistern low — filtering fresh rainwater (+35 L)…');
+              showToast('💧 Cistern low — filtering fresh rainwater (+22 L)…');
               updateNumbers();
             } else {
               showToast('💧 Cistern low — need ' + engine.getWaterCostPerTend() + ' L water!');
@@ -1221,7 +1222,7 @@
           } else if ((engine.getState().resources.water || 0) < engine.getWaterCostPerTend()) {
             if (engine.startChore('filter_water')) {
               Sunseed.audio.playScrub();
-              showToast('💧 Cistern low — filtering fresh rainwater (+35 L)…');
+              showToast('💧 Cistern low — filtering fresh rainwater (+22 L)…');
             }
           }
         }
@@ -1508,10 +1509,53 @@
       for (var i = 0; i < keys.length; i++) {
         var k = keys[i];
         var pill = document.createElement('span');
+        var have = Math.floor(state.resources[k] || 0);
         var ok = (state.resources[k] || 0) + 1e-6 >= costObj[k];
         pill.className = 'cost-pill ' + (ok ? 'met' : 'missing');
-        pill.textContent = formatCostLabel(k, costObj[k]);
+        pill.textContent = ok
+          ? formatCostLabel(k, costObj[k])
+          : (formatCostLabel(k, costObj[k]) + ' (have ' + fmtNum(have) + ')');
         container.appendChild(pill);
+      }
+    }
+
+    var lastStockStripHtml = '';
+    function updateTabletStockStrip(st, uStage) {
+      if (!el.tabletStockStrip) return;
+      var showStrip = (activeTab === 'build' || activeTab === 'upgrades' || activeTab === 'lumen') && uStage >= 1;
+      el.tabletStockStrip.hidden = !showStrip;
+      if (!showStrip) return;
+      var engLv = st.engLevel || 1;
+      var showT2 = uStage >= 2 || engLv >= 2 || (st.resources.electronics || 0) > 0 || (st.resources.cells || 0) > 0;
+      var showT3 = uStage >= 3 || engLv >= 3 || (st.resources.circuits || 0) > 0;
+      var items = [
+        { icon: '🪵', val: Math.floor(st.resources.timber || 0), title: 'Wood & Glass' },
+        { icon: '⚙', val: Math.floor(st.resources.parts || 0), title: 'Hardware' }
+      ];
+      if (showT2) {
+        items.push({ icon: '🔋', val: Math.floor(st.resources.cells || 0), title: 'Power Cells' });
+        items.push({ icon: '🔌', val: Math.floor(st.resources.electronics || 0), title: 'Simple Electronics' });
+      }
+      if (showT3) {
+        items.push({ icon: '💾', val: Math.floor(st.resources.circuits || 0), title: 'Circuit Boards' });
+      }
+      if (activeTab === 'build') {
+        items.push({ icon: '☘', val: Math.floor(st.resources.sprouts || 0), title: 'Sprouts' });
+        if (engine.isCropUnlocked('algae')) items.push({ icon: '🧪', val: Math.floor(st.resources.algae || 0), title: 'Algae' });
+        if (engine.isCropUnlocked('mycelium')) items.push({ icon: '🍄', val: Math.floor(st.resources.biochar || 0), title: 'Biochar' });
+      }
+      items.push({ icon: '🪙', val: Math.floor(st.resources.credits || 0), title: 'Co-Op Credits', cls: 'is-credits' });
+      var sig = items.map(function (it) { return it.icon + ':' + it.val; }).join('|');
+      if (sig === lastStockStripHtml) return;
+      lastStockStripHtml = sig;
+      el.tabletStockStrip.innerHTML = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var sp = document.createElement('span');
+        sp.className = 'stock-chip' + (it.cls ? (' ' + it.cls) : (it.val <= 0 ? ' is-zero' : ''));
+        sp.title = it.title + ': ' + it.val;
+        sp.textContent = it.icon + ' ' + fmtNum(it.val);
+        el.tabletStockStrip.appendChild(sp);
       }
     }
 
@@ -1571,6 +1615,7 @@
 
       // Calm 1-at-a-time unlock ladder (0 -> 4)
       var uStage = engine.getUnlockStage();
+      updateTabletStockStrip(st, uStage);
       el.pillParts.hidden = uStage < 1;
       el.pillTrust.hidden = uStage < 1 && (st.resources.trust || 0) <= 0;
       el.stationSalvage.hidden = uStage < 1;
@@ -1870,7 +1915,7 @@
       el.waterBtnFill.style.width = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.wipeBtnLabel.textContent = wipeBusy ? 'Rinsing roof & glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Rinse Roof & Glass');
-      el.waterBtnLabel.textContent = waterBusy ? 'Filtering rainwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Rainwater (+35 L)');
+      el.waterBtnLabel.textContent = waterBusy ? 'Filtering rainwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Rainwater (+22 L)');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
 
       // Card 0: Partnership (Your Engineering <-> Lumen Battery)
@@ -2236,7 +2281,7 @@
       el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? '♻️ Sort' : 'Empty');
       el.mobChatDot.hidden = !hasUnread;
 
-      el.dockBtnBench.firstChild.nodeValue = uStage >= 1 ? 'Co-Op' : 'Solar';
+      el.dockBtnBench.firstChild.nodeValue = 'Supplies';
       el.dockBtnLumen.hidden = el.tabBtnLumen.hidden;
       el.dockBtnBuild.hidden = el.tabBtnBuild.hidden;
       el.dockBtnUpgrades.hidden = el.tabBtnUpgrades.hidden;
@@ -2835,8 +2880,8 @@
           if (horizon) horizon.spawnFloatingText(580, 62, '✨ Roof & Glass 100%!', '#ffe384');
           showToast(res.solar > 0 ? ('Rinsed roof & glass to 100%! (+' + res.solar + ' Wh)') : 'Rinsed roof & glass to 100%!');
         } else if (res.type === 'filter_water') {
-          if (horizon) horizon.spawnFloatingText(510, 126, '+' + (res.water || 35) + 'L 💧', '#8ceee2');
-          showToast('💧 Filtered +' + (res.water || 35) + ' L fresh rainwater!');
+          if (horizon) horizon.spawnFloatingText(510, 126, '+' + (res.water || 22) + 'L 💧', '#8ceee2');
+          showToast('💧 Filtered +' + (res.water || 22) + ' L fresh rainwater!');
         } else if (res.type === 'salvage') {
           var sBits = [];
           if (res.timber > 0) sBits.push('+' + res.timber + ' 🪵');

@@ -14,7 +14,7 @@
   var MAX_SUN_BAYS = 6;
   var MAX_SHADE_BAYS = 6;
   var MAX_PLANTERS = MAX_SUN_BAYS + MAX_SHADE_BAYS;
-  var CHORE_DURATION = 2.5;      // seconds for manual Wipe Panels or Salvage Scrap chore
+  var CHORE_DURATION = 4.5;      // calm physical duration for Rinse Roof, Filter Rainwater & Sort Scrap
   var MAX_SCRAP_POOL = 100;
 
   function getBayZone(idx) {
@@ -40,7 +40,7 @@
   }
 
   function createStarterPlanters() {
-    var slots = [{ cropId: 'clover', growth: 76, moisture: 88 }];
+    var slots = [{ cropId: 'clover', growth: 45, moisture: 88 }];
     for (var i = 1; i < MAX_PLANTERS; i++) {
       slots.push({ cropId: null, growth: 0, moisture: 100 });
     }
@@ -110,7 +110,7 @@
         trust: 0
       },
       activeMoment: null,
-      momentTimer: 55,
+      momentTimer: 85,
       lastMomentId: null,
       buildQueue: [],
       autoProcessCrops: false,
@@ -274,21 +274,21 @@
     var baseCells = 0;
     var baseElec = 0;
     var baseCirc = 0;
-    var poolCost = Math.min(pool, 2);
+    var poolCost = Math.min(pool, 3);
     var statusLabel = 'Nearly Clean';
     if (pool >= 65) {
-      baseTimber = 5; baseParts = 5; baseCells = 2; baseElec = 2; baseCirc = 1; poolCost = 8; statusLabel = 'Cluttered';
+      baseTimber = 3; baseParts = 3; baseCells = 1; baseElec = 1; baseCirc = 1; poolCost = 10; statusLabel = 'Cluttered';
     } else if (pool >= 30) {
-      baseTimber = 3; baseParts = 3; baseCells = 1; baseElec = 1; baseCirc = 1; poolCost = 6; statusLabel = 'Thinning';
+      baseTimber = 2; baseParts = 2; baseCells = 1; baseElec = 1; baseCirc = 0; poolCost = 8; statusLabel = 'Thinning';
     } else if (pool >= 10) {
-      baseTimber = 2; baseParts = 2; baseCells = 1; baseElec = 1; baseCirc = 0; poolCost = 4; statusLabel = 'Sparse';
+      baseTimber = 1; baseParts = 1; baseCells = 0; baseElec = 1; baseCirc = 0; poolCost = 6; statusLabel = 'Sparse';
     }
     var rates = computeRates(state);
     var stage = getUnlockStage(state);
     var eng = state.engLevel || 1;
-    var timberGain = Math.max(1, Math.round((baseTimber + (rates.timber || 0) * 1.8) * rates.mods.salvageMult));
-    var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 1.8) * rates.mods.salvageMult));
-    var tierScale = 0.65 + 0.35 * rates.mods.salvageMult;
+    var timberGain = Math.max(1, Math.round((baseTimber + (rates.timber || 0) * 1.0) * (0.7 + 0.3 * rates.mods.salvageMult)));
+    var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 1.0) * (0.7 + 0.3 * rates.mods.salvageMult)));
+    var tierScale = 0.75 + 0.25 * rates.mods.salvageMult;
     var cellsGain = (stage >= 2 || eng >= 2) && baseCells > 0 ? Math.max(1, Math.round(baseCells * Math.min(2, tierScale))) : 0;
     var electronicsGain = (stage >= 2 || eng >= 2) && baseElec > 0 ? Math.max(1, Math.round(baseElec * tierScale)) : 0;
     var circuitsGain = (stage >= 3 || eng >= 3) && baseCirc > 0 ? Math.max(1, Math.round(baseCirc * Math.min(2, tierScale))) : 0;
@@ -338,7 +338,7 @@
   }
 
   function getEngXpForNext(level) {
-    return Math.round(40 * Math.pow(1.58, Math.max(0, (level || 1) - 1)));
+    return Math.round(80 * Math.pow(1.62, Math.max(0, (level || 1) - 1)));
   }
 
   function addEngXp(state, amount, callbacks) {
@@ -1034,7 +1034,7 @@
     }
     p.growth = 0;
     state.stats.harvests = (state.stats.harvests || 0) + 1;
-    addEngXp(state, isAuto ? 3 : 10, callbacks);
+    addEngXp(state, isAuto ? 2 : 6, callbacks);
     checkStoryTriggers(state, callbacks);
     if (isAuto && callbacks && callbacks.onAutoTend) callbacks.onAutoTend('harvest', idx, { cropKey: cropKey, cropAmount: cropAmount, bio: 0, trust: gainedTrust, scrub: gainedScrub });
     return { crop: crop, cropKey: cropKey, cropAmount: cropAmount, bio: 0, trust: gainedTrust, scrub: gainedScrub };
@@ -1587,20 +1587,20 @@
       var m = rates.mods;
       if (chore.type === 'wipe_panels') {
         state.panelClarity = 100;
-        var solarGain = Math.max(15, Math.round(15 + rates.solarGen * 6));
+        var solarGain = Math.max(10, Math.round(10 + rates.solarGen * 3.5));
         var beforeSolar = state.resources.solar || 0;
         state.resources.solar = clamp(beforeSolar + solarGain, 0, getMaxBattery(state));
         var addedSolar = Math.round(state.resources.solar - beforeSolar);
         state.stats.wipes = (state.stats.wipes || 0) + 1;
-        addEngXp(state, 10, callbacks);
+        addEngXp(state, 5, callbacks);
         notifyUnlockStage();
         if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', solar: addedSolar });
       } else if (chore.type === 'filter_water') {
         var beforeWater = state.resources.water || 0;
         var maxW = getMaxWater(state);
-        state.resources.water = clamp(beforeWater + 35, 0, maxW);
+        state.resources.water = clamp(beforeWater + 22, 0, maxW);
         var addedWater = Math.round(state.resources.water - beforeWater);
-        addEngXp(state, 6, callbacks);
+        addEngXp(state, 3, callbacks);
         notifyUnlockStage();
         if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'filter_water', water: addedWater });
       } else if (chore.type === 'salvage') {
@@ -1612,7 +1612,7 @@
         var cellsGain = haul.cellsGain || 0;
         var elecGain = haul.electronicsGain || 0;
         var circGain = haul.circuitsGain || 0;
-        var wasteCleared = Math.max(2, Math.round(haul.poolCost * 0.8));
+        var wasteCleared = Math.max(2, Math.round(haul.poolCost * 0.6));
         state.resources.timber = (state.resources.timber || 0) + timberGain;
         state.resources.parts += partsGain;
         state.resources.cells = (state.resources.cells || 0) + cellsGain;
@@ -1621,7 +1621,7 @@
         state.scrubbed = Math.min(goal, state.scrubbed + wasteCleared);
         state.totalScrubbed += wasteCleared;
         state.stats.salvages = (state.stats.salvages || 0) + 1;
-        addEngXp(state, 8, callbacks);
+        addEngXp(state, 4, callbacks);
         notifyUnlockStage();
         if (callbacks.onChoreComplete) {
           callbacks.onChoreComplete({
@@ -1753,7 +1753,7 @@
           state.lastMomentId = pick.id;
           if (pick.autoHandledAtTier > 0 && (state.lumenTier || 0) >= pick.autoHandledAtTier && !state.lumenNapping) {
             var autoSummary = applyCareMomentReward(pick);
-            state.momentTimer = 78 + Math.random() * 28;
+            state.momentTimer = 95 + Math.random() * 35;
             if (callbacks.onCareMoment) callbacks.onCareMoment({ moment: pick, auto: true, summary: autoSummary });
           } else {
             state.activeMoment = { id: pick.id };
@@ -2073,10 +2073,10 @@
       if (!moment) return '';
       if (moment.id === 'gutter_leaves') {
         var bw = state.resources.water || 0;
-        state.resources.water = clamp(bw + 28, 0, getMaxWater(state));
+        state.resources.water = clamp(bw + 15, 0, getMaxWater(state));
         var gw = Math.round(state.resources.water - bw);
-        addEngXp(state, 6, callbacks);
-        return '+' + (gw > 0 ? gw : 28) + 'L 💧 & +6 Eng XP';
+        addEngXp(state, 4, callbacks);
+        return '+' + (gw > 0 ? gw : 15) + 'L 💧 & +4 Eng XP';
       }
       if (moment.id === 'vent_steam') {
         var nudged = 0;
@@ -2084,27 +2084,27 @@
           if (!isBayUnlocked(state, bi)) continue;
           var bp = state.planters[bi];
           if (bp && bp.cropId && bp.growth < 100) {
-            bp.growth = Math.min(100, bp.growth + 18);
+            bp.growth = Math.min(100, bp.growth + 10);
             nudged += 1;
           }
         }
-        addEngXp(state, 6, callbacks);
-        return (nudged > 0 ? ('+18% growth on ' + nudged + ' bay' + (nudged === 1 ? '' : 's')) : '+18% warm airflow') + ' & +6 Eng XP';
+        addEngXp(state, 4, callbacks);
+        return (nudged > 0 ? ('+10% growth on ' + nudged + ' bay' + (nudged === 1 ? '' : 's')) : '+10% warm airflow') + ' & +4 Eng XP';
       }
       if (moment.id === 'neighbor_drop') {
-        state.resources.timber = (state.resources.timber || 0) + 3;
-        state.resources.parts = (state.resources.parts || 0) + 3;
+        state.resources.timber = (state.resources.timber || 0) + 2;
+        state.resources.parts = (state.resources.parts || 0) + 2;
         var extraCell = (getUnlockStage(state) >= 2 || (state.engLevel || 1) >= 2) ? 1 : 0;
         if (extraCell > 0) state.resources.cells = (state.resources.cells || 0) + extraCell;
-        addEngXp(state, 5, callbacks);
-        return '+3🪵 +3⚙' + (extraCell > 0 ? ' +1🔋' : '') + ' & +5 Eng XP';
+        addEngXp(state, 4, callbacks);
+        return '+2🪵 +2⚙' + (extraCell > 0 ? ' +1🔋' : '') + ' & +4 Eng XP';
       }
       if (moment.id === 'sunbeam_peak') {
         var bs = state.resources.solar || 0;
-        state.resources.solar = clamp(bs + 35, 0, getMaxBattery(state));
-        state.panelClarity = Math.min(100, (state.panelClarity || 0) + 12);
-        addEngXp(state, 5, callbacks);
-        return '+35 Wh ⚡ & +12% Glass Clean';
+        state.resources.solar = clamp(bs + 15, 0, getMaxBattery(state));
+        state.panelClarity = Math.min(100, (state.panelClarity || 0) + 8);
+        addEngXp(state, 4, callbacks);
+        return '+15 Wh ⚡ & +8% Glass Clean';
       }
       return '';
     }
@@ -2113,7 +2113,7 @@
       if (!state.activeMoment || !state.activeMoment.id) return null;
       var moment = (Sunseed.CARE_MOMENTS || []).find(function (m) { return m.id === state.activeMoment.id; });
       state.activeMoment = null;
-      state.momentTimer = 75 + Math.random() * 30;
+      state.momentTimer = 95 + Math.random() * 35;
       if (!moment) return null;
       var summary = applyCareMomentReward(moment);
       notifyUnlockStage();
@@ -2131,7 +2131,7 @@
       state.resources.water = Math.max(0, (state.resources.water || 0) - wCost);
       p.moisture = 100;
       state.stats.waters = (state.stats.waters || 0) + 1;
-      addEngXp(state, 5, callbacks);
+      addEngXp(state, 3, callbacks);
       notifyUnlockStage();
       if (callbacks.onChange) callbacks.onChange('water');
       return true;
