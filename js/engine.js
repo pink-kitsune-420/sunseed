@@ -852,7 +852,7 @@
     if ((stats.wipes || 0) < 1 && (state.lumenTier || 0) < 3) {
       return {
         num: 1, total: 6, id: 'rinse',
-        text: 'Step 1/6 · Soot dims sunlight & solar (' + Math.round(state.panelClarity) + '%). Tap 🧹 Glass (or the right ladder) to rinse it clean!'
+        text: '“1/6 · The glasshouse roof is dusty (' + Math.round(state.panelClarity) + '%). Could you rinse it with 🧹 Glass (or the right ladder)? Both my panel and the sprouts will feel brighter.”'
       };
     }
     if ((stats.harvests || 0) < 1) {
@@ -860,36 +860,36 @@
       if ((stats.waters || 0) < 1 && b0 && b0.cropId && b0.growth < 100 && b0.moisture <= 60) {
         return {
           num: 2, total: 6, id: 'water',
-          text: 'Step 2/6 · Elena’s starter sprouts are thirsty! Tap 💧 Water on Bay #1 (uses 💧 cistern water) to perk them up.'
+          text: '“2/6 · Elena’s starter sprouts look thirsty after sitting closed up. Tap 💧 Water on Bay #1—it draws cleanly from our 💧 rain cistern.”'
         };
       }
       return {
         num: 2, total: 6, id: 'harvest',
-        text: 'Step 2/6 · Bay #1 is growing nicely! Plant Bay #2 if you like, then click 🌿 Harvest when ripe for ☘ Sprouts.'
+        text: '“2/6 · There we go! Feel free to plant Bay #2 too, then click 🌿 Harvest once Bay #1 blooms for ☘ Sprouts.”'
       };
     }
     if ((stats.salvages || 0) < 1) {
       return {
         num: 3, total: 6, id: 'sort',
-        text: 'Step 3/6 · Tap ♻️ Sort to salvage 🪵 Wood/Glass & ⚙ Hardware from the valley scrap pile.'
+        text: '“3/6 · Nice harvest! Tap ♻️ Sort to pick 🪵 Wood/Glass and ⚙ Hardware out of the valley scrap pile.”'
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
       return {
         num: 4, total: 6, id: 'build',
-        text: 'Step 4/6 · Open Build and queue a Clover & Sunflower Bio-Strip (18 ☘ · 5 🪵) to start clearing smog!'
+        text: '“4/6 · We can help the valley outside now. Open Build and queue a Clover & Sunflower Bio-Strip (18 ☘ · 5 🪵)!”'
       };
     }
     if ((res.bio || 0) < 1 && (res.credits || 0) < 1) {
       return {
         num: 5, total: 6, id: 'pantry',
-        text: 'Step 5/6 · In your Pantry, tap →🌱 for Bio-Cultures or →🪙 to barter Credits for exact parts in Supplies.'
+        text: '“5/6 · In the Pantry, →🌱 turns extra crops into 🌱 Bio-Cultures, and →🪙 barters for 🪙 Credits you can trade in Supplies.”'
       };
     }
     if (Object.keys(state.seenChats || {}).length < 1 && (state.engLevel || 1) < 2) {
       return {
         num: 6, total: 6, id: 'chat',
-        text: 'Step 6/6 · Tap 💬 Lumen to chat! Keep tending & building toward Eng Lv.2 to unlock Lumen’s Team Projects.'
+        text: '“6/6 · Tap 💬 Lumen whenever you want to chat! Tending and building raises your Engineering so we can take on Team Projects together.”'
       };
     }
     return null;

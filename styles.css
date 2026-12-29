@@ -1581,6 +1581,22 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   border-color: #c9923d;
   color: #4f3309;
 }
+.bench-hint[hidden],
+.mob-hint-line[hidden] { display: none; }
+.tut-lumen-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: #2f5747;
+  object-fit: cover;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.tut-hint-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .tut-skip-btn {
   flex: 0 0 auto;
   border: 1.5px solid #b5842c;

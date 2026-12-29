@@ -105,8 +105,9 @@
 
       <!-- Mobile Home Greenhouse Care Tray (fills space flush below room: quick bar + live Bays) -->
       <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Greenhouse care and bays">
-        <div id="mob-hint-wrap" class="mob-hint-line">
-          <span id="mob-hint-line">Tend your greenhouse bays or open the Field Tablet below.</span>
+        <div id="mob-hint-wrap" class="mob-hint-line" hidden>
+          <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
+          <span id="mob-hint-line" class="tut-hint-text"></span>
           <button id="btn-skip-tut-mob" class="tut-skip-btn" type="button" hidden>Skip</button>
         </div>
         <div class="mob-quick-actions">
@@ -251,8 +252,9 @@
 
         <!-- TAB 1: BENCH (Clean 2-view split: Bays | Supplies) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
-          <div id="bench-hint-wrap" class="bench-hint">
-            <span id="bench-hint-line">Harvest crops from your greenhouse bays &amp; deploy outdoor filters in Build to clear Smog Valley.</span>
+          <div id="bench-hint-wrap" class="bench-hint" hidden>
+            <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
+            <span id="bench-hint-line" class="tut-hint-text"></span>
             <button id="btn-skip-tut-desk" class="tut-skip-btn" type="button" hidden>Skip Guide</button>
           </div>
 

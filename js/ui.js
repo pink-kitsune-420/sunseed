@@ -1637,14 +1637,34 @@
       el.lumenNewDot.hidden = !unseenTabs.lumen;
       el.upgradesNewDot.hidden = !unseenTabs.upgrades;
 
-      // Bench 1-line guide OR active 6-step Cozy Guided Checklist
+      // Lumen's 6-step First-Day Guide (hides cleanly when done/skipped, only resurfacing for urgent Era/Power/Water alerts)
       var tutStep = engine.getTutorialStep();
-      var guideText = tutStep ? tutStep.text : engine.getNextStepHint();
+      var urgentAlert = null;
+      if (!tutStep) {
+        if (ready) urgentAlert = '“Era restored to 0% smog! Open Harmony or click Advance Era ✿ whenever you’re ready.”';
+        else if (rates.gridThrottle < 0.99) urgentAlert = '“Battery is drained—rinse the glass or add a Roof Solar Panel / Battery Bank for full speed.”';
+        else if (curWater < waterCost) {
+          for (var wi = 0; wi < Sunseed.MAX_PLANTERS; wi++) {
+            if (engine.isBayUnlocked(wi) && st.planters[wi] && st.planters[wi].cropId && st.planters[wi].moisture <= 10) {
+              urgentAlert = '“Our rain cistern is low (' + curWater + ' L)—tap 💧 Filter Rainwater so thirsty bays can drink!”';
+              break;
+            }
+          }
+        }
+      }
+      var showGuideBar = Boolean(tutStep || urgentAlert);
+      var guideText = tutStep ? tutStep.text : (urgentAlert || '');
       el.benchHintLine.textContent = guideText;
-      if (el.benchHintWrap) el.benchHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
+      if (el.benchHintWrap) {
+        el.benchHintWrap.hidden = !showGuideBar;
+        el.benchHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
+      }
       if (el.btnSkipTutDesk) el.btnSkipTutDesk.hidden = !tutStep;
       el.mobHintLine.textContent = guideText;
-      if (el.mobHintWrap) el.mobHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
+      if (el.mobHintWrap) {
+        el.mobHintWrap.hidden = !showGuideBar;
+        el.mobHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
+      }
       if (el.btnSkipTutMob) el.btnSkipTutMob.hidden = !tutStep;
 
       // Gentle non-blocking golden pulse on the exact next tutorial action
