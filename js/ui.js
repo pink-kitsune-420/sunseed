@@ -58,6 +58,7 @@
     var moodTick = 0;
     var lastMoodSeed = -1;
     var inspectedExplore = {};
+    var mobileViewExpanded = false;
 
     var el = {
       cabinetRoot: document.getElementById('cabinet-root'),
@@ -87,6 +88,7 @@
       letterBody: document.getElementById('letter-body'),
       stageLabel: document.getElementById('stage-label'),
       hoverHint: document.getElementById('hover-hint'),
+      btnMobileView: document.getElementById('btn-mobile-view'),
       biomeTitleText: document.getElementById('biome-title-text'),
       pollutionCounter: document.getElementById('pollution-counter'),
       restorationProgressbar: document.getElementById('restoration-progressbar'),
@@ -280,6 +282,7 @@
       el.workshopDeck.hidden = open;
       el.workshopShell.hidden = open;
       el.lumenQuickBar.hidden = open || !engine.getState().introComplete;
+      el.btnMobileView.hidden = open || !engine.getState().introComplete;
       el.cabinetRoot.classList.toggle('mode-dialogue', open);
     }
 
@@ -370,12 +373,14 @@
           el.workshopDeck.hidden = false;
           el.workshopShell.hidden = false;
           el.lumenQuickBar.hidden = !engine.getState().introComplete;
+          el.btnMobileView.hidden = !engine.getState().introComplete;
           el.cabinetRoot.classList.remove('mode-dialogue');
           return;
         }
         el.workshopDeck.hidden = true;
         el.workshopShell.hidden = true;
         el.lumenQuickBar.hidden = true;
+        el.btnMobileView.hidden = true;
         el.cabinetRoot.classList.add('mode-dialogue');
         el.stageLabel.hidden = Boolean(activeQueue && activeQueue.mode === 'intro');
         horizon.setSceneImage(step.sceneImage || null);
@@ -1078,7 +1083,7 @@
       el.clarityPctChip.classList.toggle('soot-warn', clarity < 45);
       el.claritySub.textContent = '×' + engine.getClarityMult().toFixed(2) + ' ⚡ · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
       el.partsInlineChip.textContent = fmtNum(st.resources.parts) + ' ⚙';
-      el.salvageSub.textContent = rates.parts > 0 ? ('+' + fmtNum(rates.parts) + '⚙/s + manual') : 'Reclaim scrap parts';
+      el.salvageSub.textContent = rates.parts > 0 ? ('+' + fmtNum(rates.parts) + '⚙/s auto-sorting') : 'Manual scrap sorting';
 
       var chore = st.activeChore;
       var wipeBusy = chore && chore.type === 'wipe_panels';
@@ -1088,7 +1093,7 @@
       el.wipeBtnFill.style.width = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.wipeBtnLabel.textContent = wipeBusy ? 'Wiping roof glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Wipe Roof Panels');
-      el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : '🔧 Salvage Scrap';
+      el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : '♻️ Collect & Sort Scrap';
 
       // Lumen 3-Tier Hardware Upgrade card
       el.lumenTierChip.textContent = 'Stage ' + st.lumenTier + '/3';
@@ -1230,6 +1235,12 @@
         updateNumbers();
       }
     });
+    el.btnMobileView.addEventListener('click', function () {
+      mobileViewExpanded = !mobileViewExpanded;
+      el.cabinetRoot.classList.toggle('mobile-expanded', mobileViewExpanded);
+      el.btnMobileView.textContent = mobileViewExpanded ? '⤡ Compact' : '⤢ Expand';
+    });
+
     el.btnSalvage.addEventListener('click', function () {
       if (engine.startChore('salvage')) {
         Sunseed.audio.playScrub();
@@ -1478,7 +1489,7 @@
         if (res.type === 'wipe_panels') {
           showToast('Roof panels wiped to 100%! (+' + res.solar + '⚡)');
         } else if (res.type === 'salvage') {
-          showToast('Salvaged +' + res.parts + ' ⚙ Parts!');
+          showToast('Recycled +' + res.parts + ' ⚙ Parts' + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
         }
         updateNumbers();
       },
@@ -1487,7 +1498,7 @@
       },
       onUnlockStage: function (stage) {
         Sunseed.audio.playMilestone();
-        if (stage === 1) showToast('Unlocked: ⚙ Mill Salvage & Build tab!');
+        if (stage === 1) showToast('Unlocked: ♻️ Valley Recycling & Build tab!');
         else if (stage === 2) showToast('Unlocked: 🧪 Algae Photobioreactor & Lumen Upgrades!');
         else if (stage === 3) showToast('Unlocked: 🍄 Biochar Trays, AI Modes & Site Scanner!');
         updateNumbers();

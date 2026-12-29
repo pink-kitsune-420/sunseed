@@ -292,6 +292,13 @@ html, body {
 }
 .overlay-hover { background: rgba(215, 245, 222, 0.96); color: #1b4d33; }
 .overlay-sun { background: rgba(255, 240, 172, 0.96); color: #6b4006; }
+.overlay-toggle {
+  display: none;
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(251, 245, 232, 0.94);
+  margin-left: auto;
+}
 
 /* Cream Handwritten Letter Overlay (shown over desk during Elena's letter beats) */
 .letter-overlay {
@@ -699,7 +706,11 @@ html, body {
   background: #2b8294;
   color: #fff;
   border-color: var(--border);
-  animation: dotPulse 1.8s ease-in-out infinite;
+  animation: readyGlow 1.9s ease-in-out infinite;
+}
+@keyframes readyGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 132, 89, 0.45), 2px 2px 0 rgba(34, 53, 44, 0.2); }
+  50% { box-shadow: 0 0 0 4px rgba(104, 214, 146, 0.55), 2px 2px 0 rgba(34, 53, 44, 0.2); }
 }
 
 /* Toolbars & Grids for Build / Upgrades / Harmony */
@@ -950,11 +961,11 @@ html, body {
 .empty-state { padding: 15px; text-align: center; font-size: 0.83rem; color: var(--ink-muted); background: var(--bg-card-soft); border-radius: 8px; border: 2px dashed #b5aa91; grid-column: 1 / -1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .chat-dot, .scan-btn.ready { animation: none; }
+  .chat-dot, .scan-btn.ready, .planter-act-btn.ripe { animation: none; }
   .progress-fill, .scan-fill { transition: none; }
   .toast { animation: none; opacity: 1; transform: none; }
 }
-body.reduced-motion .chat-dot, body.reduced-motion .scan-btn.ready { animation: none; }
+body.reduced-motion .chat-dot, body.reduced-motion .scan-btn.ready, body.reduced-motion .planter-act-btn.ripe { animation: none; }
 body.reduced-motion .progress-fill, body.reduced-motion .scan-fill { transition: none; }
 body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 
@@ -1043,7 +1054,7 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .meter-fill.grow { background: #3b9c64; }
 .planter-act-btn { width: 100%; padding: 5px 6px; font-size: 0.71rem; }
 .planter-act-btn.water { background: #2b8294; }
-.planter-act-btn.ripe { background: #2e8459; animation: dotPulse 1.8s ease-in-out infinite; }
+.planter-act-btn.ripe { background: #2e8459; animation: readyGlow 1.9s ease-in-out infinite; }
 .tiny-hint { font-size: 0.71rem; }
 
 .station-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1057,6 +1068,7 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   gap: 5px;
 }
 .station-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.78rem; }
+.station-explain { font-size: 0.7rem; color: var(--ink-muted); line-height: 1.3; }
 .station-sub { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.67rem; color: var(--ink-muted); }
 .chore-btn {
   position: relative;
@@ -1136,6 +1148,30 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     box-shadow: 3px 3px 0 rgba(20, 26, 28, 0.35);
   }
 
+  /* Slim compact greenhouse strip on phones with 1-tap expand toggle */
+  .cabinet:not(.mode-dialogue) .overlay-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .cabinet:not(.mode-dialogue):not(.mobile-expanded) .canvas-wrap {
+    height: 138px;
+  }
+  .cabinet:not(.mode-dialogue):not(.mobile-expanded) #horizon-canvas {
+    height: 138px;
+    width: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center 68%;
+  }
+  .btn-chat-dock { padding: 7px 10px; }
+  .btn-chat-dock .btn-chat-sub {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* Single-row horizontal tab bar + thumb-friendly touch targets */
   .tab-bar {
     display: flex;
@@ -1150,18 +1186,36 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     padding: 8px 8px;
     white-space: nowrap;
   }
-  .planter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .planter-act-btn, .chore-btn, .buy-btn, .mode-btn { min-height: 40px; }
-  .crop-pill { min-height: 36px; font-size: 0.95rem; }
+
+  /* Compact horizontal Greenhouse Bay rows so everything fits on one phone screen */
+  .planter-grid { grid-template-columns: 1fr; gap: 6px; }
+  .planter-card {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 94px;
+    grid-template-rows: auto auto;
+    gap: 3px 8px;
+    align-items: center;
+    padding: 6px 8px;
+  }
+  .planter-visual { grid-column: 1; grid-row: 1; height: 34px; font-size: 1.15rem; }
+  .planter-crop-row { grid-column: 1; grid-row: 2; gap: 2px; }
+  .crop-pill { min-height: 22px; font-size: 0.74rem; padding: 0; }
+  .planter-top { grid-column: 2; grid-row: 1; }
+  .planter-meters { grid-column: 2; grid-row: 2; gap: 2px; }
+  .planter-act-btn { grid-column: 3; grid-row: 1 / 3; min-height: 44px; padding: 6px 6px; font-size: 0.72rem; }
+
+  .chore-btn, .buy-btn, .mode-btn { min-height: 40px; }
   .dlg-choice-btn { padding: 12px 14px; }
   .dlg-next-btn { min-height: 36px; padding: 6px 14px; }
-  .station-row { grid-template-columns: 1fr; }
+  .station-row { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .station-card { padding: 6px 7px; gap: 4px; }
+  .station-explain { font-size: 0.65rem; }
   .workshop-deck { padding: 8px 9px 12px; }
   .bench-hint { padding: 6px 9px; font-size: 0.76rem; margin-bottom: 8px; }
 }
 @media (max-width: 520px) {
   .r-pill em { display: none; }
 }
-@media (max-width: 390px) {
-  .planter-grid { grid-template-columns: 1fr; }
+@media (max-width: 360px) {
+  .station-row { grid-template-columns: 1fr; }
 }

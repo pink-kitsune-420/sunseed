@@ -56,7 +56,7 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 - **Physical Meters**: `⚡ Battery (Wh)` (affected by slow pollution-scaled roof soot: arrives at `20%`, full `0%–100%` range with `×0.25 → ×1.50` diffuse floor, `~2%/min` at 0% cleared), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
 - **Progressive Unlocks (zero overwhelm on Minute 0)**:
   - **Stage 0**: 2 Greenhouse Bays (`Clover & Sunflowers`), Roof Solar, Talk with Lumen.
-  - **Stage 1** *(1st harvest/wipe)*: `⚙ Mill Salvage`, `+ Add Bay`, and the `Build` tab.
+  - **Stage 1** *(1st harvest/wipe)*: `♻️ Valley Recycling`, `+ Add Bay`, and the `Build` tab.
   - **Stage 2** *(1st outdoor rig)*: `🧪 Algae Photobioreactor` bay (live CO₂ scrubbing!) & **Lumen Hardware Upgrades**.
   - **Stage 3** *(2 outdoor rigs / Tier 1)*: `🍄 Mycelium Biochar Tray`, **Lumen's 3 AI Focus Modes**, **Site Discovery Scanner (`0/4`)**, and `Upgrades` tab.
 - **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot arrives dirty at **`20%`** and settles slowly at **`~2%/min`** (~25 min from `100%` to `50%`, never cutting out dead); Site Discoveries take **~3 min** each (one-time `0/4 → 4/4` with 2-choice tactical cards).
@@ -64,7 +64,7 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
   1. **Tier 1 · Wired Greenhouse Bus** — Copper/brass conduit on the bench; auto-tends dry/unbalanced bays & boosts `⚡`/`🌱`.
   2. **Tier 2 · Articulated Brass Tending Arm** — Extends from Lumen's right flank with animated mist puffs; auto-harvests & resets ripe bays.
   3. **Tier 3 · Community Mesh Relay** — Golden relay pulse arcs; auto-washes roof panels (`100%` Clarity), boosts all Community Bots (`×1.5`), and lifts Trust (`×1.35`).
-- **Top 16:9 Canvas**: Pure living diorama of Smog Valley clearing & Lumen's visible hardware upgrades (click Lumen to chat — no fake window-scrubbing hotspots!).
+- **Top 16:9 Canvas**: Pure living diorama of Smog Valley clearing & Lumen's visible hardware upgrades (click Lumen to chat — no fake window-scrubbing hotspots!). On phones, shrinks to a sleek `138px` strip with a 1-tap `⤢ Expand` toggle while Bays render as compact horizontal rows.
 
 ### Trust-Gated Community AI Bots (Consent & Belonging)
 

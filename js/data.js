@@ -611,7 +611,7 @@
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach ♡ 12 Trust so neighbors welcome roaming garden bots.',
       welcomeText: 'The valley reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-deck plant-tending bot that mists seedlings at dawn & checks leaf moisture outdoors.',
+      desc: 'A tiny solar-deck bot that mists seedlings at dawn, checks leaf health, and gathers small scrap for recycling.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       baseCost: { solar: 220, bio: 95, parts: 42, trust: 4 },
       costScale: 1.25,
@@ -624,9 +624,9 @@
     },
     {
       id: 'repair_bench',
-      name: 'Open-Source Repair Bench',
+      name: 'Community Recycling & Repair Bench',
       category: 'human',
-      desc: 'A shaded yard table where neighbors mend tools, reclaim ⚙ Parts passively, and read Lumen’s open notes.',
+      desc: 'Neighbors bring broken electronics & scrap to sort together—passively producing ⚙ Recycled Parts, ♡ Trust & clearing valley waste.',
       flavor: 'Two cups of herbal tea usually sit beside the soldering iron.',
       baseCost: { solar: 560, bio: 240, parts: 85, trust: 14 },
       costScale: 1.25,
@@ -751,9 +751,9 @@
     },
     {
       id: 'copper_reclaim',
-      name: 'Gentle Copper & Cell Salvage',
-      desc: 'Better sorting bins and low-loss cabling boost salvage yields & battery flow.',
-      effectLabel: '×1.6 ⚡ Solar, 🌱 Bio & ⚙ Salvage',
+      name: 'Optical E-Waste Sorting Net',
+      desc: 'Distilled local vision model spots copper, glass & reusable boards in scrap piles—boosting automated recycling & parts.',
+      effectLabel: '×1.6 ⚡ Solar, 🌱 Bio & ⚙ Recycling',
       cost: { solar: 2200, bio: 1100, parts: 120, trust: 45 },
       unlockAt: { unitId: 'repair_bench', count: 2 },
       effect: { solarMult: 1.6, bioMult: 1.6, salvageMult: 1.6 }
@@ -761,8 +761,8 @@
     {
       id: 'repair_cafe',
       name: 'Sunday Repair Potluck',
-      desc: 'Neighbors bring kettles, curiosity & warm bread—learning to build small bots together.',
-      effectLabel: '×2 Repair Bench output',
+      desc: 'Neighbors bring kettles, old boards & warm bread—learning to sort e-waste and build small bots together.',
+      effectLabel: '×2 Recycling Bench output',
       cost: { solar: 3600, bio: 1750, parts: 180, trust: 70 },
       unlockAt: { unitId: 'repair_bench', count: 3 },
       effect: { unitMult: { repair_bench: 2.0 } }
@@ -850,7 +850,7 @@
     {
       id: 'memory_core',
       name: 'Workshop Reserve Crate',
-      desc: 'Begin each new Era with warm battery charge, starter cultures & reclaimed parts.',
+      desc: 'Begin each new Era with warm battery charge, starter cultures & recycled parts.',
       effectLabel: '+40 ⚡, +20 🌱 & +12 ⚙ per level',
       baseCost: 2,
       costStep: 2,

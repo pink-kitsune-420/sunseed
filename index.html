@@ -31,7 +31,7 @@
         <div class="r-pill r-bio" title="Bio-Cultures grown in Greenhouse Planters">
           <span>🌱</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
         </div>
-        <div class="r-pill r-parts" id="pill-parts" title="Salvaged Parts for bays, Lumen upgrades &amp; outdoor rigs" hidden>
+        <div class="r-pill r-parts" id="pill-parts" title="Recycled Parts for bays, Lumen upgrades &amp; outdoor rigs" hidden>
           <span>⚙</span><strong id="res-parts-val">0</strong><em id="res-parts-rate">+0/s</em>
         </div>
         <div class="r-pill r-trust" id="pill-trust" title="Community Trust &amp; consent for helper bots" hidden>
@@ -72,6 +72,7 @@
         <div class="screen-overlays">
           <span id="stage-label" class="overlay-chip">Heavy Smog · Mill Basin</span>
           <span id="hover-hint" class="overlay-chip overlay-hover" hidden></span>
+          <button id="btn-mobile-view" class="overlay-chip overlay-toggle" type="button" hidden>⤢ Expand</button>
         </div>
       </div>
 
@@ -213,6 +214,7 @@
                     <strong>☀ Roof Solar</strong>
                     <span id="clarity-pct-chip" class="tiny-chip soot-warn">20%</span>
                   </div>
+                  <div class="station-explain">Smog soot dims roof sunlight—wipe glass for full ⚡ power.</div>
                   <div id="clarity-sub" class="station-sub">×0.50 ⚡ · Soot -2%/m</div>
                   <button id="btn-wipe-panels" class="chore-btn" type="button">
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
@@ -221,13 +223,14 @@
                 </div>
                 <div id="station-salvage" class="station-card" hidden>
                   <div class="station-head">
-                    <strong>⚙ Mill Salvage</strong>
+                    <strong>♻️ Valley Recycling</strong>
                     <span id="parts-inline-chip" class="tiny-chip">6 ⚙</span>
                   </div>
-                  <div id="salvage-sub" class="station-sub">Reclaim scrap parts</div>
+                  <div class="station-explain">Sort mill e-waste into ⚙ Parts for bays, filters &amp; Lumen.</div>
+                  <div id="salvage-sub" class="station-sub">Manual scrap sorting</div>
                   <button id="btn-salvage" class="chore-btn chore-salvage" type="button">
                     <span id="salvage-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="salvage-btn-label" class="chore-label">🔧 Salvage Scrap</span>
+                    <span id="salvage-btn-label" class="chore-label">♻️ Collect &amp; Sort Scrap</span>
                   </button>
                 </div>
               </div>

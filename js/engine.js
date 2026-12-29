@@ -427,7 +427,7 @@
     if (stage === 0) {
       if (state.panelClarity < 40) return 'The roof solar panels are caked in soot (' + Math.round(state.panelClarity) + '%) — click Wipe Roof Panels to wake up ⚡ power!';
       if (ripeIdx >= 0) return 'Bay #' + (ripeIdx + 1) + ' is ripe! Click 🌿 Harvest to gather your first Bio-Cultures (🌱) and unlock Mill Salvage.';
-      return 'Wait a moment for your starter Sprouts (or plant Bay #2) — your first harvest unlocks Mill Salvage & the Build tab.';
+      return 'Wait a moment for your starter Sprouts (or plant Bay #2) — your first harvest unlocks ♻️ Valley Recycling & the Build tab.';
     }
     if (ripeIdx >= 0 && state.lumenTier < 2) {
       return 'Bay #' + (ripeIdx + 1) + ' is ready! Click 🌿 Harvest to collect its batch.';
@@ -440,7 +440,7 @@
       return 'Pick a system in your empty greenhouse bays to grow 🌱 and scrub CO₂.';
     }
     if ((state.units.mycelium_filter || 0) === 0 && getOutdoorUnitCount(state) === 0) {
-      return 'Open the Build tab to deploy your first Solar CO₂ & Mycelium Scrubber outside — outdoor rigs clear Smog Valley!';
+      return 'Unlocked ♻️ Valley Recycling & Build! Sort discarded scrap into ⚙ Recycled Parts for your first outdoor scrubber.';
     }
     if (stage === 2) {
       return 'Unlocked: 🧪 Algae Photobioreactor bays & Lumen’s Hardware Upgrades! Deploy a 2nd outdoor rig to unlock AI Modes & Site Scanner.';
@@ -456,7 +456,7 @@
       return 'Reach ♡ 12 Trust (Sprouts, Telemetry, or chats) so neighbors welcome Dew-Drop Tender Bots!';
     }
     if ((state.units.repair_bench || 0) === 0 && state.scrubbed >= 1500) {
-      return 'Build an Open-Source Repair Bench in Build to reclaim ⚙ Parts automatically.';
+      return 'Build a Community Recycling & Repair Bench in Build to sort ⚙ Recycled Parts automatically.';
     }
     return 'Grow 🌱 & balance Algae bays, expand outdoor scrubbers & invited bots, and drive valley smog to 0.0%.';
   }
@@ -837,12 +837,16 @@
         notifyUnlockStage();
         if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', solar: solarGain });
       } else if (chore.type === 'salvage') {
+        var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
         var partsGain = Math.max(5, Math.round((5 + rates.parts * 4) * m.salvageMult));
+        var wasteCleared = Math.max(4, Math.round(partsGain * 1.2));
         state.resources.parts += partsGain;
+        state.scrubbed = Math.min(goal, state.scrubbed + wasteCleared);
+        state.totalScrubbed += wasteCleared;
         if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state)) state.scanProgress = Math.min(100, state.scanProgress + 3);
         state.stats.salvages = (state.stats.salvages || 0) + 1;
         notifyUnlockStage();
-        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'salvage', parts: partsGain });
+        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'salvage', parts: partsGain, waste: wasteCleared });
       }
       checkStoryTriggers(state, callbacks);
     }
