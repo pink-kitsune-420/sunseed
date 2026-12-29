@@ -137,6 +137,13 @@
         botany: { lv: 0, xp: 0 },
         grid: { lv: 0, xp: 0 }
       },
+      loadedModels: {
+        vision: true,
+        botany: true,
+        grid: true
+      },
+      shippedSoftware: {},
+      activeCoding: null,
       activeTraining: null,
       codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false },
       solvedTunings: {},
@@ -319,7 +326,11 @@
   }
 
   function getWaterCostPerTend(state) {
-    return (state && state.lumenTier || 0) >= 1 ? 8 : 12; // Tier 1 smart drip valves cut water use by ~35%
+    var base = (state && state.lumenTier || 0) >= 1 ? 8 : 12; // Tier 1 smart drip valves cut water use by ~35%
+    if (state && state.shippedSoftware && state.shippedSoftware.sw_adaptive_drip) {
+      base = Math.max(4, Math.round(base * 0.85));
+    }
+    return base;
   }
 
   function getTrustStanding(state) {
@@ -614,8 +625,122 @@
     return base + nodes;
   }
 
+  function isEcoModeActive(state) {
+    var weather = getWeatherInfo(state);
+    return Boolean(state && (state.ecoMode || (state.autoEcoNight && weather.isNight)));
+  }
+
+  function getClusterRamStatus(state) {
+    var cfg = Sunseed.CLUSTER_RAM_CONFIG || { baseRamGb: 8, osRamGb: 2, ramPerLumenTier: 4, ramPerComputeNode: 8, codingPowerDrawW: 2.0 };
+    var tier = (state && state.lumenTier) || 0;
+    var nodes = (state && state.units && state.units.compute_node) || 0;
+    var totalGb = cfg.baseRamGb + tier * cfg.ramPerLumenTier + nodes * cfg.ramPerComputeNode;
+    var osGb = cfg.osRamGb;
+    var loadedMap = (state && state.loadedModels) || {};
+    var mm = (state && state.miniModels) || {};
+    var shipped = (state && state.shippedSoftware) || {};
+    var quantMult = shipped.sw_quant_weights ? 0.75 : 1.0;
+    var ecoActive = isEcoModeActive(state);
+
+    var modelsGb = 0;
+    var rawStandbyW = 0;
+    var loadedItems = [];
+    var installedWorkers = [];
+
+    var miniList = Sunseed.MINI_MODELS || [];
+    for (var i = 0; i < miniList.length; i++) {
+      var def = miniList[i];
+      var lv = (mm[def.id] && mm[def.id].lv) || 0;
+      var isLoaded = lv >= 1 && loadedMap[def.id] !== false;
+      if (isLoaded) {
+        var rGb = def.ramGb || 2;
+        var wIdle = (def.idlePowerW || 0.25) * quantMult;
+        modelsGb += rGb;
+        rawStandbyW += wIdle;
+        loadedItems.push({ id: def.id, name: def.name, icon: def.icon, ramGb: rGb, idleW: wIdle, kind: 'mini' });
+      }
+    }
+
+    var specs = Sunseed.ELENA_SOFTWARE_SPECS || [];
+    for (var j = 0; j < specs.length; j++) {
+      var sp = specs[j];
+      if (sp.kind !== 'worker' || !shipped[sp.id]) continue;
+      var wLoaded = Boolean(loadedMap[sp.id]);
+      var wRam = sp.workerRamGb || 6;
+      var wPower = (sp.workerIdleW || 0.6) * quantMult;
+      installedWorkers.push({
+        id: sp.id,
+        name: sp.name,
+        icon: sp.icon,
+        ramGb: wRam,
+        idleW: wPower,
+        perkLabel: sp.workerPerkLabel || sp.effectSummary,
+        loaded: wLoaded,
+        cleanCommit: Boolean(shipped[sp.id].cleanCommit)
+      });
+      if (wLoaded) {
+        modelsGb += wRam;
+        rawStandbyW += wPower;
+        loadedItems.push({ id: sp.id, name: sp.name, icon: sp.icon, ramGb: wRam, idleW: wPower, kind: 'worker' });
+      }
+    }
+
+    var codingGb = 0;
+    var activeCodingSpec = null;
+    if (state && state.activeCoding && state.activeCoding.phase === 'coding' && state.activeCoding.specId) {
+      activeCodingSpec = Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(state.activeCoding.specId) : null;
+      if (activeCodingSpec) codingGb = activeCodingSpec.codeRamGb || 2;
+    }
+
+    var usedGb = osGb + modelsGb + codingGb;
+    var freeGb = Math.max(0, totalGb - usedGb);
+    return {
+      totalGb: totalGb,
+      osGb: osGb,
+      modelsGb: modelsGb,
+      codingGb: codingGb,
+      usedGb: usedGb,
+      freeGb: freeGb,
+      tier: tier,
+      nodes: nodes,
+      standbyW: ecoActive ? 0 : rawStandbyW,
+      rawStandbyW: rawStandbyW,
+      ecoParked: ecoActive && (modelsGb > 0 || codingGb > 0),
+      loadedItems: loadedItems,
+      installedWorkers: installedWorkers,
+      activeCodingSpec: activeCodingSpec
+    };
+  }
+
+  function isWorkerModelRunning(state, specId) {
+    if (!state || isEcoModeActive(state)) return false;
+    return Boolean(state.shippedSoftware && state.shippedSoftware[specId] && state.loadedModels && state.loadedModels[specId]);
+  }
+
+  function trimLoadedModelsToCapacity(state) {
+    if (!state) return;
+    if (!state.loadedModels) state.loadedModels = { vision: true, botany: true, grid: true };
+    var safety = 0;
+    while (safety++ < 20) {
+      var ram = getClusterRamStatus(state);
+      if (ram.usedGb <= ram.totalGb) break;
+      // Unload heaviest worker first, then mini-models
+      var victims = ram.loadedItems.slice().sort(function (a, b) {
+        if (a.kind !== b.kind) return a.kind === 'worker' ? -1 : 1;
+        return b.ramGb - a.ramGb;
+      });
+      if (victims.length === 0) break;
+      state.loadedModels[victims[0].id] = false;
+    }
+  }
+
   function getLumenResearchSpeedMult(state) {
-    return (state && state.lumenTier || 0) >= 2 ? 1.3 : 1.0;
+    var mult = (state && state.lumenTier || 0) >= 2 ? 1.3 : 1.0;
+    if (isWorkerModelRunning(state, 'sw_coder_worker')) {
+      var clean = Boolean(state.shippedSoftware.sw_coder_worker && state.shippedSoftware.sw_coder_worker.cleanCommit);
+      mult *= (clean ? 1.45 : 1.35);
+    }
+    return mult;
   }
 
   function getActiveResearchList(state) {
@@ -781,11 +906,12 @@
     }
     m.idleWorkers = idleWorkers;
 
-    // Local Mini-Models (Scrap Vision, Soil Botany, Grid Sense) & Permanent Solved Field Tunings
+    // Local Mini-Models (Scrap Vision, Soil Botany, Grid Sense — active when Lv.1+ & loaded in RAM)
     var mm = state.miniModels || {};
-    var visionLv = (mm.vision && mm.vision.lv) || 0;
-    var botanyLv = (mm.botany && mm.botany.lv) || 0;
-    var gridLv = (mm.grid && mm.grid.lv) || 0;
+    var loadedMap = state.loadedModels || {};
+    var visionLv = (loadedMap.vision !== false && mm.vision && mm.vision.lv) || 0;
+    var botanyLv = (loadedMap.botany !== false && mm.botany && mm.botany.lv) || 0;
+    var gridLv = (loadedMap.grid !== false && mm.grid && mm.grid.lv) || 0;
     m.rareScrapMult = 1 + 0.12 * visionLv;
     if (botanyLv > 0) {
       m.planterSpeedMult *= (1 + 0.06 * botanyLv);
@@ -793,6 +919,24 @@
     }
     if (gridLv > 0) {
       m.powerUseMult *= Math.max(0.55, 1 - 0.03 * gridLv);
+    }
+
+    // Elena's Shipped Firmware Patches (0 GB / permanent) & Loaded Local Worker Models (Eco-aware)
+    var sw = state.shippedSoftware || {};
+    if (sw.sw_adaptive_drip) {
+      m.planterSpeedMult *= (sw.sw_adaptive_drip.cleanCommit ? 1.15 : 1.10);
+    }
+    if (sw.sw_dynamo_mppt) {
+      m.solarMult *= (sw.sw_dynamo_mppt.cleanCommit ? 1.20 : 1.15);
+    }
+    if (isWorkerModelRunning(state, 'sw_grid_forecaster')) {
+      m.solarMult *= 1.25;
+      m.powerUseMult *= (sw.sw_grid_forecaster.cleanCommit ? 0.77 : 0.82);
+    }
+    if (isWorkerModelRunning(state, 'sw_valley_reasoner')) {
+      m.scrubMult *= (sw.sw_valley_reasoner.cleanCommit ? 1.38 : 1.30);
+      m.bioMult *= 1.25;
+      m.trustMult *= 1.20;
     }
     var solved = state.solvedTunings || {};
     var solvedKeys = Object.keys(solved);
@@ -843,6 +987,8 @@
     var rawCoopLoad = 0;
     var rawResearchLoad = 0;
     var rawAiLabLoad = 0;
+    var rawModelsLoad = 0;
+    var ramStatus = getClusterRamStatus(state);
     var bio = 0;
     var sprouts = 0;
     var algae = 0;
@@ -885,6 +1031,12 @@
       if (state.activeTraining && !state.lumenNapping) {
         rawAiLabLoad += Sunseed.MODEL_TRAIN_POWER_DRAW || 1.8;
       }
+      if (state.activeCoding && state.activeCoding.phase === 'coding' && !state.lumenNapping) {
+        rawAiLabLoad += (Sunseed.CLUSTER_RAM_CONFIG && Sunseed.CLUSTER_RAM_CONFIG.codingPowerDrawW) || 2.0;
+      }
+      if (ramStatus.standbyW > 0 && !state.lumenNapping) {
+        rawModelsLoad += ramStatus.standbyW;
+      }
       var rList = getActiveResearchList(state);
       if (!state.lumenNapping) {
         for (var ri = 0; ri < rList.length; ri++) {
@@ -892,7 +1044,7 @@
         }
       }
     }
-    var rawSolarUse = rawBaseLoad + rawNightLoad + rawRigLoad + rawPrinterLoad + rawCoopLoad + rawResearchLoad + rawAiLabLoad;
+    var rawSolarUse = rawBaseLoad + rawNightLoad + rawRigLoad + rawPrinterLoad + rawCoopLoad + rawResearchLoad + rawAiLabLoad + rawModelsLoad;
 
     var sunGen = rawSunGen * m.solarMult * m.clarityMult * weather.sunMult * m.journeyBonus;
     var windGen = rawWindGen * m.solarMult * (weather.windMult || 1.0) * m.journeyBonus;
@@ -948,7 +1100,8 @@
         printer: rawPrinterLoad * m.powerUseMult,
         coop: rawCoopLoad * m.powerUseMult,
         research: rawResearchLoad * m.powerUseMult,
-        aiLab: rawAiLabLoad * m.powerUseMult
+        aiLab: rawAiLabLoad * m.powerUseMult,
+        models: rawModelsLoad * m.powerUseMult
       },
       aiLabPowerPaused: aiLabPowerPaused,
       sunGen: sunGen,
@@ -1632,6 +1785,35 @@
       } else {
         base.activeTraining = null;
       }
+      base.loadedModels = { vision: true, botany: true, grid: true };
+      if (raw.loadedModels && typeof raw.loadedModels === 'object') {
+        Object.keys(raw.loadedModels).forEach(function (k) {
+          base.loadedModels[k] = Boolean(raw.loadedModels[k]);
+        });
+      }
+      base.shippedSoftware = {};
+      if (raw.shippedSoftware && typeof raw.shippedSoftware === 'object') {
+        Object.keys(raw.shippedSoftware).forEach(function (sk) {
+          if (Sunseed.getSoftwareSpec && Sunseed.getSoftwareSpec(sk) && raw.shippedSoftware[sk]) {
+            base.shippedSoftware[sk] = {
+              cleanCommit: Boolean(raw.shippedSoftware[sk].cleanCommit),
+              choiceIndex: Number(raw.shippedSoftware[sk].choiceIndex) || 0
+            };
+          }
+        });
+      }
+      if (raw.activeCoding && typeof raw.activeCoding === 'object' && Sunseed.getSoftwareSpec && Sunseed.getSoftwareSpec(raw.activeCoding.specId) && !base.shippedSoftware[raw.activeCoding.specId]) {
+        var cPhase = raw.activeCoding.phase === 'review' ? 'review' : 'coding';
+        var cDur = Math.max(1, Number(raw.activeCoding.duration) || 20);
+        base.activeCoding = {
+          specId: raw.activeCoding.specId,
+          phase: cPhase,
+          elapsed: clamp(Number(raw.activeCoding.elapsed) || 0, 0, cDur),
+          duration: cDur
+        };
+      } else {
+        base.activeCoding = null;
+      }
       if (raw.codesign && typeof raw.codesign === 'object') {
         var csPhase = ['idle', 'simulating', 'review'].indexOf(raw.codesign.phase) >= 0 ? raw.codesign.phase : 'idle';
         var csDur = Math.max(0, Number(raw.codesign.duration) || 0);
@@ -1722,6 +1904,7 @@
       base.unlockStageNotified = Math.max(Number(raw.unlockStageNotified) || 0, getUnlockStage(base));
       base.resources.solar = clamp(base.resources.solar, 0, getMaxBattery(base));
       base.resources.water = clamp(base.resources.water, 0, getMaxWater(base));
+      trimLoadedModelsToCapacity(base);
       return base;
     }
 
@@ -2031,7 +2214,8 @@
       } else if (chore.type === 'crank_dynamo') {
         var beforeBatt = state.resources.solar || 0;
         var maxB = getMaxBattery(state);
-        state.resources.solar = clamp(beforeBatt + 15, 0, maxB);
+        var crankGain = (state.shippedSoftware && state.shippedSoftware.sw_dynamo_mppt) ? 18 : 15;
+        state.resources.solar = clamp(beforeBatt + crankGain, 0, maxB);
         var addedWh = Math.round(state.resources.solar - beforeBatt);
         addEngXp(state, 3, callbacks);
         notifyUnlockStage();
@@ -2338,6 +2522,16 @@
         if (state.codesign.elapsed >= state.codesign.duration) {
           state.codesign.phase = 'review';
           state.codesign.elapsed = state.codesign.duration;
+        }
+      }
+
+      // Elena's Software Designs · Agentic Coding progress (live −2.0W draw + reserved RAM)
+      if (state.activeCoding && state.activeCoding.phase === 'coding' && !state.lumenNapping && !rates.aiLabPowerPaused) {
+        state.activeCoding.elapsed += dt * getCodingSpeedMult(state);
+        if (state.activeCoding.elapsed >= state.activeCoding.duration) {
+          state.activeCoding.phase = 'review';
+          state.activeCoding.elapsed = state.activeCoding.duration;
+          save();
         }
       }
 
@@ -2660,7 +2854,18 @@
 
     function getTrainingSpeedMult(st) {
       var nodes = (st && st.units && st.units.compute_node) || 0;
-      return 1 + nodes * 0.20;
+      var mult = 1 + nodes * 0.25;
+      if (st && st.shippedSoftware && st.shippedSoftware.sw_quant_weights) {
+        mult *= (st.shippedSoftware.sw_quant_weights.cleanCommit ? 1.35 : 1.25);
+      }
+      if (isWorkerModelRunning(st, 'sw_coder_worker')) {
+        mult *= 1.35;
+      }
+      return mult;
+    }
+
+    function getCodingSpeedMult(st) {
+      return getTrainingSpeedMult(st);
     }
 
     function addMiniModelXp(st, modelId, xpAmount, cbs) {
@@ -2671,6 +2876,7 @@
       }
       if (!st.miniModels[modelId]) st.miniModels[modelId] = { lv: 0, xp: 0 };
       var slot = st.miniModels[modelId];
+      var wasZero = (slot.lv || 0) === 0;
       if (slot.lv >= def.maxLevel) return { lv: slot.lv, leveled: false };
       slot.xp += Math.max(0, Number(xpAmount) || 0);
       var leveled = false;
@@ -2681,8 +2887,161 @@
         addJournal(st, 'AI Lab', 'lumen', 'Fine-tuned ' + def.name + ' to Lv.' + slot.lv + ' (' + def.effectPerLv + ')!');
         if (cbs && cbs.onModelLevelUp) cbs.onModelLevelUp(def, slot.lv);
       }
+      if (wasZero && slot.lv >= 1) {
+        if (!st.loadedModels) st.loadedModels = { vision: true, botany: true, grid: true };
+        st.loadedModels[modelId] = false;
+        var ramNow = getClusterRamStatus(st);
+        if (ramNow.freeGb >= (def.ramGb || 2)) {
+          st.loadedModels[modelId] = true;
+        }
+      }
       if (slot.lv >= def.maxLevel) slot.xp = 0;
       return { lv: slot.lv, leveled: leveled };
+    }
+
+    function toggleModelLoaded(modelId) {
+      if (!state.loadedModels) state.loadedModels = { vision: true, botany: true, grid: true };
+      var mini = getMiniModelDef(modelId);
+      var spec = !mini && Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(modelId) : null;
+      var ramGb = 0;
+      var name = '';
+      if (mini) {
+        var lv = (state.miniModels && state.miniModels[modelId] && state.miniModels[modelId].lv) || 0;
+        if (lv < 1) return { ok: false, reason: 'untrained', name: mini.name };
+        ramGb = mini.ramGb || 2;
+        name = mini.name;
+      } else if (spec && spec.kind === 'worker') {
+        if (!state.shippedSoftware || !state.shippedSoftware[modelId]) return { ok: false, reason: 'not_installed', name: spec.name };
+        ramGb = spec.workerRamGb || 6;
+        name = spec.name;
+      } else {
+        return { ok: false, reason: 'unknown' };
+      }
+      var currentlyLoaded = mini ? (state.loadedModels[modelId] !== false) : Boolean(state.loadedModels[modelId]);
+      if (currentlyLoaded) {
+        state.loadedModels[modelId] = false;
+        save();
+        if (callbacks.onChange) callbacks.onChange('model_unload');
+        return { ok: true, loaded: false, name: name, ramGb: ramGb };
+      }
+      var ram = getClusterRamStatus(state);
+      if (ram.freeGb < ramGb) {
+        return { ok: false, reason: 'no_ram', name: name, needGb: ramGb, freeGb: ram.freeGb };
+      }
+      state.loadedModels[modelId] = true;
+      save();
+      if (callbacks.onChange) callbacks.onChange('model_load');
+      return { ok: true, loaded: true, name: name, ramGb: ramGb };
+    }
+
+    function isSoftwareSpecUnlocked(spec) {
+      if (!spec) return false;
+      var req = spec.requires || {};
+      if (req.minStage && getUnlockStage(state) < req.minStage) return false;
+      if (req.minTierOrModel) {
+        var mm = state.miniModels || {};
+        var anyModel = ((mm.vision && mm.vision.lv) || 0) >= 1 || ((mm.botany && mm.botany.lv) || 0) >= 1 || ((mm.grid && mm.grid.lv) || 0) >= 1;
+        if ((state.lumenTier || 0) < 1 && !anyModel) return false;
+      }
+      if (req.computeNodes && ((state.units && state.units.compute_node) || 0) < req.computeNodes) return false;
+      return true;
+    }
+
+    function getSoftwareSpecLockReason(spec) {
+      var req = (spec && spec.requires) || {};
+      if (req.computeNodes) return 'Requires ' + req.computeNodes + ' Green Compute Node' + (req.computeNodes > 1 ? 's' : '') + ' (Build tab)';
+      if (req.minTierOrModel) return 'Train any Mini-Model to Lv.1 or upgrade Lumen to Tier 1';
+      if (req.minStage) return 'Complete your first greenhouse harvest or glass rinse';
+      return '';
+    }
+
+    function getSoftwareCatalogStatus() {
+      var specs = Sunseed.ELENA_SOFTWARE_SPECS || [];
+      var shipped = state.shippedSoftware || {};
+      var ram = getClusterRamStatus(state);
+      var drawW = (Sunseed.CLUSTER_RAM_CONFIG && Sunseed.CLUSTER_RAM_CONFIG.codingPowerDrawW) || 2.0;
+      var powerOk = canPowerAiLabDraw(drawW);
+      var shippedCount = 0;
+      var items = specs.map(function (sp) {
+        var isShipped = Boolean(shipped[sp.id]);
+        if (isShipped) shippedCount += 1;
+        var unlocked = isShipped || isSoftwareSpecUnlocked(sp);
+        var hasRam = ram.freeGb >= (sp.codeRamGb || 2);
+        return {
+          spec: sp,
+          unlocked: unlocked,
+          lockReason: unlocked ? '' : getSoftwareSpecLockReason(sp),
+          shipped: isShipped,
+          cleanCommit: Boolean(shipped[sp.id] && shipped[sp.id].cleanCommit),
+          hasRam: hasRam,
+          canStart: unlocked && !isShipped && !state.activeCoding && hasRam && powerOk
+        };
+      });
+      return {
+        items: items,
+        shippedCount: shippedCount,
+        totalCount: specs.length,
+        drawW: drawW
+      };
+    }
+
+    function startAgenticCoding(specId) {
+      if (state.activeCoding || state.lumenNapping) return null;
+      var spec = Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(specId) : null;
+      if (!spec || !isSoftwareSpecUnlocked(spec)) return null;
+      if (state.shippedSoftware && state.shippedSoftware[specId]) return null;
+      var ram = getClusterRamStatus(state);
+      if (ram.freeGb < (spec.codeRamGb || 2)) return null;
+      var drawW = (Sunseed.CLUSTER_RAM_CONFIG && Sunseed.CLUSTER_RAM_CONFIG.codingPowerDrawW) || 2.0;
+      if (!canPowerAiLabDraw(drawW)) return null;
+      var dur = spec.codeSec || 22;
+      state.activeCoding = { specId: specId, phase: 'coding', elapsed: 0, duration: dur };
+      save();
+      if (callbacks.onChange) callbacks.onChange('coding_start');
+      return { spec: spec, drawW: drawW, duration: dur };
+    }
+
+    function cancelAgenticCoding() {
+      if (!state.activeCoding) return false;
+      state.activeCoding = null;
+      save();
+      if (callbacks.onChange) callbacks.onChange('coding_cancel');
+      return true;
+    }
+
+    function pickCodingReviewChoice(choiceIndex) {
+      if (!state.activeCoding || state.activeCoding.phase !== 'review') return null;
+      var spec = Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(state.activeCoding.specId) : null;
+      if (!spec || !spec.choices || !spec.choices[choiceIndex]) return null;
+      var ch = spec.choices[choiceIndex];
+      if (!state.shippedSoftware) state.shippedSoftware = {};
+      state.shippedSoftware[spec.id] = {
+        cleanCommit: Boolean(ch.cleanCommit),
+        choiceIndex: choiceIndex
+      };
+      state.activeCoding = null;
+      var autoLoaded = false;
+      if (spec.kind === 'worker') {
+        if (!state.loadedModels) state.loadedModels = { vision: true, botany: true, grid: true };
+        var ram = getClusterRamStatus(state);
+        if (ram.freeGb >= (spec.workerRamGb || 6)) {
+          state.loadedModels[spec.id] = true;
+          autoLoaded = true;
+        } else {
+          state.loadedModels[spec.id] = false;
+        }
+      }
+      addEngXp(state, ch.cleanCommit ? 15 : 10, callbacks);
+      state.resources.trust = (state.resources.trust || 0) + 3;
+      addJournal(
+        state,
+        'Software Bench',
+        'lumen',
+        'Shipped Elena’s ' + spec.name + (ch.cleanCommit ? ' (✨ Clean Commit: ' + ch.bonusLabel + ')' : '') + ' — ' + spec.effectSummary + '.'
+      );
+      save();
+      if (callbacks.onChange) callbacks.onChange('coding_shipped');
+      return { spec: spec, choice: ch, cleanCommit: Boolean(ch.cleanCommit), autoLoaded: autoLoaded };
     }
 
     function getCodesignSprintById(sprintId) {
@@ -3372,9 +3731,10 @@
       state.activePrint = null;
       state.activeResearchList = [];
       state.activeTraining = null;
+      state.activeCoding = null;
       state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
-      state.activeTraining = null;
       state.activeTuning = null;
+      trimLoadedModelsToCapacity(state);
       state.scanProgress = 0;
       state.scanIndex = 0;
       state.mappedSites = {};
@@ -3441,6 +3801,14 @@
       getMiniModelXpNeeded: getMiniModelXpNeeded,
       getMiniModelTrainSec: getMiniModelTrainSec,
       getTrainingSpeedMult: function () { return getTrainingSpeedMult(state); },
+      getCodingSpeedMult: function () { return getCodingSpeedMult(state); },
+      getClusterRamStatus: function () { return getClusterRamStatus(state); },
+      toggleModelLoaded: toggleModelLoaded,
+      isSoftwareSpecUnlocked: isSoftwareSpecUnlocked,
+      getSoftwareCatalogStatus: getSoftwareCatalogStatus,
+      startAgenticCoding: startAgenticCoding,
+      cancelAgenticCoding: cancelAgenticCoding,
+      pickCodingReviewChoice: pickCodingReviewChoice,
       canPowerAiLabDraw: canPowerAiLabDraw,
       getCodesignSprintById: getCodesignSprintById,
       startModelTraining: startModelTraining,

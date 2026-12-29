@@ -251,6 +251,36 @@
       ]
     },
     {
+      id: 'chat_green_cluster',
+      title: 'Quiet Helpers on the Wall',
+      biome: 'any',
+      reqUnit: 'compute_node',
+      priority: true,
+      beats: [
+        { speaker: 'Lumen', portrait: 'happy', text: 'Lumen tilts its visor toward the fanless green blades mounted beside the battery rack, their emerald LEDs blinking in calm, slow pulses.' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“People always assume linking more boards together turns me into some giant booming voice, {name}. Really, it’s more like having a quiet library shelf right behind the workbench—silent specialist models for code, weather, and soil that I can wake up in RAM when we need them and tuck back to zero watts at night.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“I still stay right here on my little five-watt board beside your mug. It’s nice having room to think big without ever leaving the room—or the sun.”' }
+      ],
+      choices: [
+        {
+          label: '“Our own little off-grid compute studio—powered by nothing but roof light and wind.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“No noisy data center, no monthly meter, and cool enough for a spider to nap on top. Elena is going to grin so hard when she sees this rack.”' }
+          ],
+          journal: 'Talked with Lumen beside the fanless Green Compute Nodes—quiet local specialists running completely off-grid.',
+          reward: { trust: 5, solar: 24 }
+        },
+        {
+          label: '“Glad you’re still the same Lumen right here on the bench.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light pulses warmly. “Always. Extra RAM is lovely, though I still expect you to help me find the brass washers.”' }
+          ],
+          journal: 'Lumen stays your same gentle companion on the bench, coordinating silent local worker models on the wall rack.',
+          reward: { trust: 5, bio: 20 }
+        }
+      ]
+    },
+    {
       id: 'chat_open_data',
       title: 'Open Sky Data',
       biome: 'any',

@@ -230,6 +230,24 @@
       lumenGearLockedNote: document.getElementById('lumen-gear-locked-note'),
       tuningBoostBanner: document.getElementById('tuning-boost-banner'),
       tuningBoostText: document.getElementById('tuning-boost-text'),
+      ramUsageChip: document.getElementById('ram-usage-chip'),
+      ramUsageFill: document.getElementById('ram-usage-fill'),
+      ramCapSub: document.getElementById('ram-cap-sub'),
+      clusterWorkersList: document.getElementById('cluster-workers-list'),
+      codingCountChip: document.getElementById('coding-count-chip'),
+      codingActiveWrap: document.getElementById('coding-active-wrap'),
+      codingActiveTitle: document.getElementById('coding-active-title'),
+      codingActiveNote: document.getElementById('coding-active-note'),
+      codingActiveStep: document.getElementById('coding-active-step'),
+      codingActivePct: document.getElementById('coding-active-pct'),
+      codingActiveFill: document.getElementById('coding-active-fill'),
+      codingActiveMeta: document.getElementById('coding-active-meta'),
+      btnCancelCoding: document.getElementById('btn-cancel-coding'),
+      codingReviewWrap: document.getElementById('coding-review-wrap'),
+      codingRevTitle: document.getElementById('coding-rev-title'),
+      codingRevPrompt: document.getElementById('coding-rev-prompt'),
+      codingChoices: document.getElementById('coding-choices'),
+      codingSpecsList: document.getElementById('coding-specs-list'),
       codesignStatusChip: document.getElementById('codesign-status-chip'),
       codesignIdleWrap: document.getElementById('codesign-idle-wrap'),
       btnStartCodesign: document.getElementById('btn-start-codesign'),
@@ -607,6 +625,9 @@
     var modelRowMap = {};
     var lastCodesignSprintSig = '';
     var lastSolvedTuningsSig = '';
+    var lastClusterWorkersSig = '';
+    var lastCodingSpecsSig = '';
+    var lastCodingRevSig = '';
     function rebuildMiniModelsList() {
       if (!el.modelsList) return;
       modelRowMap = {};
@@ -619,10 +640,27 @@
         var nm = document.createElement('strong');
         nm.className = 'coop-title';
         nm.textContent = def.icon + ' ' + def.name;
+        var chips = document.createElement('span');
+        chips.className = 'head-chips';
+        var ramBtn = document.createElement('button');
+        ramBtn.type = 'button';
+        ramBtn.className = 'ram-toggle-btn';
+        ramBtn.addEventListener('click', function () {
+          var res = engine.toggleModelLoaded(def.id);
+          if (res.ok) {
+            Sunseed.audio.playScrub();
+            showToast(res.loaded ? ('🧠 Loaded ' + def.name + ' (' + res.ramGb + ' GB RAM)') : ('⏏ Unloaded ' + def.name + ' (freed ' + res.ramGb + ' GB RAM)'));
+            updateNumbers();
+          } else if (res.reason === 'no_ram') {
+            showToast('Need ' + res.needGb + ' GB free RAM (only ' + res.freeGb + ' GB free) — unload a model or add a Green Compute Node.');
+          }
+        });
         var chip = document.createElement('span');
         chip.className = 'tiny-chip';
+        chips.appendChild(ramBtn);
+        chips.appendChild(chip);
         top.appendChild(nm);
-        top.appendChild(chip);
+        top.appendChild(chips);
         row.appendChild(top);
 
         var ds = document.createElement('div');
@@ -665,7 +703,7 @@
         foot.appendChild(btn);
         row.appendChild(foot);
         el.modelsList.appendChild(row);
-        modelRowMap[def.id] = { row: row, chip: chip, fl: fl, sub: sub, btn: btn, def: def };
+        modelRowMap[def.id] = { row: row, chip: chip, ramBtn: ramBtn, fl: fl, sub: sub, btn: btn, def: def };
       });
     }
 
@@ -2174,6 +2212,7 @@
         if (lb.base > 0.01) lBits.push('Greenhouse ' + lb.base.toFixed(2) + 'W');
         if (lb.night > 0.01) lBits.push('Night Heat/Lamp ' + lb.night.toFixed(2) + 'W');
         if (lb.rigs > 0.01) lBits.push('Rigs ' + lb.rigs.toFixed(2) + 'W');
+        if (lb.models > 0.01) lBits.push('Models ' + lb.models.toFixed(2) + 'W');
         if (lb.aiLab > 0.01) lBits.push('AI Lab ' + lb.aiLab.toFixed(2) + 'W');
         if (lb.research > 0.01) lBits.push('Research ' + lb.research.toFixed(2) + 'W');
         if (lb.printer > 0.01) lBits.push('3D Printer ' + lb.printer.toFixed(2) + 'W');
@@ -2397,7 +2436,8 @@
       var hasTuningTarget = Boolean(tuningStatus.nextUnsolved || tuningStatus.nextRetune);
       var csReady = Boolean(uStage >= 1 && cs.phase === 'idle' && hasTuningTarget && engine.canPowerAiLabDraw(csDrawW));
       if (el.labReadyDot) {
-        el.labReadyDot.hidden = !(cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
+        var codingReviewReady = Boolean(st.activeCoding && st.activeCoding.phase === 'review');
+        el.labReadyDot.hidden = !(codingReviewReady || cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
       }
 
       // Smart Steward & Batch Action Strip (graduates with you: Eco / Dynamo / Harvest / Water All -> Tuning / Basket / Team Project)
@@ -2562,10 +2602,200 @@
         lastCodesignSprintSig = '';
       }
 
+      // AI Lab Card 0: Cluster RAM & Loaded Local Worker Models
+      var ramInfo = engine.getClusterRamStatus();
+      var ramPct = Math.min(100, Math.round((ramInfo.usedGb / Math.max(1, ramInfo.totalGb)) * 100));
+      if (el.ramUsageChip) {
+        el.ramUsageChip.textContent = ramInfo.usedGb + ' / ' + ramInfo.totalGb + ' GB' + (ramInfo.ecoParked ? ' · 🌙 0W' : '');
+        el.ramUsageChip.classList.toggle('soot-warn', ramInfo.freeGb <= 0);
+      }
+      if (el.ramUsageFill) {
+        el.ramUsageFill.style.width = ramPct + '%';
+        el.ramUsageFill.classList.toggle('full', ramInfo.freeGb <= 0);
+      }
+      if (el.ramCapSub) {
+        var boardGb = (Sunseed.CLUSTER_RAM_CONFIG ? Sunseed.CLUSTER_RAM_CONFIG.baseRamGb : 8) + ramInfo.tier * (Sunseed.CLUSTER_RAM_CONFIG ? Sunseed.CLUSTER_RAM_CONFIG.ramPerLumenTier : 4);
+        var nodePart = ramInfo.nodes > 0 ? (' + ' + ramInfo.nodes + ' Node' + (ramInfo.nodes > 1 ? 's' : '') + ' (' + (ramInfo.nodes * 8) + ' GB)') : '';
+        var wNote = ramInfo.ecoParked
+          ? ' · Models parked 0W (Eco)'
+          : (ramInfo.standbyW > 0.01 ? (' · Standby ' + ramInfo.standbyW.toFixed(2) + 'W') : '');
+        el.ramCapSub.textContent = 'Lumen ' + boardGb + ' GB' + nodePart + ' · ' + ramInfo.osGb + ' GB OS · ' + ramInfo.freeGb + ' GB Free' + wNote;
+      }
+      if (el.clusterWorkersList) {
+        var workers = ramInfo.installedWorkers || [];
+        el.clusterWorkersList.hidden = workers.length === 0;
+        var wSig = workers.map(function (w) { return w.id + ':' + (w.loaded ? 1 : 0) + ':' + (rates.ecoActive ? 1 : 0) + ':' + ramInfo.freeGb; }).join('|');
+        if (wSig !== lastClusterWorkersSig) {
+          lastClusterWorkersSig = wSig;
+          el.clusterWorkersList.innerHTML = '';
+          workers.forEach(function (w) {
+            var wr = document.createElement('div');
+            wr.className = 'worker-row' + (w.loaded ? ' is-loaded' : '');
+            var inf = document.createElement('div');
+            inf.className = 'worker-row-info';
+            var wTitle = document.createElement('strong');
+            wTitle.className = 'coop-title';
+            wTitle.textContent = w.icon + ' ' + w.name + (w.cleanCommit ? ' ✨' : '');
+            var wSub = document.createElement('span');
+            wSub.className = 'station-sub';
+            wSub.textContent = w.perkLabel + ' · ' + w.ramGb + ' GB · ' + (rates.ecoActive && w.loaded ? '🌙 0W parked' : (w.idleW.toFixed(2) + 'W'));
+            inf.appendChild(wTitle);
+            inf.appendChild(wSub);
+            var wBtn = document.createElement('button');
+            wBtn.type = 'button';
+            wBtn.className = 'ram-toggle-btn' + (w.loaded ? (rates.ecoActive ? ' is-eco' : ' is-loaded') : '');
+            wBtn.textContent = w.loaded ? (rates.ecoActive ? '🌙 Parked' : 'Loaded ✓') : ('Load (' + w.ramGb + ' GB)');
+            wBtn.disabled = !w.loaded && ramInfo.freeGb < w.ramGb;
+            wBtn.addEventListener('click', function () {
+              var tr = engine.toggleModelLoaded(w.id);
+              if (tr.ok) {
+                Sunseed.audio.playScrub();
+                showToast(tr.loaded ? ('🧠 Loaded ' + w.name + ' (' + w.ramGb + ' GB RAM)') : ('⏏ Unloaded ' + w.name + ' (freed ' + w.ramGb + ' GB RAM)'));
+                updateNumbers();
+              } else if (tr.reason === 'no_ram') {
+                showToast('Need ' + tr.needGb + ' GB free RAM — unload a model or add a Green Compute Node.');
+              }
+            });
+            wr.appendChild(inf);
+            wr.appendChild(wBtn);
+            el.clusterWorkersList.appendChild(wr);
+          });
+        }
+      }
+
+      // AI Lab Card 1: Elena's Software Designs & Agentic Coding Bench
+      var swCat = engine.getSoftwareCatalogStatus();
+      var ac = st.activeCoding;
+      var codeSpd = engine.getCodingSpeedMult();
+      if (el.codingCountChip) {
+        el.codingCountChip.textContent = swCat.shippedCount + '/' + swCat.totalCount + ' Shipped';
+      }
+      if (el.codingActiveWrap && el.codingReviewWrap) {
+        var acSpec = (ac && Sunseed.getSoftwareSpec) ? Sunseed.getSoftwareSpec(ac.specId) : null;
+        var isCodingNow = Boolean(ac && ac.phase === 'coding' && acSpec);
+        var isCodingRev = Boolean(ac && ac.phase === 'review' && acSpec);
+        el.codingActiveWrap.hidden = !isCodingNow;
+        el.codingReviewWrap.hidden = !isCodingRev;
+        if (isCodingNow) {
+          var cPct = Math.min(100, Math.round((ac.elapsed / Math.max(1, ac.duration)) * 100));
+          var cLeft = Math.max(0, Math.ceil((ac.duration - ac.elapsed) / codeSpd));
+          var steps = acSpec.steps || ['Drafting & testing…'];
+          var stepIdx = Math.min(steps.length - 1, Math.floor((cPct / 100) * steps.length));
+          el.codingActiveTitle.textContent = acSpec.icon + ' ' + acSpec.name;
+          el.codingActiveNote.textContent = acSpec.elenaNote || '';
+          el.codingActiveStep.textContent = rates.ecoActive
+            ? '🌙 Paused in Eco Mode (0W — resumes at dawn)'
+            : (rates.aiLabPowerPaused ? 'Paused · Battery empty' : ('⌨️ ' + steps[stepIdx] + ' (' + cLeft + 's)'));
+          el.codingActivePct.textContent = cPct + '%';
+          el.codingActiveFill.style.width = cPct + '%';
+          el.codingActiveMeta.textContent = (acSpec.codeRamGb || 2) + ' GB RAM reserved · −' + swCat.drawW.toFixed(1) + 'W live';
+        }
+        if (isCodingRev) {
+          var rSig = acSpec.id;
+          if (rSig !== lastCodingRevSig) {
+            lastCodingRevSig = rSig;
+            el.codingRevTitle.textContent = '✅ PR Review · ' + acSpec.icon + ' ' + acSpec.name;
+            el.codingRevPrompt.textContent = acSpec.reviewPrompt;
+            el.codingChoices.innerHTML = '';
+            (acSpec.choices || []).forEach(function (ch, idx) {
+              var cb = document.createElement('button');
+              cb.type = 'button';
+              cb.className = 'codesign-choice-btn';
+              cb.textContent = ch.label;
+              cb.addEventListener('click', function () {
+                var res = engine.pickCodingReviewChoice(idx);
+                if (res) {
+                  lastCodingRevSig = '';
+                  lastCodingSpecsSig = '';
+                  lastClusterWorkersSig = '';
+                  Sunseed.audio.playComplete();
+                  var loadMsg = res.spec.kind === 'worker'
+                    ? (res.autoLoaded ? ' · Loaded in RAM!' : ' · Installed (free RAM to load)')
+                    : ' · Flashed to 0 GB firmware!';
+                  showToast((res.cleanCommit ? '✨ Clean Commit! ' : '✅ Shipped ') + res.spec.name + loadMsg);
+                  renderJournal();
+                  updateNumbers();
+                }
+              });
+              el.codingChoices.appendChild(cb);
+            });
+          }
+        } else if (lastCodingRevSig !== '') {
+          lastCodingRevSig = '';
+        }
+      }
+      if (el.codingSpecsList) {
+        var specsSig = swCat.items.map(function (it) {
+          return it.spec.id + ':' + (it.unlocked ? 1 : 0) + ':' + (it.shipped ? 1 : 0) + ':' + (it.cleanCommit ? 1 : 0) + ':' + (it.canStart ? 1 : 0) + ':' + (it.hasRam ? 1 : 0);
+        }).join('|') + '::' + (ac ? ac.specId + ':' + ac.phase : 'idle') + '::' + (rates.ecoActive ? 1 : 0) + '::' + Math.round(codeSpd * 10);
+        if (specsSig !== lastCodingSpecsSig) {
+          lastCodingSpecsSig = specsSig;
+          el.codingSpecsList.innerHTML = '';
+          swCat.items.forEach(function (it) {
+            var sp = it.spec;
+            var row = document.createElement('div');
+            row.className = 'coding-row' + (it.shipped ? ' is-shipped' : (!it.unlocked ? ' is-locked' : ''));
+            var top = document.createElement('div');
+            top.className = 'ai-head';
+            var nm = document.createElement('strong');
+            nm.className = 'coop-title';
+            nm.textContent = sp.icon + ' ' + sp.name;
+            var tag = document.createElement('span');
+            tag.className = 'tiny-chip';
+            tag.textContent = it.shipped
+              ? (it.cleanCommit ? '✨ Clean Commit' : '✓ Shipped')
+              : (sp.kind === 'worker' ? (sp.workerRamGb + ' GB Worker') : '0 GB Firmware');
+            top.appendChild(nm);
+            top.appendChild(tag);
+            row.appendChild(top);
+
+            var ds = document.createElement('div');
+            ds.className = 'item-desc';
+            ds.textContent = it.unlocked ? sp.effectSummary : ('🔒 ' + it.lockReason);
+            row.appendChild(ds);
+
+            if (it.unlocked && !it.shipped) {
+              var foot = document.createElement('div');
+              foot.className = 'model-foot';
+              var estSec = Math.max(1, Math.ceil((sp.codeSec || 20) / codeSpd));
+              var sub = document.createElement('span');
+              sub.className = 'station-sub';
+              sub.textContent = 'Needs ' + sp.codeRamGb + ' GB free RAM · −' + swCat.drawW.toFixed(1) + 'W · ~' + estSec + 's';
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'buy-btn';
+              btn.disabled = !it.canStart;
+              if (ac) {
+                btn.textContent = ac.specId === sp.id ? 'In Progress…' : 'Bench Busy';
+              } else if (rates.ecoActive) {
+                btn.textContent = '🌙 Eco Standby';
+              } else if (!it.hasRam) {
+                btn.textContent = 'Need ' + sp.codeRamGb + ' GB RAM';
+              } else {
+                btn.textContent = '▶ Code with Lumen';
+              }
+              btn.addEventListener('click', function () {
+                var started = engine.startAgenticCoding(sp.id);
+                if (started) {
+                  Sunseed.audio.playScrub();
+                  showToast('💻 Co-writing ' + sp.name + ' (' + sp.codeRamGb + ' GB RAM · −' + started.drawW.toFixed(1) + 'W)…');
+                  updateNumbers();
+                }
+              });
+              foot.appendChild(sub);
+              foot.appendChild(btn);
+              row.appendChild(foot);
+            }
+            el.codingSpecsList.appendChild(row);
+          });
+        }
+      }
+
       if (el.modelsSpeedChip) {
         el.modelsSpeedChip.textContent = trainSpd.toFixed(1) + '× Speed';
       }
       var activeTr = st.activeTraining;
+      var loadedMapUi = st.loadedModels || {};
       Object.keys(modelRowMap).forEach(function (mid) {
         var mr = modelRowMap[mid];
         var def = mr.def;
@@ -2574,9 +2804,22 @@
         var maxed = slot.lv >= def.maxLevel;
         var estSec = Math.max(1, Math.ceil(engine.getMiniModelTrainSec(mid) / trainSpd));
         var isThisTr = Boolean(activeTr && activeTr.modelId === mid);
+        var mLoaded = slot.lv >= 1 && loadedMapUi[mid] !== false;
         mr.row.classList.toggle('is-training', isThisTr);
         mr.row.classList.toggle('is-maxed', maxed);
         mr.chip.textContent = 'Lv.' + slot.lv + '/' + def.maxLevel;
+        if (mr.ramBtn) {
+          var mRamGb = def.ramGb || 2;
+          if (slot.lv < 1) {
+            mr.ramBtn.textContent = mRamGb + ' GB (Lv.1+)';
+            mr.ramBtn.className = 'ram-toggle-btn';
+            mr.ramBtn.disabled = true;
+          } else {
+            mr.ramBtn.textContent = mLoaded ? (rates.ecoActive ? ('🌙 ' + mRamGb + ' GB') : (mRamGb + ' GB ✓')) : ('Load ' + mRamGb + ' GB');
+            mr.ramBtn.className = 'ram-toggle-btn' + (mLoaded ? (rates.ecoActive ? ' is-eco' : ' is-loaded') : '');
+            mr.ramBtn.disabled = !mLoaded && ramInfo.freeGb < mRamGb;
+          }
+        }
         if (isThisTr) {
           var trPct = Math.min(100, Math.round((activeTr.elapsed / Math.max(1, activeTr.duration)) * 100));
           var trLeft = Math.max(0, Math.ceil((activeTr.duration - activeTr.elapsed) / trainSpd));
@@ -3510,6 +3753,13 @@
       if (sp) {
         Sunseed.audio.playScrub();
         showToast('🧪 Simulating “' + sp.title + '” (−' + (Sunseed.CODESIGN_POWER_DRAW || 1.6).toFixed(1) + 'W live draw)…');
+        updateNumbers();
+      }
+    });
+    if (el.btnCancelCoding) el.btnCancelCoding.addEventListener('click', function () {
+      if (engine.cancelAgenticCoding()) {
+        Sunseed.audio.playScrub();
+        showToast('⏹ Stopped coding session (RAM & power released).');
         updateNumbers();
       }
     });

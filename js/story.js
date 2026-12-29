@@ -38,9 +38,11 @@
   function getAvailableChats(biomeId, state) {
     var st = state || {};
     var tier = st.lumenTier || 0;
+    var units = st.units || {};
     return LUMEN_CHATS.filter(function (c) {
       if (c.biome !== 'any' && c.biome !== biomeId) return false;
       if (c.reqTier && tier < c.reqTier) return false;
+      if (c.reqUnit && (units[c.reqUnit] || 0) < 1) return false;
       return true;
     });
   }
@@ -258,6 +260,35 @@
             reward: ch.bonusReward || null
           };
         })
+      });
+    });
+
+    // 6b. Elena's Software Designs & Agentic Coding Reviews (from js/data.js)
+    (Sunseed.ELENA_SOFTWARE_SPECS || []).forEach(function (sp) {
+      var swBeats = [];
+      if (sp.elenaNote) {
+        swBeats.push({ speaker: 'Elena’s Margin Note', portrait: 'note', text: sp.elenaNote });
+      }
+      swBeats.push({ speaker: 'PR Review · Lumen', portrait: 'neutral', text: sp.reviewPrompt || '' });
+      scenes.push({
+        id: sp.id,
+        category: 'tunings',
+        categoryLabel: 'Software Design',
+        biome: 'any',
+        biomeLabel: 'Universal',
+        source: 'js/data.js',
+        title: (sp.icon ? sp.icon + ' ' : '') + sp.name,
+        trigger: (sp.codeRamGb || 2) + ' GB RAM · ' + (sp.kind === 'worker' ? ('Installs ' + sp.workerRamGb + ' GB Worker') : '0 GB Firmware'),
+        beats: swBeats,
+        choices: (sp.choices || []).map(function (ch) {
+          return {
+            label: ch.label,
+            sharpEye: Boolean(ch.cleanCommit),
+            boostLabel: ch.bonusLabel || '',
+            reply: [{ speaker: 'Lumen', portrait: ch.cleanCommit ? 'happy' : 'neutral', text: ch.reply || '' }]
+          };
+        }),
+        rewardText: sp.effectSummary || null
       });
     });
 

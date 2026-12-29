@@ -211,13 +211,25 @@
     circuits: { creditCost: 18, yield: 1, unlockStage: 3, icon: '💾', name: 'Circuit Boards' }
   };
 
+  // Local Cluster RAM & Active Model Loadout (grounded LPDDR5X unified-memory scale)
+  var CLUSTER_RAM_CONFIG = {
+    baseRamGb: 8,         // Lumen's 5W unified-memory board
+    osRamGb: 2,           // Lumen-OS core (stays awake & chatty even in Eco Mode)
+    ramPerLumenTier: 4,   // +4 GB unified RAM per Lumen hardware upgrade (up to 20 GB)
+    ramPerComputeNode: 8, // +8 GB unified RAM per wall-mounted Green Compute Node (up to 68 GB total)
+    codingPowerDrawW: 2.0 // Live compute draw during Agentic Coding (0W when parked in Eco Mode)
+  };
+
   // 3 Local Mini-Models trained on Lumen's board using live continuous Watt draw (Lv.0 -> Lv.10)
+  // Once Lv.1+, each loaded mini-model reserves 2 GB RAM and sips 0.25W standby (0W parked in Eco Mode)
   var MODEL_TRAIN_POWER_DRAW = 1.8; // W live compute draw while training a mini-model
   var MINI_MODELS = [
     {
       id: 'vision',
       icon: '🔍',
       name: 'Scrap Vision',
+      ramGb: 2,
+      idlePowerW: 0.25,
       maxLevel: 10,
       baseSec: 15,
       secStep: 2,
@@ -229,6 +241,8 @@
       id: 'botany',
       icon: '🌱',
       name: 'Soil Botany',
+      ramGb: 2,
+      idlePowerW: 0.25,
       maxLevel: 10,
       baseSec: 15,
       secStep: 2,
@@ -240,12 +254,189 @@
       id: 'grid',
       icon: '⚡',
       name: 'Grid Sense',
+      ramGb: 2,
+      idlePowerW: 0.25,
       maxLevel: 10,
       baseSec: 15,
       secStep: 2,
       trainSec: 15,
       effectPerLv: '−3% draw & +12 Wh cap',
       desc: 'Balances solar, wind, hydro & night loads cleanly while stretching battery cell health.'
+    }
+  ];
+
+  // 6 Elena Notebook Software Designs & Agentic Coding Specs (3 permanent 0 GB firmware patches + 3 loadable Local Worker Models)
+  var ELENA_SOFTWARE_SPECS = [
+    {
+      id: 'sw_adaptive_drip',
+      kind: 'firmware',
+      icon: '💧',
+      name: 'Adaptive Moisture Scheduler',
+      codeRamGb: 2,
+      codeSec: 18,
+      requires: { minStage: 1 },
+      elenaNote: '“Half our morning pours evaporate before the clover wakes up—a tiny moisture hysteresis loop fixes it.”',
+      steps: ['Reading Elena’s drip-curve notes…', 'Drafting hysteresis loop & unit tests…', 'Checking 5W thermal & valve bounds…'],
+      effectSummary: '−15% water per tend & +10% bay growth (0 GB firmware)',
+      reviewPrompt: 'Lumen’s unit tests pass! Before flashing the drip controller, how should it handle brief midday dry gusts?',
+      choices: [
+        {
+          label: 'Add a 5-minute soil hysteresis buffer so valves don’t chatter on brief gusts',
+          cleanCommit: true,
+          bonusLabel: '+5% bay growth',
+          reply: '“Clean commit! Smooth watering curves and zero valve chatter.”'
+        },
+        {
+          label: 'Trigger watering immediately whenever moisture dips 1% below target',
+          cleanCommit: false,
+          bonusLabel: 'Standard firmware',
+          reply: '“Flashed and running! Tight moisture floor, even if the valve clicks a bit more often.”'
+        }
+      ]
+    },
+    {
+      id: 'sw_dynamo_mppt',
+      kind: 'firmware',
+      icon: '☀',
+      name: 'Micro-MPPT Solar Controller',
+      codeRamGb: 2,
+      codeSec: 20,
+      requires: { minStage: 1 },
+      elenaNote: '“Basic charge controllers waste a fifth of cloudy-day light. Your board can track the voltage knee in ten lines of C.”',
+      steps: ['Mapping cloudy-day voltage curves…', 'Coding low-light MPPT tracker…', 'Verifying backup dynamo surge guard…'],
+      effectSummary: '+15% renewable power & +20% backup dynamo crank (0 GB firmware)',
+      reviewPrompt: 'The MPPT tracker compiles cleanly. How should it handle thick passing clouds?',
+      choices: [
+        {
+          label: 'Sweep the entire panel voltage curve every second to chase every ray',
+          cleanCommit: false,
+          bonusLabel: 'Standard firmware',
+          reply: '“Flashed! Responsive tracking—and the backup dynamo hand-crank already pulls cleaner.”'
+        },
+        {
+          label: 'Hold the last stable voltage knee and step gently so the controller wastes zero watts',
+          cleanCommit: true,
+          bonusLabel: '+5% renewable power',
+          reply: '“Clean commit! Steady harvest through clouds with zero hunting loss.”'
+        }
+      ]
+    },
+    {
+      id: 'sw_quant_weights',
+      kind: 'firmware',
+      icon: '🗜',
+      name: '4-Bit Weight Quantizer',
+      codeRamGb: 4,
+      codeSec: 24,
+      requires: { minTierOrModel: true },
+      elenaNote: '“Pack bulk weights cleanly to 4-bit integers and keep sensitive calibration layers in 16-bit—cooler board, faster loops.”',
+      steps: ['Profiling weight precision sensitivity…', 'Packing 4-bit quantized kernels…', 'Validating against valley soil tests…'],
+      effectSummary: '−25% loaded model standby watts & +25% training/coding speed (0 GB core patch)',
+      reviewPrompt: 'Quantization benchmarks are in. Which precision layout should we ship to Lumen-OS?',
+      choices: [
+        {
+          label: 'Keep attention & sensor-calibration heads at 16-bit while quantizing bulk weights to 4-bit',
+          cleanCommit: true,
+          bonusLabel: '+10% coding speed',
+          reply: '“Clean commit! Same sharp sensor math at a quarter of the memory bandwidth.”'
+        },
+        {
+          label: 'Quantize every layer uniformly to 4-bit for maximum simplicity',
+          cleanCommit: false,
+          bonusLabel: 'Standard patch',
+          reply: '“Core patch installed! Every loaded model runs noticeably cooler already.”'
+        }
+      ]
+    },
+    {
+      id: 'sw_grid_forecaster',
+      kind: 'worker',
+      icon: '🌦',
+      name: 'Valley Grid Forecaster',
+      codeRamGb: 6,
+      codeSec: 28,
+      workerRamGb: 6,
+      workerIdleW: 0.6,
+      requires: { computeNodes: 1 },
+      elenaNote: '“One wall blade gives us enough RAM for a silent local weather & load forecaster—no cloud APIs, just barometer curves and daylight math.”',
+      steps: ['Ingesting local weather & battery logs…', 'Distilling 6 GB local forecaster weights…', 'Testing Eco-Mode sleep/wake hooks…'],
+      effectSummary: 'Unlocks 6 GB Local Worker (0.6W): +25% renewable power & −18% load draw while loaded',
+      workerPerkLabel: '+25% renewable power · −18% draw',
+      reviewPrompt: 'The 6 GB forecaster fits neatly on your wall blade. How should it prepare for dusk?',
+      choices: [
+        {
+          label: 'Pre-shift heavy loads to sunny peaks and coast gently into evening',
+          cleanCommit: true,
+          bonusLabel: '−5% extra draw',
+          reply: '“Clean commit! The forecaster worker is ready on the wall rack whenever you load it in RAM.”'
+        },
+        {
+          label: 'Run full draw until sunset, then step down reactively as solar drops',
+          cleanCommit: false,
+          bonusLabel: 'Standard worker',
+          reply: '“Forecaster worker installed! Load it into Cluster RAM anytime to smooth out your grid.”'
+        }
+      ]
+    },
+    {
+      id: 'sw_coder_worker',
+      kind: 'worker',
+      icon: '💻',
+      name: 'Local Coder Worker (~12B)',
+      codeRamGb: 8,
+      codeSec: 32,
+      workerRamGb: 8,
+      workerIdleW: 0.8,
+      requires: { computeNodes: 1 },
+      elenaNote: '“A quantized 12B specialist sitting quietly on a wall blade can write tests and check schematics right beside us on sun and wind.”',
+      steps: ['Indexing Elena’s open-source code notes…', 'Quantizing 12B local coder specialist…', 'Running sandboxed firmware test suite…'],
+      effectSummary: 'Unlocks 8 GB Local Worker (0.8W): +35% Research, Blueprint & Agentic Coding speed while loaded',
+      workerPerkLabel: '+35% Research & Coding speed',
+      reviewPrompt: 'The 12B Coder Worker passes every sandboxed check. What rule should Lumen enforce when it drafts hardware patches?',
+      choices: [
+        {
+          label: 'Auto-flash passing patches straight to greenhouse controllers',
+          cleanCommit: false,
+          bonusLabel: 'Standard worker',
+          reply: '“Coder Worker installed! I’ll still keep an eye on its diffs before anything touches the vents.”'
+        },
+        {
+          label: 'Always run sandboxed tests and wait for your engineer sign-off before flashing hardware',
+          cleanCommit: true,
+          bonusLabel: '+10% research speed',
+          reply: '“Clean commit! Quiet local pair-programming, with human hands always on the final switch.”'
+        }
+      ]
+    },
+    {
+      id: 'sw_valley_reasoner',
+      kind: 'worker',
+      icon: '🌿',
+      name: 'Sparse-MoE Valley Reasoner',
+      codeRamGb: 12,
+      codeSec: 40,
+      workerRamGb: 16,
+      workerIdleW: 1.4,
+      requires: { computeNodes: 2 },
+      elenaNote: '“The big one—a sparse Mixture-of-Experts model across your wall blades. Only a tiny slice activates per thought, so sun and wind power frontier-class ecology locally.”',
+      steps: ['Linking wall blades into unified memory pool…', 'Routing sparse expert layers (~3B active draw)…', 'Simulating full valley air & soil recovery…'],
+      effectSummary: 'Unlocks 16 GB Local Worker (1.4W): +30% Valley Scrubbing, +25% Bio-Yield & +20% Standing gains while loaded',
+      workerPerkLabel: '+30% Scrub · +25% Bio · +20% ♡',
+      reviewPrompt: 'Elena’s 16 GB Sparse-MoE Reasoner is live across your off-grid cluster! How should Lumen route its experts?',
+      choices: [
+        {
+          label: 'Route strictly to the two best-fit experts per step to keep watts low and answers sharp',
+          cleanCommit: true,
+          bonusLabel: '+8% valley scrubbing',
+          reply: '“Clean commit! Frontier-grade ecology running cool and silent on nothing but sun, wind, and rain.”'
+        },
+        {
+          label: 'Activate extra experts on every query just to be extra thorough',
+          cleanCommit: false,
+          bonusLabel: 'Standard worker',
+          reply: '“Valley Reasoner installed! Load it into Cluster RAM whenever your green blades have headroom.”'
+        }
+      ]
     }
   ];
 
@@ -792,8 +983,8 @@
       buildSec: 35,
       cost: { parts: 10, cells: 2, electronics: 3 },
       elenaSketch: '“Hook Lumen straight into the drip valves so the sprouts don’t dry out whenever I forget my timer. Note to self: ask {name} how to bend copper without kinking it.”',
-      effectLabel: '2 Lumen tasks · Smart drip valves (−35% 💧) · −15% ⚡ draw · Auto-Process',
-      desc: 'Wires Lumen into smart moisture drip valves, pantry composter & a second compute channel—auto-waters bays with 35% less water, runs 2 tasks at once, and trims draw by 15%.'
+      effectLabel: '2 Lumen tasks · +4 GB RAM · Smart drip (−35% 💧) · −15% ⚡ · Auto-Process',
+      desc: 'Wires Lumen into smart moisture drip valves, adds +4 GB unified RAM & a second compute channel—auto-waters bays with 35% less water, runs 2 tasks at once, and trims draw by 15%.'
     },
     {
       tier: 2,
@@ -805,8 +996,8 @@
       buildSec: 55,
       cost: { bio: 90, parts: 24, cells: 5, electronics: 8, circuits: 2 },
       elenaSketch: '“A light brass arm so Lumen can tend the bench too! Attempt #3 snapped a gear—definitely leaving this one for steadier hands than mine.”',
-      effectLabel: 'Auto-harvests bays · ×1.6 yield · Auto-handles Gutter/Vent · +30% Research',
-      desc: 'Mounts a delicate brass tending arm and faster co-processor—auto-harvests ripe bays (×1.6 yield), auto-handles routine gutter & vent checks, and speeds up Deep Research by 30%.'
+      effectLabel: '+4 GB RAM · Auto-harvests (×1.6) · Auto-Gutter/Vent · +30% Research',
+      desc: 'Mounts a delicate brass tending arm and +4 GB faster unified RAM—auto-harvests ripe bays (×1.6 yield), auto-handles routine gutter & vent checks, and speeds up Deep Research by 30%.'
     },
     {
       tier: 3,
@@ -818,8 +1009,8 @@
       buildSec: 85,
       cost: { bio: 380, parts: 75, cells: 14, electronics: 20, circuits: 8, credits: 25 },
       elenaSketch: '“Maybe someday, once the street trusts us, we link the rain rinse and helper bots on one tiny open radio. Worth dreaming about.”',
-      effectLabel: 'Auto-rinses roof & glass (100%) · ×1.5 Bots & ×1.35 ♡',
-      desc: 'Automates rainwater roof & glass rinsing (stays 100%) and boosts all invited community bots & Trust.'
+      effectLabel: '+4 GB RAM · Auto-rinses roof & glass (100%) · ×1.5 Bots & ×1.35 ♡',
+      desc: 'Adds +4 GB RAM, automates rainwater roof & glass rinsing (stays 100%), and boosts all invited community bots & Trust.'
     }
   ];
 
@@ -1611,13 +1802,14 @@
       id: 'compute_node',
       name: 'Green Compute Node',
       category: 'human',
-      desc: 'Fanless wall-mounted low-watt blade running Lumen’s models in parallel (+1 AI Worker slot for simultaneous Research, Co-Op & idle Grid/Soil/Telemetry optimization).',
+      desc: 'Fanless wall-mounted low-watt blade with +8 GB unified Cluster RAM and +1 AI Worker slot — runs Elena’s local coder, forecaster & sparse-MoE models off-grid on renewable power.',
       flavor: 'Blinks soft emerald beside the battery rack — cool to the touch.',
       buildSec: 26,
       maxCount: 6,
       baseCost: { parts: 10, electronics: 4, circuits: 2 },
       costScale: 1.42,
       workerSlots: 1,
+      ramGb: 8,
       solarPerSec: 0,
       powerUse: 1.2,
       bioPerSec: 0,
@@ -2050,6 +2242,11 @@
   Sunseed.SHADE_BAY_BUILD_SEC = SHADE_BAY_BUILD_SEC;
   Sunseed.RECYCLE_RECIPES = RECYCLE_RECIPES;
   Sunseed.COOP_BARTER_SHOP = COOP_BARTER_SHOP;
+  Sunseed.CLUSTER_RAM_CONFIG = CLUSTER_RAM_CONFIG;
+  Sunseed.ELENA_SOFTWARE_SPECS = ELENA_SOFTWARE_SPECS;
+  Sunseed.getSoftwareSpec = function (id) {
+    return ELENA_SOFTWARE_SPECS.find(function (s) { return s.id === id; }) || null;
+  };
   Sunseed.MINI_MODELS = MINI_MODELS;
   Sunseed.MODEL_TRAIN_POWER_DRAW = MODEL_TRAIN_POWER_DRAW;
   Sunseed.CODESIGN_POWER_DRAW = CODESIGN_POWER_DRAW;
