@@ -73,7 +73,9 @@
     var moodTick = 0;
     var lastMoodSeed = -1;
     var inspectedExplore = {};
-    var mobileRoomHidden = false;
+    var mobileTabletOpen = false;
+    var mobileDialogueWasOpen = false;
+    var mobileTabletWasOpenBeforeDialogue = false;
     var unseenTabs = {};
     var activeBannerTarget = null;
 
@@ -108,7 +110,35 @@
       letterBody: document.getElementById('letter-body'),
       stageLabel: document.getElementById('stage-label'),
       hoverHint: document.getElementById('hover-hint'),
-      btnMobileView: document.getElementById('btn-mobile-view'),
+      mobileQuickCard: document.getElementById('mobile-quick-card'),
+      mobHintLine: document.getElementById('mob-hint-line'),
+      mobWeatherChip: document.getElementById('mob-weather-chip'),
+      mobActivityChip: document.getElementById('mob-activity-chip'),
+      btnMobWipe: document.getElementById('btn-mob-wipe'),
+      mobWipeFill: document.getElementById('mob-wipe-fill'),
+      mobWipeLabel: document.getElementById('mob-wipe-label'),
+      btnMobSalvage: document.getElementById('btn-mob-salvage'),
+      mobSalvageFill: document.getElementById('mob-salvage-fill'),
+      mobSalvageLabel: document.getElementById('mob-salvage-label'),
+      btnMobChat: document.getElementById('btn-mob-chat'),
+      mobChatDot: document.getElementById('mob-chat-dot'),
+      mobileDrawerBackdrop: document.getElementById('mobile-drawer-backdrop'),
+      terminalDrawerHandle: document.getElementById('terminal-drawer-handle'),
+      btnTabletMinimize: document.getElementById('btn-tablet-minimize'),
+      mobileTabletDock: document.getElementById('mobile-tablet-dock'),
+      mobileDockHandle: document.getElementById('mobile-dock-handle'),
+      mobDockLed: document.getElementById('mob-dock-led'),
+      mobDockStatus: document.getElementById('mob-dock-status'),
+      dockBtnBench: document.getElementById('dock-btn-bench'),
+      dockBtnLumen: document.getElementById('dock-btn-lumen'),
+      dockBtnBuild: document.getElementById('dock-btn-build'),
+      dockBtnUpgrades: document.getElementById('dock-btn-upgrades'),
+      dockBtnHarmony: document.getElementById('dock-btn-harmony'),
+      dockBtnJournal: document.getElementById('dock-btn-journal'),
+      dockDotLumen: document.getElementById('dock-dot-lumen'),
+      dockDotBuild: document.getElementById('dock-dot-build'),
+      dockDotUpgrades: document.getElementById('dock-dot-upgrades'),
+      dockDotHarmony: document.getElementById('dock-dot-harmony'),
       biomeTitleText: document.getElementById('biome-title-text'),
       pollutionCounter: document.getElementById('pollution-counter'),
       restorationProgressbar: document.getElementById('restoration-progressbar'),
@@ -409,6 +439,23 @@
       el.btnUnlockBannerGo.hidden = !targetTab;
       el.btnUnlockBannerGo.textContent = btnLabel || 'Open Tab →';
       el.lumenUnlockBanner.hidden = false;
+      if (isMobileViewport() && !mobileTabletOpen) {
+        showToast('✨ ' + title);
+      }
+    }
+
+    function isMobileViewport() {
+      return typeof window !== 'undefined' && window.innerWidth <= 680;
+    }
+
+    function setMobileTabletOpen(open) {
+      mobileTabletOpen = Boolean(open);
+      el.cabinetRoot.classList.toggle('mobile-tablet-open', mobileTabletOpen);
+      el.mobileDrawerBackdrop.hidden = !mobileTabletOpen;
+      if (el.workshopShell) {
+        el.workshopShell.style.transform = '';
+        el.workshopShell.style.transition = '';
+      }
     }
 
     function switchTab(tabName) {
@@ -423,6 +470,9 @@
         b.classList.toggle('active', isAct);
         b.setAttribute('aria-selected', isAct ? 'true' : 'false');
       });
+      document.querySelectorAll('.dock-tab-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.dockTab === tabName);
+      });
       document.querySelectorAll('.tab-pane').forEach(function (pane) {
         var show = pane.id === 'tab-' + activeTab;
         pane.hidden = !show;
@@ -436,6 +486,11 @@
       var isPrologue = Boolean((activeQueue && activeQueue.mode === 'intro') || !engine.getState().introComplete);
       syncPrologueClass(activeQueue);
       if (open && !isPrologue) {
+        if (!mobileDialogueWasOpen) {
+          mobileDialogueWasOpen = true;
+          mobileTabletWasOpenBeforeDialogue = mobileTabletOpen;
+          if (isMobileViewport()) setMobileTabletOpen(true);
+        }
         if (el.dlgBox.parentNode !== el.workshopShell) {
           el.workshopShell.insertBefore(el.dlgBox, el.terminalFoot);
         }
@@ -443,10 +498,11 @@
         el.workshopShell.hidden = false;
         el.workshopDeck.hidden = true;
         el.btnChatLumen.hidden = true;
-        el.btnMobileView.hidden = false;
         el.cabinetRoot.classList.remove('mode-dialogue');
         el.cabinetRoot.classList.remove('mode-identity');
       } else if (open && isPrologue) {
+        mobileDialogueWasOpen = false;
+        setMobileTabletOpen(false);
         if (el.dlgBox.parentNode !== el.stageLeft) {
           el.stageLeft.appendChild(el.dlgBox);
         }
@@ -454,9 +510,14 @@
         el.workshopDeck.hidden = true;
         el.workshopShell.hidden = true;
         el.btnChatLumen.hidden = true;
-        el.btnMobileView.hidden = true;
         el.cabinetRoot.classList.add('mode-dialogue');
       } else {
+        if (mobileDialogueWasOpen) {
+          mobileDialogueWasOpen = false;
+          if (isMobileViewport() && !mobileTabletWasOpenBeforeDialogue) {
+            setMobileTabletOpen(false);
+          }
+        }
         if (el.dlgBox.parentNode !== el.stageLeft) {
           el.stageLeft.appendChild(el.dlgBox);
         }
@@ -464,7 +525,6 @@
         el.workshopDeck.hidden = false;
         el.workshopShell.hidden = false;
         el.btnChatLumen.hidden = !engine.getState().introComplete;
-        el.btnMobileView.hidden = !engine.getState().introComplete;
         el.cabinetRoot.classList.remove('mode-dialogue');
         el.cabinetRoot.classList.remove('mode-identity');
       }
@@ -599,10 +659,13 @@
         Sunseed.audio.playScrub();
         if (spotId === 'battery' || spotId === 'tools') {
           switchTab('build');
+          if (isMobileViewport()) setMobileTabletOpen(true);
         } else if (spotId === 'shelf_upg') {
           switchTab('upgrades');
+          if (isMobileViewport()) setMobileTabletOpen(true);
         } else if (spotId === 'printer') {
           switchTab('lumen');
+          if (isMobileViewport()) setMobileTabletOpen(true);
           if (el.printerCard && el.printerCard.scrollIntoView) {
             el.printerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
@@ -1939,6 +2002,54 @@
         ? '5W LOCAL · THROTTLED'
         : ('5W LOCAL · TASKS ' + activeTasks + '/' + maxTasks);
 
+      // Mobile Quick-Care Card & Docked Matte-Black Quick Tab Bar
+      var nextStepStr = engine.getNextStepHint();
+      el.mobHintLine.textContent = nextStepStr;
+      el.mobWeatherChip.textContent = weather.icon + ' ' + weather.label + ' (' + Math.round(weather.sunMult * 100) + '%)';
+      var mobBq = st.buildQueue || [];
+      if (mobBq.length > 0) {
+        var mqLeft = Math.max(1, Math.ceil((mobBq[0].duration - mobBq[0].elapsed) / buildSpd));
+        el.mobActivityChip.textContent = '🛠 ' + mobBq[0].label.split(' ')[0] + ' · ' + fmtDuration(mqLeft);
+      } else if (ar && !ar.paused) {
+        var mrRate = Math.max(0.25, rates.gridThrottle) * researchSpd;
+        var mrLeft = Math.max(0, Math.ceil((ar.duration - ar.elapsed) / mrRate));
+        el.mobActivityChip.textContent = '🔬 Research · ' + fmtDuration(mrLeft);
+      } else if (st.coop && (st.coop.phase === 'analyzing' || st.coop.phase === 'crafting')) {
+        el.mobActivityChip.textContent = '🤝 Co-Op Active';
+      } else {
+        el.mobActivityChip.textContent = '⚡ ' + curWh + '/' + maxWh + ' Wh (' + (battFull ? 'Full' : ((rates.solar >= -0.005 ? '+' : '−') + fmtNum(Math.abs(rates.solar)) + 'W')) + ')';
+      }
+      el.btnMobWipe.disabled = el.btnWipePanels.disabled;
+      el.mobWipeFill.style.width = el.wipeBtnFill.style.width;
+      el.mobWipeLabel.textContent = wipeBusy ? 'Wiping roof…' : (st.lumenTier >= 3 ? 'Roof Clean ✓' : ('🧹 Wipe Roof (' + Math.round(clarity) + '%)'));
+      el.btnMobSalvage.hidden = uStage < 1;
+      el.btnMobWipe.style.gridColumn = uStage < 1 ? '1 / -1' : '';
+      el.btnMobSalvage.disabled = el.btnSalvage.disabled;
+      el.mobSalvageFill.style.width = el.salvageBtnFill.style.width;
+      el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort (' + haulSummary + ')') : 'Scrap Empty…');
+      el.mobChatDot.hidden = !hasUnread;
+
+      el.mobDockLed.classList.toggle('is-warn', Boolean(st.lumenNapping || rates.gridThrottle < 0.99));
+      var dockStatusBits = ['TASKS ' + activeTasks + '/' + maxTasks];
+      if (mobBq.length > 0) dockStatusBits.push('🛠 ' + mobBq.length + ' BUILD');
+      else if (ar && !ar.paused) dockStatusBits.push('🔬 RESEARCH');
+      el.mobDockStatus.textContent = 'LUMEN-OS · ' + dockStatusBits.join(' · ');
+
+      el.dockBtnLumen.hidden = el.tabBtnLumen.hidden;
+      el.dockBtnBuild.hidden = el.tabBtnBuild.hidden;
+      el.dockBtnUpgrades.hidden = el.tabBtnUpgrades.hidden;
+      el.dockBtnHarmony.hidden = el.tabBtnHarmony.hidden;
+      el.dockBtnBench.classList.toggle('active', activeTab === 'bench');
+      el.dockBtnLumen.classList.toggle('active', activeTab === 'lumen');
+      el.dockBtnBuild.classList.toggle('active', activeTab === 'build');
+      el.dockBtnUpgrades.classList.toggle('active', activeTab === 'upgrades');
+      el.dockBtnHarmony.classList.toggle('active', activeTab === 'harmony');
+      el.dockBtnJournal.classList.toggle('active', activeTab === 'journal');
+      el.dockDotLumen.hidden = !unseenTabs.lumen;
+      el.dockDotLumen.textContent = unseenTabs.lumen ? '!' : '';
+      el.dockDotHarmony.hidden = !ready;
+      el.dockDotHarmony.textContent = ready ? '✿' : '';
+
       // Active Build Queue Card (Build tab)
       var bq = st.buildQueue || [];
       if (bq.length > 0) {
@@ -2018,6 +2129,9 @@
         updateCostPills(refs.costs, cost, st);
       });
       el.buildBadge.hidden = Boolean(unseenTabs.build) || newlyLockedCount === 0;
+      var buildDockAlert = Boolean(unseenTabs.build) || newlyLockedCount > 0 || (st.buildQueue && st.buildQueue.length > 0);
+      el.dockDotBuild.hidden = !buildDockAlert;
+      el.dockDotBuild.textContent = unseenTabs.build ? '!' : ((st.buildQueue && st.buildQueue.length > 0) ? String(st.buildQueue.length) : '!');
 
       // Upgrades (include affordable Bay Blueprint)
       rebuildUpgradesList();
@@ -2040,6 +2154,9 @@
       });
       el.upgradesBadge.hidden = Boolean(unseenTabs.upgrades) || availUpgrades <= 0;
       el.upgradesBadge.textContent = String(availUpgrades);
+      var upgDockAlert = Boolean(unseenTabs.upgrades) || availUpgrades > 0;
+      el.dockDotUpgrades.hidden = !upgDockAlert;
+      el.dockDotUpgrades.textContent = unseenTabs.upgrades ? '!' : String(availUpgrades);
       var disc = Sunseed.UPGRADES.filter(function (u) { return engine.isUpgradeUnlocked(u); }).length;
       el.upgradesSummary.textContent = boughtUpgrades + ' / ' + Sunseed.UPGRADES.length + ' done · ' + disc + ' discovered';
 
@@ -2186,11 +2303,63 @@
         updateNumbers();
       }
     });
-    el.btnMobileView.addEventListener('click', function () {
-      mobileRoomHidden = !mobileRoomHidden;
-      el.cabinetRoot.classList.toggle('mobile-collapsed', mobileRoomHidden);
-      el.btnMobileView.textContent = mobileRoomHidden ? '▾ Room' : '▴ Hide';
+    el.btnMobWipe.addEventListener('click', function () {
+      if (engine.startChore('wipe_panels')) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
     });
+    el.btnMobSalvage.addEventListener('click', function () {
+      if (engine.startChore('salvage')) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
+    });
+    el.btnMobChat.addEventListener('click', openChatWithLumen);
+    el.btnTabletMinimize.addEventListener('click', function () {
+      setMobileTabletOpen(false);
+    });
+    el.mobileDrawerBackdrop.addEventListener('click', function () {
+      setMobileTabletOpen(false);
+    });
+    el.mobileDockHandle.addEventListener('click', function () {
+      setMobileTabletOpen(true);
+    });
+    document.querySelectorAll('.dock-tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchTab(btn.dataset.dockTab);
+        setMobileTabletOpen(true);
+      });
+    });
+
+    // 1-thumb swipe down on the dark LUMEN-OS sheet header to minimize on mobile
+    var dragStartY = null;
+    var dragDeltaY = 0;
+    el.terminalDrawerHandle.addEventListener('touchstart', function (ev) {
+      if (!isMobileViewport() || !mobileTabletOpen || !ev.touches || ev.touches.length !== 1) return;
+      if (ev.target && ev.target.closest('button')) return;
+      dragStartY = ev.touches[0].clientY;
+      dragDeltaY = 0;
+      el.workshopShell.style.transition = 'none';
+    }, { passive: true });
+    el.terminalDrawerHandle.addEventListener('touchmove', function (ev) {
+      if (dragStartY == null || !ev.touches || ev.touches.length !== 1) return;
+      dragDeltaY = Math.max(0, ev.touches[0].clientY - dragStartY);
+      if (dragDeltaY > 0) {
+        el.workshopShell.style.transform = 'translateY(' + dragDeltaY + 'px)';
+      }
+    }, { passive: true });
+    var finishDrawerDrag = function () {
+      if (dragStartY == null) return;
+      var dy = dragDeltaY;
+      dragStartY = null;
+      dragDeltaY = 0;
+      el.workshopShell.style.transition = '';
+      el.workshopShell.style.transform = '';
+      if (dy > 44) setMobileTabletOpen(false);
+    };
+    el.terminalDrawerHandle.addEventListener('touchend', finishDrawerDrag, { passive: true });
+    el.terminalDrawerHandle.addEventListener('touchcancel', finishDrawerDrag, { passive: true });
 
     el.btnSalvage.addEventListener('click', function () {
       if (engine.startChore('salvage')) {

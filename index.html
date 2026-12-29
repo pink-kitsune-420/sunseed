@@ -92,10 +92,31 @@
           <button id="btn-chat-lumen" class="btn-bezel-chat" type="button" hidden title="Talk with Lumen">
             💬 Lumen <span id="chat-unread-dot" class="chat-dot" hidden></span>
           </button>
-          <button id="btn-mobile-view" class="btn-bezel-toggle" type="button" hidden title="Hide or show greenhouse room">▴ Hide</button>
         </div>
       </div>
     </section>
+
+      <!-- Mobile Room-First Quick-Care Card (visible only on phones when tablet is minimized) -->
+      <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Quick greenhouse care">
+        <div id="mob-hint-line" class="mob-hint-line">Tend your greenhouse bays or open the Field Tablet below.</div>
+        <div class="mob-status-row">
+          <span id="mob-weather-chip" class="mob-status-pill">☀ Bright Sun (100%)</span>
+          <span id="mob-activity-chip" class="mob-status-pill">⚡ 60/120 Wh</span>
+        </div>
+        <div class="mob-quick-actions">
+          <button id="btn-mob-wipe" class="chore-btn mob-quick-btn" type="button">
+            <span id="mob-wipe-fill" class="chore-fill" style="width: 0%;"></span>
+            <span id="mob-wipe-label" class="chore-label">🧹 Wipe Roof (20%)</span>
+          </button>
+          <button id="btn-mob-salvage" class="chore-btn chore-salvage mob-quick-btn" type="button" hidden>
+            <span id="mob-salvage-fill" class="chore-fill" style="width: 0%;"></span>
+            <span id="mob-salvage-label" class="chore-label">♻️ Sort Scrap</span>
+          </button>
+          <button id="btn-mob-chat" class="btn-bezel-chat mob-quick-btn mob-chat-btn" type="button">
+            💬 Talk with Lumen <span id="mob-chat-dot" class="chat-dot" hidden></span>
+          </button>
+        </div>
+      </section>
 
       <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation (directly below 16:9 screen) -->
       <section id="dialogue-box" class="dialogue-box" hidden aria-live="polite">
@@ -169,14 +190,21 @@
       </section>
       </div>
 
-      <!-- MODE B: Warm Solarpunk E-Ink Field Terminal Monitor (right column on desktop, tablet below on mobile) -->
+      <!-- Mobile Drawer Dim Backdrop (tap to minimize open Field Tablet) -->
+      <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden aria-hidden="true"></div>
+
+      <!-- MODE B: Warm Solarpunk E-Ink Field Terminal Monitor (right column on desktop, slide-up drawer on mobile) -->
       <main class="bottom-deck terminal-chassis" id="workshop-shell">
-        <div class="terminal-bezel-top" aria-hidden="true">
+        <div id="terminal-drawer-handle" class="terminal-bezel-top">
+          <span class="term-drag-pill" aria-hidden="true"></span>
           <span class="term-brand-group">
             <span id="term-led" class="term-led"></span>
             <span class="term-brand">LUMEN-OS · FIELD TERMINAL</span>
           </span>
-          <span id="term-status-readout" class="term-readout">5W LOCAL · TASKS 0/1</span>
+          <span class="term-top-right">
+            <span id="term-status-readout" class="term-readout">5W LOCAL · TASKS 0/1</span>
+            <button id="btn-tablet-minimize" class="btn-tablet-minimize" type="button" aria-label="Minimize Field Tablet">▾ Minimize</button>
+          </span>
         </div>
         <section id="workshop-deck" class="workshop-deck">
         <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
@@ -572,6 +600,25 @@
       </div>
     </main>
     </div>
+
+    <!-- Mobile Docked Matte-Black Quick Tab Bar (slides Field Tablet up on tap) -->
+    <nav id="mobile-tablet-dock" class="mobile-tablet-dock" aria-label="Field Tablet quick tabs">
+      <button id="mobile-dock-handle" class="mobile-dock-handle" type="button" aria-label="Open Field Tablet">
+        <span class="dock-pill" aria-hidden="true"></span>
+        <span class="dock-handle-row">
+          <span class="dock-brand"><span id="mob-dock-led" class="term-led"></span><span id="mob-dock-status">LUMEN-OS · TASKS 0/1</span></span>
+          <span class="dock-caret">▴ Open</span>
+        </span>
+      </button>
+      <div class="mobile-dock-tabs" role="group" aria-label="Open Field Tablet to tab">
+        <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Bench</button>
+        <button class="dock-tab-btn" data-dock-tab="lumen" id="dock-btn-lumen" type="button" hidden>Lumen<span id="dock-dot-lumen" class="dock-badge" hidden></span></button>
+        <button class="dock-tab-btn" data-dock-tab="build" id="dock-btn-build" type="button" hidden>Build<span id="dock-dot-build" class="dock-badge" hidden></span></button>
+        <button class="dock-tab-btn" data-dock-tab="upgrades" id="dock-btn-upgrades" type="button" hidden>Upgr<span id="dock-dot-upgrades" class="dock-badge" hidden></span></button>
+        <button class="dock-tab-btn" data-dock-tab="harmony" id="dock-btn-harmony" type="button" hidden>Harm<span id="dock-dot-harmony" class="dock-badge" hidden></span></button>
+        <button class="dock-tab-btn" data-dock-tab="journal" id="dock-btn-journal" type="button">Log</button>
+      </div>
+    </nav>
 
     <footer class="app-footer">
       <span>Sunseed v0.1.0-alpha · Zero tracking · zero cloud · saved locally in your browser.</span>

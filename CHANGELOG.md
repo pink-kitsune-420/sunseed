@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Unified Timed Workshop Build Queue**: Outdoor units (`6–22s` each, ticking 1 at a time), Sunlit/Shaded Bay expansions (`8s` / `10s`), and Lumen’s 3 hardware tiers (`20s` / `35s` / `55s`) queue cleanly with live progress, Engineering assembly speed boost (`+4%/lvl`), offline completion, and 100%-refund `✕` cancellation.
 
 ### Fixed
-- **Mobile layout & touch polish**: Flex-ordered `.top-bar` into 2 clean rows on phones, hid synthetic hover tooltips (`#hover-hint`) & corner brackets on touchscreens, compacted the mobile `Build` toolbar, and kept the `16:9` canvas uncropped with a 1-tap `▴ Hide` / `▾ Room` collapse toggle.
+- **Mobile layout & touch polish**: Added a room-first mobile layout with a **Quick-Care Card** below the uncropped `16:9` greenhouse, a docked matte-black **Quick Tab Bar**, and a native-style **Slide-Up Field Tablet Sheet** (`▾ Minimize`, backdrop tap, or swipe-down handle); flex-ordered `.top-bar` into 2 rows, hid synthetic hover tooltips (`#hover-hint`) on touchscreens, and compacted the mobile `Build` toolbar.
 - **Consistency audit**: Unlocked `Roof Solar Panel` at Stage 1 (`scrubbed: 0`), renamed `Porch Chalkboard Logs` to `Open Neighborhood Logbook`, and standardized bay/unit terminology across UI and docs.
 
 ## [0.1.0-alpha] - 2026-12-28
