@@ -177,6 +177,7 @@
       name: 'Wired Greenhouse Bus',
       shortName: 'Wired Bus',
       stepLabel: '1. Auto-Water',
+      reqEngLevel: 2,
       cost: { solar: 35, parts: 12 },
       effectLabel: 'Auto-waters bays · −15% ⚡ draw · Auto-Process Pantry',
       desc: 'Connects Lumen to drip valves & pantry composter—auto-waters bays, trims power draw by 15%, and unlocks Auto-Process Surplus.'
@@ -187,6 +188,7 @@
       name: 'Articulated Brass Tending Arm',
       shortName: 'Brass Arm',
       stepLabel: '2. Brass Arm',
+      reqEngLevel: 3,
       cost: { solar: 180, bio: 90, parts: 38 },
       effectLabel: 'Auto-harvests & resets bays · ×1.6 yield',
       desc: 'Mounts a delicate brass tending arm so Lumen harvests & resets ripe bays automatically (×1.6 yield).'
@@ -197,9 +199,254 @@
       name: 'Community Mesh Relay',
       shortName: 'Mesh Relay',
       stepLabel: '3. Auto-Wash & Bots',
+      reqEngLevel: 5,
       cost: { solar: 750, bio: 380, parts: 110, trust: 20 },
       effectLabel: 'Auto-washes roof panels (100%) · ×1.5 Bots & ×1.35 ♡',
       desc: 'Automates rainwater roof-panel washing (stays 100%) and boosts all invited community bots & Trust.'
+    }
+  ];
+
+  // 8 Curated Human+AI Co-Op Engineering Projects & Neighbor Requests
+  var COOP_PROJECTS = [
+    {
+      id: 'mrs_chen_cistern',
+      badge: 'Neighbor Request',
+      title: 'Mrs. Chen’s Sooty Cistern',
+      prompt: 'Ash from the old mill stack settled in Mrs. Chen’s rainwater barrel. Lumen can map flow rate while you rig a simple filter.',
+      minEng: 1,
+      minTier: 0,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“Flow peaks right after light drizzle. Sand + charcoal clears the grit; an overflow baffle keeps the barrel gentle on her porch steps.”',
+      choices: [
+        {
+          label: 'Build a charcoal + gravel screen sleeve',
+          rewardText: '+28 Eng XP · +6 ♡ · +10 ⚙ · +6% Smog clear',
+          engXp: 28,
+          rewards: { trust: 6, parts: 10 },
+          permBuff: { scrubMult: 1.06 },
+          journal: 'Fitted a washable gravel-and-charcoal sleeve on Mrs. Chen’s rainwater cistern.'
+        },
+        {
+          label: 'Print a plain-paper cleaning guide for the block',
+          rewardText: '+28 Eng XP · +10 ♡ · +8% Trust gain',
+          engXp: 28,
+          rewards: { trust: 10, bio: 6 },
+          permBuff: { trustMult: 1.08 },
+          journal: 'Shared the rainwater filter sketch across the street over warm ginger tea.'
+        }
+      ]
+    },
+    {
+      id: 'porch_chalkboard',
+      badge: 'Co-Op Design',
+      title: 'Porch Air-Quality Chalkboard',
+      prompt: 'Neighbors passing the lane wonder what the little sensor box actually measures. Design a clear porch display together.',
+      minEng: 1,
+      minTier: 0,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“I can compress twenty-four hours of haze readings into three plain chalk marks—and zero wireless broadcasts.”',
+      choices: [
+        {
+          label: 'Carve a sliding wooden air-clarity arrow',
+          rewardText: '+30 Eng XP · +8 ♡ · +12 ⚙ · +8% Trust gain',
+          engXp: 30,
+          rewards: { trust: 8, parts: 12 },
+          permBuff: { trustMult: 1.08 },
+          journal: 'Hung a carved wooden air-clarity dial right on Elena’s front porch post.'
+        },
+        {
+          label: 'Paint a solar wattage + daylight comparison chart',
+          rewardText: '+30 Eng XP · +30 ⚡ · +8% Solar output',
+          engXp: 30,
+          rewards: { solar: 30, trust: 5 },
+          permBuff: { solarMult: 1.08 },
+          journal: 'Set up an open porch chart comparing midday sun vs. our tiny 5W board.'
+        }
+      ]
+    },
+    {
+      id: 'salvage_battery_pack',
+      badge: 'Co-Op Design',
+      title: 'Salvaged Cell Battery Refurb',
+      prompt: 'A crate of mixed laptop cells turned up near the old depot. Lumen can sort safe voltage curves while you solder the harness.',
+      minEng: 2,
+      minTier: 0,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“Fourteen cells still hold steady charge under gentle load. Pairing matched packs cuts heat loss significantly.”',
+      choices: [
+        {
+          label: 'Wire a low-loss greenhouse buffer pack',
+          rewardText: '+34 Eng XP · +45 ⚡ · −4% ⚡ draw',
+          engXp: 34,
+          rewards: { solar: 45, parts: 8 },
+          permBuff: { powerUseMult: 0.96 },
+          journal: 'Refurbished matched salvaged cells into a cool-running greenhouse buffer pack.'
+        },
+        {
+          label: 'Donate two lantern packs to the evening bus stop',
+          rewardText: '+34 Eng XP · +10 ♡ · +10% Recycling haul',
+          engXp: 34,
+          rewards: { trust: 10, parts: 12 },
+          permBuff: { salvageMult: 1.10 },
+          journal: 'Shared two refurbished solar lanterns with folks waiting at the dusk bus stop.'
+        }
+      ]
+    },
+    {
+      id: 'algae_light_curve',
+      badge: 'Co-Op Design',
+      title: 'Low-Watt Algae Light Curve',
+      prompt: 'Overcast mornings slow down bubbling algae tubes. Let Lumen model pulsed daylight timing while you mount the mirror strip.',
+      minEng: 2,
+      minTier: 1,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“Brief dark pauses let algae cells reset their reaction centers—so pulsing scrap LEDs yields more growth on less power.”',
+      choices: [
+        {
+          label: 'Angle foil reflectors for dense culture growth',
+          rewardText: '+38 Eng XP · +18 🌱 · +10% Bay yield',
+          engXp: 38,
+          rewards: { bio: 18, solar: 20 },
+          permBuff: { planterYieldMult: 1.10 },
+          journal: 'Tuned pulsed LED timing and foil reflectors across the glasshouse bays.'
+        },
+        {
+          label: 'Lower duty-cycle to trim greenhouse wattage',
+          rewardText: '+38 Eng XP · +35 ⚡ · −4% ⚡ draw',
+          engXp: 38,
+          rewards: { solar: 35, bio: 10 },
+          permBuff: { powerUseMult: 0.96 },
+          journal: 'Cut algae lighting draw while holding steady CO₂ scrubbing through clouds.'
+        }
+      ]
+    },
+    {
+      id: 'creek_silt_probe',
+      badge: 'Neighbor Request',
+      title: 'Old Mill Creek Silt Sensor',
+      prompt: 'A fisherman down the lock road noticed muddy surges after short rains. Help him spot runoff early without installing cameras.',
+      minEng: 3,
+      minTier: 1,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“A single optical turbidity bead inside a bamboo float tracks silt depth cleanly—no video, just a simple chalk flag.”',
+      choices: [
+        {
+          label: 'Anchor the bamboo float upstream of the reeds',
+          rewardText: '+42 Eng XP · +24 🌱 · +6% Smog clear',
+          engXp: 42,
+          rewards: { bio: 24, trust: 8 },
+          permBuff: { scrubMult: 1.06 },
+          journal: 'Launched a camera-free bamboo silt float upstream of the creek lock reeds.'
+        },
+        {
+          label: 'Teach the lock-keeper how to recalibrate it',
+          rewardText: '+42 Eng XP · +12 ♡ · +8% Bio output',
+          engXp: 42,
+          rewards: { trust: 12, parts: 16 },
+          permBuff: { bioMult: 1.08 },
+          journal: 'Walked the lock-keeper through calibrating our bamboo silt probe by hand.'
+        }
+      ]
+    },
+    {
+      id: 'tool_library_bench',
+      badge: 'Neighbor Request',
+      title: 'Weekend Neighborhood Tool Library',
+      prompt: 'People have broken kettles, loose lamp switches, and nowhere warm to fix them. Plan a shared pegboard with Lumen.',
+      minEng: 3,
+      minTier: 1,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“Grouping screwdrivers, solder tips, and multimeter cards by fix-type cuts repair time almost in half.”',
+      choices: [
+        {
+          label: 'Sort reclaimed hardware bins for faster builds',
+          rewardText: '+44 Eng XP · +26 ⚙ · +10% Recycling haul',
+          engXp: 44,
+          rewards: { parts: 26, trust: 8 },
+          permBuff: { salvageMult: 1.10 },
+          journal: 'Labeled every reclaimed screw and board bin for the neighborhood tool library.'
+        },
+        {
+          label: 'Set up a cozy kettle & repair-note table',
+          rewardText: '+44 Eng XP · +14 ♡ · +8% Trust gain',
+          engXp: 44,
+          rewards: { trust: 14, bio: 20 },
+          permBuff: { trustMult: 1.08 },
+          journal: 'Opened the porch tool table with herbal tea and handwritten fix cards.'
+        }
+      ]
+    },
+    {
+      id: 'schoolhouse_seed_kit',
+      badge: 'Neighbor Request',
+      title: 'Schoolhouse Window-Box Seed Kit',
+      prompt: 'A teacher across the valley bridge asked for easy, soot-hardy windowsill planters her class can monitor without tablets.',
+      minEng: 4,
+      minTier: 2,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“Pairing dwarf sunflowers with clover keeps soil cool, while a colored wooden dipstick shows moisture at a glance.”',
+      choices: [
+        {
+          label: 'Pack heirloom seed envelopes & painted dipsticks',
+          rewardText: '+50 Eng XP · +32 🌱 · +10% Bay yield',
+          engXp: 50,
+          rewards: { bio: 32, trust: 12 },
+          permBuff: { planterYieldMult: 1.10 },
+          journal: 'Delivered cedar seed kits and painted wooden moisture sticks to the schoolhouse.'
+        },
+        {
+          label: 'Sketch a sunny classroom micro-filter poster',
+          rewardText: '+50 Eng XP · +16 ♡ · +6% Smog clear',
+          engXp: 50,
+          rewards: { trust: 16, parts: 22 },
+          permBuff: { scrubMult: 1.06 },
+          journal: 'Left bright chalk-style filter posters for the schoolhouse window garden.'
+        }
+      ]
+    },
+    {
+      id: 'wind_loom_dampers',
+      badge: 'Co-Op Design',
+      title: 'Quiet Wind-Loom Acoustic Dampers',
+      prompt: 'Evening gusts make the quilted turbines hum louder than needed. Combine Lumen’s vibration readings with soft felt shims.',
+      minEng: 4,
+      minTier: 2,
+      analyzeSec: 5,
+      craftSec: 4,
+      lumenEnergyCost: 6,
+      lumenFinding: '“Two tiny recycled cork rings under the upper mast drop the resonance peak by nearly half during steady breezes.”',
+      choices: [
+        {
+          label: 'Tune mast tension for higher clean output',
+          rewardText: '+55 Eng XP · +80 ⚡ · +8% Solar/Wind',
+          engXp: 55,
+          rewards: { solar: 80, parts: 18 },
+          permBuff: { solarMult: 1.08 },
+          journal: 'Balanced the wind-loom masts with recycled cork rings for smoother clean power.'
+        },
+        {
+          label: 'Cut bearing drag & standby power draw',
+          rewardText: '+55 Eng XP · +50 ⚡ · −4% ⚡ draw',
+          engXp: 55,
+          rewards: { solar: 50, bio: 28 },
+          permBuff: { powerUseMult: 0.96 },
+          journal: 'Quietly hushed the evening turbines while trimming valley standby draw.'
+        }
+      ]
     }
   ];
 
@@ -968,6 +1215,7 @@
   Sunseed.CROPS = CROPS;
   Sunseed.PLANTER_SLOT_COSTS = PLANTER_SLOT_COSTS;
   Sunseed.LUMEN_TIERS = LUMEN_TIERS;
+  Sunseed.COOP_PROJECTS = COOP_PROJECTS;
   Sunseed.LUMEN_MODES = LUMEN_MODES;
   Sunseed.SCAN_FINDINGS = SCAN_FINDINGS;
   Sunseed.UNITS = UNITS;

@@ -55,13 +55,18 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 
 - **Physical Meters**: `⚡ Battery (Wh)` (affected by slow pollution-scaled roof soot: arrives at `20%`, full `0%–100%` range with `×0.25 → ×1.50` diffuse floor, `~2%/min` at 0% cleared), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
 - **Pure Story Frame (Prologue)**: While playing (or replaying) the prologue, the Smog Valley progress bar, resource pills (`⚡/🌱`), Era/Season chips, profile button, and Lumen's header icon stay hidden behind a quiet `🌱 SUNSEED` header until you wake Lumen.
-- **Calm 1-at-a-Time Unlock Ladder & Dismissible Lumen Note Banner** *(manual `Collect & Sort Scrap` never skips stages)*:
+- **Calm 1-at-a-Time Engineering Unlock Ladder & Dismissible Lumen Note Banner**:
+  - Hands-on tending, recycling, building, and Co-Op Projects raise **Your Engineering (`Lv.1 → Lv.10+`)**, trimming `⚙ Parts` costs (`−2%`/lvl, up to `−20%`) and boosting handcrafted yields (`+5%`/lvl, up to `+50%`).
   - **Stage 0**: `Bench` (2 starter `☘ Sprouts` bays + Roof Solar), `Journal`, and `Talk with Lumen`.
   - **Stage 1** *(1st harvest or roof wipe)*: `♻️ Valley Recycling`, `+ Add Bay`, and the **`Build`** tab.
-  - **Stage 2** *(1st outdoor rig in `Build`)*: **`Lumen`** tab opens with **Upgrade Lumen** (`1. Auto-Water → 2. Brass Arm → 3. Auto-Wash & Bots`).
-  - **Stage 3** *(Lumen Tier 1 or 2nd outdoor rig)*: **`Upgrades`** tab opens with the **🧪 Algae Photobioreactor Blueprint** (`⚡ 45 · 🌱 30 · ⚙ 10`) pinned at the top alongside early tech upgrades.
-  - **Stage 4** *(Unlock Algae, 3rd outdoor rig, or Lumen Tier 2)*: **What Lumen Focuses On** (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`) unlocks inside `Lumen`, and the **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24`) appears inside `Upgrades`.
+  - **Stage 2** *(**Eng Lv.2** or **3+ Bays**)*: **`Lumen`** tab opens with **Partnership & Battery**, **Co-Op Workbench**, and **Upgrade Lumen** (`Tier 1: Eng Lv.2`, `Tier 2: Eng Lv.3`, `Tier 3: Eng Lv.5` — with **On/Off toggles** for Auto-Water & Auto-Harvest so you always keep agency!).
+  - **Stage 3** *(**Eng Lv.3**, **1 Co-Op Project**, or **Lumen Tier 1**)*: **`Upgrades`** tab opens with the **🧪 Algae Photobioreactor Blueprint** (`⚡ 45 · 🌱 30 · ⚙ 10`) pinned at the top alongside early tech upgrades.
+  - **Stage 4** *(**Eng Lv.4**, **Unlock Algae**, **2 Co-Op Projects**, or **Lumen Tier 2**)*: **What Lumen Focuses On** (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`) unlocks inside `Lumen`, and the **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24`) appears inside `Upgrades`.
   - Each unlock triggers a non-intrusive dismissible **Lumen Note banner** and a **`NEW`** dot on the newly unlocked tab until you visit it.
+- **2-Step Human + AI Co-Op Workbench (`Lumen` Tab)**:
+  - 8 grounded Co-Op Engineering Projects & Neighbor Requests (*Mrs. Chen’s Sooty Cistern*, *Porch Air-Quality Chalkboard*, *Salvaged Cell Battery Refurb*, *Low-Watt Algae Light Curve*, *Old Mill Creek Silt Sensor*, *Weekend Neighborhood Tool Library*, *Schoolhouse Window-Box Seed Kit*, *Quiet Wind-Loom Acoustic Dampers*).
+  - **Step 1**: Lumen analyzes the data/schematics (`~5s`, sipping `6%` of Lumen’s battery) and surfaces 2 real design choices.
+  - **Step 2**: You pick the approach & assemble it (`~4s`) for **Engineering XP**, immediate rewards (`♡`, `⚙`, `🌱`), first-time stacking synergy bonuses, and a Journal entry (`~90s` calm cooldown).
 - **Zero-Hover Bay Guide & Labeled Pills**: Unlocked systems display clearly in a plain-English **Bay Guide** strip above the Greenhouse Bays and as labeled pills (`☘ Sprouts`, `🧪 Algae`, `🍄 Biochar`) on every bay card (spanning neatly across the bottom row on mobile).
 - **Real Crop Pantry & 1-Click `→ 🌱` Bio-Processor** (`Bench` tab):
   - Top bar stays sleek (`⚡` Net Power, `🌱` Bio-Cultures, `⚙` Parts, `♡` Trust).

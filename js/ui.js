@@ -189,10 +189,32 @@
       btnUnlockBannerGo: document.getElementById('btn-unlock-banner-go'),
       btnUnlockBannerClose: document.getElementById('btn-unlock-banner-close'),
 
+      engLevelChip: document.getElementById('eng-level-chip'),
+      engXpFill: document.getElementById('eng-xp-fill'),
+      engBonusSub: document.getElementById('eng-bonus-sub'),
       lumenBattChip: document.getElementById('lumen-batt-chip'),
       lumenBattFill: document.getElementById('lumen-batt-fill'),
       lumenBattSub: document.getElementById('lumen-batt-sub'),
       btnChargeLumen: document.getElementById('btn-charge-lumen'),
+      coopCard: document.getElementById('coop-card'),
+      coopBadgeChip: document.getElementById('coop-badge-chip'),
+      coopTitle: document.getElementById('coop-title'),
+      coopPrompt: document.getElementById('coop-prompt'),
+      coopProgressWrap: document.getElementById('coop-progress-wrap'),
+      coopPhaseLabel: document.getElementById('coop-phase-label'),
+      coopPhasePct: document.getElementById('coop-phase-pct'),
+      coopProgressFill: document.getElementById('coop-progress-fill'),
+      coopStartWrap: document.getElementById('coop-start-wrap'),
+      coopCooldownNote: document.getElementById('coop-cooldown-note'),
+      btnCoopStart: document.getElementById('btn-coop-start'),
+      coopChoicesWrap: document.getElementById('coop-choices-wrap'),
+      coopFindingLine: document.getElementById('coop-finding-line'),
+      btnCoopChoice0: document.getElementById('btn-coop-choice-0'),
+      btnCoopChoice1: document.getElementById('btn-coop-choice-1'),
+      lumenTogglesRow: document.getElementById('lumen-toggles-row'),
+      toggleAutoWater: document.getElementById('toggle-auto-water'),
+      toggleAutoHarvestWrap: document.getElementById('toggle-autoharvest-wrap'),
+      toggleAutoHarvest: document.getElementById('toggle-auto-harvest'),
       lumenTierChip: document.getElementById('lumen-tier-chip'),
       stepTier1: document.getElementById('step-tier-1'),
       stepTier2: document.getElementById('step-tier-2'),
@@ -691,6 +713,7 @@
     var lastUnitsSig = '';
     var lastUpgradesSig = '';
     var lastBayGuideSig = '';
+    var lastCoopChoicesSig = '';
     var lastTierShown = -1;
 
     function rebuildPlanters() {
@@ -1212,7 +1235,7 @@
           pn.actBtn.disabled = false;
           pn.actBtn.classList.add('ripe');
           pn.actBtn.textContent = '🌿 Harvest';
-        } else if (st.lumenTier >= 1 && p.moisture <= 55) {
+        } else if (st.lumenTier >= 1 && st.autoWaterEnabled !== false && !st.lumenNapping && p.moisture <= 55) {
           pn.actBtn.disabled = true;
           pn.actBtn.textContent = 'Auto-Tended';
         } else if (p.moisture <= 60) {
@@ -1221,7 +1244,7 @@
           pn.actBtn.textContent = crop.actionVerb || '💧 Water';
         } else {
           pn.actBtn.disabled = true;
-          pn.actBtn.textContent = st.lumenTier >= 2 ? 'Brass Arm On' : (crop.id === 'algae' ? 'Scrubbing CO₂' : 'Growing…');
+          pn.actBtn.textContent = (st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping) ? 'Brass Arm On' : (crop.id === 'algae' ? 'Scrubbing CO₂' : 'Growing…');
         }
       }
 
@@ -1255,7 +1278,15 @@
       el.wipeBtnLabel.textContent = wipeBusy ? 'Wiping roof glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Wipe Roof Panels');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (+' + haul.partsGain + ' ⚙)') : 'Valley Picked Clean…');
 
-      // Card 0: Lumen Battery (self-recharging solar deck + Sun-Nap)
+      // Card 0: Partnership (Your Engineering <-> Lumen Battery)
+      var engLv = st.engLevel || 1;
+      var engNeed = engine.getEngXpForNext(engLv);
+      var engDisc = Math.min(20, (engLv - 1) * 2);
+      var engYield = Math.min(50, (engLv - 1) * 5);
+      el.engLevelChip.textContent = 'Lv.' + engLv;
+      el.engXpFill.style.width = Math.min(100, Math.round(((st.engXp || 0) / Math.max(1, engNeed)) * 100)) + '%';
+      el.engBonusSub.textContent = 'XP ' + Math.floor(st.engXp || 0) + '/' + engNeed + ' · −' + engDisc + '% parts · +' + engYield + '% craft';
+
       var batt = st.lumenBattery != null ? st.lumenBattery : 100;
       var bRates = engine.getLumenBatteryRates();
       el.lumenBattChip.textContent = st.lumenNapping ? ('☀ Sun-Nap ' + Math.round(batt) + '%') : ('🔋 ' + Math.round(batt) + '%');
@@ -1264,11 +1295,76 @@
       el.lumenBattFill.classList.toggle('low', batt < 25 || Boolean(st.lumenNapping));
       var netStr = (bRates.netPerSec >= 0 ? '+' : '−') + Math.abs(bRates.netPerSec).toFixed(2) + '%/s';
       el.lumenBattSub.textContent = st.lumenNapping
-        ? ('Resting in window light until 45% (' + netStr + ')')
-        : ('Solar deck ' + netStr + ' (gen +' + bRates.rechargePerSec.toFixed(2) + ' · use −' + bRates.drainPerSec.toFixed(2) + ')');
+        ? ('Resting in sun until 45% (' + netStr + ')')
+        : ('Solar deck ' + netStr);
       el.btnChargeLumen.disabled = st.resources.solar < 10 || batt >= 98;
 
-      // Card 1: Upgrade Lumen (visual 1→2→3 stepper)
+      // Card 1: Co-Op Workbench (2-Step Human + AI Handoff)
+      var coop = st.coop || { phase: 'idle', cooldown: 0 };
+      var coopProj = engine.getAvailableCoopProject();
+      if (coop.phase === 'idle' && coop.cooldown > 0) {
+        el.coopBadgeChip.textContent = 'Next Request';
+        el.coopTitle.textContent = 'Bench Quiet Between Projects';
+        el.coopPrompt.textContent = 'Neighbors & Lumen are reviewing notes from your last build.';
+        el.coopProgressWrap.hidden = true;
+        el.coopChoicesWrap.hidden = true;
+        el.coopStartWrap.hidden = false;
+        el.coopCooldownNote.hidden = false;
+        el.coopCooldownNote.textContent = 'New request in ' + Math.ceil(coop.cooldown) + 's';
+        el.btnCoopStart.disabled = true;
+        el.btnCoopStart.textContent = 'Preparing…';
+      } else if (coopProj) {
+        el.coopBadgeChip.textContent = coopProj.badge || 'Co-Op';
+        el.coopTitle.textContent = coopProj.title;
+        el.coopPrompt.textContent = coopProj.prompt;
+        if (coop.phase === 'idle') {
+          el.coopProgressWrap.hidden = true;
+          el.coopChoicesWrap.hidden = true;
+          el.coopStartWrap.hidden = false;
+          el.coopCooldownNote.hidden = !(st.lumenNapping || batt < 16);
+          el.coopCooldownNote.textContent = st.lumenNapping ? 'Lumen is sun-napping…' : 'Needs ≥16% Lumen battery';
+          el.btnCoopStart.disabled = Boolean(st.lumenNapping) || batt < 16;
+          el.btnCoopStart.textContent = '🔍 Analyze with Lumen (−' + (coopProj.lumenEnergyCost || 6) + '% 🔋)';
+        } else if (coop.phase === 'analyzing') {
+          el.coopStartWrap.hidden = true;
+          el.coopChoicesWrap.hidden = true;
+          el.coopProgressWrap.hidden = false;
+          var apct = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
+          el.coopPhaseLabel.textContent = st.lumenNapping ? 'Paused (Lumen sun-napping)…' : 'Lumen analyzing schematics…';
+          el.coopPhasePct.textContent = apct + '%';
+          el.coopProgressFill.style.width = apct + '%';
+        } else if (coop.phase === 'choosing') {
+          el.coopStartWrap.hidden = true;
+          el.coopProgressWrap.hidden = true;
+          el.coopChoicesWrap.hidden = false;
+          if (lastCoopChoicesSig !== coopProj.id) {
+            lastCoopChoicesSig = coopProj.id;
+            el.coopFindingLine.textContent = coopProj.lumenFinding;
+            [el.btnCoopChoice0, el.btnCoopChoice1].forEach(function (cbtn, ci) {
+              var ch = coopProj.choices[ci];
+              cbtn.innerHTML = '';
+              var lbl = document.createElement('span');
+              lbl.className = 'coop-choice-label';
+              lbl.textContent = ch.label;
+              var rw = document.createElement('span');
+              rw.className = 'coop-choice-reward';
+              rw.textContent = ch.rewardText;
+              cbtn.appendChild(lbl);
+              cbtn.appendChild(rw);
+            });
+          }
+        } else if (coop.phase === 'crafting') {
+          el.coopStartWrap.hidden = true;
+          el.coopChoicesWrap.hidden = true;
+          el.coopProgressWrap.hidden = false;
+          var cpct = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
+          el.coopPhaseLabel.textContent = 'Assembling your chosen design…';
+          el.coopPhasePct.textContent = cpct + '%';
+          el.coopProgressFill.style.width = cpct + '%';
+        }
+      }
+
+      // Card 2: Upgrade Lumen (visual 1→2→3 stepper + agency toggles)
       el.lumenTierChip.textContent = st.lumenTier + '/3';
       var stepEls = [el.stepTier1, el.stepTier2, el.stepTier3];
       for (var si = 0; si < stepEls.length; si++) {
@@ -1293,10 +1389,26 @@
         el.lumenTierName.textContent = 'Next: ' + nextTier.name;
         el.lumenTierEff.textContent = nextTier.effectLabel;
         el.lumenTierDesc.textContent = nextTier.desc;
-        var canBuyTier = engine.canAfford(nextTier.cost);
+        var reqLv = nextTier.reqEngLevel || 1;
+        var meetsLv = engLv >= reqLv;
+        var canBuyTier = meetsLv && engine.canAfford(nextTier.cost);
         el.btnLumenTier.disabled = !canBuyTier;
-        el.btnLumenTier.textContent = 'Build Upgrade';
+        el.btnLumenTier.textContent = meetsLv ? 'Build Upgrade' : ('Needs Eng Lv.' + reqLv);
         updateCostPills(el.lumenTierCosts, nextTier.cost, st);
+        if (reqLv > 1) {
+          var lvPill = document.createElement('span');
+          lvPill.className = 'cost-pill ' + (meetsLv ? 'met' : 'missing');
+          lvPill.textContent = '🛠 Eng Lv.' + reqLv;
+          el.lumenTierCosts.appendChild(lvPill);
+        }
+      }
+      el.lumenTogglesRow.hidden = (st.lumenTier || 0) < 1;
+      if (el.toggleAutoWater.checked !== (st.autoWaterEnabled !== false)) {
+        el.toggleAutoWater.checked = st.autoWaterEnabled !== false;
+      }
+      el.toggleAutoHarvestWrap.hidden = (st.lumenTier || 0) < 2;
+      if (el.toggleAutoHarvest.checked !== (st.autoHarvestEnabled !== false)) {
+        el.toggleAutoHarvest.checked = st.autoHarvestEnabled !== false;
       }
 
       // Card 2: What Lumen Focuses On
@@ -1414,6 +1526,34 @@
         updateNumbers();
         showToast('Topped up Lumen’s battery (+35% 🔋)!');
       }
+    });
+    el.btnCoopStart.addEventListener('click', function () {
+      var proj = engine.startCoopAnalyze();
+      if (proj) {
+        Sunseed.audio.playScrub();
+        lastCoopChoicesSig = '';
+        updateNumbers();
+      }
+    });
+    el.btnCoopChoice0.addEventListener('click', function () {
+      if (engine.chooseCoopDesign(0)) {
+        Sunseed.audio.playBuy();
+        updateNumbers();
+      }
+    });
+    el.btnCoopChoice1.addEventListener('click', function () {
+      if (engine.chooseCoopDesign(1)) {
+        Sunseed.audio.playBuy();
+        updateNumbers();
+      }
+    });
+    el.toggleAutoWater.addEventListener('change', function () {
+      engine.setAutoWaterEnabled(el.toggleAutoWater.checked);
+      showToast(el.toggleAutoWater.checked ? 'Lumen Auto-Water enabled.' : 'Auto-Water paused — manual watering active.');
+    });
+    el.toggleAutoHarvest.addEventListener('change', function () {
+      engine.setAutoHarvestEnabled(el.toggleAutoHarvest.checked);
+      showToast(el.toggleAutoHarvest.checked ? 'Lumen Auto-Harvest enabled.' : 'Auto-Harvest paused — manual harvest active.');
     });
     el.btnUnlockCrop.addEventListener('click', function () {
       var nextCrop = engine.getNextCropUnlock();
@@ -1677,6 +1817,17 @@
       onAutoTend: function (kind) {
         if (horizon && kind === 'harvest') horizon.triggerArmMistFx();
       },
+      onEngLevelUp: function (lv) {
+        Sunseed.audio.playMilestone();
+        showToast('🛠 Engineering Lv.' + lv + '! (−' + Math.min(20, (lv - 1) * 2) + '% parts · +' + Math.min(50, (lv - 1) * 5) + '% craft)');
+      },
+      onCoopComplete: function (res) {
+        Sunseed.audio.playComplete();
+        lastCoopChoicesSig = '';
+        renderJournal();
+        updateNumbers();
+        showToast('Co-Op Complete: ' + res.project.title + ' (+' + res.choice.engXp + ' Eng XP)');
+      },
       onUnlockStage: function (stage) {
         Sunseed.audio.playMilestone();
         if (stage === 1) {
@@ -1690,8 +1841,8 @@
         } else if (stage === 2) {
           unseenTabs.lumen = true;
           showUnlockBanner(
-            'Unlocked: Lumen Tab',
-            'With your first outdoor filter running, you can now upgrade Lumen to auto-water your greenhouse bays.',
+            'Unlocked: Lumen & Co-Op Workbench',
+            'Your hands-on Engineering skill opened the Lumen tab! Team up on Co-Op Projects & Neighbor Requests, and wire Lumen for optional Auto-Water.',
             'lumen',
             'Open Lumen →'
           );

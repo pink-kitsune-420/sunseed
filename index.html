@@ -290,22 +290,66 @@
         <!-- TAB 2: LUMEN (Dedicated clean tab: Upgrade Lumen + What Lumen Focuses On) -->
         <div id="tab-lumen" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-lumen" hidden>
           <div class="lumen-cards-stack">
-            <!-- Card 0: Lumen Battery (self-recharging solar deck + Sun-Nap + Top Up) -->
-            <div id="lumen-battery-card" class="lumen-card">
-              <div class="ai-head">
-                <span class="bench-label">Lumen Battery</span>
-                <span id="lumen-batt-chip" class="tiny-chip">🔋 100%</span>
-              </div>
-              <div class="meter-track lumen-batt-track">
-                <div id="lumen-batt-fill" class="meter-fill batt" style="width: 100%;"></div>
-              </div>
-              <div class="lumen-batt-foot">
-                <span id="lumen-batt-sub" class="station-sub">Solar deck recharging (+0.5%/s)</span>
-                <button id="btn-charge-lumen" class="buy-btn" type="button">⚡ Top Up (-10 ⚡)</button>
+            <!-- Card 0: Partnership & Battery (Your Engineering <-> Lumen AI) -->
+            <div id="lumen-partnership-card" class="lumen-card">
+              <div class="partnership-grid">
+                <div class="partner-box">
+                  <div class="ai-head">
+                    <span class="bench-label">Your Engineering</span>
+                    <span id="eng-level-chip" class="tiny-chip">Lv.1</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="eng-xp-fill" class="meter-fill eng" style="width: 0%;"></div>
+                  </div>
+                  <div id="eng-bonus-sub" class="station-sub">XP 0/40 · −0% parts · +0% craft</div>
+                </div>
+                <div class="partner-box">
+                  <div class="ai-head">
+                    <span class="bench-label">Lumen</span>
+                    <span id="lumen-batt-chip" class="tiny-chip">🔋 100%</span>
+                  </div>
+                  <div class="meter-track lumen-batt-track">
+                    <div id="lumen-batt-fill" class="meter-fill batt" style="width: 100%;"></div>
+                  </div>
+                  <div class="lumen-batt-foot">
+                    <span id="lumen-batt-sub" class="station-sub">Solar deck +0.5%/s</span>
+                    <button id="btn-charge-lumen" class="buy-btn" type="button">⚡ Top Up (-10 ⚡)</button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Card 1: Upgrade Lumen (3-step hardware path) -->
+            <!-- Card 1: Co-Op Workbench (2-Step Human + AI Projects & Neighbor Requests) -->
+            <div id="coop-card" class="lumen-card">
+              <div class="ai-head">
+                <span class="bench-label">Co-Op Workbench</span>
+                <span id="coop-badge-chip" class="tiny-chip">Neighbor Request</span>
+              </div>
+              <strong id="coop-title" class="coop-title">Mrs. Chen’s Sooty Cistern</strong>
+              <div id="coop-prompt" class="item-desc"></div>
+              <div id="coop-progress-wrap" class="coop-progress-wrap" hidden>
+                <div class="scrap-pile-row">
+                  <span id="coop-phase-label">Lumen analyzing…</span>
+                  <span id="coop-phase-pct">0%</span>
+                </div>
+                <div class="meter-track">
+                  <div id="coop-progress-fill" class="meter-fill grow" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div id="coop-start-wrap" class="coop-start-wrap">
+                <span id="coop-cooldown-note" class="station-sub" hidden></span>
+                <button id="btn-coop-start" class="buy-btn" type="button">🔍 Analyze with Lumen (−6% 🔋)</button>
+              </div>
+              <div id="coop-choices-wrap" class="coop-choices-wrap" hidden>
+                <div id="coop-finding-line" class="coop-finding"></div>
+                <div class="coop-choice-grid">
+                  <button id="btn-coop-choice-0" class="coop-choice-btn" type="button"></button>
+                  <button id="btn-coop-choice-1" class="coop-choice-btn" type="button"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Upgrade Lumen (3-step hardware path + agency toggles) -->
             <div id="lumen-tier-section" class="lumen-card" hidden>
               <div class="ai-head">
                 <span class="bench-label">Upgrade Lumen</span>
@@ -326,6 +370,14 @@
                   <div id="lumen-tier-costs" class="cost-pills"></div>
                   <button id="btn-lumen-tier" class="buy-btn" type="button">Build Upgrade</button>
                 </div>
+              </div>
+              <div id="lumen-toggles-row" class="lumen-toggles-row" hidden>
+                <label class="inline-check" id="toggle-autowater-wrap">
+                  <input type="checkbox" id="toggle-auto-water" checked> Auto-Water Bays
+                </label>
+                <label class="inline-check" id="toggle-autoharvest-wrap" hidden>
+                  <input type="checkbox" id="toggle-auto-harvest" checked> Auto-Harvest Bays
+                </label>
               </div>
             </div>
 

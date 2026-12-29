@@ -1205,6 +1205,83 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   flex-wrap: wrap;
 }
 
+/* Growing Together: Partnership, Co-Op Workbench & Agency Toggles */
+.partnership-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.partner-box {
+  background: #fffdf7;
+  border: 1.5px solid #9ab4a2;
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.meter-fill.eng { background: linear-gradient(90deg, #3c8d7d, #56b59d); }
+
+.coop-title { font-size: 0.87rem; color: var(--ink); }
+.coop-progress-wrap { display: flex; flex-direction: column; gap: 4px; }
+.coop-start-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.coop-choices-wrap { display: flex; flex-direction: column; gap: 7px; }
+.coop-finding {
+  font-size: 0.76rem;
+  color: #214a35;
+  background: #eef7f0;
+  border: 1.5px solid #9dc3a8;
+  border-radius: 7px;
+  padding: 6px 8px;
+  line-height: 1.38;
+  font-style: italic;
+}
+.coop-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.coop-choice-btn {
+  text-align: left;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: #fffdf7;
+  color: var(--ink);
+  padding: 8px 9px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(34, 53, 44, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.coop-choice-btn:hover { background: var(--accent-soft); }
+.coop-choice-btn:active { transform: translate(1px, 1px); }
+.coop-choice-label { font-size: 0.78rem; font-weight: 800; line-height: 1.28; }
+.coop-choice-reward {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.67rem;
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+.lumen-toggles-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 5px;
+  border-top: 1.5px dashed #b5c4b8;
+}
+.lumen-toggles-row[hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .partnership-grid, .coop-choice-grid { grid-template-columns: 1fr; }
+}
+
 .crop-unlock-card {
   background: linear-gradient(180deg, #f3faf4 0%, #e4f2e7 100%);
   border: 2px dashed #4a8c67;
