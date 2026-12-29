@@ -420,6 +420,10 @@
         var biome = Sunseed.getBiome(st.biomeIndex);
         return Boolean(st.activeMilestoneId || Sunseed.getNextChat(biome.id, st.seenChats).hasUnread);
       },
+      canOpenTab: function (tab) {
+        var s = engine.getUnlockStage();
+        return tab === 'build' ? s >= 1 : (tab === 'upgrades' ? s >= 3 : true);
+      },
       onHoverChange: function (target) {
         if (target === 'mug') {
           el.hoverHint.hidden = false;
@@ -433,8 +437,45 @@
         } else if (target === 'lumen' && engine.getState().introComplete) {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '💬 Click Lumen to chat';
+        } else if (target === 'pots') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '🌱 Greenhouse Bays (Bench)';
+        } else if (target === 'tools') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '🛠 Build & Salvage';
+        } else if (target === 'shelf_upg') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '🔬 Research & Blueprints';
+        } else if (target === 'printer') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '🖨 Solar 3D Printer';
+        } else if (target === 'window') {
+          el.hoverHint.hidden = false;
+          el.hoverHint.textContent = '☀ Peek at Sky & Valley';
         } else {
           el.hoverHint.hidden = true;
+        }
+      },
+      onSceneSpotClick: function (spotId) {
+        Sunseed.audio.playScrub();
+        if (spotId === 'pots') {
+          switchTab('bench');
+        } else if (spotId === 'tools') {
+          switchTab('build');
+        } else if (spotId === 'shelf_upg') {
+          switchTab('upgrades');
+        } else if (spotId === 'printer') {
+          switchTab('lumen');
+          if (el.printerCard && el.printerCard.scrollIntoView) {
+            el.printerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else if (spotId === 'window') {
+          var stW = engine.getState();
+          var bW = Sunseed.getBiome(stW.biomeIndex);
+          var wW = engine.getWeatherInfo();
+          var goalW = Sunseed.getBiomeGoal(stW.biomeIndex, stW.season);
+          var smogW = Math.max(0, 100 - (stW.scrubbed / goalW) * 100);
+          showToast(wW.icon + ' ' + wW.label + ' (' + Math.round(wW.sunMult * 100) + '%) · ' + (bW.eraLabel || bW.name) + ': ' + smogW.toFixed(1) + '% Smog remaining');
         }
       },
       isSpotInspected: function (spotId) {

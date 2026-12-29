@@ -192,14 +192,30 @@
       var isWaking = introStage === 'waking' && !(state && state.introComplete);
       var mode = (state && state.lumenMode) || 'soil_model';
       var tier = (state && state.lumenTier) || 0;
-      var bob = (!reduced && !isSleeping && !isNapping) ? Math.round(Math.sin(t * 2.2) * 0.9) : 0;
-      var blink = !isSleeping && !isNapping && !isWaking && !reduced && (t % 4.8) > 4.64;
-      var happy = !isSleeping && !isNapping && (p >= 0.72 || hoverTarget === 'lumen');
+      var workState = 'idle';
+      if (!isSleeping && !isWaking) {
+        if (isNapping) workState = 'napping';
+        else if (state && state.coop && state.coop.phase === 'crafting') workState = 'crafting';
+        else if (state && state.coop && state.coop.phase === 'analyzing') workState = 'analyzing';
+        else if (state && state.activeResearch && !state.activeResearch.paused) workState = 'researching';
+        else if (state && state.printerUnlocked && state.activePrint) workState = 'printing';
+      }
+      var bob = (!reduced && !isSleeping && !isNapping)
+        ? (workState === 'crafting'
+          ? Math.round(Math.abs(Math.sin(t * 5.2)) * -2.2)
+          : (workState === 'researching'
+            ? Math.round(Math.sin(t * 3.4) * 1.1)
+            : Math.round(Math.sin(t * 2.2) * 0.9)))
+        : 0;
+      var blink = workState === 'idle' && !isSleeping && !isNapping && !isWaking && !reduced && (t % 4.8) > 4.64;
+      var happy = !isSleeping && !isNapping && (workState === 'crafting' || (workState === 'idle' && (p >= 0.72 || hoverTarget === 'lumen')));
 
       var deckLift = 0;
       if (isSleeping) deckLift = 0;
       else if (isNapping) deckLift = 7;
       else if (isWaking) deckLift = 4 + Math.round(Math.sin(t * 1.4) * 1.0);
+      else if (workState === 'analyzing' || workState === 'researching') deckLift = 7;
+      else if (workState === 'crafting') deckLift = 6 + (reduced ? 0 : Math.round(Math.sin(t * 5.2) * 1.0));
       else if (mode === 'sun_track') deckLift = 8 + (reduced ? 0 : Math.round(Math.sin(t * 1.2) * 0.8));
       else if (mode === 'telemetry') deckLift = 5;
       else deckLift = 6;
@@ -394,11 +410,39 @@
       ctx.fillStyle = '#2e565c';
       ctx.fillRect(-14, -7, 8, 2);
 
-      // Eyes
+      // Eyes (live working expressions: napping / crafting / analyzing / researching / printing / idle)
       ctx.fillStyle = eyeColor;
       if (isSleeping || isNapping || blink) {
         ctx.fillRect(-11, 0, 7, 2);
         ctx.fillRect(4, 0, 7, 2);
+      } else if (workState === 'analyzing') {
+        var scanShift = reduced ? 0 : Math.round(Math.sin(t * 2.8) * 3);
+        ctx.fillStyle = '#9bf4ea';
+        ctx.fillRect(-10 + scanShift, -3, 5, 5);
+        ctx.fillRect(5 + scanShift, -3, 5, 5);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-9 + scanShift, -2, 2, 2);
+        ctx.fillRect(6 + scanShift, -2, 2, 2);
+      } else if (workState === 'researching') {
+        var readShift = reduced ? 0 : Math.round(Math.sin(t * 2.1) * 2);
+        ctx.fillRect(-10 + readShift, -3, 5, 4);
+        ctx.fillRect(5 + readShift, -3, 5, 4);
+        ctx.fillStyle = '#fffdf0';
+        ctx.fillRect(-9 + readShift, -2, 2, 1);
+        ctx.fillRect(6 + readShift, -2, 2, 1);
+        // Scrolling cyan pixel data-strip along lower visor
+        var dataX = -14 + (reduced ? 4 : Math.floor((t * 18) % 18));
+        ctx.fillStyle = '#53d1c8';
+        ctx.fillRect(dataX, 4, 8, 2);
+        ctx.fillStyle = '#b4fff7';
+        ctx.fillRect(dataX + 2, 4, 3, 2);
+      } else if (workState === 'printing') {
+        // Calm curious side-glance toward the humming 3D printer on the right bench
+        ctx.fillRect(-7, -4, 5, 7);
+        ctx.fillRect(8, -4, 5, 7);
+        ctx.fillStyle = '#fffdf0';
+        ctx.fillRect(-5, -3, 2, 2);
+        ctx.fillRect(10, -3, 2, 2);
       } else if (happy) {
         ctx.fillRect(-11, 0, 2, 2);
         ctx.fillRect(-9, -2, 3, 2);
@@ -431,21 +475,30 @@
         ctx.fillRect(20, zy + 4, 5, 1);
       }
 
-      // Active AI Focus Mode & Tier 3 Mesh Relay arcs
+      // Focused work cues (zero always-on idle green light!)
       if (!isSleeping && !isWaking && !reduced) {
-        if (mode === 'soil_model') {
-          ctx.fillStyle = '#8b6a4b';
-          ctx.fillRect(32, 20, 16, 5);
-          ctx.fillStyle = '#5c4b39';
-          ctx.fillRect(34, 18, 12, 3);
-          var scanAlpha = 0.16 + 0.12 * Math.sin(t * 4.2);
-          ctx.fillStyle = 'rgba(116, 232, 168, ' + scanAlpha.toFixed(2) + ')';
+        if (workState === 'analyzing') {
+          var beamAlpha = 0.14 + 0.10 * Math.sin(t * 4.5);
+          ctx.fillStyle = 'rgba(116, 224, 212, ' + beamAlpha.toFixed(2) + ')';
           ctx.beginPath();
           ctx.moveTo(17, -15);
-          ctx.lineTo(33, 18);
-          ctx.lineTo(47, 18);
+          ctx.lineTo(29, 20);
+          ctx.lineTo(49, 20);
           ctx.closePath();
           ctx.fill();
+          // Animated tiny thinking dots above visor
+          var dotPhase = Math.floor(t * 3.5) % 4;
+          for (var d = 0; d < 3; d++) {
+            ctx.fillStyle = dotPhase > d ? '#fff2b0' : 'rgba(255, 242, 176, 0.28)';
+            ctx.fillRect(-8 + d * 6, topY - 11, 3, 3);
+          }
+        } else if (workState === 'crafting') {
+          var sparkY = topY - 12 - Math.round(Math.abs(Math.sin(t * 4.6)) * 5);
+          ctx.fillStyle = '#ffe585';
+          ctx.fillRect(-20, sparkY, 2, 6);
+          ctx.fillRect(-22, sparkY + 2, 6, 2);
+          ctx.fillStyle = '#fffdf0';
+          ctx.fillRect(-20, sparkY + 2, 2, 2);
         }
         if (mode === 'telemetry' || tier >= 3) {
           var ring = (t * 0.7) % 1;
@@ -488,127 +541,76 @@
       ctx.restore();
     }
 
-    // Crisp pixel-art maker tools on Elena's workbench (soldering station, multimeter, breadboard)
-    function drawMakerTools(t, state, reduced) {
-      var bx = 172;
-      var by = 294;
-      // Compact teal-and-brass soldering station
-      ctx.fillStyle = 'rgba(24, 18, 14, 0.30)';
-      ctx.fillRect(bx - 1, by + 17, 24, 4);
-      ctx.fillStyle = '#263432';
-      ctx.fillRect(bx, by, 22, 18);
-      ctx.fillStyle = '#336b70';
-      ctx.fillRect(bx + 1, by + 1, 20, 16);
-      ctx.fillStyle = '#4e9699';
-      ctx.fillRect(bx + 1, by + 1, 20, 2);
-      ctx.fillStyle = '#c49442';
-      ctx.fillRect(bx + 3, by + 6, 6, 6);
-      ctx.fillStyle = '#263432';
-      ctx.fillRect(bx + 5, by + 8, 2, 2);
-      var ledGlow = (!reduced && state && state.introComplete) ? (0.65 + 0.35 * Math.sin(t * 2.5)) : 0.45;
-      ctx.fillStyle = 'rgba(255, 198, 92, ' + ledGlow.toFixed(2) + ')';
-      ctx.fillRect(bx + 15, by + 5, 3, 3);
-      // Resting soldering iron on brass cradle
-      ctx.fillStyle = '#845c26';
-      ctx.fillRect(bx + 14, by - 5, 4, 6);
-      ctx.fillStyle = '#d4cdc0';
-      ctx.fillRect(bx + 17, by - 9, 2, 7);
-      ctx.fillStyle = '#3d3630';
-      ctx.fillRect(bx + 16, by - 13, 4, 5);
-
-      // Yellow pocket multimeter
-      var mx = 200;
-      var my = 301;
-      ctx.fillStyle = '#2d2621';
-      ctx.fillRect(mx, my, 12, 14);
-      ctx.fillStyle = '#d9a938';
-      ctx.fillRect(mx + 1, my + 1, 10, 12);
-      ctx.fillStyle = '#a8c2b4';
-      ctx.fillRect(mx + 2, my + 2, 8, 4);
-      ctx.fillStyle = '#2c2520';
-      ctx.fillRect(mx + 4, my + 8, 4, 4);
-
-      // Mini breadboard with jumper wires
-      var wx = 216;
-      var wy = 307;
-      ctx.fillStyle = '#2d2621';
-      ctx.fillRect(wx, wy, 20, 9);
-      ctx.fillStyle = '#f2ecdc';
-      ctx.fillRect(wx + 1, wy + 1, 18, 7);
-      ctx.fillStyle = '#48a66a';
-      ctx.fillRect(wx + 4, wy + 2, 6, 2);
-      ctx.fillStyle = '#d46b4c';
-      ctx.fillRect(wx + 11, wy + 4, 5, 2);
-      ctx.fillStyle = '#3b83a8';
-      ctx.fillRect(wx + 6, wy + 5, 4, 2);
-    }
-
-    // Compact Solar 3D Printer (appears on the right workbench once refurbished!)
+    // Compact Solar 3D Printer (warm-shaded to blend naturally onto Elena's workbench)
     function draw3DPrinter(x, y, t, state, reduced) {
       var isPrinting = Boolean(state && state.activePrint);
       var progress = isPrinting ? clamp(state.activePrint.elapsed / Math.max(1, state.activePrint.duration), 0, 1) : 0;
       var px = Math.round(x);
       var py = Math.round(y);
-      // Contact shadow
-      ctx.fillStyle = 'rgba(24, 18, 14, 0.34)';
-      ctx.fillRect(px - 26, py + 34, 52, 6);
-      // Base housing
-      ctx.fillStyle = '#263432';
+      // Warm grounded contact shadow on wooden planks
+      ctx.fillStyle = 'rgba(36, 24, 14, 0.42)';
+      ctx.fillRect(px - 27, py + 34, 54, 6);
+      ctx.fillRect(px - 23, py + 40, 46, 2);
+      // Base housing (sepia outline + muted sage-teal + warm wood bounce)
+      ctx.fillStyle = '#3a2f24';
       ctx.fillRect(px - 24, py + 22, 48, 14);
-      ctx.fillStyle = '#2e686d';
+      ctx.fillStyle = '#355c57';
       ctx.fillRect(px - 22, py + 24, 44, 10);
-      ctx.fillStyle = '#c49442';
+      ctx.fillStyle = '#293b37';
+      ctx.fillRect(px - 22, py + 31, 44, 3);
+      ctx.fillStyle = '#c49b56';
       ctx.fillRect(px - 22, py + 24, 44, 2);
-      // Status LED
+      // Soft status LED
       ctx.fillStyle = isPrinting
-        ? ('rgba(255, 198, 92, ' + (reduced ? 0.95 : (0.65 + 0.35 * Math.sin(t * 7))).toFixed(2) + ')')
-        : '#6ce0a6';
+        ? ('rgba(255, 204, 110, ' + (reduced ? 0.92 : (0.62 + 0.34 * Math.sin(t * 7))).toFixed(2) + ')')
+        : '#76bf9a';
       ctx.fillRect(px + 14, py + 28, 4, 3);
-      // Gantry uprights & crossbar
-      ctx.fillStyle = '#2d2621';
+      // Gantry uprights & crossbar (soft antique brass)
+      ctx.fillStyle = '#3a2f24';
       ctx.fillRect(px - 22, py - 14, 5, 38);
       ctx.fillRect(px + 17, py - 14, 5, 38);
       ctx.fillRect(px - 22, py - 14, 44, 5);
-      ctx.fillStyle = '#b58d46';
+      ctx.fillStyle = '#a98144';
       ctx.fillRect(px - 21, py - 12, 3, 34);
       ctx.fillRect(px + 18, py - 12, 3, 34);
+      ctx.fillStyle = '#cfa85d';
       ctx.fillRect(px - 21, py - 13, 42, 3);
-      // Recycled teal filament spool on top
-      ctx.fillStyle = '#2d2621';
+      // Recycled muted-teal filament spool on top
+      ctx.fillStyle = '#3a2f24';
       ctx.fillRect(px - 10, py - 24, 20, 12);
-      ctx.fillStyle = '#48a68a';
+      ctx.fillStyle = '#4e8a77';
       ctx.fillRect(px - 8, py - 22, 16, 8);
-      ctx.fillStyle = '#d4c6a8';
+      ctx.fillStyle = '#d4c3a3';
       ctx.fillRect(px - 2, py - 20, 4, 4);
       // Heated print bed
-      ctx.fillStyle = '#212928';
+      ctx.fillStyle = '#2d2822';
       ctx.fillRect(px - 15, py + 19, 30, 4);
       if (isPrinting) {
-        // Warm amber glow on bed
-        ctx.fillStyle = 'rgba(255, 168, 72, 0.32)';
+        // Gentle warm amber bounce glow on bed
+        ctx.fillStyle = 'rgba(245, 176, 88, 0.24)';
         ctx.fillRect(px - 14, py + 16, 28, 3);
         // Rising printed object silhouette
         var objH = Math.max(2, Math.round(progress * 15));
-        ctx.fillStyle = '#75d4ab';
+        ctx.fillStyle = '#7bb89a';
         ctx.fillRect(px - 8, py + 19 - objH, 16, objH);
-        ctx.fillStyle = '#a6f0ce';
+        ctx.fillStyle = '#b4dcc4';
         ctx.fillRect(px - 8, py + 19 - objH, 16, 1);
         // Animated gantry rail & nozzle sliding back and forth
         var nozzleX = px + (reduced ? 0 : Math.round(Math.sin(t * 5.2) * 8));
         var railY = py + 12 - objH;
-        ctx.fillStyle = '#4b5552';
+        ctx.fillStyle = '#5c554a';
         ctx.fillRect(px - 19, railY, 38, 3);
-        ctx.fillStyle = '#2d2621';
+        ctx.fillStyle = '#3a2f24';
         ctx.fillRect(nozzleX - 4, railY - 4, 8, 9);
-        ctx.fillStyle = '#c49442';
+        ctx.fillStyle = '#b88f4c';
         ctx.fillRect(nozzleX - 3, railY - 3, 6, 6);
-        ctx.fillStyle = '#ffd66b';
+        ctx.fillStyle = '#ffd985';
         ctx.fillRect(nozzleX - 1, railY + 5, 2, 2);
       } else {
         // Idle parked rail
-        ctx.fillStyle = '#4b5552';
+        ctx.fillStyle = '#5c554a';
         ctx.fillRect(px - 19, py + 2, 38, 3);
-        ctx.fillStyle = '#c49442';
+        ctx.fillStyle = '#b88f4c';
         ctx.fillRect(px - 14, py - 1, 6, 6);
       }
     }
@@ -750,9 +752,6 @@
         }
       }
 
-      // Always show Elena's maker workbench tools (soldering station, multimeter, breadboard)
-      drawMakerTools(time, state, reduced);
-
       // Hidden under folded canvas cloth during dim glasshouse intro, otherwise live rover!
       if (introStage === 'explore' || introStage === 'sleeping') {
         drawCanvasCloth(LUMEN_POS.x, LUMEN_POS.y, time, reduced);
@@ -795,6 +794,18 @@
       }
     }
 
+    function hitGameSpot(pt, state) {
+      if (!state || !state.introComplete) return null;
+      var ldx = pt.x - LUMEN_POS.x, ldy = pt.y - LUMEN_POS.y;
+      if (ldx * ldx + ldy * ldy <= 48 * 48) return 'lumen';
+      if (state.printerUnlocked && Math.abs(pt.x - 562) <= 34 && Math.abs(pt.y - 278) <= 34) return 'printer';
+      if (Math.abs(pt.x - 500) <= 44 && Math.abs(pt.y - 286) <= 34) return 'pots';
+      if ((!opts.canOpenTab || opts.canOpenTab('build')) && Math.abs(pt.x - 145) <= 46 && Math.abs(pt.y - 306) <= 24) return 'tools';
+      if ((!opts.canOpenTab || opts.canOpenTab('upgrades')) && Math.abs(pt.x - 46) <= 42 && Math.abs(pt.y - 162) <= 44) return 'shelf_upg';
+      if (Math.abs(pt.x - 320) <= 165 && Math.abs(pt.y - 128) <= 82) return 'window';
+      return null;
+    }
+
     function updateHover(ev) {
       if (sceneImageSrc) {
         hoverTarget = null;
@@ -816,10 +827,7 @@
         return;
       }
       var state = opts.getState ? opts.getState() : null;
-      if (state && state.introComplete) {
-        var ldx = pt.x - LUMEN_POS.x, ldy = pt.y - LUMEN_POS.y;
-        if (ldx * ldx + ldy * ldy <= LUMEN_POS.hitR * LUMEN_POS.hitR) hoverTarget = 'lumen';
-      }
+      hoverTarget = hitGameSpot(pt, state);
       if (hoverTarget !== prev && opts.onHoverChange) opts.onHoverChange(hoverTarget);
       canvas.style.cursor = hoverTarget ? 'pointer' : 'default';
     }
@@ -843,10 +851,13 @@
         return;
       }
 
-      var ldx = pt.x - LUMEN_POS.x, ldy = pt.y - LUMEN_POS.y;
-      if (ldx * ldx + ldy * ldy <= LUMEN_POS.hitR * LUMEN_POS.hitR) {
+      var hit = hitGameSpot(pt, state);
+      if (hit === 'lumen') {
         spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 16, '#ffe89c', 8);
-        if (state && state.introComplete && opts.onLumenClick) opts.onLumenClick();
+        if (opts.onLumenClick) opts.onLumenClick();
+      } else if (hit) {
+        spawnBurst(pt.x, pt.y, '#e8f5c4', 8);
+        if (opts.onSceneSpotClick) opts.onSceneSpotClick(hit);
       }
     }
 

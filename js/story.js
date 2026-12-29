@@ -240,7 +240,7 @@
     mug: {
       speaker: 'Maker Bench & Tools',
       portrait: 'note',
-      text: 'A chipped white mug still smells faintly of peppermint tea beside a compact soldering iron, a yellow pocket multimeter, and a neat little breadboard. She really did build everything right here.'
+      text: 'A chipped white mug still smells faintly of peppermint tea beside a brass wrench and two well-worn screwdrivers. Every handle is smoothed from real use.'
     },
     shelf: {
       speaker: 'Shelf & Printer Corner',
