@@ -61,6 +61,7 @@
     var el = {
       cabinetRoot: document.getElementById('cabinet-root'),
       workshopShell: document.getElementById('workshop-shell'),
+      lumenQuickBar: document.getElementById('lumen-quick-bar'),
       biomeBadge: document.getElementById('biome-badge'),
       seasonBadge: document.getElementById('season-badge'),
       resSolarVal: document.getElementById('res-solar-val'),
@@ -277,6 +278,7 @@
       var open = dialogue.isOpen();
       el.workshopDeck.hidden = open;
       el.workshopShell.hidden = open;
+      el.lumenQuickBar.hidden = open || !engine.getState().introComplete;
       el.cabinetRoot.classList.toggle('mode-dialogue', open);
     }
 
@@ -354,11 +356,13 @@
           el.stageLabel.hidden = false;
           el.workshopDeck.hidden = false;
           el.workshopShell.hidden = false;
+          el.lumenQuickBar.hidden = !engine.getState().introComplete;
           el.cabinetRoot.classList.remove('mode-dialogue');
           return;
         }
         el.workshopDeck.hidden = true;
         el.workshopShell.hidden = true;
+        el.lumenQuickBar.hidden = true;
         el.cabinetRoot.classList.add('mode-dialogue');
         el.stageLabel.hidden = Boolean(activeQueue && activeQueue.mode === 'intro');
         horizon.setSceneImage(step.sceneImage || null);
@@ -1055,6 +1059,7 @@
       var clarity = st.lumenTier >= 3 ? 100 : st.panelClarity;
       var sootMin = engine.getSootRatePerMin();
       el.clarityPctChip.textContent = Math.round(clarity) + '%';
+      el.clarityPctChip.classList.toggle('soot-warn', clarity < 45);
       el.claritySub.textContent = '×' + engine.getClarityMult().toFixed(2) + ' ⚡ · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
       el.partsInlineChip.textContent = fmtNum(st.resources.parts) + ' ⚙';
       el.salvageSub.textContent = rates.parts > 0 ? ('+' + fmtNum(rates.parts) + '⚙/s + manual') : 'Reclaim scrap parts';

@@ -65,7 +65,7 @@
       seenChats: {},
       lumenMode: 'soil_model',
       lumenTier: 0,
-      panelClarity: 86,
+      panelClarity: 20,
       planterCount: 2,
       planters: createStarterPlanters(),
       activeChore: null,
@@ -126,8 +126,8 @@
   }
 
   function getClarityMult(panelClarity) {
-    var c = clamp(panelClarity, 50, 100);
-    return 0.75 + ((c - 50) / 50) * 0.75; // 0.75x at 50% soot, 1.50x at 100% spotless
+    var c = clamp(panelClarity, 0, 100);
+    return 0.25 + (c / 100) * 1.25; // 0.25x diffuse floor at 0% caked soot -> 1.50x at 100% clean
   }
 
   function getRemainingPollution(state) {
@@ -137,7 +137,7 @@
 
   function getSootRatePerSec(state) {
     if ((state.lumenTier || 0) >= 3) return 0; // Mesh Relay rainwater self-wash
-    return 0.075 * getRemainingPollution(state); // ~4.5%/min at 0% cleared (~11m 100%->50%)
+    return 0.033333 * getRemainingPollution(state); // ~2.0%/min at 0% cleared (~25m 100%->50%, ~50m->0%)
   }
 
   function getOutdoorUnitCount(state) {
@@ -425,6 +425,7 @@
       else if (p.moisture <= 10) dryIdx = i;
     }
     if (stage === 0) {
+      if (state.panelClarity < 40) return 'The roof solar panels are caked in soot (' + Math.round(state.panelClarity) + '%) — click Wipe Roof Panels to wake up ⚡ power!';
       if (ripeIdx >= 0) return 'Bay #' + (ripeIdx + 1) + ' is ripe! Click 🌿 Harvest to gather your first Bio-Cultures (🌱) and unlock Mill Salvage.';
       return 'Wait a moment for your starter Sprouts (or plant Bay #2) — your first harvest unlocks Mill Salvage & the Build tab.';
     }
@@ -614,7 +615,7 @@
       base.seenChats = raw.seenChats && typeof raw.seenChats === 'object' ? Object.assign({}, raw.seenChats) : {};
       base.lumenMode = ['sun_track', 'soil_model', 'telemetry'].indexOf(raw.lumenMode) >= 0 ? raw.lumenMode : 'soil_model';
       base.lumenTier = Math.max(0, Math.min(3, Math.floor(Number(raw.lumenTier) || 0)));
-      base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 50, 100) : 86;
+      base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 0, 100) : 20;
       base.planterCount = Math.max(2, Math.min(MAX_PLANTERS, Math.floor(Number(raw.planterCount) || 2)));
       if (Array.isArray(raw.planters)) {
         for (var pi = 0; pi < MAX_PLANTERS; pi++) {
@@ -733,7 +734,7 @@
       state.scrubbed = Math.min(goal, state.scrubbed + dScrub);
       state.totalScrubbed += dScrub;
       if ((state.lumenTier || 0) < 3) {
-        state.panelClarity = Math.max(50, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
+        state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
       }
       if (getUnlockStage(state) >= 3 && !isAllSitesMapped(state)) {
         state.scanProgress = Math.min(100, state.scanProgress + clamped * BASE_SCAN_RATE * 0.5);
@@ -865,7 +866,7 @@
       if ((state.lumenTier || 0) >= 3) {
         state.panelClarity = 100;
       } else {
-        state.panelClarity = Math.max(50, state.panelClarity - getSootRatePerSec(state) * dt);
+        state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * dt);
       }
 
       // Timed physical workshop chore (2.5s)
@@ -1157,7 +1158,7 @@
         trust: 0
       };
       state.scrubbed = 0;
-      state.panelClarity = 86;
+      state.panelClarity = 20;
       state.lumenTier = 0;
       state.planterCount = 2;
       state.planters = createStarterPlanters();

@@ -92,6 +92,17 @@
       </div>
     </section>
 
+      <!-- Always-available Lumen quick chat bar (balances space below larger CG screen & works from any tab!) -->
+      <div id="lumen-quick-bar" class="lumen-quick-bar" hidden>
+        <button id="btn-chat-lumen" class="btn-chat btn-chat-dock" type="button">
+          <span class="btn-chat-main">
+            💬 Talk with Lumen
+            <span id="chat-unread-dot" class="chat-dot" hidden></span>
+          </span>
+          <span id="lumen-mood-line" class="btn-chat-sub">“Take your time, Rowan.”</span>
+        </button>
+      </div>
+
       <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation (directly below 16:9 screen) -->
       <section id="dialogue-box" class="dialogue-box" hidden aria-live="polite">
         <div class="dlg-portrait-wrap">
@@ -200,9 +211,9 @@
                 <div class="station-card">
                   <div class="station-head">
                     <strong>☀ Roof Solar</strong>
-                    <span id="clarity-pct-chip" class="tiny-chip">86%</span>
+                    <span id="clarity-pct-chip" class="tiny-chip soot-warn">20%</span>
                   </div>
-                  <div id="clarity-sub" class="station-sub">×1.29 ⚡ · Soot -4%/m</div>
+                  <div id="clarity-sub" class="station-sub">×0.50 ⚡ · Soot -2%/m</div>
                   <button id="btn-wipe-panels" class="chore-btn" type="button">
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
                     <span id="wipe-btn-label" class="chore-label">🧹 Wipe Roof Panels</span>
@@ -259,14 +270,6 @@
                     <button id="btn-apply-scan" class="buy-btn scan-btn" type="button" disabled>Scanning…</button>
                   </div>
                 </div>
-
-                <button id="btn-chat-lumen" class="btn-chat btn-chat-compact" type="button">
-                  <span class="btn-chat-main">
-                    💬 Talk with Lumen
-                    <span id="chat-unread-dot" class="chat-dot" hidden></span>
-                  </span>
-                  <span id="lumen-mood-line" class="btn-chat-sub">“Take your time, Rowan.”</span>
-                </button>
               </div>
             </div>
           </div>

@@ -42,15 +42,17 @@ html, body {
 }
 
 .cabinet {
-  max-width: 1420px;
+  max-width: 1860px;
+  width: 100%;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 12px 16px 22px;
+  padding: 10px 16px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 .cabinet.mode-dialogue {
-  max-width: 960px;
+  max-width: 1120px;
 }
 
 .stage-grid {
@@ -66,20 +68,51 @@ html, body {
   min-width: 0;
 }
 
+.lumen-quick-bar {
+  width: 100%;
+}
+.btn-chat-dock {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding: 10px 14px;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.btn-chat-dock .btn-chat-sub {
+  margin-top: 0;
+  text-align: right;
+}
+
 @media (min-width: 1040px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.06fr) minmax(440px, 0.94fr);
-    gap: 12px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1.52fr) minmax(440px, 1fr);
+    gap: 14px;
+    align-items: stretch;
   }
   .cabinet:not(.mode-dialogue) .stage-left {
     position: sticky;
-    top: 12px;
+    top: 10px;
+    align-self: start;
+  }
+  .cabinet:not(.mode-dialogue) .bottom-deck {
+    display: flex;
+    flex-direction: column;
+  }
+  .cabinet:not(.mode-dialogue) .workshop-deck {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
   .cabinet:not(.mode-dialogue) .bench-layout {
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+  .cabinet:not(.mode-dialogue) .planter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cabinet:not(.mode-dialogue) .planter-visual {
     height: 36px;
@@ -88,6 +121,9 @@ html, body {
   .cabinet:not(.mode-dialogue) .planter-card {
     padding: 7px;
     gap: 5px;
+  }
+  .cabinet:not(.mode-dialogue) .journal-feed {
+    max-height: 540px;
   }
 }
 
@@ -589,6 +625,11 @@ html, body {
   border: 1.5px solid #80b394;
   color: var(--accent-strong);
 }
+.tiny-chip.soot-warn {
+  background: #fbe3d5;
+  border-color: #c96c44;
+  color: #853315;
+}
 
 .mode-row {
   display: grid;
@@ -826,6 +867,7 @@ html, body {
 .btn-danger { background: #b54d47; color: #fff; }
 
 .app-footer {
+  margin-top: auto;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -928,6 +970,8 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .dlg-portrait-wrap { flex-direction: row; align-items: center; }
   .dlg-portrait-frame { width: 68px; height: 68px; }
   .mode-row { grid-template-columns: 1fr; }
+  .btn-chat-dock { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .btn-chat-dock .btn-chat-sub { text-align: left; }
 }
 
 /* Interactive Greenhouse Bench (Planters, Stations & Lumen Hardware Tiers) */
