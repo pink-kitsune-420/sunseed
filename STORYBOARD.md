@@ -54,12 +54,13 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
 ## 4. Progressive Eco-Tech Bench & Lumen Hardware Automation (`Bench` Tab)
 
 - **Physical Meters**: `⚡ Battery (Wh)` (affected by slow pollution-scaled roof soot: arrives at `20%`, full `0%–100%` range with `×0.25 → ×1.50` diffuse floor, `~2%/min` at 0% cleared), `🌱 Bio-Cultures`, `⚙ Salvaged Parts`, `♡ Community Trust`, and **Valley Smog** (`100.0% Smog` → `0.0% Clear Air`).
-- **Progressive Unlocks (zero overwhelm on Minute 0)**:
-  - **Stage 0**: 2 Greenhouse Bays (`Clover & Sunflowers`), Roof Solar, Talk with Lumen.
+- **Progressive Unlocks & Earned Bay Blueprints (zero overwhelm on Minute 0)**:
+  - **Stage 0**: 2 Greenhouse Bays (`☘ Sprouts`), Roof Solar, Talk with Lumen.
   - **Stage 1** *(1st harvest/wipe)*: `♻️ Valley Recycling`, `+ Add Bay`, and the `Build` tab.
-  - **Stage 2** *(1st outdoor rig)*: `🧪 Algae Photobioreactor` bay (live CO₂ scrubbing!) & **Lumen Hardware Upgrades**.
-  - **Stage 3** *(2 outdoor rigs / Tier 1)*: `🍄 Mycelium Biochar Tray`, **Lumen's 3 AI Focus Modes**, **Site Discovery Scanner (`0/4`)**, and `Upgrades` tab.
-- **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot arrives dirty at **`20%`** and settles slowly at **`~2%/min`** (~25 min from `100%` to `50%`, never cutting out dead); Site Discoveries take **~3 min** each (one-time `0/4 → 4/4` with 2-choice tactical cards).
+  - **Stage 2** *(1st outdoor rig)*: **🧪 Algae Photobioreactor Blueprint** (`⚡ 45 · 🌱 30 · ⚙ 10` — buy above the bays to unlock live CO₂ scrubbing!) & **Upgrade Lumen** card (`1. Auto-Water → 2. Brass Arm → 3. Auto-Wash & Bots`).
+  - **Stage 3** *(2 outdoor rigs / Tier 1)*: **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24` — appears after unlocking Algae), **What Lumen Focuses On** card (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`), **Valley Mapping (`0/4`)** card, and `Upgrades` tab.
+- **Zero-Hover Bay Guide & Labeled Pills**: Unlocked systems display clearly in a plain-English **Bay Guide** strip above the Greenhouse Bays and as labeled pills (`☘ Sprouts`, `🧪 Algae`, `🍄 Biochar`) on every bay card (spanning neatly across the bottom row on mobile).
+- **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot arrives dirty at **`20%`** and settles slowly at **`~2%/min`** (~25 min from `100%` to `50%`, never cutting out dead); Valley Mapping takes **~3 min** per spot (one-time `0/4 → 4/4` with 2-choice permanent Era boost cards).
 - **Lumen's 3 Visible Hardware Upgrades (on the Bench & Canvas)**:
   1. **Tier 1 · Wired Greenhouse Bus** — Copper/brass conduit on the bench; auto-tends dry/unbalanced bays & boosts `⚡`/`🌱`.
   2. **Tier 2 · Articulated Brass Tending Arm** — Extends from Lumen's right flank with animated mist puffs; auto-harvests & resets ripe bays.

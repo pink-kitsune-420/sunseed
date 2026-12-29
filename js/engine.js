@@ -66,6 +66,7 @@
       lumenMode: 'soil_model',
       lumenTier: 0,
       panelClarity: 20,
+      unlockedCrops: { clover: true, algae: false, mycelium: false },
       planterCount: 2,
       planters: createStarterPlanters(),
       activeChore: null,
@@ -159,9 +160,19 @@
   }
 
   function isCropUnlocked(state, cropId) {
-    var crop = Sunseed.CROPS.find(function (c) { return c.id === cropId; });
-    if (!crop) return false;
-    return getUnlockStage(state) >= (crop.unlockStage || 0);
+    return Boolean(state.unlockedCrops && state.unlockedCrops[cropId]);
+  }
+
+  function getNextCropUnlock(state) {
+    var unlocked = state.unlockedCrops || { clover: true, algae: false, mycelium: false };
+    var stage = getUnlockStage(state);
+    if (!unlocked.algae && stage >= 2) {
+      return Sunseed.CROPS.find(function (c) { return c.id === 'algae'; }) || null;
+    }
+    if (unlocked.algae && !unlocked.mycelium && stage >= 3) {
+      return Sunseed.CROPS.find(function (c) { return c.id === 'mycelium'; }) || null;
+    }
+    return null;
   }
 
   function computeModifiers(state) {
@@ -413,7 +424,7 @@
       return 'Era restored to 0% smog! Open Harmony or click Advance Era ✿ to begin the next district.';
     }
     if (stage >= 3 && !isAllSitesMapped(state) && state.scanProgress >= 100) {
-      return 'Lumen finished a Site Discovery! Click “Review Finding” on the scanner to choose how to act on it.';
+      return 'Lumen finished mapping a spot! Click “Choose Boost” in Valley Mapping to pick a permanent valley boost.';
     }
     var ripeIdx = -1;
     var dryIdx = -1;
@@ -426,7 +437,7 @@
     }
     if (stage === 0) {
       if (state.panelClarity < 40) return 'The roof solar panels are caked in soot (' + Math.round(state.panelClarity) + '%) — click Wipe Roof Panels to wake up ⚡ power!';
-      if (ripeIdx >= 0) return 'Bay #' + (ripeIdx + 1) + ' is ripe! Click 🌿 Harvest to gather your first Bio-Cultures (🌱) and unlock Mill Salvage.';
+      if (ripeIdx >= 0) return 'Bay #' + (ripeIdx + 1) + ' is ripe! Click 🌿 Harvest to gather your first Bio-Cultures (🌱) and unlock ♻️ Valley Recycling.';
       return 'Wait a moment for your starter Sprouts (or plant Bay #2) — your first harvest unlocks ♻️ Valley Recycling & the Build tab.';
     }
     if (ripeIdx >= 0 && state.lumenTier < 2) {
@@ -442,8 +453,12 @@
     if ((state.units.mycelium_filter || 0) === 0 && getOutdoorUnitCount(state) === 0) {
       return 'Unlocked ♻️ Valley Recycling & Build! Sort discarded scrap into ⚙ Recycled Parts for your first outdoor scrubber.';
     }
+    var nextCrop = getNextCropUnlock(state);
+    if (nextCrop && canAfford(state, nextCrop.unlockCost)) {
+      return 'Blueprint ready! Unlock ' + nextCrop.icon + ' ' + nextCrop.name + ' above your Greenhouse Bays.';
+    }
     if (stage === 2) {
-      return 'Unlocked: 🧪 Algae Photobioreactor bays & Lumen’s Hardware Upgrades! Deploy a 2nd outdoor rig to unlock AI Modes & Site Scanner.';
+      return 'New blueprint available: 🧪 Algae Photobioreactor above your bays, plus Upgrade Lumen! Deploy a 2nd outdoor rig to unlock more.';
     }
     if (state.panelClarity < 65 && state.lumenTier < 3) {
       return 'Soot has dimmed the roof panels (' + Math.round(state.panelClarity) + '%). Wipe them back to 100% for ×1.5 ⚡.';
@@ -617,6 +632,11 @@
       base.lumenTier = Math.max(0, Math.min(3, Math.floor(Number(raw.lumenTier) || 0)));
       base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 0, 100) : 20;
       base.planterCount = Math.max(2, Math.min(MAX_PLANTERS, Math.floor(Number(raw.planterCount) || 2)));
+      base.unlockedCrops = { clover: true, algae: false, mycelium: false };
+      if (raw.unlockedCrops && typeof raw.unlockedCrops === 'object') {
+        base.unlockedCrops.algae = Boolean(raw.unlockedCrops.algae);
+        base.unlockedCrops.mycelium = Boolean(raw.unlockedCrops.mycelium);
+      }
       if (Array.isArray(raw.planters)) {
         for (var pi = 0; pi < MAX_PLANTERS; pi++) {
           var rp = raw.planters[pi];
@@ -628,6 +648,9 @@
               growth: clamp(Number(rp.growth) || 0, 0, 100),
               moisture: clamp(rp.moisture != null ? Number(rp.moisture) : 100, 0, 100)
             };
+            // Preserve earned/active crops from older saves automatically
+            if (validCrop === 'algae') base.unlockedCrops.algae = true;
+            if (validCrop === 'mycelium') base.unlockedCrops.mycelium = true;
           }
         }
       }
@@ -912,6 +935,7 @@
     function plantCrop(slotIdx, cropId) {
       if (slotIdx < 0 || slotIdx >= state.planterCount) return false;
       if (!Sunseed.CROPS.some(function (c) { return c.id === cropId; })) return false;
+      if (!isCropUnlocked(state, cropId)) return false;
       var p = state.planters[slotIdx];
       p.cropId = cropId;
       p.growth = 0;
@@ -919,6 +943,18 @@
       save();
       if (callbacks.onChange) callbacks.onChange('plant');
       return true;
+    }
+
+    function unlockCropBlueprint(cropId) {
+      var next = getNextCropUnlock(state);
+      if (!next || next.id !== cropId || !canAfford(state, next.unlockCost)) return null;
+      spend(state, next.unlockCost);
+      if (!state.unlockedCrops) state.unlockedCrops = { clover: true, algae: false, mycelium: false };
+      state.unlockedCrops[cropId] = true;
+      addJournal(state, 'Greenhouse Blueprint', 'you', 'Unlocked ' + next.name + ' for your greenhouse bays.');
+      save();
+      if (callbacks.onChange) callbacks.onChange('crop_unlock');
+      return next;
     }
 
     function waterPlanter(slotIdx) {
@@ -1211,6 +1247,7 @@
       getNextStepHint: function () { return getNextStepHint(state); },
       getUnlockStage: function () { return getUnlockStage(state); },
       isCropUnlocked: function (cropId) { return isCropUnlocked(state, cropId); },
+      getNextCropUnlock: function () { return getNextCropUnlock(state); },
       isUnitWelcomed: function (unit) { return isUnitWelcomed(state, unit); },
       isUnitPreviewVisible: function (unit) { return isUnitPreviewVisible(state, unit); },
       isUnitUnlocked: function (unit) { return isUnitUnlocked(state, unit); },
@@ -1219,6 +1256,7 @@
       canJourney: canJourney,
       tick: tick,
       plantCrop: plantCrop,
+      unlockCropBlueprint: unlockCropBlueprint,
       waterPlanter: waterPlanter,
       harvestPlanter: harvestPlanter,
       buyPlanterSlot: buyPlanterSlot,

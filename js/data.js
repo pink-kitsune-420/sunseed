@@ -114,6 +114,10 @@
       yield: { bio: 24, trust: 2.0 },
       scrubPerSec: 0,
       unlockStage: 0,
+      unlockCost: null,
+      unlockTitle: null,
+      unlockDesc: null,
+      guideLabel: '☘ Sprouts: +24 🌱 & +2 ♡ (~90s)',
       desc: 'Native sprouts & blooms (~90s) · +24 🌱 & +2 ♡'
     },
     {
@@ -129,6 +133,10 @@
       yield: { bio: 58, scrub: 18 },
       scrubPerSec: 0.35,
       unlockStage: 2,
+      unlockCost: { solar: 45, bio: 30, parts: 10 },
+      unlockTitle: '🧪 Algae Photobioreactor Blueprint',
+      unlockDesc: 'Bubbling glass algae tube that scrubs CO₂ straight from the air while growing dense 🌱 Bio-Cultures (+58 🌱 & live CO₂ clearing).',
+      guideLabel: '🧪 Algae: +58 🌱 & clears CO₂ (~2.5m)',
       desc: 'Bubbling glass algae tube (~2.5m) · +58 🌱 & scrubs CO₂ live!'
     },
     {
@@ -144,6 +152,10 @@
       yield: { bio: 78 },
       scrubPerSec: 0,
       unlockStage: 3,
+      unlockCost: { solar: 140, bio: 85, parts: 24 },
+      unlockTitle: '🍄 Mycelium Biochar Blueprint',
+      unlockDesc: 'Charcoal & oyster-mushroom tray growing rich filter cartridges (+78 🌱) to supply outdoor valley scrubbers.',
+      guideLabel: '🍄 Biochar: +78 🌱 filter trays (~3m)',
       desc: 'Carbon & spore filter cartridges (~3m) · +78 🌱 for scrubbers'
     }
   ];
@@ -158,27 +170,30 @@
       id: 'wired_bus',
       name: 'Wired Greenhouse Bus',
       shortName: 'Wired Bus',
+      stepLabel: '1. Auto-Water',
       cost: { solar: 35, parts: 12 },
       effectLabel: 'Auto-tends dry/unbalanced bays · +30% ⚡ & 🌱',
-      desc: 'Wire Lumen into drip valves, algae pH sensors & solar controllers—auto-tends dry or unbalanced bench bays.'
+      desc: 'Connects Lumen to drip valves & algae sensors so dry or unbalanced bays stay tended automatically.'
     },
     {
       tier: 2,
       id: 'brass_arm',
       name: 'Articulated Brass Tending Arm',
       shortName: 'Brass Arm',
+      stepLabel: '2. Brass Arm',
       cost: { solar: 180, bio: 90, parts: 38 },
       effectLabel: 'Auto-harvests & resets bays · ×1.6 yield',
-      desc: 'Build a delicate brass tending arm—auto-harvests & resets ripe planters, algae tubes & biochar trays.'
+      desc: 'Mounts a delicate brass tending arm so Lumen harvests & resets ripe bays automatically (×1.6 yield).'
     },
     {
       tier: 3,
       id: 'mesh_relay',
       name: 'Community Mesh Relay',
       shortName: 'Mesh Relay',
+      stepLabel: '3. Auto-Wash & Bots',
       cost: { solar: 750, bio: 380, parts: 110, trust: 20 },
       effectLabel: 'Auto-washes roof panels (100%) · ×1.5 Bots & ×1.35 ♡',
-      desc: 'Automates rainwater roof-panel washing and links Lumen with every invited community bot in Smog Valley.'
+      desc: 'Automates rainwater roof-panel washing (stays 100%) and boosts all invited community bots & Trust.'
     }
   ];
 
@@ -186,11 +201,11 @@
   var LUMEN_MODES = [
     {
       id: 'sun_track',
-      name: 'Sun-Track & Grid',
-      shortName: 'Sun-Track',
+      name: 'More Power',
+      shortName: 'More Power',
       icon: '☀',
-      desc: 'Tilts the top solar deck & runs MPPT balancing to boost clean power input.',
-      effectLabel: '×1.45 ⚡ · ×1.15 Scan speed',
+      desc: 'Lumen tilts its solar deck and balances rooftop power so your battery charges faster.',
+      effectLabel: '+45% ⚡ · +15% Mapping',
       solarMult: 1.45,
       bioMult: 1.0,
       trustMult: 1.0,
@@ -199,11 +214,11 @@
     },
     {
       id: 'soil_model',
-      name: 'Soil & Strain Model',
-      shortName: 'Soil Model',
-      icon: '🔬',
-      desc: 'Runs distilled leaf-and-soil TinyML nets on Lumen’s local board to multiply cleanup.',
-      effectLabel: '×1.40 🌱 · ×1.45 Smog clear',
+      name: 'Faster Cleanup',
+      shortName: 'Faster Cleanup',
+      icon: '🌿',
+      desc: 'Lumen focuses on valley smog models and bio-strains to clear air and grow cultures faster.',
+      effectLabel: '+45% Clear · +40% 🌱',
       solarMult: 1.0,
       bioMult: 1.40,
       trustMult: 1.0,
@@ -212,11 +227,11 @@
     },
     {
       id: 'telemetry',
-      name: 'Open Telemetry',
-      shortName: 'Telemetry',
-      icon: '📡',
-      desc: 'Posts plain-language offline air, water & watt logs on the porch chalkboard.',
-      effectLabel: '×1.55 ♡ · ×1.15 Smog clear',
+      name: 'Neighbor Trust',
+      shortName: 'Neighbor Trust',
+      icon: '♡',
+      desc: 'Lumen posts plain daily air and power readings on the porch board to earn community trust.',
+      effectLabel: '+55% ♡ · +15% Clear',
       solarMult: 1.0,
       bioMult: 1.0,
       trustMult: 1.55,

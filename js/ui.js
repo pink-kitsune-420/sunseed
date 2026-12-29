@@ -127,6 +127,12 @@
       benchHintLine: document.getElementById('bench-hint-line'),
       planterCountLabel: document.getElementById('planter-count-label'),
       btnAddPlanter: document.getElementById('btn-add-planter'),
+      bayGuideBar: document.getElementById('bay-guide-bar'),
+      cropUnlockCard: document.getElementById('crop-unlock-card'),
+      cropUnlockTitle: document.getElementById('crop-unlock-title'),
+      cropUnlockDesc: document.getElementById('crop-unlock-desc'),
+      cropUnlockCosts: document.getElementById('crop-unlock-costs'),
+      btnUnlockCrop: document.getElementById('btn-unlock-crop'),
       plantersGrid: document.getElementById('planters-grid'),
       clarityPctChip: document.getElementById('clarity-pct-chip'),
       claritySub: document.getElementById('clarity-sub'),
@@ -148,6 +154,9 @@
       tabBtnHarmony: document.getElementById('tab-btn-harmony'),
 
       lumenTierChip: document.getElementById('lumen-tier-chip'),
+      stepTier1: document.getElementById('step-tier-1'),
+      stepTier2: document.getElementById('step-tier-2'),
+      stepTier3: document.getElementById('step-tier-3'),
       lumenTierCard: document.getElementById('lumen-tier-card'),
       lumenTierName: document.getElementById('lumen-tier-name'),
       lumenTierEff: document.getElementById('lumen-tier-eff'),
@@ -160,6 +169,7 @@
       lumenMoodLine: document.getElementById('lumen-mood-line'),
       lumenModeRow: document.getElementById('lumen-mode-row'),
       modeDescLine: document.getElementById('mode-desc-line'),
+      scanCountChip: document.getElementById('scan-count-chip'),
       scanTitle: document.getElementById('scan-title'),
       scanPct: document.getElementById('scan-pct'),
       scanFill: document.getElementById('scan-fill'),
@@ -593,6 +603,7 @@
     var perkNodeMap = {};
     var lastUnitsSig = '';
     var lastUpgradesSig = '';
+    var lastBayGuideSig = '';
     var lastTierShown = -1;
 
     function rebuildPlanters() {
@@ -629,7 +640,7 @@
             cb.type = 'button';
             cb.className = 'crop-pill';
             cb.title = c.name + ' — ' + c.desc;
-            cb.textContent = c.icon;
+            cb.textContent = c.icon + ' ' + c.shortName;
             cb.addEventListener('click', function () {
               Sunseed.audio.playScrub();
               engine.plantCrop(slotIdx, c.id);
@@ -694,7 +705,7 @@
           el.plantersGrid.appendChild(card);
 
           planterNodes.push({
-            card: card, badge: badge, vis: vis, cropBtns: cropBtns,
+            card: card, badge: badge, vis: vis, cropRow: cropRow, cropBtns: cropBtns,
             mLbl: mLbl, mFill: mFill, mPct: mPct, gFill: gFill, gPct: gPct, actBtn: actBtn
           });
         })(i);
@@ -1018,6 +1029,33 @@
       // Bench 1-line guide
       el.benchHintLine.textContent = engine.getNextStepHint();
 
+      // Greenhouse Bays: zero-hover Bay Guide & Earned Blueprint Unlock card
+      var unlockedCropsList = Sunseed.CROPS.filter(function (c) { return engine.isCropUnlocked(c.id); });
+      var bayGuideSig = unlockedCropsList.map(function (c) { return c.id; }).join(',');
+      if (bayGuideSig !== lastBayGuideSig) {
+        lastBayGuideSig = bayGuideSig;
+        el.bayGuideBar.innerHTML = '';
+        unlockedCropsList.forEach(function (c) {
+          var chip = document.createElement('span');
+          chip.className = 'bay-guide-chip';
+          chip.textContent = c.guideLabel || (c.icon + ' ' + c.shortName);
+          el.bayGuideBar.appendChild(chip);
+        });
+      }
+      var unlockedCropCount = unlockedCropsList.length;
+
+      var nextCrop = engine.getNextCropUnlock();
+      if (nextCrop) {
+        el.cropUnlockCard.hidden = false;
+        el.cropUnlockTitle.textContent = nextCrop.unlockTitle || (nextCrop.icon + ' ' + nextCrop.name);
+        el.cropUnlockDesc.textContent = nextCrop.unlockDesc || nextCrop.desc;
+        updateCostPills(el.cropUnlockCosts, nextCrop.unlockCost, st);
+        el.btnUnlockCrop.disabled = !engine.canAfford(nextCrop.unlockCost);
+        el.btnUnlockCrop.textContent = 'Unlock ' + nextCrop.shortName;
+      } else {
+        el.cropUnlockCard.hidden = true;
+      }
+
       // Greenhouse Bays
       rebuildPlanters();
       el.planterCountLabel.textContent = st.planterCount + '/' + Sunseed.MAX_PLANTERS;
@@ -1043,6 +1081,7 @@
         pn.vis.textContent = !crop ? '🟫' : (isRipe ? crop.icon : (crop.id === 'algae' ? '🫧' : (p.growth >= 50 ? '🌿' : '🌱')));
         pn.mLbl.textContent = crop ? (crop.meterIcon || '💧') : '💧';
 
+        pn.cropRow.hidden = unlockedCropCount <= 1;
         Sunseed.CROPS.forEach(function (c) {
           var cb = pn.cropBtns[c.id];
           cb.hidden = !engine.isCropUnlocked(c.id);
@@ -1095,20 +1134,29 @@
       el.wipeBtnLabel.textContent = wipeBusy ? 'Wiping roof glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Wipe Roof Panels');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : '♻️ Collect & Sort Scrap';
 
-      // Lumen 3-Tier Hardware Upgrade card
-      el.lumenTierChip.textContent = 'Stage ' + st.lumenTier + '/3';
+      // Card 1: Upgrade Lumen (visual 1→2→3 stepper)
+      el.lumenTierChip.textContent = st.lumenTier + '/3';
+      var stepEls = [el.stepTier1, el.stepTier2, el.stepTier3];
+      for (var si = 0; si < stepEls.length; si++) {
+        var tierDef = Sunseed.LUMEN_TIERS[si];
+        var isDoneStep = st.lumenTier >= si + 1;
+        var isCurStep = st.lumenTier === si;
+        stepEls[si].classList.toggle('done', isDoneStep);
+        stepEls[si].classList.toggle('current', isCurStep);
+        stepEls[si].textContent = (isDoneStep ? '✓ ' : '') + tierDef.stepLabel;
+      }
       var nextTier = engine.getNextLumenTier();
       if (!nextTier) {
         el.lumenTierCard.classList.add('done');
         el.lumenTierName.textContent = '✓ Lumen Fully Upgraded';
-        el.lumenTierEff.textContent = 'Bus + Brass Arm + Mesh Relay';
-        el.lumenTierDesc.textContent = 'Auto-waters & auto-harvests planters, auto-washes roof panels, and links valley bots.';
+        el.lumenTierEff.textContent = 'Auto-Water + Brass Arm + Auto-Wash';
+        el.lumenTierDesc.textContent = 'Auto-waters & auto-harvests bays, auto-washes roof panels, and boosts invited valley bots.';
         el.lumenTierCosts.innerHTML = '';
         el.btnLumenTier.disabled = true;
         el.btnLumenTier.textContent = 'Maxed';
       } else {
         el.lumenTierCard.classList.remove('done');
-        el.lumenTierName.textContent = 'Tier ' + nextTier.tier + ': ' + nextTier.name;
+        el.lumenTierName.textContent = 'Next: ' + nextTier.name;
         el.lumenTierEff.textContent = nextTier.effectLabel;
         el.lumenTierDesc.textContent = nextTier.desc;
         var canBuyTier = engine.canAfford(nextTier.cost);
@@ -1117,31 +1165,34 @@
         updateCostPills(el.lumenTierCosts, nextTier.cost, st);
       }
 
-      // AI Focus Modes & Slow Site Discovery Scanner (0/4 -> 4/4)
+      // Card 2: What Lumen Focuses On
       Sunseed.LUMEN_MODES.forEach(function (m) {
         modeBtnMap[m.id].classList.toggle('active', m.id === st.lumenMode);
       });
       el.modeDescLine.textContent = mode.desc + ' (' + mode.effectLabel + ')';
 
+      // Card 3: Valley Mapping (0/4 -> 4/4)
       var findingsCount = Sunseed.getFindingsForBiome(biome.id).length;
       if (engine.isAllSitesMapped()) {
-        el.scanTitle.textContent = findingsCount + '/' + findingsCount + ' Sites Mapped ✓';
+        el.scanCountChip.textContent = findingsCount + '/' + findingsCount + ' ✓';
+        el.scanTitle.textContent = 'All ' + findingsCount + ' Sites Mapped ✓';
         el.scanPct.textContent = '100%';
         el.scanFill.style.width = '100%';
-        el.scanDetail.textContent = 'Local sensors steady for this Era.';
+        el.scanDetail.textContent = 'Every permanent valley boost for this Era is active.';
         el.btnApplyScan.disabled = true;
         el.btnApplyScan.classList.remove('ready');
-        el.btnApplyScan.textContent = 'Mapped ✓';
+        el.btnApplyScan.textContent = 'All Mapped ✓';
       } else {
         var finding = engine.getCurrentFinding();
         var scanReady = engine.isScanReady();
-        el.scanTitle.textContent = 'Site ' + (st.scanIndex + 1) + '/' + findingsCount + ' · ' + finding.title;
+        el.scanCountChip.textContent = st.scanIndex + '/' + findingsCount;
+        el.scanTitle.textContent = finding.title;
         el.scanPct.textContent = Math.floor(st.scanProgress) + '%';
         el.scanFill.style.width = st.scanProgress.toFixed(1) + '%';
-        el.scanDetail.textContent = scanReady ? 'Ready — choose how to apply this finding!' : finding.detail;
+        el.scanDetail.textContent = scanReady ? 'Finished! Pick your permanent valley boost.' : finding.detail;
         el.btnApplyScan.disabled = !scanReady;
         el.btnApplyScan.classList.toggle('ready', scanReady);
-        el.btnApplyScan.textContent = scanReady ? 'Review Finding' : 'Scanning…';
+        el.btnApplyScan.textContent = scanReady ? 'Choose Boost' : 'Mapping…';
       }
 
       // Chat button
@@ -1227,6 +1278,17 @@
         renderJournal();
         updateNumbers();
         showToast('Built a new greenhouse planter pot!');
+      }
+    });
+    el.btnUnlockCrop.addEventListener('click', function () {
+      var nextCrop = engine.getNextCropUnlock();
+      if (!nextCrop) return;
+      var unlocked = engine.unlockCropBlueprint(nextCrop.id);
+      if (unlocked) {
+        Sunseed.audio.playComplete();
+        renderJournal();
+        updateNumbers();
+        showToast('Unlocked ' + unlocked.icon + ' ' + unlocked.name + ' for your bays!');
       }
     });
     el.btnWipePanels.addEventListener('click', function () {
@@ -1499,8 +1561,8 @@
       onUnlockStage: function (stage) {
         Sunseed.audio.playMilestone();
         if (stage === 1) showToast('Unlocked: ♻️ Valley Recycling & Build tab!');
-        else if (stage === 2) showToast('Unlocked: 🧪 Algae Photobioreactor & Lumen Upgrades!');
-        else if (stage === 3) showToast('Unlocked: 🍄 Biochar Trays, AI Modes & Site Scanner!');
+        else if (stage === 2) showToast('Unlocked: Upgrade Lumen & 🧪 Algae Blueprint!');
+        else if (stage === 3) showToast('Unlocked: 🍄 Biochar Blueprint, Lumen Focus & Valley Mapping!');
         updateNumbers();
       },
       onMilestone: function () {

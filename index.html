@@ -202,6 +202,18 @@
                 <span class="bench-label">Greenhouse Bays (<span id="planter-count-label">2/6</span>)</span>
                 <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Bay (⚙ 10)</button>
               </div>
+              <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
+              <div id="crop-unlock-card" class="crop-unlock-card" hidden>
+                <div class="crop-unlock-head">
+                  <span class="crop-unlock-kicker">New Bay Blueprint</span>
+                  <strong id="crop-unlock-title">🧪 Algae Photobioreactor Blueprint</strong>
+                </div>
+                <div id="crop-unlock-desc" class="item-desc"></div>
+                <div class="item-bottom">
+                  <div id="crop-unlock-costs" class="cost-pills"></div>
+                  <button id="btn-unlock-crop" class="buy-btn" type="button">Unlock Blueprint</button>
+                </div>
+              </div>
               <div id="planters-grid" class="planter-grid"></div>
               <div class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
             </div>
@@ -235,11 +247,17 @@
                 </div>
               </div>
 
-              <div class="ai-console">
-                <div id="lumen-tier-section" class="ai-subsection" hidden>
+              <div class="lumen-cards-stack">
+                <!-- Card 1: Upgrade Lumen (3-step hardware path) -->
+                <div id="lumen-tier-section" class="lumen-card" hidden>
                   <div class="ai-head">
-                    <span class="bench-label">Lumen · Hardware Upgrades</span>
-                    <span id="lumen-tier-chip" class="tiny-chip">Stage 0/3</span>
+                    <span class="bench-label">Upgrade Lumen</span>
+                    <span id="lumen-tier-chip" class="tiny-chip">0/3</span>
+                  </div>
+                  <div class="lumen-stepper" aria-label="Lumen upgrade path">
+                    <span id="step-tier-1" class="step-pill">1. Auto-Water</span>
+                    <span id="step-tier-2" class="step-pill">2. Brass Arm</span>
+                    <span id="step-tier-3" class="step-pill">3. Auto-Wash &amp; Bots</span>
                   </div>
                   <div id="lumen-tier-card" class="lumen-tier-card">
                     <div class="lumen-tier-top">
@@ -254,15 +272,25 @@
                   </div>
                 </div>
 
-                <div id="lumen-modes-section" class="ai-subsection" hidden>
-                  <div class="bench-label">Lumen · AI Focus Mode</div>
-                  <div class="mode-row" role="group" aria-label="Lumen AI Focus Mode" id="lumen-mode-row"></div>
+                <!-- Card 2: What Lumen Focuses On (plain-English focus switcher) -->
+                <div id="lumen-modes-section" class="lumen-card" hidden>
+                  <div class="ai-head">
+                    <span class="bench-label">What Lumen Focuses On</span>
+                  </div>
+                  <div class="card-sub">Switch anytime to boost what you need right now:</div>
+                  <div class="mode-row" role="group" aria-label="What Lumen focuses on" id="lumen-mode-row"></div>
                   <div id="mode-desc-line" class="mode-desc"></div>
                 </div>
 
-                <div id="scan-box" class="scan-box" hidden>
+                <!-- Card 3: Valley Mapping (0/4 permanent Era boosts) -->
+                <div id="scan-box" class="lumen-card" hidden>
+                  <div class="ai-head">
+                    <span class="bench-label">Valley Mapping</span>
+                    <span id="scan-count-chip" class="tiny-chip">0/4</span>
+                  </div>
+                  <div class="card-sub">Lumen maps 4 problem spots in this Era—each finished map lets you pick a permanent valley boost.</div>
                   <div class="scan-meta">
-                    <strong id="scan-title">Site Discovery (0/4)</strong>
+                    <strong id="scan-title">North Culvert Wind-Trap</strong>
                     <span id="scan-pct">0%</span>
                   </div>
                   <div class="scan-track">
@@ -270,7 +298,7 @@
                   </div>
                   <div class="scan-foot">
                     <span id="scan-detail" class="scan-detail">Mapping local valley hotspots…</span>
-                    <button id="btn-apply-scan" class="buy-btn scan-btn" type="button" disabled>Scanning…</button>
+                    <button id="btn-apply-scan" class="buy-btn scan-btn" type="button" disabled>Mapping…</button>
                   </div>
                 </div>
               </div>
