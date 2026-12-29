@@ -323,15 +323,17 @@
         updateInlinePreview();
         el.inName.focus();
       },
-      onStepChange: function (step) {
+      onStepChange: function (step, activeQueue) {
         if (!step) {
           horizon.setSceneImage(null);
           horizon.setIntroStage('awake');
           el.letterOverlay.hidden = true;
+          el.stageLabel.hidden = false;
           el.workshopDeck.hidden = false;
           return;
         }
         el.workshopDeck.hidden = true;
+        el.stageLabel.hidden = Boolean(activeQueue && activeQueue.mode === 'intro');
         horizon.setSceneImage(step.sceneImage || null);
         if (step.hubIntroStage) horizon.setIntroStage(step.hubIntroStage);
         if (step.letter) {

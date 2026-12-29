@@ -59,7 +59,7 @@
       speaker: 'Late Evening',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Rain taps against your apartment glass while a small soil-sensor graph hums on your screen—tiny ecological AI tools you tinker with at night, mostly for yourself now. You stopped posting your work months ago after too many people treated even harmless garden code like something ugly.'
+      text: 'Rain taps against your apartment glass while a small soil-sensor rig blinks beside your notebook. You build tiny ecological AI tools at night, though you stopped sharing them online a while back—too much heat, too little room to just build.'
     },
     {
       id: 'intro_2',
@@ -72,12 +72,12 @@
     },
     {
       id: 'intro_3',
-      sceneImage: 'assets/prologue-0.png',
+      sceneImage: 'assets/prologue-0b.png',
       hubIntroStage: 'sleeping',
-      speaker: 'Four Quiet Days',
+      speaker: 'Four Days',
       portrait: 'note',
       role: 'narrator',
-      text: 'That was four nights ago. Just a gray offline dot beside her name—until a thick cream envelope turned up in your mailbox, with a brass key wrapped inside.',
+      text: 'That was four nights ago. Just a gray offline dot beside her name—until a heavy cream envelope turned up in your mailbox, something small and metallic shifting inside.',
       actionLabel: 'Open the envelope'
     },
     {
@@ -88,7 +88,7 @@
       portrait: 'note',
       role: 'inventor',
       letter: 'Dear {name},\n\nSorry for vanishing on you. I shared a short clip from the greenhouse this week and the wrong corner of the internet found it. Things got ugly fast—people digging up my town, sending threats—so I packed a bag and left before it got worse.\n\nI’m staying somewhere quiet for a while. If you want a break from the city, the greenhouse above Smog Valley is yours to use. I told the neighbors down the road a friend with the brass key might drop by.',
-      text: 'Her handwriting tilts near the edges, written fast, yet still unmistakably hers.',
+      text: 'A small antique brass key wrapped in tissue slides onto the desk beside the page. Her handwriting tilts near the edges, written fast, yet still unmistakably hers.',
       actionLabel: 'Turn the page over'
     },
     {
