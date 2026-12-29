@@ -490,6 +490,13 @@ html, body {
 .r-water.is-low { background: #fbe3d5; border-color: #c96c44; color: #7c2d12; }
 .r-bio { background: #dff4e3; }
 .r-trust { background: #fce6ea; }
+.r-trust-btn {
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.r-trust-btn:hover { filter: brightness(0.97); }
+.r-trust-btn:active { transform: translate(1px, 1px); }
 .r-harmony { background: #ece2fa; color: var(--harmony); }
 
 .header-actions { display: flex; gap: 5px; }
@@ -562,6 +569,9 @@ html, body {
   box-shadow: 2px 2px 0 rgba(20, 34, 26, 0.28);
 }
 .overlay-hover { background: rgba(215, 245, 222, 0.96); color: #1b4d33; }
+.overlay-weather { background: rgba(251, 245, 232, 0.92); color: #36473d; margin-left: auto; }
+.overlay-weather.is-rainy { background: rgba(220, 240, 250, 0.95); color: #1f4c63; }
+.overlay-weather.is-night { background: rgba(34, 46, 74, 0.92); color: #f6e7b8; border-color: #6b7ba6; }
 .overlay-sun { background: rgba(255, 240, 172, 0.96); color: #6b4006; }
 .overlay-toggle {
   display: none;
@@ -2189,6 +2199,54 @@ body.reduced-motion .tut-pulse { animation: none; }
 .scrap-pile-status { font-weight: 700; color: #544128; }
 .scrap-refill-rate { color: var(--accent-strong); font-weight: 700; }
 .weather-status { font-weight: 700; color: #544128; }
+.weather-forecast-line { color: #3a5a68; font-weight: 700; }
+.standing-card {
+  background: linear-gradient(180deg, #fffaf6 0%, #fceef0 100%);
+  border-color: #c28b96;
+}
+.chip-standing { background: #fce3e8; color: #7c2d43; border-color: #c28b96; }
+.meter-fill.standing { background: linear-gradient(90deg, #d46a82, #e88da1); }
+.standing-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+.standing-modal-track { height: 10px; }
+.standing-tiers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 10px 0 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.standing-tier-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1.5px solid #d5cab2;
+  background: #faf5e8;
+  font-size: 0.74rem;
+}
+.standing-tier-row.is-reached {
+  border-color: #b56c7e;
+  background: #fff4f6;
+}
+.standing-tier-row.is-current {
+  border-color: #8f3a52;
+  box-shadow: 2px 2px 0 rgba(124, 45, 67, 0.16);
+}
+.standing-tier-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
+  color: var(--ink);
+}
 .battery-wh-label { color: #8c550a; font-weight: 800; }
 .meter-fill.solar-batt { background: linear-gradient(90deg, #d4961a, #e8b838); }
 .meter-fill.solar-batt.low { background: #c96c44; }

@@ -587,37 +587,72 @@
         var smogBand = frac < 0.5 ? lerpColor('#7b8075', '#a69d88', frac * 2) : lerpColor('#a69d88', '#d4c49e', (frac - 0.5) * 2);
         var clearBand = frac < 0.5 ? lerpColor(clearTop, clearMid, frac * 2) : lerpColor(clearMid, clearBot, (frac - 0.5) * 2);
         var col = lerpColor(smogBand, clearBand, p);
-        if (wInfo.phase === 'dusk') {
+        if (wInfo.phase === 'night') {
+          var nightBand = frac < 0.5 ? lerpColor('#121b30', '#1c2c4a', frac * 2) : lerpColor('#1c2c4a', '#2c3d5c', (frac - 0.5) * 2);
+          col = lerpColor(col, nightBand, 0.88);
+        } else if (wInfo.phase === 'dusk') {
           var duskBand = frac < 0.5 ? lerpColor('#4e4770', '#c47c64', frac * 2) : lerpColor('#c47c64', '#f2c282', (frac - 0.5) * 2);
           col = lerpColor(col, duskBand, 0.58);
-        } else if (wInfo.phase === 'clouds') {
-          col = lerpColor(col, '#9baab0', 0.34);
+        } else if (wInfo.phase === 'morning') {
+          var dawnBand = frac < 0.5 ? lerpColor('#6c84a8', '#d8a688', frac * 2) : lerpColor('#d8a688', '#f5dfb2', (frac - 0.5) * 2);
+          col = lerpColor(col, dawnBand, 0.36);
+        }
+        if (wInfo.isRainy && wInfo.phase !== 'night') {
+          col = lerpColor(col, '#697c88', 0.54);
+        } else if (wInfo.weatherId === 'cloudy' && wInfo.phase !== 'night') {
+          col = lerpColor(col, '#9baab0', 0.32);
         }
         var by = 18 + b * 17;
         ctx.fillStyle = col;
         ctx.fillRect(96, by, 448, 19);
       }
 
-      // Glowing Sun / Dusk orb
-      var sunX = wInfo.phase === 'dusk' ? 462 : (wInfo.phase === 'clouds' ? 360 : 324);
-      var sunY = wInfo.phase === 'dusk' ? 124 : 78;
-      ctx.fillStyle = wInfo.phase === 'dusk' ? 'rgba(255, 198, 128, 0.25)' : 'rgba(255, 248, 196, 0.24)';
-      ctx.fillRect(sunX - 32, sunY - 32, 64, 64);
-      ctx.fillStyle = wInfo.phase === 'dusk' ? 'rgba(255, 212, 146, 0.45)' : 'rgba(255, 248, 200, 0.46)';
-      ctx.fillRect(sunX - 20, sunY - 20, 40, 40);
-      ctx.fillStyle = wInfo.phase === 'dusk' ? '#ffd08e' : '#fff6bd';
-      ctx.fillRect(sunX - 13, sunY - 13, 26, 26);
-      ctx.fillStyle = '#fffef2';
-      ctx.fillRect(sunX - 8, sunY - 8, 16, 16);
+      // Cozy Night Stars (more stars emerge as smog clears!) & Pale Crescent Moon — OR Sun / Dawn / Dusk orb
+      if (wInfo.phase === 'night') {
+        var starCount = Math.round(8 + p * 26);
+        var starRng = makeRng(77123);
+        for (var stIdx = 0; stIdx < starCount; stIdx++) {
+          var sx = 112 + Math.floor(starRng() * 416);
+          var sy = 26 + Math.floor(starRng() * 94);
+          var twS = reduced ? 0.78 : (0.42 + 0.55 * Math.sin(time * 2.4 + stIdx * 1.7));
+          ctx.fillStyle = 'rgba(255, 250, 224, ' + (wInfo.isRainy ? twS * 0.25 : twS).toFixed(2) + ')';
+          ctx.fillRect(sx, sy, stIdx % 5 === 0 ? 3 : 2, stIdx % 5 === 0 ? 3 : 2);
+        }
+        if (!wInfo.isRainy) {
+          var moonX = 446, moonY = 66;
+          ctx.fillStyle = 'rgba(220, 236, 255, 0.16)'; ctx.fillRect(moonX - 18, moonY - 18, 36, 36);
+          ctx.fillStyle = '#edf4ff'; ctx.fillRect(moonX - 9, moonY - 9, 18, 18);
+          ctx.fillStyle = '#192642'; ctx.fillRect(moonX - 3, moonY - 10, 13, 14);
+        }
+      } else if (!wInfo.isRainy) {
+        var sunX = wInfo.phase === 'dusk' ? 462 : (wInfo.phase === 'morning' ? 188 : 324);
+        var sunY = wInfo.phase === 'dusk' ? 124 : (wInfo.phase === 'morning' ? 104 : 78);
+        var sunAlphaBoost = wInfo.weatherId === 'cloudy' ? 0.65 : 1.0;
+        ctx.fillStyle = wInfo.phase === 'dusk'
+          ? ('rgba(255, 198, 128, ' + (0.25 * sunAlphaBoost).toFixed(2) + ')')
+          : ('rgba(255, 248, 196, ' + (0.24 * sunAlphaBoost).toFixed(2) + ')');
+        ctx.fillRect(sunX - 32, sunY - 32, 64, 64);
+        ctx.fillStyle = wInfo.phase === 'dusk'
+          ? ('rgba(255, 212, 146, ' + (0.45 * sunAlphaBoost).toFixed(2) + ')')
+          : ('rgba(255, 248, 200, ' + (0.46 * sunAlphaBoost).toFixed(2) + ')');
+        ctx.fillRect(sunX - 20, sunY - 20, 40, 40);
+        ctx.fillStyle = wInfo.phase === 'dusk' ? '#ffd08e' : '#fff6bd';
+        ctx.fillRect(sunX - 13, sunY - 13, 26, 26);
+        ctx.fillStyle = '#fffef2';
+        ctx.fillRect(sunX - 8, sunY - 8, 16, 16);
+      }
 
-      // Soft multi-layered puffy drifting pixel clouds
-      var clAlpha = wInfo.phase === 'clouds' ? 0.88 : (0.42 + 0.32 * p);
+      // Soft multi-layered puffy drifting pixel clouds (darker on Rainy Days, gentle at Night)
+      var clAlpha = wInfo.isRainy ? 0.88 : (wInfo.weatherId === 'cloudy' ? 0.86 : (wInfo.phase === 'night' ? 0.32 : (0.42 + 0.32 * p)));
+      var clSpdMult = wInfo.weatherId === 'breezy' ? 2.1 : (wInfo.isRainy ? 1.4 : 1.0);
       for (var ci = 0; ci < clouds.length; ci++) {
         var cl = clouds[ci];
-        var cx = 96 + Math.floor(((cl.x + (reduced ? 0 : time * cl.spd)) % 490) - 52);
-        ctx.fillStyle = 'rgba(206, 216, 222, ' + (clAlpha * 0.72).toFixed(2) + ')';
+        var cx = 96 + Math.floor(((cl.x + (reduced ? 0 : time * cl.spd * clSpdMult)) % 490) - 52);
+        var clBotCol = wInfo.isRainy ? '122, 138, 152' : (wInfo.phase === 'night' ? '72, 90, 122' : '206, 216, 222');
+        var clTopCol = wInfo.isRainy ? '164, 178, 188' : (wInfo.phase === 'night' ? '106, 126, 158' : '252, 249, 240');
+        ctx.fillStyle = 'rgba(' + clBotCol + ', ' + (clAlpha * 0.78).toFixed(2) + ')';
         ctx.fillRect(cx + 4, cl.y + 8, cl.w - 8, 8);
-        ctx.fillStyle = 'rgba(252, 249, 240, ' + clAlpha.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(' + clTopCol + ', ' + clAlpha.toFixed(2) + ')';
         ctx.fillRect(cx, cl.y + 4, cl.w, 8);
         ctx.fillRect(cx + 10, cl.y - 4, cl.w - 22, 10);
         ctx.fillRect(cx + 20, cl.y - 9, Math.round(cl.w * 0.38), 7);
@@ -741,11 +776,12 @@
       }
       if ((units.wind_loom || 0) >= 1) {
         var wc = Math.min(3, units.wind_loom);
+        var wSpd = wInfo.weatherId === 'breezy' ? 5.2 : 3.0;
         for (var wl = 0; wl < wc; wl++) {
           var lx = 414 + wl * 36;
           var ly = 112 + (wl % 2) * 9;
           ctx.fillStyle = '#4f483e'; ctx.fillRect(lx - 1, ly, 3, 46);
-          var phase = reduced ? wl : (time * 3.0 + wl * 1.4);
+          var phase = reduced ? wl : (time * wSpd + wl * 1.4);
           ctx.strokeStyle = '#efe6ce'; ctx.lineWidth = 3;
           for (var bl = 0; bl < 3; bl++) {
             var ba = phase + (bl * Math.PI * 2) / 3;
@@ -804,6 +840,38 @@
         ctx.fillRect(bx + 15, by + 26 - fh, 4, fh);
         ctx.fillStyle = '#c8f5ff';
         ctx.fillRect(bx + 15, by + 26 - fh, 4, 1);
+        // Companion extra barrel when player builds Rainwater Cistern Barrels!
+        if ((units.rain_cistern || 0) >= 1) {
+          var bx2 = bx - 18, by2 = by + 4;
+          ctx.fillStyle = '#2f2117'; ctx.fillRect(bx2, by2, 16, 28);
+          ctx.fillStyle = '#6b482e'; ctx.fillRect(bx2 + 2, by2 + 2, 12, 24);
+          ctx.fillStyle = '#384042'; ctx.fillRect(bx2 + 1, by2 + 7, 14, 2); ctx.fillRect(bx2 + 1, by2 + 20, 14, 2);
+          ctx.fillStyle = '#b87d3e'; ctx.fillRect(bx2 + 14, by2 + 10, 5, 3);
+        }
+      }
+
+      // Cozy Night exterior dim + Gentle falling pixel Rain Streaks on Rainy Days!
+      if (wInfo.phase === 'night') {
+        ctx.fillStyle = 'rgba(16, 24, 46, 0.42)';
+        ctx.fillRect(96, 18, 448, 192);
+      }
+      if (wInfo.isRainy && state && state.introComplete) {
+        ctx.fillStyle = wInfo.phase === 'night' ? 'rgba(168, 212, 242, 0.42)' : 'rgba(206, 236, 250, 0.56)';
+        for (var rd = 0; rd < 44; rd++) {
+          var rxBase = 104 + ((rd * 37) % 432);
+          var ryOff = reduced ? ((rd * 23) % 175) : Math.floor(((time * 165 + rd * 29) % 180));
+          var rxPos = rxBase - Math.floor(ryOff * 0.16);
+          if (rxPos < 104) rxPos += 432;
+          ctx.fillRect(rxPos, 20 + ryOff, 2, 7);
+        }
+      } else if (wInfo.weatherId === 'breezy' && !reduced && state && state.introComplete) {
+        ctx.fillStyle = 'rgba(248, 252, 244, 0.34)';
+        for (var bw = 0; bw < 5; bw++) {
+          var bwx = 104 + Math.floor(((time * 95 + bw * 98) % 420));
+          var bwy = 46 + bw * 24;
+          ctx.fillRect(bwx, bwy, 24, 2);
+          ctx.fillRect(bwx + 22, bwy - 2, 8, 2);
+        }
       }
 
       // Atmospheric haze film fading as valley clears + subtle exterior glass soot tint
@@ -1423,24 +1491,41 @@
         ctx.drawImage(interiorCanvas, 0, 0, W, H);
       }
 
-      // 3. Weather-modulated slanted sunbeam & warm dusk atmosphere wash
-      var baseSunAlpha = (introStage === 'sleeping' || introStage === 'explore') ? 0.03 : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
-      var sunAlpha = baseSunAlpha * (0.25 + 0.75 * wInfo.sunMult);
-      var sunRgb = wInfo.phase === 'dusk' ? '255, 206, 140' : (wInfo.phase === 'clouds' ? '232, 240, 234' : '255, 244, 188');
-      ctx.save();
-      ctx.fillStyle = 'rgba(' + sunRgb + ', ' + sunAlpha.toFixed(3) + ')';
-      ctx.beginPath(); ctx.moveTo(220, 26); ctx.lineTo(318, 26); ctx.lineTo(410, 310); ctx.lineTo(240, 310); ctx.closePath(); ctx.fill();
-      ctx.restore();
-      if (state && state.introComplete && wInfo.phase === 'dusk') {
-        ctx.fillStyle = 'rgba(44, 30, 58, 0.08)'; ctx.fillRect(0, 0, W, H);
+      // 3. Weather-modulated slanted sunbeam & warm Dusk / Cozy Night interior lighting
+      if (wInfo.phase === 'night' && state && state.introComplete) {
+        ctx.fillStyle = 'rgba(18, 26, 46, 0.24)';
+        ctx.fillRect(0, 0, W, H);
+        // Warm golden bench lamp halo around Lumen at night
+        ctx.fillStyle = 'rgba(255, 224, 140, 0.10)';
+        ctx.fillRect(LUMEN_POS.x - 66, LUMEN_POS.y - 46, 132, 82);
+        ctx.fillStyle = 'rgba(255, 236, 168, 0.12)';
+        ctx.fillRect(LUMEN_POS.x - 38, LUMEN_POS.y - 28, 76, 54);
+      } else {
+        var baseSunAlpha = (introStage === 'sleeping' || introStage === 'explore') ? 0.03 : (introStage === 'waking' ? 0.14 : (0.05 + 0.09 * p));
+        var sunAlpha = baseSunAlpha * (0.18 + 0.82 * clamp(wInfo.sunMult, 0, 1.15));
+        var sunRgb = wInfo.phase === 'dusk' ? '255, 206, 140'
+          : (wInfo.phase === 'morning' ? '255, 228, 178'
+          : (wInfo.isRainy || wInfo.weatherId === 'cloudy' ? '220, 234, 238' : '255, 244, 188'));
+        ctx.save();
+        ctx.fillStyle = 'rgba(' + sunRgb + ', ' + sunAlpha.toFixed(3) + ')';
+        ctx.beginPath(); ctx.moveTo(220, 26); ctx.lineTo(318, 26); ctx.lineTo(410, 310); ctx.lineTo(240, 310); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        if (state && state.introComplete && wInfo.phase === 'dusk') {
+          ctx.fillStyle = 'rgba(44, 30, 58, 0.09)'; ctx.fillRect(0, 0, W, H);
+        }
       }
 
-      // 4. Twinkling golden fairy lights along curved window arch
+      // 4. Twinkling golden fairy lights along curved window arch (extra warm & bright during Cozy Night!)
       if (!reduced && (p > 0.08 || (state && state.introComplete))) {
-        var lo = clamp(0.38 + p * 0.62, 0.38, 1);
+        var isNightGlow = Boolean(wInfo.phase === 'night' && state && state.introComplete);
+        var lo = isNightGlow ? 1.0 : clamp(0.38 + p * 0.62, 0.38, 1);
         for (var fl = 0; fl < fairyLights.length; fl++) {
           var lgt = fairyLights[fl];
           var tw = 0.55 + 0.45 * Math.sin(time * 2.1 + fl * 1.3);
+          if (isNightGlow) {
+            ctx.fillStyle = 'rgba(255, 214, 110, ' + (0.28 * tw).toFixed(2) + ')';
+            ctx.fillRect(lgt.x - 5, lgt.y - 5, 11, 11);
+          }
           ctx.fillStyle = 'rgba(255, 224, 128, ' + (lo * tw).toFixed(2) + ')';
           ctx.fillRect(lgt.x - 2, lgt.y - 2, 5, 5);
           ctx.fillStyle = 'rgba(255, 252, 220, ' + (lo * tw).toFixed(2) + ')';

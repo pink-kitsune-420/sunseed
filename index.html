@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229b">
+  <link rel="stylesheet" href="styles.css?v=20261229c">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -38,9 +38,9 @@
         <div class="r-pill r-parts" id="pill-parts" title="Recycled Parts for bays, Lumen upgrades &amp; outdoor rigs" hidden>
           <span>⚙</span><strong id="res-parts-val">0</strong><em id="res-parts-rate">+0/s</em>
         </div>
-        <div class="r-pill r-trust" id="pill-trust" title="Community Trust &amp; consent for helper bots" hidden>
-          <span>♡</span><strong id="res-trust-val">0</strong><em id="res-trust-rate">+0/s</em>
-        </div>
+        <button type="button" class="r-pill r-trust r-trust-btn" id="pill-trust" title="Community Standing with Smog Valley (never spent — click to inspect perks &amp; share a Porch Basket)" hidden>
+          <span>♡</span><strong id="res-trust-val">0</strong><em id="res-trust-rate">Strangers</em>
+        </button>
         <div class="r-pill r-harmony" id="res-harmony-card" hidden title="Permanent Harmony Seeds">
           <span>✿</span><strong id="res-harmony-val">0</strong>
         </div>
@@ -76,6 +76,7 @@
         <div class="screen-overlays">
           <span id="stage-label" class="overlay-chip">Heavy Smog · Mill Basin</span>
           <span id="hover-hint" class="overlay-chip overlay-hover" hidden></span>
+          <span id="day-weather-chip" class="overlay-chip overlay-weather" hidden>Day 1 · 🌅 Morning · ☀ Sunny</span>
         </div>
         <button id="btn-care-moment" class="care-moment-pill" type="button" hidden>
           <span id="care-moment-icon">🍂</span>
@@ -340,6 +341,7 @@
                     <div id="battery-bank-fill" class="meter-fill solar-batt" style="width: 50%;"></div>
                   </div>
                   <div id="clarity-sub" class="station-sub">Solar ×0.50 · Glass ×0.75 · Soot -2%/m</div>
+                  <div id="weather-forecast-line" class="station-sub weather-forecast-line">Tomorrow: ⛅ Partly Cloudy</div>
                   <div id="power-balance-line" class="station-sub power-balance-line">Charging +0.4W · Gen +0.4 / Load −0.0W</div>
                   <button id="btn-wipe-panels" class="chore-btn" type="button">
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
@@ -351,17 +353,17 @@
                     <strong>💧 Rainwater Cistern</strong>
                     <span id="water-cap-chip" class="tiny-chip">80/100 L</span>
                   </div>
-                  <div class="station-explain">Waters &amp; mists greenhouse bays. Refills from gutters &amp; reed basins, or filter manually anytime.</div>
+                  <div class="station-explain">Rainy days refill your cistern naturally; sunny days draw it down. Expand capacity in Build or pump wellwater anytime.</div>
                   <div class="scrap-pile-row">
                     <span id="water-cost-sub" class="scrap-pile-status">Bay tend: 12 L</span>
-                    <span id="water-refill-rate" class="scrap-refill-rate">+9.6 L/m</span>
+                    <span id="water-refill-rate" class="scrap-refill-rate">+3.0 L/m</span>
                   </div>
                   <div class="meter-track">
                     <div id="water-cistern-fill" class="meter-fill water" style="width: 80%;"></div>
                   </div>
                   <button id="btn-filter-water" class="chore-btn chore-water" type="button">
                     <span id="water-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="water-btn-label" class="chore-label">💧 Filter Rainwater (+22 L)</span>
+                    <span id="water-btn-label" class="chore-label">💧 Filter Wellwater (+18 L)</span>
                   </button>
                 </div>
                 <div id="station-salvage" class="station-card" hidden>
@@ -456,6 +458,23 @@
                     <button id="btn-charge-lumen" class="buy-btn" type="button">⚡ Top Up (-10 Wh)</button>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Card 0b: Valley Standing (♡ Relationship Meter — Never Spent!) -->
+            <div id="standing-card" class="lumen-card standing-card">
+              <div class="ai-head">
+                <span class="bench-label">♡ Valley Standing</span>
+                <span id="standing-tier-chip" class="tiny-chip chip-standing">Lv.1 · Strangers</span>
+              </div>
+              <div class="meter-track">
+                <div id="standing-xp-fill" class="meter-fill standing" style="width: 0%;"></div>
+              </div>
+              <div id="standing-sub" class="station-sub">0 / 12 ♡ to Familiar · Never spent</div>
+              <div id="standing-perks-line" class="item-desc"></div>
+              <div class="standing-foot">
+                <span id="standing-bots-line" class="station-sub">Bot invites: ♡12 Tender · ♡45 Wind · ♡110 Canopy</span>
+                <button id="btn-share-basket" class="buy-btn" type="button">🎁 Share Basket (+6 ♡)</button>
               </div>
             </div>
 
@@ -840,14 +859,32 @@
     </div>
   </div>
 
+  <!-- Modal: Valley Standing (opened anytime from top-bar ♡ pill) -->
+  <div id="modal-standing" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="standing-modal-title">
+    <div class="modal-card">
+      <span class="modal-kicker" id="modal-standing-kicker">Community Standing · Never Spent</span>
+      <h2 id="standing-modal-title">Smog Valley · Strangers</h2>
+      <p id="modal-standing-desc" class="modal-story"></p>
+      <div class="meter-track standing-modal-track">
+        <div id="modal-standing-fill" class="meter-fill standing" style="width: 0%;"></div>
+      </div>
+      <div id="modal-standing-progress" class="station-sub" style="margin-top: 6px;"></div>
+      <div id="modal-standing-tiers" class="standing-tiers-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-modal-share-basket">🎁 Share Porch Basket (+6 ♡)</button>
+        <button type="button" class="btn btn-ghost" id="btn-standing-close">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229b"></script>
-  <script defer src="js/data.js?v=20261229b"></script>
-  <script defer src="js/story.js?v=20261229b"></script>
-  <script defer src="js/dialogue.js?v=20261229b"></script>
-  <script defer src="js/audio.js?v=20261229b"></script>
-  <script defer src="js/engine.js?v=20261229b"></script>
-  <script defer src="js/horizon.js?v=20261229b"></script>
-  <script defer src="js/ui.js?v=20261229b"></script>
+  <script defer src="js/pronouns.js?v=20261229c"></script>
+  <script defer src="js/data.js?v=20261229c"></script>
+  <script defer src="js/story.js?v=20261229c"></script>
+  <script defer src="js/dialogue.js?v=20261229c"></script>
+  <script defer src="js/audio.js?v=20261229c"></script>
+  <script defer src="js/engine.js?v=20261229c"></script>
+  <script defer src="js/horizon.js?v=20261229c"></script>
+  <script defer src="js/ui.js?v=20261229c"></script>
 </body>
 </html>

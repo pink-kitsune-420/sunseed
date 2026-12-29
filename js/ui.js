@@ -130,6 +130,7 @@
       letterBody: document.getElementById('letter-body'),
       stageLabel: document.getElementById('stage-label'),
       hoverHint: document.getElementById('hover-hint'),
+      dayWeatherChip: document.getElementById('day-weather-chip'),
       btnCareMoment: document.getElementById('btn-care-moment'),
       careMomentIcon: document.getElementById('care-moment-icon'),
       careMomentText: document.getElementById('care-moment-text'),
@@ -248,6 +249,7 @@
       batteryWhLabel: document.getElementById('battery-wh-label'),
       batteryBankFill: document.getElementById('battery-bank-fill'),
       claritySub: document.getElementById('clarity-sub'),
+      weatherForecastLine: document.getElementById('weather-forecast-line'),
       powerBalanceLine: document.getElementById('power-balance-line'),
       btnWipePanels: document.getElementById('btn-wipe-panels'),
       wipeBtnFill: document.getElementById('wipe-btn-fill'),
@@ -312,6 +314,13 @@
       lumenBattFill: document.getElementById('lumen-batt-fill'),
       lumenBattSub: document.getElementById('lumen-batt-sub'),
       btnChargeLumen: document.getElementById('btn-charge-lumen'),
+      standingCard: document.getElementById('standing-card'),
+      standingTierChip: document.getElementById('standing-tier-chip'),
+      standingXpFill: document.getElementById('standing-xp-fill'),
+      standingSub: document.getElementById('standing-sub'),
+      standingPerksLine: document.getElementById('standing-perks-line'),
+      standingBotsLine: document.getElementById('standing-bots-line'),
+      btnShareBasket: document.getElementById('btn-share-basket'),
       coopCard: document.getElementById('coop-card'),
       coopCountChip: document.getElementById('coop-count-chip'),
       coopActiveBox: document.getElementById('coop-active-box'),
@@ -439,7 +448,17 @@
       btnImport: document.getElementById('btn-import'),
       saveTextarea: document.getElementById('save-textarea'),
       btnHardReset: document.getElementById('btn-hard-reset'),
-      btnSettingsClose: document.getElementById('btn-settings-close')
+      btnSettingsClose: document.getElementById('btn-settings-close'),
+
+      modalStanding: document.getElementById('modal-standing'),
+      modalStandingKicker: document.getElementById('modal-standing-kicker'),
+      standingModalTitle: document.getElementById('standing-modal-title'),
+      modalStandingDesc: document.getElementById('modal-standing-desc'),
+      modalStandingFill: document.getElementById('modal-standing-fill'),
+      modalStandingProgress: document.getElementById('modal-standing-progress'),
+      modalStandingTiers: document.getElementById('modal-standing-tiers'),
+      btnModalShareBasket: document.getElementById('btn-modal-share-basket'),
+      btnStandingClose: document.getElementById('btn-standing-close')
     };
 
     function showToast(msg) {
@@ -828,7 +847,7 @@
           var wW = engine.getWeatherInfo();
           var goalW = Sunseed.getBiomeGoal(stW.biomeIndex, stW.season);
           var smogW = Math.max(0, 100 - (stW.scrubbed / goalW) * 100);
-          showToast(wW.icon + ' ' + wW.label + ' (' + Math.round(wW.sunMult * 100) + '%) · ' + (bW.eraLabel || bW.name) + ': ' + smogW.toFixed(1) + '% Smog remaining');
+          showToast('Day ' + wW.dayNumber + ' · ' + wW.phaseIcon + ' ' + wW.phaseLabel + ' · ' + wW.weatherIcon + ' ' + wW.label + ' (Tomorrow: ' + wW.tomorrow.icon + ' ' + wW.tomorrow.label + ') · ' + smogW.toFixed(1) + '% Smog');
         }
       },
       isSpotInspected: function (spotId) {
@@ -1636,10 +1655,25 @@
       el.resBioRate.textContent = '+' + fmtNum(rates.bio) + '/s';
       el.resPartsVal.textContent = fmtNum(st.resources.parts);
       el.resPartsRate.textContent = '+' + fmtNum(rates.parts) + '/s';
+      var standing = engine.getTrustStanding();
+      var weatherNow = rates.weather || engine.getWeatherInfo();
       el.resTrustVal.textContent = fmtNum(st.resources.trust);
-      el.resTrustRate.textContent = '+' + fmtNum(rates.trust) + '/s';
+      el.resTrustRate.textContent = standing.tier.name;
       el.resHarmonyCard.hidden = !(st.totalHarmonyEarned > 0 || st.harmonySeeds > 0 || engine.canJourney());
       el.resHarmonyVal.textContent = fmtNum(st.harmonySeeds);
+
+      // Live Day & Weather Chip on greenhouse screen
+      if (el.dayWeatherChip) {
+        var showWeatherChip = Boolean(st.introComplete && !(dialogue && dialogue.isOpen() && dialogue.getMode() === 'intro'));
+        el.dayWeatherChip.hidden = !showWeatherChip;
+        if (showWeatherChip) {
+          var shortW = weatherNow.label.replace(' Day', '');
+          el.dayWeatherChip.textContent = 'Day ' + weatherNow.dayNumber + ' · ' + weatherNow.phaseIcon + ' ' + weatherNow.weatherIcon + ' ' + shortW;
+          el.dayWeatherChip.classList.toggle('is-rainy', Boolean(weatherNow.isRainy));
+          el.dayWeatherChip.classList.toggle('is-night', Boolean(weatherNow.isNight));
+          el.dayWeatherChip.title = weatherNow.phaseLabel + ' · ' + weatherNow.tip + ' · Tomorrow: ' + weatherNow.tomorrow.icon + ' ' + weatherNow.tomorrow.label;
+        }
+      }
 
       // Valley Smog bezel
       var stageIdx = Math.min(biome.stages.length - 1, Math.floor(progress * biome.stages.length));
@@ -1908,14 +1942,17 @@
       // Solar & Battery + Salvage chore cards
       var clarity = st.lumenTier >= 3 ? 100 : st.panelClarity;
       var sootMin = engine.getSootRatePerMin();
-      var weather = rates.weather || { icon: '☀', label: 'Bright Sun', sunMult: 1.0 };
+      var weather = rates.weather || engine.getWeatherInfo();
       el.clarityPctChip.textContent = Math.round(clarity) + '%';
       el.clarityPctChip.classList.toggle('soot-warn', clarity < 45);
-      el.weatherStatus.textContent = weather.icon + ' ' + weather.label + ' (' + Math.round(weather.sunMult * 100) + '%)';
+      el.weatherStatus.textContent = 'Day ' + weather.dayNumber + ' · ' + weather.phaseIcon + ' ' + weather.phaseLabel + ' · ' + weather.weatherIcon + ' ' + weather.label + ' (' + Math.round(weather.sunMult * 100) + '%)';
       el.batteryWhLabel.textContent = curWh + '/' + maxWh + ' Wh';
       el.batteryBankFill.style.width = Math.round(rates.batteryPct || 0) + '%';
       el.batteryBankFill.classList.toggle('low', (rates.batteryPct || 0) <= 20 || rates.gridThrottle < 0.99);
-      el.claritySub.textContent = 'Solar ×' + engine.getClarityMult().toFixed(2) + ' · Glass ×' + engine.getGlassSunMult().toFixed(2) + ' · ' + (st.lumenTier >= 3 ? 'Auto-rinse ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
+      el.claritySub.textContent = 'Solar ×' + engine.getClarityMult().toFixed(2) + ' · Glass ×' + engine.getGlassSunMult().toFixed(2) + ' · ' + (st.lumenTier >= 3 ? 'Auto-rinse ✓' : (weather.rainWashPerMin > 0 ? ('Rain wash +' + weather.rainWashPerMin + '%/m') : ('Soot -' + sootMin.toFixed(0) + '%/m')));
+      if (el.weatherForecastLine && weather.tomorrow) {
+        el.weatherForecastLine.textContent = 'Tomorrow (Day ' + (weather.dayNumber + 1) + '): ' + weather.tomorrow.icon + ' ' + weather.tomorrow.label + ' (in ' + fmtDuration(weather.nextDayInSec || 0) + ')';
+      }
       var isThrottled = rates.gridThrottle < 0.99;
       if (isThrottled) {
         el.powerBalanceLine.textContent = 'Throttled ' + Math.round(rates.gridThrottle * 100) + '% · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
@@ -1933,7 +1970,8 @@
       el.waterCapChip.textContent = curWater + '/' + maxWater + ' L';
       el.waterCapChip.classList.toggle('soot-warn', curWater < waterCost);
       el.waterCostSub.textContent = 'Bay tend: ' + waterCost + ' L' + (st.lumenTier >= 1 ? ' (Smart Drip −35%)' : '');
-      el.waterRefillRate.textContent = '+' + waterRateMin.toFixed(1) + ' L/m';
+      var rainNote = weather.isRainy ? '🌧 Rain ' : (weather.rainPerMin > 0 ? '💧 Mist/Dew ' : (waterRateMin > 0.05 ? '🌿 Basins ' : '☀ Dry '));
+      el.waterRefillRate.textContent = rainNote + '+' + waterRateMin.toFixed(1) + ' L/m';
       el.waterCisternFill.style.width = waterPct + '%';
       el.waterCisternFill.classList.toggle('low', curWater < waterCost);
 
@@ -1966,22 +2004,32 @@
       var cellVal = Math.floor(st.resources.cells || 0);
       var elecVal = Math.floor(st.resources.electronics || 0);
       var circVal = Math.floor(st.resources.circuits || 0);
+      var timbCost = engine.getCoopMaterialCost('timber');
+      var partCost = engine.getCoopMaterialCost('parts');
+      var cellCost = engine.getCoopMaterialCost('cells');
+      var elecCost = engine.getCoopMaterialCost('electronics');
+      var circCost = engine.getCoopMaterialCost('circuits');
       el.binTimberVal.textContent = String(timbVal);
       el.binPartsVal.textContent = String(partVal);
-      el.btnBuyTimber.disabled = credVal < 6;
-      el.btnBuyParts.disabled = credVal < 6;
+      el.btnBuyTimber.textContent = timbCost + '🪙→+3🪵';
+      el.btnBuyTimber.disabled = credVal < timbCost;
+      el.btnBuyParts.textContent = partCost + '🪙→+3⚙';
+      el.btnBuyParts.disabled = credVal < partCost;
       el.binCells.hidden = !showElec;
       el.binCellsVal.textContent = String(cellVal);
       el.btnCraftCells.disabled = !showElec || partVal < 4;
-      el.btnBuyCells.disabled = !showElec || credVal < 12;
+      el.btnBuyCells.textContent = cellCost + '🪙→+2🔋';
+      el.btnBuyCells.disabled = !showElec || credVal < cellCost;
       el.binElectronics.hidden = !showElec;
       el.binCircuits.hidden = !showCirc;
       el.binElectronicsVal.textContent = String(elecVal);
       el.binCircuitsVal.textContent = String(circVal);
       el.btnCraftElec.disabled = !showElec || partVal < 4;
-      el.btnBuyElec.disabled = !showElec || credVal < 10;
+      el.btnBuyElec.textContent = elecCost + '🪙→+2🔌';
+      el.btnBuyElec.disabled = !showElec || credVal < elecCost;
       el.btnCraftCirc.disabled = !showCirc || elecVal < 3;
-      el.btnBuyCirc.disabled = !showCirc || credVal < 18;
+      el.btnBuyCirc.textContent = circCost + '🪙→+1💾';
+      el.btnBuyCirc.disabled = !showCirc || credVal < circCost;
 
       var haulPieces = ['+' + (haul.timberGain || 0) + '🪵', '+' + haul.partsGain + '⚙'];
       if (haul.cellsGain > 0) haulPieces.push('+' + haul.cellsGain + '🔋');
@@ -2015,7 +2063,7 @@
       el.waterBtnFill.style.width = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.wipeBtnLabel.textContent = wipeBusy ? 'Rinsing roof & glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Rinse Roof & Glass');
-      el.waterBtnLabel.textContent = waterBusy ? 'Filtering rainwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Rainwater (+22 L)');
+      el.waterBtnLabel.textContent = waterBusy ? 'Filtering wellwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Wellwater (+18 L)');
       el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
 
       // Card 0: Partnership (Your Engineering <-> Lumen Battery)
@@ -2041,6 +2089,39 @@
         ? ('Resting in sun until 45% (' + netStr + ')')
         : ('Solar panel ' + netStr);
       el.btnChargeLumen.disabled = st.resources.solar < 10 || batt >= 98;
+
+      // Card 0b: Valley Standing (♡ Relationship Meter — Never Spent!)
+      var basketInfo = engine.canSharePorchBasket();
+      var basketCropIcon = basketInfo.cropKey === 'algae' ? '🧪' : (basketInfo.cropKey === 'biochar' ? '🍄' : '☘');
+      var basketBtnLabel = basketInfo.reason === 'done_today'
+        ? ('✓ Shared Day ' + weatherNow.dayNumber)
+        : (basketInfo.ready
+          ? ('🎁 Share ' + basketInfo.cost + ' ' + basketCropIcon + ' (+6 ♡)')
+          : ('🎁 Need ' + basketInfo.cost + ' ☘'));
+      if (el.standingCard) {
+        el.standingTierChip.textContent = 'Lv.' + standing.tier.level + ' · ' + standing.tier.name;
+        el.standingXpFill.style.width = Math.round(standing.pctToNext) + '%';
+        el.standingSub.textContent = standing.nextTier
+          ? (fmtNum(standing.trust) + ' / ' + standing.nextTier.minTrust + ' ♡ to ' + standing.nextTier.name + ' · Never spent')
+          : (fmtNum(standing.trust) + ' ♡ · Max Standing · Never spent');
+        el.standingPerksLine.textContent = standing.tier.perkSummary;
+        var b1 = (st.welcomedUnits && st.welcomedUnits.lumen_sensor) ? '✓ Tender' : '♡12 Tender';
+        var b2 = (st.welcomedUnits && st.welcomedUnits.wind_loom) ? '✓ Wind' : '♡45 Wind';
+        var b3 = (st.welcomedUnits && st.welcomedUnits.canopy_spire) ? '✓ Canopy' : '♡110 Canopy';
+        el.standingBotsLine.textContent = 'Bot invites: ' + b1 + ' · ' + b2 + ' · ' + b3;
+        el.btnShareBasket.disabled = !basketInfo.ready;
+        el.btnShareBasket.textContent = basketBtnLabel;
+      }
+      if (el.modalStanding && !el.modalStanding.hidden) {
+        el.standingModalTitle.textContent = 'Smog Valley · ' + standing.tier.name + ' (Lv.' + standing.tier.level + ')';
+        el.modalStandingDesc.textContent = standing.tier.perkSummary;
+        el.modalStandingFill.style.width = Math.round(standing.pctToNext) + '%';
+        el.modalStandingProgress.textContent = standing.nextTier
+          ? (fmtNum(standing.trust) + ' / ' + standing.nextTier.minTrust + ' ♡ to ' + standing.nextTier.name + ' (earned from chats, Neighbor Requests, Porch Baskets & clear air — never spent)')
+          : (fmtNum(standing.trust) + ' ♡ — Beloved across Smog Valley!');
+        el.btnModalShareBasket.disabled = !basketInfo.ready;
+        el.btnModalShareBasket.textContent = basketBtnLabel;
+      }
 
       // Card 1: Zero-FOMO Co-Op Project Checklist (single cozy upgrade per project)
       var coop = st.coop || { phase: 'idle', cooldown: 0 };
@@ -2653,6 +2734,48 @@
         showToast('Topped up Lumen’s battery (+35% 🔋)!');
       }
     });
+    function handleSharePorchBasket() {
+      var res = engine.sharePorchBasket();
+      if (res) {
+        Sunseed.audio.playSunbeam();
+        renderJournal();
+        updateNumbers();
+        var icon = res.cropKey === 'algae' ? '🧪' : (res.cropKey === 'biochar' ? '🍄' : '☘');
+        showToast('🎁 Shared ' + res.spent + ' ' + icon + ' on the porch (+' + res.trust + ' ♡ Standing & +10 Eng XP)!');
+      }
+    }
+    el.btnShareBasket.addEventListener('click', handleSharePorchBasket);
+    el.btnModalShareBasket.addEventListener('click', handleSharePorchBasket);
+    function openStandingModal() {
+      var stNow = engine.getState();
+      var standing = engine.getTrustStanding();
+      var tiers = Sunseed.TRUST_TIERS || [];
+      el.modalStandingTiers.innerHTML = '';
+      for (var ti = 0; ti < tiers.length; ti++) {
+        var t = tiers[ti];
+        var reached = (stNow.resources.trust || 0) >= t.minTrust;
+        var isCur = standing.tier.level === t.level;
+        var row = document.createElement('div');
+        row.className = 'standing-tier-row' + (reached ? ' is-reached' : '') + (isCur ? ' is-current' : '');
+        var hd = document.createElement('div');
+        hd.className = 'standing-tier-head';
+        var nm = document.createElement('span');
+        nm.textContent = (reached ? '✓ ' : '') + 'Lv.' + t.level + ' ' + t.name;
+        var rq = document.createElement('span');
+        rq.textContent = '♡ ' + t.minTrust + '+';
+        hd.appendChild(nm);
+        hd.appendChild(rq);
+        var pk = document.createElement('div');
+        pk.textContent = t.perkSummary;
+        row.appendChild(hd);
+        row.appendChild(pk);
+        el.modalStandingTiers.appendChild(row);
+      }
+      el.modalStanding.hidden = false;
+      updateNumbers();
+    }
+    el.pillTrust.addEventListener('click', openStandingModal);
+    el.btnStandingClose.addEventListener('click', function () { el.modalStanding.hidden = true; });
     el.btnCoopCancel.addEventListener('click', function () {
       if (engine.cancelCoopReady()) {
         Sunseed.audio.playScrub();
@@ -3016,8 +3139,8 @@
           if (horizon) horizon.spawnFloatingText(580, 62, '✨ Roof & Glass 100%!', '#ffe384');
           showToast(res.solar > 0 ? ('Rinsed roof & glass to 100%! (+' + res.solar + ' Wh)') : 'Rinsed roof & glass to 100%!');
         } else if (res.type === 'filter_water') {
-          if (horizon) horizon.spawnFloatingText(510, 126, '+' + (res.water || 22) + 'L 💧', '#8ceee2');
-          showToast('💧 Filtered +' + (res.water || 22) + ' L fresh rainwater!');
+          if (horizon) horizon.spawnFloatingText(510, 126, '+' + (res.water || 18) + 'L 💧', '#8ceee2');
+          showToast('💧 Filtered +' + (res.water || 18) + ' L wellwater!');
         } else if (res.type === 'salvage') {
           var sBits = [];
           if (res.timber > 0) sBits.push('+' + res.timber + ' 🪵');
@@ -3037,6 +3160,11 @@
           }
           showToast('🤖 Lumen handled ' + info.moment.title + ': ' + info.summary);
         }
+        updateNumbers();
+      },
+      onNewDay: function (weather) {
+        if (!weather) return;
+        showToast('🌅 Day ' + weather.dayNumber + ' · ' + weather.weatherIcon + ' ' + weather.label + ' — ' + weather.tip);
         updateNumbers();
       },
       onBuildComplete: function (completedList) {

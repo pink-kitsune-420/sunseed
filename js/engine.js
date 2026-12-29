@@ -6,10 +6,12 @@
   var SAVE_KEY = 'sunseed_save_v1';
   var MAX_OFFLINE_SEC = 86400; // 24 hours
   var MAX_JOURNAL = 80;
-  var BASE_SOLAR_STARTER = 0.75; // W calm trickle from Elena's rooftop glass
+  var BASE_SOLAR_STARTER = 0.90; // W calm starter trickle from Elena's rooftop glass
+  var BASE_GREENHOUSE_LOAD = 0.45; // W baseline greenhouse lamp/pumps & Lumen standby draw
   var BASE_BATTERY_CAP = 120;    // Wh starter greenhouse battery bank
   var BASE_WATER_CAP = 100;      // L starter greenhouse rainwater cistern
-  var WEATHER_CYCLE_SEC = 180;   // cozy 3-minute Bright Sun -> Clouds -> Warm Dusk loop
+  var DAY_LENGTH_SEC = 210;      // cozy 3.5-min Day: Morning 40s -> Day 95s -> Dusk 35s -> Cozy Night 40s
+  var WEATHER_CYCLE_SEC = DAY_LENGTH_SEC;
   var BASE_SCAN_RATE = 0.56;     // ~178s (~3 min) per one-time Site Discovery passively
   var MAX_SUN_BAYS = 6;
   var MAX_SHADE_BAYS = 6;
@@ -80,7 +82,9 @@
       lumenMode: 'soil_model',
       lumenTier: 0,
       panelClarity: 20,
+      dayNumber: 1,
       weatherTime: 0,
+      lastPorchGiftDay: 0,
       scrapPool: MAX_SCRAP_POOL,
       unlockedCrops: { clover: true, algae: false, mycelium: false },
       planterCount: 2,
@@ -207,26 +211,134 @@
     return Math.max(BASE_WATER_CAP, maxL);
   }
 
+  function getDayWeatherDef(dayNum, biomeIndex, season) {
+    var deck = Sunseed.WEATHER_DECK || ['sunny', 'cloudy', 'rainy', 'sunny', 'breezy'];
+    var types = Sunseed.DAY_WEATHER_TYPES || {};
+    var offset = ((Number(biomeIndex) || 0) * 3) + (((Number(season) || 1) - 1) * 2);
+    var idx = (Math.max(0, (Math.floor(Number(dayNum) || 1) - 1) + offset)) % deck.length;
+    var id = deck[idx] || 'sunny';
+    return types[id] || {
+      id: 'sunny', icon: '☀', label: 'Sunny Day', sunMult: 1.15, windMult: 1.0,
+      rainPerMin: 0, rainWashPerMin: 0, scrubMult: 1.0, tip: 'Strong solar charging.'
+    };
+  }
+
+  function getWeatherInfo(state) {
+    var dayNum = Math.max(1, Math.floor(Number(state && state.dayNumber) || 1));
+    var bIdx = (state && state.biomeIndex) || 0;
+    var seas = (state && state.season) || 1;
+    var t = (((state && Number(state.weatherTime)) || 0) % DAY_LENGTH_SEC + DAY_LENGTH_SEC) % DAY_LENGTH_SEC;
+    var wDef = getDayWeatherDef(dayNum, bIdx, seas);
+    var nextDef = getDayWeatherDef(dayNum + 1, bIdx, seas);
+
+    var phase = 'sun';
+    var phaseLabel = 'Bright Day';
+    var phaseIcon = '☀';
+    var phaseSunMult = 1.0;
+    var nextInSec = Math.ceil(135 - t);
+    if (t < 40) {
+      phase = 'morning';
+      phaseLabel = 'Morning';
+      phaseIcon = '🌅';
+      phaseSunMult = 0.75;
+      nextInSec = Math.ceil(40 - t);
+    } else if (t < 135) {
+      phase = 'sun';
+      phaseLabel = 'Bright Day';
+      phaseIcon = '☀';
+      phaseSunMult = 1.0;
+      nextInSec = Math.ceil(135 - t);
+    } else if (t < 170) {
+      phase = 'dusk';
+      phaseLabel = 'Warm Dusk';
+      phaseIcon = '🌇';
+      phaseSunMult = 0.40;
+      nextInSec = Math.ceil(170 - t);
+    } else {
+      phase = 'night';
+      phaseLabel = 'Cozy Night';
+      phaseIcon = '🌙';
+      phaseSunMult = 0.0;
+      nextInSec = Math.ceil(DAY_LENGTH_SEC - t);
+    }
+
+    var rainPerMin = wDef.rainPerMin || 0;
+    if (rainPerMin === 0 && phase === 'morning') rainPerMin = 3; // gentle morning dew on dry days
+
+    return {
+      dayNumber: dayNum,
+      timeInDay: t,
+      phase: phase,
+      phaseLabel: phaseLabel,
+      phaseIcon: phaseIcon,
+      phaseSunMult: phaseSunMult,
+      weatherId: wDef.id,
+      icon: phase === 'night' ? '🌙' : wDef.icon,
+      weatherIcon: wDef.icon,
+      label: wDef.label,
+      tip: wDef.tip,
+      sunMult: phaseSunMult * (wDef.sunMult != null ? wDef.sunMult : 1.0),
+      windMult: wDef.windMult != null ? wDef.windMult : 1.0,
+      rainPerMin: rainPerMin,
+      rainWashPerMin: wDef.rainWashPerMin || 0,
+      scrubMult: wDef.scrubMult != null ? wDef.scrubMult : 1.0,
+      isNight: phase === 'night',
+      isRainy: wDef.id === 'rainy',
+      nextInSec: nextInSec,
+      nextDayInSec: Math.ceil(DAY_LENGTH_SEC - t),
+      tomorrow: { id: nextDef.id, icon: nextDef.icon, label: nextDef.label }
+    };
+  }
+
   function getWaterRefillPerSec(state) {
-    var gutterBase = 0.16 + 0.14 * (1 - getRemainingPollution(state)); // ~9.6 -> 18.0 L/min passive rain/dew
+    var wInfo = getWeatherInfo(state);
+    var weatherCatch = (wInfo.rainPerMin || 0) / 60;
     var units = (state && state.units) || {};
     var unitCatch = 0;
     for (var i = 0; i < Sunseed.UNITS.length; i++) {
       var u = Sunseed.UNITS[i];
       if (u.waterPerSec > 0 && units[u.id] > 0) unitCatch += u.waterPerSec * units[u.id];
     }
-    return gutterBase + unitCatch;
+    return weatherCatch + unitCatch;
   }
 
   function getWaterCostPerTend(state) {
     return (state && state.lumenTier || 0) >= 1 ? 8 : 12; // Tier 1 smart drip valves cut water use by ~35%
   }
 
-  function getWeatherInfo(state) {
-    var t = (((state && Number(state.weatherTime)) || 0) % WEATHER_CYCLE_SEC + WEATHER_CYCLE_SEC) % WEATHER_CYCLE_SEC;
-    if (t < 95) return { phase: 'sun', icon: '☀', label: 'Bright Sun', sunMult: 1.0, nextInSec: Math.ceil(95 - t) };
-    if (t < 145) return { phase: 'clouds', icon: '⛅', label: 'Passing Clouds', sunMult: 0.55, nextInSec: Math.ceil(145 - t) };
-    return { phase: 'dusk', icon: '🌇', label: 'Warm Dusk', sunMult: 0.35, nextInSec: Math.ceil(WEATHER_CYCLE_SEC - t) };
+  function getTrustStanding(state) {
+    var trust = Math.max(0, (state && state.resources && state.resources.trust) || 0);
+    var tiers = Sunseed.TRUST_TIERS || [{ level: 1, id: 'strangers', name: 'Strangers', minTrust: 0, barterDiscount: 0, dropMult: 1, scrubBonus: 0, perkSummary: '' }];
+    var cur = tiers[0];
+    var next = null;
+    for (var i = 0; i < tiers.length; i++) {
+      if (trust >= tiers[i].minTrust) {
+        cur = tiers[i];
+        next = tiers[i + 1] || null;
+      }
+    }
+    var pctToNext = 100;
+    if (next) {
+      var span = Math.max(1, next.minTrust - cur.minTrust);
+      pctToNext = clamp(((trust - cur.minTrust) / span) * 100, 0, 100);
+    }
+    return {
+      trust: trust,
+      tier: cur,
+      nextTier: next,
+      pctToNext: pctToNext,
+      barterDiscount: cur.barterDiscount || 0,
+      dropMult: cur.dropMult || 1,
+      scrubBonus: cur.scrubBonus || 0
+    };
+  }
+
+  function getCoopMaterialCost(state, matKey) {
+    var shop = Sunseed.COOP_BARTER_SHOP || {};
+    var item = shop[matKey];
+    if (!item) return 0;
+    var disc = getTrustStanding(state).barterDiscount || 0;
+    return Math.max(1, Math.round(item.creditCost * (1 - disc)));
   }
 
   function getMaxBattery(state) {
@@ -597,7 +709,9 @@
     m.offlineEfficiency = Math.min(m.offlineEfficiency, 1.0);
 
     var trust = Math.max(0, state.resources.trust || 0);
-    m.trustSynergy = 1 + Math.log10(1 + trust) * m.trustSynergySlope;
+    var standing = getTrustStanding(state);
+    m.trustSynergy = (1 + Math.log10(1 + trust) * m.trustSynergySlope) * (1 + (standing.scrubBonus || 0));
+    m.standing = standing;
     m.journeyBonus = 1 + Math.min((state.stats.journeys || 0) * 0.08, 0.8);
     var effClarity = (state.lumenTier || 0) >= 3 ? 100 : state.panelClarity;
     m.clarityMult = getClarityMult(effClarity);
@@ -612,7 +726,9 @@
     var maxBattery = getMaxBattery(state);
     var rawSunGen = BASE_SOLAR_STARTER;
     var rawWindGen = 0;
-    var rawSolarUse = 0;
+    var rawSolarUse = state && state.introComplete
+      ? (BASE_GREENHOUSE_LOAD + (state.lumenTier || 0) * 0.12)
+      : 0;
     var bio = 0;
     var sprouts = 0;
     var algae = 0;
@@ -622,7 +738,7 @@
     var cells = 0;
     var electronics = 0;
     var circuits = 0;
-    var trust = 0;
+    var trust = (state && state.completedCoopIds && state.completedCoopIds.porch_chalkboard) ? 0.025 : 0;
     var scrub = 0;
 
     for (var i = 0; i < Sunseed.UNITS.length; i++) {
@@ -637,17 +753,17 @@
       if (u.powerUse > 0) rawSolarUse += u.powerUse * count;
     }
     if (state.printerUnlocked && state.activePrint) {
-      rawSolarUse += Sunseed.PRINTER_POWER_DRAW || 0.6;
+      rawSolarUse += Sunseed.PRINTER_POWER_DRAW || 1.4;
     }
     if (state.coop && state.coop.phase === 'analyzing' && !state.lumenNapping) {
-      rawSolarUse += Sunseed.COOP_ANALYZE_POWER_DRAW || 0.4;
+      rawSolarUse += Sunseed.COOP_ANALYZE_POWER_DRAW || 0.9;
     }
     if (state.activeResearch && !state.activeResearch.paused && !state.lumenNapping) {
-      rawSolarUse += Sunseed.RESEARCH_POWER_DRAW || 0.5;
+      rawSolarUse += Sunseed.RESEARCH_POWER_DRAW || 1.1;
     }
 
     var sunGen = rawSunGen * m.solarMult * m.clarityMult * weather.sunMult * m.journeyBonus;
-    var windGen = rawWindGen * m.solarMult * m.journeyBonus;
+    var windGen = rawWindGen * m.solarMult * (weather.windMult || 1.0) * m.journeyBonus;
     var solarGen = sunGen + windGen;
     var solarUse = rawSolarUse * m.powerUseMult;
     var gridThrottle = 1.0;
@@ -705,7 +821,7 @@
       water: getWaterRefillPerSec(state),
       maxWater: getMaxWater(state),
       trust: trust * m.trustMult,
-      scrub: scrub * m.scrubMult * m.trustSynergy * m.journeyBonus,
+      scrub: scrub * m.scrubMult * m.trustSynergy * (weather.scrubMult || 1.0) * m.journeyBonus,
       trustSynergy: m.trustSynergy,
       mods: m
     };
@@ -1117,6 +1233,7 @@
       onResearchComplete: null,
       onBuildComplete: null,
       onCareMoment: null,
+      onNewDay: null,
       onSave: null,
       onChange: null
     };
@@ -1144,7 +1261,9 @@
       base.lumenMode = ['sun_track', 'soil_model', 'telemetry'].indexOf(raw.lumenMode) >= 0 ? raw.lumenMode : 'soil_model';
       base.lumenTier = Math.max(0, Math.min(3, Math.floor(Number(raw.lumenTier) || 0)));
       base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 0, 100) : 20;
-      base.weatherTime = ((Number(raw.weatherTime) || 0) % WEATHER_CYCLE_SEC + WEATHER_CYCLE_SEC) % WEATHER_CYCLE_SEC;
+      base.dayNumber = Math.max(1, Math.floor(Number(raw.dayNumber) || 1));
+      base.weatherTime = ((Number(raw.weatherTime) || 0) % DAY_LENGTH_SEC + DAY_LENGTH_SEC) % DAY_LENGTH_SEC;
+      base.lastPorchGiftDay = Math.max(0, Math.floor(Number(raw.lastPorchGiftDay) || 0));
       base.scrapPool = raw.scrapPool != null ? clamp(Number(raw.scrapPool), 0, MAX_SCRAP_POOL) : MAX_SCRAP_POOL;
       base.planterCount = Math.max(2, Math.min(MAX_SUN_BAYS, Math.floor(Number(raw.planterCount) || 2)));
       base.unlockedCrops = { clover: true, algae: false, mycelium: false };
@@ -1402,7 +1521,9 @@
       if (Math.abs(dSolar) + dBio + dSprouts + dAlgae + dBiochar + dTimber + dParts + dElec + dCirc + dTrust + dScrub <= 0 && !(state.buildQueue && state.buildQueue.length > 0)) return null;
 
       var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-      state.weatherTime = ((state.weatherTime || 0) + clamped) % WEATHER_CYCLE_SEC;
+      var totalDayT = (state.weatherTime || 0) + clamped;
+      state.dayNumber = Math.max(1, (state.dayNumber || 1) + Math.floor(totalDayT / DAY_LENGTH_SEC));
+      state.weatherTime = totalDayT % DAY_LENGTH_SEC;
       var prevSolar = state.resources.solar || 0;
       state.resources.solar = clamp(prevSolar + dSolar, 0, getMaxBattery(state));
       var appliedSolar = state.resources.solar - prevSolar;
@@ -1658,7 +1779,7 @@
       } else if (chore.type === 'filter_water') {
         var beforeWater = state.resources.water || 0;
         var maxW = getMaxWater(state);
-        state.resources.water = clamp(beforeWater + 22, 0, maxW);
+        state.resources.water = clamp(beforeWater + 18, 0, maxW);
         var addedWater = Math.round(state.resources.water - beforeWater);
         addEngXp(state, 3, callbacks);
         notifyUnlockStage();
@@ -1701,7 +1822,16 @@
 
     function tick(dtSec) {
       var dt = Math.max(0, Math.min(dtSec, 5));
-      state.weatherTime = ((state.weatherTime || 0) + dt) % WEATHER_CYCLE_SEC;
+      var nextWt = (state.weatherTime || 0) + dt;
+      var crossedDay = false;
+      if (nextWt >= DAY_LENGTH_SEC) {
+        var daysAdded = Math.floor(nextWt / DAY_LENGTH_SEC);
+        state.dayNumber = Math.max(1, (state.dayNumber || 1) + daysAdded);
+        state.weatherTime = nextWt % DAY_LENGTH_SEC;
+        crossedDay = true;
+      } else {
+        state.weatherTime = nextWt;
+      }
       var rates = computeRates(state);
       var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
 
@@ -1749,11 +1879,12 @@
         }
       }
 
-      // Pollution-scaled roof solar soot (or auto-wash at Lumen Tier 3)
+      // Pollution-scaled roof solar soot (or auto-wash at Lumen Tier 3; Rainy Days gently rinse roof soot!)
       if ((state.lumenTier || 0) >= 3) {
         state.panelClarity = 100;
       } else {
-        state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * dt);
+        var rainWash = ((rates.weather && rates.weather.rainWashPerMin) || 0) / 60;
+        state.panelClarity = clamp(state.panelClarity + (rainWash - getSootRatePerSec(state)) * dt, 0, 100);
       }
 
       // Regenerating valley scrap pile (factory/town trickle + neighbor Repair Bench drop-offs)
@@ -1915,6 +2046,9 @@
 
       notifyUnlockStage();
       checkStoryTriggers(state, callbacks);
+      if (crossedDay && callbacks && callbacks.onNewDay) {
+        callbacks.onNewDay(rates.weather);
+      }
     }
 
     function plantCrop(slotIdx, cropId) {
@@ -1971,17 +2105,55 @@
       var stage = getUnlockStage(state);
       var eng = state.engLevel || 1;
       if (stage < item.unlockStage && eng < item.unlockStage) return null;
+      var unitCost = getCoopMaterialCost(state, matKey);
       var avail = Math.floor(state.resources.credits || 0);
-      var maxPacks = Math.floor(avail / item.creditCost);
+      var maxPacks = Math.floor(avail / unitCost);
       if (maxPacks < 1) return null;
       var packs = countOpt != null ? Math.min(maxPacks, Math.max(1, Math.floor(countOpt))) : 1;
-      var spent = packs * item.creditCost;
+      var spent = packs * unitCost;
       var gained = packs * item.yield;
       state.resources.credits = Math.max(0, (state.resources.credits || 0) - spent);
       state.resources[matKey] = (state.resources[matKey] || 0) + gained;
       save();
       if (callbacks.onChange) callbacks.onChange('coop_barter');
       return { matKey: matKey, spent: spent, gained: gained, icon: item.icon, name: item.name };
+    }
+
+    function canSharePorchBasket() {
+      var curDay = Math.max(1, Math.floor(Number(state.dayNumber) || 1));
+      if ((state.lastPorchGiftDay || 0) >= curDay) return { ready: false, reason: 'done_today', cropKey: null, cost: 0 };
+      var costs = Sunseed.PORCH_BASKET_COSTS || { sprouts: 10, algae: 6, biochar: 5 };
+      var order = ['sprouts', 'algae', 'biochar'];
+      for (var i = 0; i < order.length; i++) {
+        var k = order[i];
+        var need = costs[k] || 10;
+        if (Math.floor(state.resources[k] || 0) >= need) {
+          return { ready: true, reason: 'ready', cropKey: k, cost: need };
+        }
+      }
+      return { ready: false, reason: 'need_crops', cropKey: 'sprouts', cost: costs.sprouts || 10 };
+    }
+
+    function sharePorchBasket() {
+      var info = canSharePorchBasket();
+      if (!info.ready || !info.cropKey) return null;
+      state.resources[info.cropKey] = Math.max(0, (state.resources[info.cropKey] || 0) - info.cost);
+      state.lastPorchGiftDay = Math.max(1, Math.floor(Number(state.dayNumber) || 1));
+      var m = computeModifiers(state);
+      var gainedTrust = Math.round(6 * m.trustMult * 10) / 10;
+      state.resources.trust = (state.resources.trust || 0) + gainedTrust;
+      addEngXp(state, 10, callbacks);
+      var cropNames = { sprouts: '☘ Sprouts', algae: '🧪 Algae', biochar: '🍄 Biochar' };
+      addJournal(
+        state,
+        'Porch Harvest Basket',
+        'neighbor',
+        'Set out a fresh basket of ' + info.cost + ' ' + (cropNames[info.cropKey] || info.cropKey) + ' on the porch bench for neighbors (+' + gainedTrust + ' ♡ Standing).'
+      );
+      checkStoryTriggers(state, callbacks);
+      save();
+      if (callbacks.onChange) callbacks.onChange('porch_basket');
+      return { cropKey: info.cropKey, spent: info.cost, trust: gainedTrust };
     }
 
     function setAutoProcessCrops(enabled) {
@@ -2157,12 +2329,15 @@
         return (nudged > 0 ? ('+10% growth on ' + nudged + ' bay' + (nudged === 1 ? '' : 's')) : '+10% warm airflow') + ' & +4 Eng XP';
       }
       if (moment.id === 'neighbor_drop') {
-        state.resources.timber = (state.resources.timber || 0) + 2;
-        state.resources.parts = (state.resources.parts || 0) + 2;
-        var extraCell = (getUnlockStage(state) >= 2 || (state.engLevel || 1) >= 2) ? 1 : 0;
+        var dm = getTrustStanding(state).dropMult || 1;
+        var tGain = Math.max(2, Math.round(2 * dm));
+        var pGain = Math.max(2, Math.round(2 * dm));
+        state.resources.timber = (state.resources.timber || 0) + tGain;
+        state.resources.parts = (state.resources.parts || 0) + pGain;
+        var extraCell = (getUnlockStage(state) >= 2 || (state.engLevel || 1) >= 2) ? Math.max(1, Math.round(1 * dm)) : 0;
         if (extraCell > 0) state.resources.cells = (state.resources.cells || 0) + extraCell;
         addEngXp(state, 4, callbacks);
-        return '+2🪵 +2⚙' + (extraCell > 0 ? ' +1🔋' : '') + ' & +4 Eng XP';
+        return '+' + tGain + '🪵 +' + pGain + '⚙' + (extraCell > 0 ? (' +' + extraCell + '🔋') : '') + ' & +4 Eng XP';
       }
       if (moment.id === 'sunbeam_peak') {
         var bs = state.resources.solar || 0;
@@ -2627,6 +2802,10 @@
       getWaterCostPerTend: function () { return getWaterCostPerTend(state); },
       resolveCareMoment: resolveCareMoment,
       getWeatherInfo: function () { return getWeatherInfo(state); },
+      getTrustStanding: function () { return getTrustStanding(state); },
+      getCoopMaterialCost: function (k) { return getCoopMaterialCost(state, k); },
+      canSharePorchBasket: canSharePorchBasket,
+      sharePorchBasket: sharePorchBasket,
       getSootRatePerMin: function () { return getSootRatePerSec(state) * 60; },
       getScrapHaulInfo: function () { return getScrapHaulInfo(state); },
       getScrapRefillPerMin: function () { return getScrapRefillPerSec(state) * 60; },
@@ -2720,8 +2899,10 @@
   Sunseed.MAX_SCRAP_POOL = MAX_SCRAP_POOL;
   Sunseed.BASE_BATTERY_CAP = BASE_BATTERY_CAP;
   Sunseed.BASE_WATER_CAP = BASE_WATER_CAP;
+  Sunseed.DAY_LENGTH_SEC = DAY_LENGTH_SEC;
   Sunseed.WEATHER_CYCLE_SEC = WEATHER_CYCLE_SEC;
   Sunseed.getWeatherInfo = getWeatherInfo;
+  Sunseed.getTrustStanding = getTrustStanding;
   Sunseed.getMaxBattery = getMaxBattery;
   Sunseed.getMaxWater = getMaxWater;
   Sunseed.createEngine = createEngine;
