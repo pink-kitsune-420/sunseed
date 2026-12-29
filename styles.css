@@ -2625,6 +2625,7 @@ body.reduced-motion .tut-pulse { animation: none; }
   background: #fffdf7;
   border: 1.5px solid #b5aa91;
 }
+.coding-row .tiny-chip { white-space: nowrap; flex-shrink: 0; }
 .coding-row.is-shipped {
   border-color: #2e8459;
   background: #eaf6ec;

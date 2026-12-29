@@ -269,7 +269,7 @@
       if (sp.elenaNote) {
         swBeats.push({ speaker: 'Elena’s Margin Note', portrait: 'note', text: sp.elenaNote });
       }
-      swBeats.push({ speaker: 'PR Review · Lumen', portrait: 'neutral', text: sp.reviewPrompt || '' });
+      swBeats.push({ speaker: 'Debug Check · Lumen', portrait: 'shy', text: sp.reviewPrompt || '' });
       scenes.push({
         id: sp.id,
         category: 'tunings',

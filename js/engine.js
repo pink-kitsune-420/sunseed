@@ -3037,7 +3037,7 @@
         state,
         'Software Bench',
         'lumen',
-        'Shipped Elena’s ' + spec.name + (ch.cleanCommit ? ' (✨ Clean Commit: ' + ch.bonusLabel + ')' : '') + ' — ' + spec.effectSummary + '.'
+        'Shipped Elena’s ' + spec.name + (ch.cleanCommit ? ' (✨ Clean Fix: ' + ch.bonusLabel + ')' : '') + ' — ' + spec.effectSummary + '.'
       );
       save();
       if (callbacks.onChange) callbacks.onChange('coding_shipped');

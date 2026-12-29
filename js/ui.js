@@ -2698,7 +2698,7 @@
           var rSig = acSpec.id;
           if (rSig !== lastCodingRevSig) {
             lastCodingRevSig = rSig;
-            el.codingRevTitle.textContent = '✅ PR Review · ' + acSpec.icon + ' ' + acSpec.name;
+            el.codingRevTitle.textContent = '🐞 Debug Check · ' + acSpec.icon + ' ' + acSpec.name;
             el.codingRevPrompt.textContent = acSpec.reviewPrompt;
             el.codingChoices.innerHTML = '';
             (acSpec.choices || []).forEach(function (ch, idx) {
@@ -2716,7 +2716,7 @@
                   var loadMsg = res.spec.kind === 'worker'
                     ? (res.autoLoaded ? ' · Loaded in RAM!' : ' · Installed (free RAM to load)')
                     : ' · Flashed to 0 GB firmware!';
-                  showToast((res.cleanCommit ? '✨ Clean Commit! ' : '✅ Shipped ') + res.spec.name + loadMsg);
+                  showToast((res.cleanCommit ? '✨ Clean Fix! ' : '✅ Shipped ') + res.spec.name + loadMsg);
                   renderJournal();
                   updateNumbers();
                 }

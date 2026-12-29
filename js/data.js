@@ -276,21 +276,21 @@
       codeSec: 45,
       requires: { minStage: 1 },
       elenaNote: '“Half our morning pours evaporate before the clover wakes up—a tiny moisture hysteresis loop fixes it.”',
-      steps: ['Reading Elena’s drip-curve notes…', 'Drafting hysteresis loop & unit tests…', 'Checking 5W thermal & valve bounds…'],
+      steps: ['Reading Elena’s drip-curve notes…', 'Drafting hysteresis loop & unit tests…', 'Running midday sensor bench test…'],
       effectSummary: '−15% water per tend & +10% bay growth (0 GB firmware)',
-      reviewPrompt: 'Lumen’s unit tests pass! Before flashing the drip controller, how should it handle brief midday dry gusts?',
+      reviewPrompt: 'Bench test caught a bug: when warm midday sun hits the metal moisture probe, readings drift dry for a few seconds and make the drip valve click on and off repeatedly.',
       choices: [
         {
-          label: 'Add a 5-minute soil hysteresis buffer so valves don’t chatter on brief gusts',
+          label: 'Average readings over a short window and ignore brief single-probe spikes while glass warms',
           cleanCommit: true,
           bonusLabel: '+5% bay growth',
-          reply: '“Clean commit! Smooth watering curves and zero valve chatter.”'
+          reply: '“That stopped the relay chatter cold—and the moisture log stays smooth right through noon heat.”'
         },
         {
-          label: 'Trigger watering immediately whenever moisture dips 1% below target',
+          label: 'Raise the moisture target by 10% so short dry dips stop tripping the cutoff',
           cleanCommit: false,
           bonusLabel: 'Standard firmware',
-          reply: '“Flashed and running! Tight moisture floor, even if the valve clicks a bit more often.”'
+          reply: '“Tests pass and the clicking stopped, though it uses a touch more mist on warm afternoons.”'
         }
       ]
     },
@@ -303,21 +303,21 @@
       codeSec: 55,
       requires: { minStage: 1 },
       elenaNote: '“Basic charge controllers waste a fifth of cloudy-day light. Your board can track the voltage knee in ten lines of C.”',
-      steps: ['Mapping cloudy-day voltage curves…', 'Coding low-light MPPT tracker…', 'Verifying backup dynamo surge guard…'],
+      steps: ['Mapping cloudy-day voltage curves…', 'Coding low-light MPPT tracker…', 'Running passing-cloud bench test…'],
       effectSummary: '+15% renewable power & +20% backup dynamo crank (0 GB firmware)',
-      reviewPrompt: 'The MPPT tracker compiles cleanly. How should it handle thick passing clouds?',
+      reviewPrompt: 'Test failed on cloudy light: Lumen’s draft controller kept resetting its search whenever a cloud passed, dropping panel output to zero for two seconds every time.',
       choices: [
         {
-          label: 'Sweep the entire panel voltage curve every second to chase every ray',
+          label: 'Lock the controller to a fixed midday voltage whenever cloud cover rolls in',
           cleanCommit: false,
           bonusLabel: 'Standard firmware',
-          reply: '“Flashed! Responsive tracking—and the backup dynamo hand-crank already pulls cleaner.”'
+          reply: '“No more two-second dropouts! It leaves a bit of dawn light on the table, but it stays rock steady.”'
         },
         {
-          label: 'Hold the last stable voltage knee and step gently so the controller wastes zero watts',
+          label: 'Clamp the step size and resume tracking from the last working voltage instead of resetting to zero',
           cleanCommit: true,
           bonusLabel: '+5% renewable power',
-          reply: '“Clean commit! Steady harvest through clouds with zero hunting loss.”'
+          reply: '“Clean fix! Output glides right through passing clouds without a single dropout.”'
         }
       ]
     },
@@ -332,19 +332,19 @@
       elenaNote: '“Pack bulk weights cleanly to 4-bit integers and keep sensitive calibration layers in 16-bit—cooler board, faster loops.”',
       steps: ['Profiling weight precision sensitivity…', 'Packing 4-bit quantized kernels…', 'Validating against valley soil tests…'],
       effectSummary: '−25% loaded model standby watts & +25% training/coding speed (0 GB core patch)',
-      reviewPrompt: 'Quantization benchmarks are in. Which precision layout should we ship to Lumen-OS?',
+      reviewPrompt: 'Unit tests failed after compressing the model: soil-moisture numbers came back garbled even though the rest of the model ran faster and cooler.',
       choices: [
         {
-          label: 'Keep attention & sensor-calibration heads at 16-bit while quantizing bulk weights to 4-bit',
+          label: 'Keep sensor-input and calibration layers at 16-bit while compressing bulk layers to 4-bit',
           cleanCommit: true,
           bonusLabel: '+10% coding speed',
-          reply: '“Clean commit! Same sharp sensor math at a quarter of the memory bandwidth.”'
+          reply: '“Aha—the sensor layer just needed its decimal precision back! All tests green, and the board runs noticeably cooler.”'
         },
         {
-          label: 'Quantize every layer uniformly to 4-bit for maximum simplicity',
+          label: 'Keep uniform 4-bit compression and round the soil probe readings to coarser steps to match',
           cleanCommit: false,
           bonusLabel: 'Standard patch',
-          reply: '“Core patch installed! Every loaded model runs noticeably cooler already.”'
+          reply: '“Tests are green now—the readings are a little chunky, though the memory savings still feel great.”'
         }
       ]
     },
@@ -359,22 +359,22 @@
       workerIdleW: 0.6,
       requires: { computeNodes: 1 },
       elenaNote: '“One wall blade gives us enough RAM for a silent local weather & load forecaster—no cloud APIs, just barometer curves and daylight math.”',
-      steps: ['Ingesting local weather & battery logs…', 'Distilling 6 GB local forecaster weights…', 'Testing Eco-Mode sleep/wake hooks…'],
+      steps: ['Ingesting local weather & battery logs…', 'Distilling 6 GB local forecaster weights…', 'Running dusk-to-dawn dry-run test…'],
       effectSummary: 'Unlocks 6 GB Local Worker (0.6W): +25% renewable power & −18% load draw while loaded',
       workerPerkLabel: '+25% renewable power · −18% draw',
-      reviewPrompt: 'The 6 GB forecaster fits neatly on your wall blade. How should it prepare for dusk?',
+      reviewPrompt: 'Dry-run bug: the 6 GB forecaster predicted tomorrow’s rain fine, then drained the battery anyway because it forgot the greenhouse night lamp turns on at dusk.',
       choices: [
         {
-          label: 'Pre-shift heavy loads to sunny peaks and coast gently into evening',
+          label: 'Feed live dusk-load logs into the forecast loop so it reserves headroom before sunset',
           cleanCommit: true,
           bonusLabel: '−5% extra draw',
-          reply: '“Clean commit! The forecaster worker is ready on the wall rack whenever you load it in RAM.”'
+          reply: '“Fixed! Now it sees the night lamp coming an hour ahead and smooths out the evening curve.”'
         },
         {
-          label: 'Run full draw until sunset, then step down reactively as solar drops',
+          label: 'Hard-code a flat 25% reserve floor on the battery meter after 5 PM',
           cleanCommit: false,
           bonusLabel: 'Standard worker',
-          reply: '“Forecaster worker installed! Load it into Cluster RAM anytime to smooth out your grid.”'
+          reply: '“Simple and safe—it won’t get caught off guard at dusk, even if the buffer is a bit conservative.”'
         }
       ]
     },
@@ -392,19 +392,19 @@
       steps: ['Indexing Elena’s open-source code notes…', 'Quantizing 12B local coder specialist…', 'Running sandboxed firmware test suite…'],
       effectSummary: 'Unlocks 8 GB Local Worker (0.8W): +35% Research, Blueprint & Agentic Coding speed while loaded',
       workerPerkLabel: '+35% Research & Coding speed',
-      reviewPrompt: 'The 12B Coder Worker passes every sandboxed check. What rule should Lumen enforce when it drafts hardware patches?',
+      reviewPrompt: 'Sandbox check flagged an issue: the 12B coder wrote a clever vent-timing patch, then tried to overwrite the live relay config before running the safety tests.',
       choices: [
         {
-          label: 'Auto-flash passing patches straight to greenhouse controllers',
+          label: 'Let it write directly to a backup relay slot and auto-revert if the greenhouse controller reboots',
           cleanCommit: false,
           bonusLabel: 'Standard worker',
-          reply: '“Coder Worker installed! I’ll still keep an eye on its diffs before anything touches the vents.”'
+          reply: '“Fallback works in simulation—still makes me a little nervous around the vent motors, so I’ll watch the logs closely.”'
         },
         {
-          label: 'Always run sandboxed tests and wait for your engineer sign-off before flashing hardware',
+          label: 'Put the coder behind a read-only sandbox so patches only flash after tests pass and you approve',
           cleanCommit: true,
           bonusLabel: '+10% research speed',
-          reply: '“Clean commit! Quiet local pair-programming, with human hands always on the final switch.”'
+          reply: '“Much cleaner. Fast local diffs, real unit tests, and human hands always on the final switch.”'
         }
       ]
     },
@@ -419,22 +419,22 @@
       workerIdleW: 1.4,
       requires: { computeNodes: 2 },
       elenaNote: '“The big one—a sparse Mixture-of-Experts model across your wall blades. Only a tiny slice activates per thought, so sun and wind power frontier-class ecology locally.”',
-      steps: ['Linking wall blades into unified memory pool…', 'Routing sparse expert layers (~3B active draw)…', 'Simulating full valley air & soil recovery…'],
+      steps: ['Linking wall blades into unified memory pool…', 'Routing sparse expert layers (~3B active draw)…', 'Running thermal & load soak test…'],
       effectSummary: 'Unlocks 16 GB Local Worker (1.4W): +30% Valley Scrubbing, +25% Bio-Yield & +20% Standing gains while loaded',
       workerPerkLabel: '+30% Scrub · +25% Bio · +20% ♡',
-      reviewPrompt: 'Elena’s 16 GB Sparse-MoE Reasoner is live across your off-grid cluster! How should Lumen route its experts?',
+      reviewPrompt: 'Thermal warning on the wall rack: the 16 GB model woke up too many expert layers at once during a soil query, spiking draw past what your solar panels expect.',
       choices: [
         {
-          label: 'Route strictly to the two best-fit experts per step to keep watts low and answers sharp',
+          label: 'Cap active routing to the top two experts per step and unload idle shards between queries',
           cleanCommit: true,
           bonusLabel: '+8% valley scrubbing',
-          reply: '“Clean commit! Frontier-grade ecology running cool and silent on nothing but sun, wind, and rain.”'
+          reply: '“Heat spike vanished! Same sharp ecology answers, and the wall blades stay cool enough to touch.”'
         },
         {
-          label: 'Activate extra experts on every query just to be extra thorough',
+          label: 'Lower the cluster clock speed across all wall blades so the spike stays under thermal limits',
           cleanCommit: false,
           bonusLabel: 'Standard worker',
-          reply: '“Valley Reasoner installed! Load it into Cluster RAM whenever your green blades have headroom.”'
+          reply: '“Blades stay cool and tests pass—just takes a few extra seconds per valley forecast.”'
         }
       ]
     }
