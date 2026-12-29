@@ -210,7 +210,7 @@
       speaker: 'Lumen',
       portrait: 'neutral',
       role: 'lumen',
-      text: '“I’m Lumen, by the way.” It rolls a small, careful circle on the cedar bench and glances up at the dusty glass overhead.\n“Things got a little neglected while the door was locked, and I’m not tall enough to reach the roof panes or the kettle. Set your bag down whenever you’re ready—there’s no rush.”',
+      text: '“I’m Lumen, by the way.” It rolls a small, careful circle on the cedar bench and glances up at the dusty glass overhead.\n“Things got a little neglected while the door was locked—the roof panes are coated in soot, and I can’t reach the sprout trays up on the sill from down here. Set your bag down whenever you’re ready; there’s no rush.”',
       actionLabel: 'Settle in at the Workbench'
     }
   ];
