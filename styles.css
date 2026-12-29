@@ -1562,6 +1562,10 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 /* Interactive Greenhouse Bench (Planters, Stations & Lumen Hardware Tiers) */
 .r-parts { border-color: #9f8a6e; background: #f5eee2; color: #544128; }
 .bench-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
   padding: 7px 11px;
   border-radius: 8px;
@@ -1570,6 +1574,39 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   font-size: 0.79rem;
   font-weight: 700;
   color: #1f4c34;
+}
+.bench-hint.is-tutorial,
+.mob-hint-line.is-tutorial {
+  background: #fff9e3;
+  border-color: #c9923d;
+  color: #4f3309;
+}
+.tut-skip-btn {
+  flex: 0 0 auto;
+  border: 1.5px solid #b5842c;
+  background: #fffdf5;
+  color: #6b4006;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.66rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tut-skip-btn[hidden] { display: none; }
+@keyframes tutPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 150, 26, 0.65); }
+  50% { box-shadow: 0 0 0 4px rgba(212, 150, 26, 0.25); }
+}
+.tut-pulse {
+  outline: 2px solid #d4961a !important;
+  outline-offset: 1px;
+  animation: tutPulse 1.6s ease-in-out infinite;
+}
+body.reduced-motion .tut-pulse { animation: none; }
+.salvage-haul-line {
+  font-weight: 800;
+  color: #3d2f1c;
 }
 .bench-layout {
   display: grid;
@@ -2254,6 +2291,10 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     box-shadow: var(--px-shadow-sm);
   }
   .mob-hint-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
     font-size: 0.71rem;
     font-weight: 700;
     color: #214a35;
@@ -2274,14 +2315,25 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     grid-template-columns: 1fr 1fr;
   }
   .mob-quick-btn {
-    min-height: 36px;
+    min-height: 38px;
     justify-content: center;
     text-align: center;
-    font-size: 0.69rem;
-    padding: 5px 4px;
+    font-size: 0.68rem;
+    padding: 4px 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .mob-btn-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+  }
+  .mob-btn-stack small {
+    font-size: 0.59rem;
+    font-weight: 800;
+    color: #544128;
   }
   .mobile-bays-host {
     display: flex;
@@ -2423,7 +2475,7 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   /* Hide duplicate inner tab bar, sub-tabs & duplicate hint inside mobile sheet */
   .bottom-deck.terminal-chassis .tab-bar { display: none; }
   #bench-subtabs { display: none; }
-  #bench-hint-line { display: none; }
+  #bench-hint-wrap { display: none; }
   .bottom-deck.terminal-chassis .dialogue-box.dialogue-in-tablet {
     border: none;
     border-top: 2px solid #0d1012;

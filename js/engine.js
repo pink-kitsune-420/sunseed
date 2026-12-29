@@ -112,6 +112,7 @@
       activeMoment: null,
       momentTimer: 85,
       lastMomentId: null,
+      tutorialDone: false,
       buildQueue: [],
       autoProcessCrops: false,
       autoWaterEnabled: true,
@@ -844,6 +845,49 @@
     return Sunseed.LUMEN_TIERS.find(function (t) { return t.tier === nextTierNum; }) || null;
   }
 
+  function getTutorialStep(state) {
+    if (!state || !state.introComplete || state.tutorialDone) return null;
+    var stats = state.stats || {};
+    var res = state.resources || {};
+    if ((stats.wipes || 0) < 1 && (state.lumenTier || 0) < 3) {
+      return {
+        num: 1, total: 6, id: 'rinse',
+        text: 'Step 1/6 · Soot dims sunlight & solar (' + Math.round(state.panelClarity) + '%). Tap 🧹 Glass (or the right ladder) to rinse it clean!'
+      };
+    }
+    if ((stats.harvests || 0) < 1) {
+      return {
+        num: 2, total: 6, id: 'harvest',
+        text: 'Step 2/6 · Water Bay #1 if thirsty (uses 💧 cistern), then click 🌿 Harvest when ripe for ☘ Sprouts!'
+      };
+    }
+    if ((stats.salvages || 0) < 1) {
+      return {
+        num: 3, total: 6, id: 'sort',
+        text: 'Step 3/6 · Tap ♻️ Sort to salvage 🪵 Wood/Glass & ⚙ Hardware from the valley scrap pile.'
+      };
+    }
+    if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
+      return {
+        num: 4, total: 6, id: 'build',
+        text: 'Step 4/6 · Open Build and queue a Clover & Sunflower Bio-Strip (18 ☘ · 5 🪵) to start clearing smog!'
+      };
+    }
+    if ((res.bio || 0) < 1 && (res.credits || 0) < 1) {
+      return {
+        num: 5, total: 6, id: 'pantry',
+        text: 'Step 5/6 · In your Pantry, tap →🌱 for Bio-Cultures or →🪙 to barter Credits for exact parts in Supplies.'
+      };
+    }
+    if (Object.keys(state.seenChats || {}).length < 1 && (state.engLevel || 1) < 2) {
+      return {
+        num: 6, total: 6, id: 'chat',
+        text: 'Step 6/6 · Tap 💬 Lumen to chat! Keep tending & building toward Eng Lv.2 to unlock Lumen’s Team Projects.'
+      };
+    }
+    return null;
+  }
+
   function getNextStepHint(state) {
     var stage = getUnlockStage(state);
     var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
@@ -1180,8 +1224,11 @@
         base.resources.trust = Math.max(0, Number(raw.resources.trust) || 0);
       }
       base.activeMoment = (raw.activeMoment && raw.activeMoment.id) ? { id: String(raw.activeMoment.id) } : null;
-      base.momentTimer = raw.momentTimer != null ? clamp(Number(raw.momentTimer), 5, 120) : 55;
+      base.momentTimer = raw.momentTimer != null ? clamp(Number(raw.momentTimer), 5, 120) : 85;
       base.lastMomentId = raw.lastMomentId || null;
+      base.tutorialDone = raw.tutorialDone != null
+        ? Boolean(raw.tutorialDone)
+        : Boolean((raw.engLevel || 1) >= 2 || (raw.scrubbed || 0) >= 100);
       base.buildQueue = [];
       if (Array.isArray(raw.buildQueue)) {
         for (var bqi = 0; bqi < raw.buildQueue.length; bqi++) {
@@ -1499,6 +1546,11 @@
           addJournal(state, 'Research Complete', 'lumen', 'Finished researching: ' + item.name + ' (' + item.effectLabel + ').');
         }
       }
+      if (!state.tutorialDone && state.introComplete && !getTutorialStep(state)) {
+        state.tutorialDone = true;
+        if (callbacks && callbacks.onTutorialComplete) callbacks.onTutorialComplete();
+      }
+
       notifyUnlockStage();
       checkStoryTriggers(state, callbacks);
       if (!silent) {
@@ -1847,6 +1899,11 @@
       }
 
       state.stats.timePlayedSec += dt;
+
+      if (!state.tutorialDone && state.introComplete && !getTutorialStep(state)) {
+        state.tutorialDone = true;
+        if (callbacks && callbacks.onTutorialComplete) callbacks.onTutorialComplete();
+      }
 
       notifyUnlockStage();
       checkStoryTriggers(state, callbacks);
@@ -2376,6 +2433,12 @@
       return choice;
     }
 
+    function skipTutorial() {
+      state.tutorialDone = true;
+      save();
+      if (callbacks.onChange) callbacks.onChange('tutorial_skip');
+    }
+
     function completeIntro() {
       state.introComplete = true;
       state.profile.created = true;
@@ -2564,6 +2627,8 @@
       getBayZone: getBayZone,
       isBayUnlocked: function (idx) { return isBayUnlocked(state, idx); },
       getNextLumenTier: function () { return getNextLumenTier(state); },
+      getTutorialStep: function () { return getTutorialStep(state); },
+      skipTutorial: skipTutorial,
       getNextStepHint: function () { return getNextStepHint(state); },
       getUnlockStage: function () { return getUnlockStage(state); },
       isCropUnlocked: function (cropId) { return isCropUnlocked(state, cropId); },

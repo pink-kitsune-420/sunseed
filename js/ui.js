@@ -134,13 +134,16 @@
       careMomentIcon: document.getElementById('care-moment-icon'),
       careMomentText: document.getElementById('care-moment-text'),
       mobileQuickCard: document.getElementById('mobile-quick-card'),
+      mobHintWrap: document.getElementById('mob-hint-wrap'),
       mobHintLine: document.getElementById('mob-hint-line'),
+      btnSkipTutMob: document.getElementById('btn-skip-tut-mob'),
       btnMobWipe: document.getElementById('btn-mob-wipe'),
       mobWipeFill: document.getElementById('mob-wipe-fill'),
       mobWipeLabel: document.getElementById('mob-wipe-label'),
       btnMobSalvage: document.getElementById('btn-mob-salvage'),
       mobSalvageFill: document.getElementById('mob-salvage-fill'),
       mobSalvageLabel: document.getElementById('mob-salvage-label'),
+      mobSalvageSub: document.getElementById('mob-salvage-sub'),
       btnMobChat: document.getElementById('btn-mob-chat'),
       mobChatDot: document.getElementById('mob-chat-dot'),
       mobileBaysHost: document.getElementById('mobile-bays-host'),
@@ -196,7 +199,9 @@
       btnInlineSkip: document.getElementById('btn-inline-skip'),
 
       // Interactive Greenhouse Bench
+      benchHintWrap: document.getElementById('bench-hint-wrap'),
       benchHintLine: document.getElementById('bench-hint-line'),
+      btnSkipTutDesk: document.getElementById('btn-skip-tut-desk'),
       benchSubtabs: document.getElementById('bench-subtabs'),
       btnBenchSubBays: document.getElementById('btn-bench-sub-bays'),
       btnBenchSubSupply: document.getElementById('btn-bench-sub-supply'),
@@ -274,6 +279,7 @@
       binCircuitsVal: document.getElementById('bin-circuits-val'),
       btnCraftCirc: document.getElementById('btn-craft-circ'),
       btnBuyCirc: document.getElementById('btn-buy-circ'),
+      salvageHaulLine: document.getElementById('salvage-haul-line'),
       salvageSub: document.getElementById('salvage-sub'),
       btnSalvage: document.getElementById('btn-salvage'),
       salvageBtnFill: document.getElementById('salvage-btn-fill'),
@@ -1631,8 +1637,29 @@
       el.lumenNewDot.hidden = !unseenTabs.lumen;
       el.upgradesNewDot.hidden = !unseenTabs.upgrades;
 
-      // Bench 1-line guide
-      el.benchHintLine.textContent = engine.getNextStepHint();
+      // Bench 1-line guide OR active 6-step Cozy Guided Checklist
+      var tutStep = engine.getTutorialStep();
+      var guideText = tutStep ? tutStep.text : engine.getNextStepHint();
+      el.benchHintLine.textContent = guideText;
+      if (el.benchHintWrap) el.benchHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
+      if (el.btnSkipTutDesk) el.btnSkipTutDesk.hidden = !tutStep;
+      el.mobHintLine.textContent = guideText;
+      if (el.mobHintWrap) el.mobHintWrap.classList.toggle('is-tutorial', Boolean(tutStep));
+      if (el.btnSkipTutMob) el.btnSkipTutMob.hidden = !tutStep;
+
+      // Gentle non-blocking golden pulse on the exact next tutorial action
+      var tid = tutStep ? tutStep.id : '';
+      el.btnWipePanels.classList.toggle('tut-pulse', tid === 'rinse');
+      el.btnMobWipe.classList.toggle('tut-pulse', tid === 'rinse');
+      el.btnSalvage.classList.toggle('tut-pulse', tid === 'sort');
+      el.btnMobSalvage.classList.toggle('tut-pulse', tid === 'sort');
+      el.btnBenchSubSupply.classList.toggle('tut-pulse', (tid === 'rinse' || tid === 'sort') && activeBenchSub !== 'supply');
+      el.tabBtnBuild.classList.toggle('tut-pulse', tid === 'build' && activeTab !== 'build');
+      el.dockBtnBuild.classList.toggle('tut-pulse', tid === 'build' && !mobileTabletOpen);
+      el.btnProcSprouts.classList.toggle('tut-pulse', tid === 'pantry' && !el.btnProcSprouts.disabled);
+      el.btnBarterSprouts.classList.toggle('tut-pulse', tid === 'pantry' && !el.btnBarterSprouts.disabled);
+      el.btnChatLumen.classList.toggle('tut-pulse', tid === 'chat');
+      el.btnMobChat.classList.toggle('tut-pulse', tid === 'chat');
 
       // Greenhouse Bays: decluttered Bay Guide (only shown once multiple crops are unlocked) & no-death hint (hidden after 1st harvest)
       var unlockedCropsList = Sunseed.CROPS.filter(function (c) { return engine.isCropUnlocked(c.id); });
@@ -1892,6 +1919,9 @@
       if (haul.electronicsGain > 0) haulPieces.push('+' + haul.electronicsGain + '🔌');
       if (haul.circuitsGain > 0) haulPieces.push('+' + haul.circuitsGain + '💾');
       var haulSummary = haulPieces.join(' ');
+      el.salvageHaulLine.textContent = haul.canSort
+        ? ('Next sort (−' + Math.round(haul.poolCost) + ' pile): ' + haulSummary)
+        : 'Scrap pile empty — waiting for fresh mill waste (+' + refillMin.toFixed(1) + '/m)';
       if (rates.timber > 0 || rates.parts > 0 || rates.cells > 0 || rates.electronics > 0 || rates.circuits > 0) {
         var rParts = [];
         if (rates.timber > 0) rParts.push('+' + fmtNum(rates.timber) + '🪵/s');
@@ -1899,9 +1929,10 @@
         if (rates.cells > 0) rParts.push('+' + fmtNum(rates.cells) + '🔋/s');
         if (rates.electronics > 0) rParts.push('+' + fmtNum(rates.electronics) + '🔌/s');
         if (rates.circuits > 0) rParts.push('+' + fmtNum(rates.circuits) + '💾/s');
-        el.salvageSub.textContent = rParts.join(' · ') + ' passive';
+        el.salvageSub.hidden = false;
+        el.salvageSub.textContent = 'Passive: ' + rParts.join(' · ');
       } else {
-        el.salvageSub.textContent = haul.canSort ? ('Next sort yields ' + haulSummary) : 'Waiting for fresh mill/town waste…';
+        el.salvageSub.hidden = true;
       }
 
       var chore = st.activeChore;
@@ -2269,16 +2300,17 @@
         el.dockDotSupply.hidden = !supplyNeedsAttention;
         el.dockDotSupply.textContent = supplyNeedsAttention ? '!' : '';
       }
-      el.mobHintLine.textContent = engine.getNextStepHint();
       el.btnMobWipe.disabled = el.btnWipePanels.disabled;
       el.mobWipeFill.style.width = el.wipeBtnFill.style.width;
-      el.mobWipeLabel.textContent = wipeBusy ? 'Wiping…' : (st.lumenTier >= 3 ? 'Roof ✓' : ('🧹 Roof ' + Math.round(clarity) + '%'));
+      el.mobWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (st.lumenTier >= 3 ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
       el.btnMobSalvage.hidden = uStage < 1;
       var mobActRow = el.btnMobWipe.parentNode;
       if (mobActRow) mobActRow.classList.toggle('two-col', uStage < 1);
       el.btnMobSalvage.disabled = el.btnSalvage.disabled;
       el.mobSalvageFill.style.width = el.salvageBtnFill.style.width;
-      el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? '♻️ Sort' : 'Empty');
+      var pilePct = Math.round((haul.pool / haul.maxPool) * 100);
+      el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort ' + pilePct + '%') : '♻️ Pile 0%');
+      el.mobSalvageSub.textContent = haul.canSort ? haulSummary : ('+' + refillMin.toFixed(0) + '/m');
       el.mobChatDot.hidden = !hasUnread;
 
       el.dockBtnBench.firstChild.nodeValue = 'Supplies';
@@ -2602,6 +2634,14 @@
       }
     });
     el.btnMobChat.addEventListener('click', openChatWithLumen);
+    var handleSkipTutorial = function () {
+      engine.skipTutorial();
+      Sunseed.audio.playScrub();
+      showToast('First-Day Guide hidden — you’ve got this!');
+      updateNumbers();
+    };
+    el.btnSkipTutDesk.addEventListener('click', handleSkipTutorial);
+    el.btnSkipTutMob.addEventListener('click', handleSkipTutorial);
     el.btnBenchSubBays.addEventListener('click', function () { setBenchSub('bays'); });
     el.btnBenchSubSupply.addEventListener('click', function () { setBenchSub('supply'); });
     el.btnTabletMinimize.addEventListener('click', function () {
@@ -3022,6 +3062,11 @@
             'Open Lumen →'
           );
         }
+        updateNumbers();
+      },
+      onTutorialComplete: function () {
+        Sunseed.audio.playComplete();
+        showToast('✨ First-Day Guide complete! You & Lumen are ready to heal Smog Valley.');
         updateNumbers();
       },
       onMilestone: function () {

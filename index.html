@@ -105,15 +105,21 @@
 
       <!-- Mobile Home Greenhouse Care Tray (fills space flush below room: quick bar + live Bays) -->
       <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Greenhouse care and bays">
-        <div id="mob-hint-line" class="mob-hint-line">Tend your greenhouse bays or open the Field Tablet below.</div>
+        <div id="mob-hint-wrap" class="mob-hint-line">
+          <span id="mob-hint-line">Tend your greenhouse bays or open the Field Tablet below.</span>
+          <button id="btn-skip-tut-mob" class="tut-skip-btn" type="button" hidden>Skip</button>
+        </div>
         <div class="mob-quick-actions">
           <button id="btn-mob-wipe" class="chore-btn mob-quick-btn" type="button">
             <span id="mob-wipe-fill" class="chore-fill" style="width: 0%;"></span>
-            <span id="mob-wipe-label" class="chore-label">🧹 Roof 20%</span>
+            <span id="mob-wipe-label" class="chore-label">🧹 Glass 20%</span>
           </button>
-          <button id="btn-mob-salvage" class="chore-btn chore-salvage mob-quick-btn" type="button" hidden>
+          <button id="btn-mob-salvage" class="chore-btn chore-salvage mob-quick-btn mob-salvage-btn" type="button" hidden>
             <span id="mob-salvage-fill" class="chore-fill" style="width: 0%;"></span>
-            <span id="mob-salvage-label" class="chore-label">♻️ Sort</span>
+            <span class="chore-label mob-btn-stack">
+              <span id="mob-salvage-label">♻️ Sort 100%</span>
+              <small id="mob-salvage-sub">+3🪵 +3⚙</small>
+            </span>
           </button>
           <button id="btn-mob-chat" class="btn-bezel-chat mob-quick-btn" type="button">
             💬 Lumen <span id="mob-chat-dot" class="chat-dot" hidden></span>
@@ -243,9 +249,12 @@
           </div>
         </div>
 
-        <!-- TAB 1: BENCH (Clean 2-view split: Bays | Supply & Co-Op) -->
+        <!-- TAB 1: BENCH (Clean 2-view split: Bays | Supplies) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
-          <div id="bench-hint-line" class="bench-hint">Harvest crops from your greenhouse bays &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
+          <div id="bench-hint-wrap" class="bench-hint">
+            <span id="bench-hint-line">Harvest crops from your greenhouse bays &amp; deploy outdoor filters in Build to clear Smog Valley.</span>
+            <button id="btn-skip-tut-desk" class="tut-skip-btn" type="button" hidden>Skip Guide</button>
+          </div>
 
           <div id="bench-subtabs" class="bench-subtabs" role="tablist" aria-label="Bench sections">
             <button id="btn-bench-sub-bays" class="bench-sub-btn active" type="button" data-bench-sub="bays">🌿 Bays</button>
@@ -386,7 +395,8 @@
                       </span>
                     </div>
                   </div>
-                  <div id="salvage-sub" class="station-sub">Next sort yields +5🪵 +5⚙</div>
+                  <div id="salvage-haul-line" class="station-sub salvage-haul-line">Next sort (−10 pile): +3🪵 +3⚙</div>
+                  <div id="salvage-sub" class="station-sub" hidden></div>
                   <button id="btn-salvage" class="chore-btn chore-salvage" type="button">
                     <span id="salvage-btn-fill" class="chore-fill" style="width: 0%;"></span>
                     <span id="salvage-btn-label" class="chore-label">♻️ Collect &amp; Sort Scrap</span>
