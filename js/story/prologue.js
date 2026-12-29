@@ -39,7 +39,7 @@
       speaker: 'Late Evening',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Rain taps against your apartment glass while a tiny offline leaf-and-soil model runs on a salvaged board beside your notebook. You stopped sharing your AI work online a while back—too much heat, and you’d rather just build in peace.'
+      text: 'Rain taps against your apartment glass while a salvaged low-power chip hums beside your notebook—your own efficiency layout, built to squeeze serious compute out of a couple of watts. You stopped sharing your designs online a while back. Every thread seemed to turn into strangers hurling insults at people they didn’t even know, and you’d rather just build in peace.'
     },
     {
       id: 'intro_2',
@@ -48,7 +48,7 @@
       speaker: 'One Open Tab',
       portrait: 'radio',
       role: 'narrator',
-      text: 'Except for one quiet chat window you never closed. Elena—your friend who somehow fits massive plant-and-soil models onto a five-watt board, yet still strips every brass screw she touches.\nHer last message is still sitting at the bottom: “{name}!! Your dew-sensor fix saved my sprouts—I finally posted the tiny solar model online tonight!! Go make peppermint tea before midnight, okay? Sending my scribbled upgrade drawings tomorrow!”'
+      text: 'Except for one quiet chat window you never closed. Elena—your friend who took your low-power hardware sketches and cracked something wild: a deeply capable, superintelligent AI helper running cleanly on a five-watt processing unit. She can bend math into miracles, yet still strips every brass screw she touches.\nHer last message is still sitting at the bottom: “{name}!! Your low-power board routing actually worked—I got the full helper model running on five watts and posted the efficiency breakthrough tonight!! Go make peppermint tea before midnight, okay? Sending my scribbled upgrade drawings tomorrow!”'
     },
     {
       id: 'intro_3',
@@ -67,7 +67,7 @@
       speaker: 'Elena’s Letter',
       portrait: 'note',
       role: 'inventor',
-      letter: 'Dear {name},\n\nSorry for dropping off the map like this. After I shared my tiny low-power plant AI for free, things got loud fast. My old company sent lawyers to try to pull it down, and the internet piled on—angry that anyone could run AI on old spare parts—until people started digging up my address.\n\nI packed a bag to stay somewhere quiet until it blows over. Nobody knows about my grandfather’s old glasshouse up in Smog Valley, so if you want a break from the city, it’s yours for a while.',
+      letter: 'Dear {name},\n\nSorry for dropping off the map like this. Once I shared the power-efficiency breakthrough, everything exploded overnight. Making a truly capable AI run on five watts means it can scale up anywhere—so my old company sent lawyers trying to lock it down, while strangers online immediately went to war with each other, hurling accusations and threats until people started digging up my address.\n\nEverybody is so busy fighting each other that nobody’s actually fixing anything. I packed a bag to stay somewhere quiet until the noise dies down. Nobody knows about my grandfather’s old glasshouse up in Smog Valley, so if you want a break from the city, it’s yours for a while.',
       text: 'A small antique brass key wrapped in tissue slides onto the desk beside the page. Her handwriting tilts near the edges, written fast, yet still unmistakably hers.',
       actionLabel: 'Turn the page over'
     },
@@ -89,19 +89,19 @@
               portrait: 'hub',
               sceneImage: 'assets/prologue-0.png',
               hubIntroStage: 'sleeping',
-              text: 'You fold the letter along its creases and set the key on top. Whoever chased her off didn’t know a thing about her.'
+              text: 'You fold the letter along its creases and set the key on top. Strangers tearing into each other online never built a single thing—and they didn’t know Elena at all.'
             }
           ]
         },
         {
-          label: '“…I’ve kept my own work hidden for the same reason.”',
+          label: '“…I stopped sharing my designs for the exact same reason.”',
           reply: [
             {
               speaker: 'Quiet Room',
               portrait: 'hub',
               sceneImage: 'assets/prologue-0.png',
               hubIntroStage: 'sleeping',
-              text: 'You turn the key over in your palm. Closed tabs, unlisted folders—you already know how small the internet can make you feel.'
+              text: 'You turn the key over in your palm. Closed tabs, unlisted folders—when every new idea turns into a shouting match, the only thing that gets stalled is real progress.'
             }
           ]
         },
@@ -201,7 +201,7 @@
       speaker: 'Lumen',
       portrait: 'happy',
       role: 'lumen',
-      text: 'The dark screen warms to gold. “From the dew-sensor charts. Elena used to read {their} margin notes out loud to me—I just did not expect to see you standing in the doorway.”'
+      text: 'The dark screen warms to gold. “From the low-power board schematics! Half of how my processing unit stays cool on five watts came straight from {their} margin notes—Elena used to read them out loud to me. I just did not expect to see you standing in the doorway.”'
     },
     {
       id: 'intro_11',

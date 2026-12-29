@@ -71,9 +71,9 @@
       id: 'elena_printer_paper',
       title: 'The Printer & The Paper',
       postmark: 'Harbor Post · Second Letter',
-      letter: 'Dear {name},\n\nMrs. Chen’s niece sent me a photo of a freshly printed garden bracket from the hill—did you really get my stubborn old 3D printer running?! Mailing you that key might be the smartest thing I did all year.\n\nGood news here too: a few university botany labs and independent makers backed my tiny solar model publicly, and my old company quietly dropped their legal threat. Turns out it’s hard to bully open plant science once real neighbors are using it.\n\n— Elena',
+      letter: 'Dear {name},\n\nMrs. Chen’s niece sent me a photo of a freshly printed garden bracket from the hill—did you really get my stubborn old 3D printer running?! Mailing you that key might be the smartest thing I did all year.\n\nGood news here too: a coalition of independent researchers, community engineers, and folks who actually tested our five-watt helper design stood up together publicly, and my old company quietly dropped their legal threat. Turns out real results built together speak a lot louder than corporate lawyers—or online shouting matches.\n\n— Elena',
       lumenReply: '“The legal threat is gone! I played my startup chime three times just to celebrate. She sounds much lighter already.”',
-      journal: 'Letter from Elena: Open researchers and neighbors backed her tiny solar model so her old company dropped the legal threat—and she’s amazed you fixed her 3D printer.',
+      journal: 'Letter from Elena: Researchers and community builders stood behind our five-watt helper design so her old company dropped its legal threat—and she’s amazed you fixed her 3D printer.',
       reward: { trust: 10, credits: 16 },
       checkUnlock: function (st) {
         return Boolean(st.printerUnlocked || (st.lumenTier || 0) >= 2);
@@ -83,9 +83,9 @@
       id: 'elena_sunflowers_culvert',
       title: 'Sunflowers on the Culvert',
       postmark: 'Valley Relay · Cream Envelope',
-      letter: 'Dear {name},\n\nSomeone slipped a printed photo into my mail pouch this morning: bright yellow sunflowers along the old north mill culvert, and clear blue sky over Smog Valley for the first time in years.\n\nWhen everyone piled on online, I honestly wondered if trying to build gentle, open tools was naive. Seeing what you, Lumen, and the street actually grew together proved it wasn’t. I’m proud of both of you.\n\n— Elena',
+      letter: 'Dear {name},\n\nSomeone slipped a printed photo into my mail pouch this morning: bright yellow sunflowers along the old north mill culvert, and clear blue sky over Smog Valley for the first time in years.\n\nWhen everyone was tearing into each other online, I honestly wondered if putting a capable AI into everyday hands would just fuel more fighting. Seeing what you, Lumen, and the whole street actually built together proved the opposite: when people stop hurling insults and start working together, new tools can do genuinely amazing things. I’m proud of both of you.\n\n— Elena',
       lumenReply: '“I pinned her note right above the seed jars. The valley really does look different from the window now.”',
-      journal: 'Letter from Elena: Seeing clear sky and sunflowers over Mill Basin proved that gentle, community-owned tools really do work.',
+      journal: 'Letter from Elena: Seeing clear sky and sunflowers over Mill Basin proved that when people work together instead of fighting, thoughtful AI can help achieve amazing things.',
       reward: { trust: 14, credits: 22 },
       checkUnlock: function (st, progress) {
         return progress >= 0.99 || (st.stats && (st.stats.journeys || 0) >= 1);

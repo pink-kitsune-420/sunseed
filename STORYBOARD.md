@@ -15,9 +15,9 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
 - **Sensors & Privacy (Consent & Transparent Data)**:
   - One small brass **optical/environmental sensor lens** on the upper-right chassis bevel — sees leaf health, soil, sunlight, and you by the bench. Lumen measures **environment only** (air, soil, rain, watts) and shares anonymized environmental curves with open research networks only with community consent—never tracking or exploiting people.
   - Large curved dark-teal **pixel LED face screen** framed in brushed brass with warm golden expressive eyes (`o o`, `^ ^`, `- -`) and soft peach blush.
-  - Why Lumen knows your work before seeing you: you and Elena were online research friends (notes & dew-sensor charts only), so Elena used to read `{their}` margin notes aloud to Lumen.
+  - **Why Lumen Is Special (Your Low-Power Hardware + Elena’s Breakthrough)**: You sketched ultra-efficient low-power board routing in your quiet engineering notes; Elena built on those ideas to crack a power-efficiency breakthrough that runs a **genuinely capable, superintelligent-grade AI helper** on a single **5-watt processing unit**. Because extreme efficiency means AI can scale up wildly, her old company tried to lock it down legally while strangers online went to war hurling insults and threats—stalling real progress.
 - **Power Budget**: ~5 watts of salvaged sunlight (less than a porch bulb).
-- **Local-First + Connected Open Science**: Everyday greenhouse care runs **local-first** (tiny distilled leaf-and-soil vision nets + Lumen's compact local model on salvaged boards) to save watts and stay resilient. Connectivity and **frontier AI** are partners, not villains: open internet research, shared weather feeds, and distilled breakthroughs from larger renewable-powered models continually sharpen small community tools so they do much more with less.
+- **Core Theme**: **Real progress happens when people work together.** Used thoughtfully alongside human hands and judgment, capable AI helps communities achieve amazing things; turning new tools into weapons or staying locked in endless online fights only stalls the future we could build.
 
 ---
 

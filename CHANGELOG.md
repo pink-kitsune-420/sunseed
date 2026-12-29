@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Sharper Core Story & Theme (Your Low-Power Hardware + Elena’s Breakthrough)**:
+  - Refined the Prologue ([prologue.js](js/story/prologue.js)), Workbench Chats ([chats.js](js/story/chats.js), including new chat **`Noise vs. Progress`**), and Elena’s Follow-Up Letters ([letters.js](js/story/letters.js)) to center Lumen’s true identity: a **deeply capable, superintelligent-grade AI helper** running on a single **5-watt processing unit** made possible by **your low-power board routing designs + Elena’s efficiency breakthrough**.
+  - Grounded the conflict and heart of the story: extreme efficiency means AI can scale wildly, triggering corporate legal pressure and online shouting matches — highlighting Sunseed’s core theme that **real progress happens when people work together** with care, whereas using new tools to harm or fight strangers online only stalls the future we could build.
 - **Modular Story Architecture & Live Interactive Story Reviewer (`story-review.html`)**:
   - Split the 1,500-line `js/story.js` monolith into 4 clean, easy-to-edit story modules under `js/story/` (**`prologue.js`**, **`chats.js`**, **`milestones.js`**, **`letters.js`**) plus a compact **`js/story.js`** registry & `Sunseed.getStoryCatalog()` helper (100% zero-build classic scripts).
   - Added standalone **`story-review.html`** (works offline on `file://` and live on GitHub Pages) to browse, search, filter by category/Era, test live `{name}` / pronoun rendering, read every branch reply side-by-side, and click **`▶ Preview`** to step interactively through any Prologue beat, Workbench Chat, Elena Letter, Era Milestone, Postcard, Field Tuning, or Team Project.
