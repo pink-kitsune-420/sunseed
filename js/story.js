@@ -113,9 +113,12 @@
           letter: b.letter || null
         }],
         choices: (b.choices || []).map(function (ch) {
+          var rawReply = Array.isArray(ch.reply) ? ch.reply : (ch.reply ? [ch.reply] : []);
           return {
             label: ch.label,
-            reply: ch.reply ? [{ speaker: ch.reply.speaker || 'Lumen', portrait: ch.reply.portrait || 'happy', text: ch.reply.text || '' }] : [],
+            reply: rawReply.map(function (r) {
+              return { speaker: r.speaker || 'Lumen', portrait: r.portrait || 'happy', text: r.text || '' };
+            }),
             journal: ch.journal || null
           };
         })

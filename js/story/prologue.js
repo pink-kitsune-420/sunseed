@@ -166,7 +166,7 @@
       speaker: 'Lumen',
       portrait: 'sleepy',
       role: 'lumen',
-      text: 'Sunlight hits the bench. A deep-teal solar panel unfolds toward the window, and a small lens blinks at the brass key in your hand.\n“…Wait. That green ribbon belongs to Elena.”\nThe little rover stays very still, treads tucked tight.',
+      text: 'Sunlight catches the bench. A small teal solar panel unfolds toward the window, and a dark visor blinks awake, focusing on the brass key in your hand.\n“…Wait. That’s Elena’s ribbon.”\nThe little rover stays very still, treads tucked tight.',
       choices: [
         {
           label: 'Hold out the key. “I’m {name}. She sent me.”',
@@ -176,7 +176,7 @@
               portrait: 'shy',
               sceneImage: null,
               hubIntroStage: 'waking',
-              text: 'Its treads inch forward, then pause. “…{name}?”'
+              text: 'Its treads roll forward half an inch, then stop. “…{name}?”'
             }
           ]
         },
@@ -188,7 +188,7 @@
               portrait: 'shy',
               sceneImage: null,
               hubIntroStage: 'waking',
-              text: 'The emerald light on its chest softens. It rolls an inch closer to the key, then looks up at you. “…{name}?”'
+              text: 'The little emerald light on its chest softens. It inches closer to the key, then tilts its visor up toward you. “…{name}?”'
             }
           ]
         }
@@ -201,7 +201,7 @@
       speaker: 'Lumen',
       portrait: 'happy',
       role: 'lumen',
-      text: 'The dark screen warms to gold. “From the board notes! Elena used to read your margins out loud while she worked—always saying, ‘Look how cleanly {they} routed this, half my heat problem just vanished.’ I just did not expect to see you standing in the doorway.”'
+      text: 'The dark visor warms to a soft gold. “Oh—{name} from the notebook! Elena talked about you all the time while she was wiring me up. She’d laugh and say, ‘If {they} ever saw my soldering, I’d never hear the end of it.’”\nIt tilts its tiny panel sheepishly. “I just never expected you’d actually be here in person.”'
     },
     {
       id: 'intro_11',
@@ -210,7 +210,7 @@
       speaker: 'Lumen',
       portrait: 'neutral',
       role: 'lumen',
-      text: '“I am Lumen. The kettle is cold and the corners still have dust, because my treads do not fit behind the flowerpots. Whenever you want to start, the bench is yours.”',
+      text: '“I’m Lumen, by the way.” It rolls a small, careful circle on the cedar bench and glances up at the dusty glass overhead.\n“Things got a little neglected while the door was locked, and I’m not tall enough to reach the roof panes or the kettle. Set your bag down whenever you’re ready—there’s no rush.”',
       actionLabel: 'Settle in at the Workbench'
     }
   ];
