@@ -12,25 +12,25 @@
       title: 'The Quiet Week',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t take me with her, {name}. I didn’t want to leave you guessing.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“When she cracked how to run a genuinely superintelligent helper model on a five-watt processing unit—using half of your power-routing tricks—everyone realized how wildly something that efficient could scale. Her old company tried to lock it down with lawyers, and strangers online tore into each other with insults and panic before even asking what she built it for.”' },
-        { speaker: 'Lumen', portrait: 'neutral', text: '“She told me once that when people turn every new tool into a weapon to fight each other, all it does is stall real progress. So she put me to sleep under canvas where I’d stay safe, and mailed the key to the one friend who helped make me possible.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“You haven’t asked why Elena didn’t bring me with her, {name}. I didn’t want to leave you wondering.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“Once people realized a mind like mine could run on five watts—thanks to her math and your board layout—everyone panicked about how fast it could spread. Her old company wanted it locked behind patents, and strangers online were too busy tearing into each other to even look at what she was trying to build.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Nobody was looking for a dusty rover on a quiet hill, though. So she tucked me under canvas and mailed the key to the one friend she trusted.”' }
       ],
       choices: [
         {
-          label: '“She didn’t deserve that. Neither of you did.”',
+          label: '“I’m glad she trusted me with the key.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light pulses slowly. “No. She wanted to show what happens when people and capable AI actually work together instead of fighting. Thank you for sitting here with me anyway.”' }
+            { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light pulses softly. “Me too. It was a very long four days under that cloth.”' }
           ],
-          journal: 'Talked quietly about the corporate pressure and online fighting that drove Elena to step away.',
+          journal: 'Talked quietly with Lumen about the noisy week that pushed Elena to step away.',
           reward: { trust: 3, solar: 14 }
         },
         {
-          label: '“Then let’s finish her drawings quietly and let the valley speak for itself.”',
+          label: '“Let’s just take care of this place and see what we can grow.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“One clean gutter, one solved problem, and one cup of tea at a time. Working together quietly gets more done than a thousand angry arguments.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“One clean gutter and one pot of tea at a time. That sounds much better than shouting.”' }
           ],
-          journal: 'Decided to finish Elena’s drawings quietly, starting with the neighbors right outside.',
+          journal: 'Decided to finish Elena’s drawings quietly, starting with the valley right outside.',
           reward: { trust: 3, bio: 12 }
         }
       ]
@@ -146,62 +146,62 @@
       title: 'Elena’s Notebooks',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“I was flipping through Elena’s efficiency notebooks while the kettle warmed up. People assume because I sit on a wooden bench and sip five watts that I must be simple—just a plant timer with eyes.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“Truth is, between Elena’s model breakthrough and your low-power board design, I can trace whole valley weather systems, chemistry, and engineering problems right here beside your tea mug. I just like using it to help you fix real things instead of showing off.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I was looking through Elena’s old notebooks while the kettle warmed up. Folks who peek through the glass usually think I’m just a glorified plant timer on treads.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“I don’t really mind. Between Elena’s work and your board layout, I can track whole storm fronts and soil chemistry from right here beside your mug—it just feels nicer to put all that toward helping you fix a leaky downspout than showing off.”' }
       ],
       choices: [
         {
-          label: '“That’s the whole point—amazing capability is way better when it actually helps people.”',
+          label: '“I’d rather have a quiet partner than a flashy machine any day.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Exactly! What good is a brilliant mind if all it does is sit in a locked vault or fuel another argument?”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Good. Flashy machines usually have loud fans anyway. They scare the wrens off the sill.”' }
           ],
-          journal: 'Talked with Lumen over tea about using deeply capable, low-power AI to help real neighbors.',
+          journal: 'Talked with Lumen over tea—understated on the outside, quietly brilliant on the inside.',
           reward: { solar: 20, trust: 2 }
         },
         {
-          label: '“Still can’t believe our messy late-night notes actually scaled down to five watts.”',
+          label: '“Still feels surreal that our late-night notes ended up running you.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Half your copper-trace routing, half Elena’s math—proof that working together beats going it alone every time.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Half your copper routing, half Elena’s late-night math—and neither of you remembered to buy proper screws.”' }
           ],
-          journal: 'Looked through Elena’s notebooks with Lumen—your low-power board ideas and her math brought Lumen to life.',
+          journal: 'Looked through Elena’s notebooks with Lumen—your old board notes and her math brought Lumen to life.',
           reward: { bio: 18, trust: 2 }
         }
       ]
     },
     {
       id: 'chat_fighting_vs_building',
-      title: 'Noise vs. Progress',
+      title: 'After the Noise',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“I still remember the last week before Elena closed her screen, {name}. Strangers who had never met her were calling her every awful name they could think of—and people defending her were hurling insults right back.”' },
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Watching all that energy burn up in circles made me sad. When people use new technology to hurt each other or stay locked in endless fights, nobody moves forward—the smog just keeps sitting over the valley.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“I still think about that last week before Elena shut her screen off, {name}. People who had never met her were calling her awful things—and people defending her were throwing the exact same insults right back.”' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“It felt strange, watching so much energy burn up like that. Everyone fighting over what new tools might ruin, while the smog outside kept sitting right where it was.”' }
       ],
       choices: [
         {
-          label: '“You can’t shout a valley clean. Real progress happens when people work together.”',
+          label: '“Fighting strangers never fixed a single thing. Showing up does.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Look outside the glass right now. Every clean pipe, every sprout, every neighbor who stopped by—none of that came from winning an argument. It came from showing up and helping.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Look out the arch. Every sprout on the sill, every neighbor who waved—none of that came from winning an argument.”' }
           ],
-          journal: 'Shared a quiet talk with Lumen: endless fighting stalls progress, while working together heals the valley.',
+          journal: 'Shared a quiet talk with Lumen about showing up and building instead of fighting.',
           reward: { trust: 3, bio: 14 }
         },
         {
-          label: '“Used with care, AI can help us achieve things we couldn’t tackle alone.”',
+          label: '“Good tools only matter when people actually build together with them.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: '“Your hands and judgment, my modeling, and a street willing to try—that’s what makes the hard things possible. I’m glad we’re building instead of fighting.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: '“Your hands, my math, and a street willing to give us a chance. I like this version of the future much better.”' }
           ],
-          journal: 'Talked with Lumen about how thoughtful human-AI partnership achieves far more than conflict ever could.',
+          journal: 'Talked with Lumen about how human hands and thoughtful AI work best side-by-side.',
           reward: { trust: 3, solar: 16 }
         }
       ]
     },
     {
       id: 'chat_local_brain',
-      title: 'What Fits on a Sunbeam',
+      title: 'Under the Hood',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Neighbors sometimes assume a helper this capable must be secretly phoning a giant data center somewhere. It always surprises them when I pop my top latch and show them the single five-watt processing unit running everything locally.”' },
-        { speaker: 'Lumen', portrait: 'shy', text: '“Your power-saving board layout keeps it cool enough to touch—though for all that reasoning power, I still forget which jar holds the brass washers.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Mrs. Chen asked me yesterday where I hide my server rack. She looked genuinely surprised when I popped my top latch and showed her one little board running warm on window light.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“Your power-saving layout keeps me cool enough to touch—though for everything I can calculate, I still forget which jar holds the brass washers.”' }
       ],
       choices: [
         {

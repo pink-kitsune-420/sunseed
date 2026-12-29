@@ -39,7 +39,7 @@
       speaker: 'Late Evening',
       portrait: 'hub',
       role: 'narrator',
-      text: 'Rain taps against your apartment glass while a salvaged low-power chip hums beside your notebook—your own efficiency layout, built to squeeze serious compute out of a couple of watts. You stopped sharing your designs online a while back. Every thread seemed to turn into strangers hurling insults at people they didn’t even know, and you’d rather just build in peace.'
+      text: 'Rain taps against your apartment glass. Beside a cold mug of tea, a tiny salvaged board hums quietly—an old low-power layout you’ve been tinkering with for months. You stopped posting your schematics online a long time ago. Too many strangers spoiling for a fight, and you’d rather just build in peace.'
     },
     {
       id: 'intro_2',
@@ -48,7 +48,7 @@
       speaker: 'One Open Tab',
       portrait: 'radio',
       role: 'narrator',
-      text: 'Except for one quiet chat window you never closed. Elena—your friend who took your low-power hardware sketches and cracked something wild: a deeply capable, superintelligent AI helper running cleanly on a five-watt processing unit. She can bend math into miracles, yet still strips every brass screw she touches.\nHer last message is still sitting at the bottom: “{name}!! Your low-power board routing actually worked—I got the full helper model running on five watts and posted the efficiency breakthrough tonight!! Go make peppermint tea before midnight, okay? Sending my scribbled upgrade drawings tomorrow!”'
+      text: 'There’s still one chat window you never closed. Elena—brilliant with code, hopeless with a screwdriver, and the only person who ever really read your messy hardware notes.\nHer last message is still sitting at the bottom: “{name}—don’t yell at me for being up at 2am, your board layout actually worked!! Five watts. I finally posted the build notes before I could talk myself out of it. Go make tea, I’ll send you the rest tomorrow!”'
     },
     {
       id: 'intro_3',
@@ -57,7 +57,7 @@
       speaker: 'Four Days',
       portrait: 'note',
       role: 'narrator',
-      text: 'That was four nights ago. Just a gray offline dot beside her name—until a heavy cream envelope turned up in your mailbox, something small and metallic shifting inside.',
+      text: 'That was four nights ago. Her status stayed a quiet gray dot—until a thick cream envelope turned up in your mailbox, something small and brass shifting inside.',
       actionLabel: 'Open the envelope'
     },
     {
@@ -67,8 +67,8 @@
       speaker: 'Elena’s Letter',
       portrait: 'note',
       role: 'inventor',
-      letter: 'Dear {name},\n\nSorry for dropping off the map like this. Once I shared the power-efficiency breakthrough, everything exploded overnight. Making a truly capable AI run on five watts means it can scale up anywhere—so my old company sent lawyers trying to lock it down, while strangers online immediately went to war with each other, hurling accusations and threats until people started digging up my address.\n\nEverybody is so busy fighting each other that nobody’s actually fixing anything. I packed a bag to stay somewhere quiet until the noise dies down. Nobody knows about my grandfather’s old glasshouse up in Smog Valley, so if you want a break from the city, it’s yours for a while.',
-      text: 'A small antique brass key wrapped in tissue slides onto the desk beside the page. Her handwriting tilts near the edges, written fast, yet still unmistakably hers.',
+      letter: 'Dear {name},\n\nI’m really sorry for vanishing on you. Things got ugly fast after I posted those notes. Turns out getting a model this capable to run on five watts scared a lot of people—my old company sent lawyers, and half the internet turned into a shouting match until strangers started digging up my address.\n\nI just needed somewhere quiet until the noise dies down. Nobody knows about my grandfather’s old glasshouse up in Smog Valley, so if you want a break from the city, it’s yours for a while.',
+      text: 'A small brass key wrapped in tissue slides onto the desk beside the page. Her handwriting leans forward toward the margins, written in a hurry.',
       actionLabel: 'Turn the page over'
     },
     {
@@ -78,30 +78,30 @@
       speaker: 'Elena’s Letter · p.2',
       portrait: 'note',
       role: 'inventor',
-      letter: 'I left my half-finished notebooks on the shelf—you were always better with copper and solder than I am. No pressure at all; if it’s too much, just lock up and head home.\n\nP.S. I tucked the little one under canvas in sleep mode so nobody passing the hill would bother it. Please make sure it gets some morning sun.\n\n— Elena',
+      letter: 'I left my half-finished notebooks on the shelf—you were always better with real tools than I am. No pressure at all; if it’s too much, just lock up and head home.\n\nP.S. I tucked the little one under canvas in sleep mode so nobody passing the hill would bother it. Please make sure it gets some morning sun.\n\n— Elena',
       text: 'A faded green ribbon is knotted through the brass key beside your notebook.',
       choices: [
         {
-          label: '“She shouldn’t have had to disappear like this.”',
+          label: '“She didn’t deserve any of this.”',
           reply: [
             {
               speaker: 'Quiet Room',
               portrait: 'hub',
               sceneImage: 'assets/prologue-0.png',
               hubIntroStage: 'sleeping',
-              text: 'You fold the letter along its creases and set the key on top. Strangers tearing into each other online never built a single thing—and they didn’t know Elena at all.'
+              text: 'You fold the page along its creases and set the key on top. All that noise from people who never even met her.'
             }
           ]
         },
         {
-          label: '“…I stopped sharing my designs for the exact same reason.”',
+          label: '“…I know why she stepped back.”',
           reply: [
             {
               speaker: 'Quiet Room',
               portrait: 'hub',
               sceneImage: 'assets/prologue-0.png',
               hubIntroStage: 'sleeping',
-              text: 'You turn the key over in your palm. Closed tabs, unlisted folders—when every new idea turns into a shouting match, the only thing that gets stalled is real progress.'
+              text: 'You turn the brass key over in your palm. Unlisted folders, muted tabs—it’s exhausting watching good work get buried under shouting.'
             }
           ]
         },
@@ -201,7 +201,7 @@
       speaker: 'Lumen',
       portrait: 'happy',
       role: 'lumen',
-      text: 'The dark screen warms to gold. “From the low-power board schematics! Half of how my processing unit stays cool on five watts came straight from {their} margin notes—Elena used to read them out loud to me. I just did not expect to see you standing in the doorway.”'
+      text: 'The dark screen warms to gold. “From the board notes! Elena used to read your margins out loud while she worked—always saying, ‘Look how cleanly {they} routed this, half my heat problem just vanished.’ I just did not expect to see you standing in the doorway.”'
     },
     {
       id: 'intro_11',
