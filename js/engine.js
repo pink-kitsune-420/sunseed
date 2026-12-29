@@ -10,6 +10,7 @@
   var BASE_SCAN_RATE = 0.56;     // ~178s (~3 min) per one-time Site Discovery passively
   var MAX_PLANTERS = 6;
   var CHORE_DURATION = 2.5;      // seconds for manual Wipe Panels or Salvage Scrap chore
+  var MAX_SCRAP_POOL = 100;
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
@@ -66,6 +67,7 @@
       lumenMode: 'soil_model',
       lumenTier: 0,
       panelClarity: 20,
+      scrapPool: MAX_SCRAP_POOL,
       unlockedCrops: { clover: true, algae: false, mycelium: false },
       planterCount: 2,
       planters: createStarterPlanters(),
@@ -139,6 +141,33 @@
   function getSootRatePerSec(state) {
     if ((state.lumenTier || 0) >= 3) return 0; // Mesh Relay rainwater self-wash
     return 0.033333 * getRemainingPollution(state); // ~2.0%/min at 0% cleared (~25m 100%->50%, ~50m->0%)
+  }
+
+  function getScrapRefillPerSec(state) {
+    var factoryTrickle = (3.0 + 7.0 * getRemainingPollution(state)) / 60; // ~10.0/m at 100% smog -> ~3.0/m clear
+    var benchDropoff = ((state.units && state.units.repair_bench) || 0) * (4.0 / 60); // +4.0/m per Repair Bench
+    return factoryTrickle + benchDropoff;
+  }
+
+  function getScrapHaulInfo(state) {
+    var pool = clamp(state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL, 0, MAX_SCRAP_POOL);
+    if (pool < 1) {
+      return { canSort: false, pool: pool, maxPool: MAX_SCRAP_POOL, poolCost: 0, partsGain: 0, statusLabel: 'Picked Clean' };
+    }
+    var baseParts = 1;
+    var poolCost = Math.min(pool, 2);
+    var statusLabel = 'Nearly Clean';
+    if (pool >= 65) {
+      baseParts = 6; poolCost = 8; statusLabel = 'Cluttered';
+    } else if (pool >= 30) {
+      baseParts = 4; poolCost = 6; statusLabel = 'Thinning';
+    } else if (pool >= 10) {
+      baseParts = 2; poolCost = 4; statusLabel = 'Sparse';
+    }
+    var rates = computeRates(state);
+    var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 2) * rates.mods.salvageMult));
+    poolCost = Math.min(pool, poolCost);
+    return { canSort: true, pool: pool, maxPool: MAX_SCRAP_POOL, poolCost: poolCost, partsGain: partsGain, statusLabel: statusLabel };
   }
 
   function getOutdoorUnitCount(state) {
@@ -394,6 +423,7 @@
     if ((state.units[unit.id] || 0) > 0) return true;
     if (state.welcomedUnits && state.welcomedUnits[unit.id]) return true;
     var cond = unit.unlockAt || {};
+    if (cond.cropId != null) return isCropUnlocked(state, cond.cropId);
     if (cond.scrubbed != null && state.scrubbed >= cond.scrubbed) return true;
     return false;
   }
@@ -632,6 +662,7 @@
       base.lumenMode = ['sun_track', 'soil_model', 'telemetry'].indexOf(raw.lumenMode) >= 0 ? raw.lumenMode : 'soil_model';
       base.lumenTier = Math.max(0, Math.min(3, Math.floor(Number(raw.lumenTier) || 0)));
       base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 0, 100) : 20;
+      base.scrapPool = raw.scrapPool != null ? clamp(Number(raw.scrapPool), 0, MAX_SCRAP_POOL) : MAX_SCRAP_POOL;
       base.planterCount = Math.max(2, Math.min(MAX_PLANTERS, Math.floor(Number(raw.planterCount) || 2)));
       base.unlockedCrops = { clover: true, algae: false, mycelium: false };
       if (raw.unlockedCrops && typeof raw.unlockedCrops === 'object') {
@@ -760,6 +791,7 @@
       if ((state.lumenTier || 0) < 3) {
         state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
       }
+      state.scrapPool = Math.min(MAX_SCRAP_POOL, (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) + getScrapRefillPerSec(state) * clamped * 0.6);
       checkStoryTriggers(state, callbacks);
 
       return {
@@ -858,14 +890,16 @@
         if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'wipe_panels', solar: solarGain });
       } else if (chore.type === 'salvage') {
         var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-        var partsGain = Math.max(5, Math.round((5 + rates.parts * 4) * m.salvageMult));
-        var wasteCleared = Math.max(4, Math.round(partsGain * 1.2));
+        var haul = getScrapHaulInfo(state);
+        state.scrapPool = clamp((state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) - haul.poolCost, 0, MAX_SCRAP_POOL);
+        var partsGain = haul.partsGain;
+        var wasteCleared = Math.max(2, Math.round(haul.poolCost * 0.8));
         state.resources.parts += partsGain;
         state.scrubbed = Math.min(goal, state.scrubbed + wasteCleared);
         state.totalScrubbed += wasteCleared;
         state.stats.salvages = (state.stats.salvages || 0) + 1;
         notifyUnlockStage();
-        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'salvage', parts: partsGain, waste: wasteCleared });
+        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'salvage', parts: partsGain, waste: wasteCleared, poolLeft: state.scrapPool });
       }
       checkStoryTriggers(state, callbacks);
     }
@@ -891,6 +925,9 @@
       } else {
         state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * dt);
       }
+
+      // Regenerating valley scrap pile (factory/town trickle + neighbor Repair Bench drop-offs)
+      state.scrapPool = Math.min(MAX_SCRAP_POOL, (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) + getScrapRefillPerSec(state) * dt);
 
       // Timed physical workshop chore (2.5s)
       if (state.activeChore) {
@@ -986,6 +1023,7 @@
     function startChore(type) {
       if (type !== 'wipe_panels' && type !== 'salvage') return false;
       if (state.activeChore) return false;
+      if (type === 'salvage' && (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) < 1) return false;
       state.activeChore = { type: type, elapsed: 0, duration: CHORE_DURATION };
       if (callbacks.onChange) callbacks.onChange('chore');
       return true;
@@ -1191,6 +1229,7 @@
       };
       state.scrubbed = 0;
       state.panelClarity = 20;
+      state.scrapPool = MAX_SCRAP_POOL;
       state.lumenTier = 0;
       state.planterCount = 2;
       state.planters = createStarterPlanters();
@@ -1231,6 +1270,8 @@
       getPerkCost: function (perkId) { return getPerkCost(state, perkId); },
       getClarityMult: function () { return getClarityMult((state.lumenTier || 0) >= 3 ? 100 : state.panelClarity); },
       getSootRatePerMin: function () { return getSootRatePerSec(state) * 60; },
+      getScrapHaulInfo: function () { return getScrapHaulInfo(state); },
+      getScrapRefillPerMin: function () { return getScrapRefillPerSec(state) * 60; },
       getCurrentFinding: function () { return getCurrentFinding(state); },
       isAllSitesMapped: function () { return isAllSitesMapped(state); },
       isScanReady: function () { return !isAllSitesMapped(state) && state.scanProgress >= 100; },
@@ -1277,5 +1318,6 @@
   Sunseed.MAX_OFFLINE_SEC = MAX_OFFLINE_SEC;
   Sunseed.MAX_PLANTERS = MAX_PLANTERS;
   Sunseed.CHORE_DURATION = CHORE_DURATION;
+  Sunseed.MAX_SCRAP_POOL = MAX_SCRAP_POOL;
   Sunseed.createEngine = createEngine;
 })();

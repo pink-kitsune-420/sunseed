@@ -143,6 +143,9 @@
       wipeBtnLabel: document.getElementById('wipe-btn-label'),
       partsInlineChip: document.getElementById('parts-inline-chip'),
       stationSalvage: document.getElementById('station-salvage'),
+      scrapPileStatus: document.getElementById('scrap-pile-status'),
+      scrapRefillRate: document.getElementById('scrap-refill-rate'),
+      scrapPileFill: document.getElementById('scrap-pile-fill'),
       salvageSub: document.getElementById('salvage-sub'),
       btnSalvage: document.getElementById('btn-salvage'),
       salvageBtnFill: document.getElementById('salvage-btn-fill'),
@@ -308,6 +311,10 @@
     function switchTab(tabName) {
       activeTab = tabName;
       unseenTabs[tabName] = false;
+      if (activeBannerTarget && activeBannerTarget === tabName) {
+        el.lumenUnlockBanner.hidden = true;
+        activeBannerTarget = null;
+      }
       document.querySelectorAll('.tab-btn').forEach(function (b) {
         var isAct = b.dataset.tab === tabName;
         b.classList.toggle('active', isAct);
@@ -1163,17 +1170,25 @@
       el.clarityPctChip.classList.toggle('soot-warn', clarity < 45);
       el.claritySub.textContent = '×' + engine.getClarityMult().toFixed(2) + ' ⚡ · ' + (st.lumenTier >= 3 ? 'Auto-wash ✓' : ('Soot -' + sootMin.toFixed(0) + '%/m'));
       el.partsInlineChip.textContent = fmtNum(st.resources.parts) + ' ⚙';
-      el.salvageSub.textContent = rates.parts > 0 ? ('+' + fmtNum(rates.parts) + '⚙/s auto-sorting') : 'Manual scrap sorting';
+      var haul = engine.getScrapHaulInfo();
+      var refillMin = engine.getScrapRefillPerMin();
+      el.scrapPileStatus.textContent = 'Scrap pile: ' + Math.floor(haul.pool) + '/' + haul.maxPool + ' · ' + haul.statusLabel;
+      el.scrapRefillRate.textContent = '+' + refillMin.toFixed(1) + '/m';
+      el.scrapPileFill.style.width = ((haul.pool / haul.maxPool) * 100).toFixed(1) + '%';
+      el.scrapPileFill.classList.toggle('low', haul.pool < 30);
+      el.salvageSub.textContent = rates.parts > 0
+        ? ('+' + fmtNum(rates.parts) + '⚙/s from Repair Benches')
+        : (haul.canSort ? ('Next sort yields +' + haul.partsGain + ' ⚙') : 'Waiting for fresh mill/town waste…');
 
       var chore = st.activeChore;
       var wipeBusy = chore && chore.type === 'wipe_panels';
       var salvBusy = chore && chore.type === 'salvage';
       el.btnWipePanels.disabled = Boolean(chore) || st.lumenTier >= 3 && clarity >= 100;
-      el.btnSalvage.disabled = Boolean(chore);
+      el.btnSalvage.disabled = Boolean(chore) || !haul.canSort;
       el.wipeBtnFill.style.width = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.wipeBtnLabel.textContent = wipeBusy ? 'Wiping roof glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : '🧹 Wipe Roof Panels');
-      el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : '♻️ Collect & Sort Scrap';
+      el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (+' + haul.partsGain + ' ⚙)') : 'Valley Picked Clean…');
 
       // Card 1: Upgrade Lumen (visual 1→2→3 stepper)
       el.lumenTierChip.textContent = st.lumenTier + '/3';
@@ -1303,9 +1318,16 @@
       var unlocked = engine.unlockCropBlueprint(nextCrop.id);
       if (unlocked) {
         Sunseed.audio.playComplete();
+        unseenTabs.build = true;
+        rebuildUnitsList();
         renderJournal();
         updateNumbers();
-        showToast('Unlocked ' + unlocked.icon + ' ' + unlocked.name + ' for your bays!');
+        var unitMsg = unlocked.id === 'algae'
+          ? 'Unlocked 🧪 Algae bays & Algae & Reed Bio-Basin in Build!'
+          : (unlocked.id === 'mycelium'
+            ? 'Unlocked 🍄 Biochar bays & Solar Biochar & Mycelium Scrubber in Build!'
+            : ('Unlocked ' + unlocked.icon + ' ' + unlocked.name + ' for your bays!'));
+        showToast(unitMsg);
       }
     });
     el.btnWipePanels.addEventListener('click', function () {

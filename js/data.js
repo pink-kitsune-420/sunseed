@@ -135,7 +135,7 @@
       unlockStage: 2,
       unlockCost: { solar: 45, bio: 30, parts: 10 },
       unlockTitle: '🧪 Algae Photobioreactor Blueprint',
-      unlockDesc: 'Bubbling glass algae tube that scrubs CO₂ straight from the air while growing dense 🌱 Bio-Cultures (+58 🌱 & live CO₂ clearing).',
+      unlockDesc: 'Bubbling glass algae tube that scrubs CO₂ straight from the air while growing dense 🌱 Bio-Cultures (+58 🌱 & live CO₂ clearing). Also unlocks the Algae & Reed Bio-Basin in Build!',
       guideLabel: '🧪 Algae: +58 🌱 & clears CO₂ (~2.5m)',
       desc: 'Bubbling glass algae tube (~2.5m) · +58 🌱 & scrubs CO₂ live!'
     },
@@ -154,7 +154,7 @@
       unlockStage: 3,
       unlockCost: { solar: 140, bio: 85, parts: 24 },
       unlockTitle: '🍄 Mycelium Biochar Blueprint',
-      unlockDesc: 'Charcoal & oyster-mushroom tray growing rich filter cartridges (+78 🌱) to supply outdoor valley scrubbers.',
+      unlockDesc: 'Charcoal & oyster-mushroom tray growing rich filter cartridges (+78 🌱). Also unlocks the Solar Biochar & Mycelium Scrubber in Build!',
       guideLabel: '🍄 Biochar: +78 🌱 filter trays (~3m)',
       desc: 'Carbon & spore filter cartridges (~3m) · +78 🌱 for scrubbers'
     }
@@ -591,10 +591,10 @@
     },
     {
       id: 'mycelium_filter',
-      name: 'Solar CO₂ & Mycelium Scrubber',
+      name: 'Clover & Sunflower Bio-Strip',
       category: 'human',
-      desc: 'Solar-powered outdoor scrubber pulling valley smog & CO₂ through bench-grown biochar & mycelium cartridges.',
-      flavor: 'Smells pleasantly like wet cedar after rain.',
+      desc: 'Hardy outdoor clover & sunflower strips seeded from your bench sprouts to pull soot and heavy metals out of valley soil.',
+      flavor: 'Bright yellow heads turn toward the breaks in the haze.',
       baseCost: { solar: 22, bio: 20, parts: 6 },
       costScale: 1.24,
       solarPerSec: 0,
@@ -617,7 +617,22 @@
       partsPerSec: 0,
       trustPerSec: 0.12,
       scrubPerSec: 4.5,
-      unlockAt: { scrubbed: 60 }
+      unlockAt: { cropId: 'algae' }
+    },
+    {
+      id: 'biochar_scrubber',
+      name: 'Solar Biochar & Mycelium Scrubber',
+      category: 'human',
+      desc: 'Solar-powered outdoor scrubber pulling heavy valley smog & CO₂ through bench-grown biochar & oyster-mycelium cartridges.',
+      flavor: 'Smells pleasantly like wet cedar after rain.',
+      baseCost: { solar: 175, bio: 80, parts: 34 },
+      costScale: 1.24,
+      solarPerSec: 0,
+      bioPerSec: 1.3,
+      partsPerSec: 0,
+      trustPerSec: 0.14,
+      scrubPerSec: 9.5,
+      unlockAt: { cropId: 'mycelium' }
     },
     {
       id: 'lumen_sensor',
@@ -632,7 +647,7 @@
       costScale: 1.25,
       solarPerSec: 0.7,
       bioPerSec: 1.2,
-      partsPerSec: 0,
+      partsPerSec: 0.18,
       trustPerSec: 0.24,
       scrubPerSec: 11.0,
       unlockAt: { scrubbed: 250 }
@@ -712,9 +727,9 @@
     },
     {
       id: 'spore_tea',
-      name: 'Compost Spore Tea',
-      desc: 'Warm brewed scraps help greenhouse trays and outdoor mycelium filters thrive.',
-      effectLabel: '×1.8 Filter output & ×1.35 Harvest yield',
+      name: 'Compost Clover Tea',
+      desc: 'Warm brewed compost tea helps greenhouse trays and outdoor Clover & Sunflower Bio-Strips thrive.',
+      effectLabel: '×1.8 Bio-Strip output & ×1.35 Harvest yield',
       cost: { solar: 140, bio: 65, parts: 18 },
       unlockAt: { unitId: 'mycelium_filter', count: 2 },
       effect: { unitMult: { mycelium_filter: 1.8 }, planterYieldMult: 1.35 }

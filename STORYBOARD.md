@@ -63,6 +63,11 @@ You never leave Elena's greenhouse! Each Era clears a deeper district of **Smog 
   - **Stage 4** *(Unlock Algae, 3rd outdoor rig, or Lumen Tier 2)*: **What Lumen Focuses On** (`☀ More Power`, `🌿 Faster Cleanup`, `♡ Neighbor Trust`) unlocks inside `Lumen`, and the **🍄 Mycelium Biochar Blueprint** (`⚡ 140 · 🌱 85 · ⚙ 24`) appears inside `Upgrades`.
   - Each unlock triggers a non-intrusive dismissible **Lumen Note banner** and a **`NEW`** dot on the newly unlocked tab until you visit it.
 - **Zero-Hover Bay Guide & Labeled Pills**: Unlocked systems display clearly in a plain-English **Bay Guide** strip above the Greenhouse Bays and as labeled pills (`☘ Sprouts`, `🧪 Algae`, `🍄 Biochar`) on every bay card (spanning neatly across the bottom row on mobile).
+- **Logical Greenhouse-to-Outdoor Progression** *(one shared `🌱 Bio-Cultures` currency)*:
+  - Start (`☘ Sprouts`): `Roof Solar Panel` & **`Clover & Sunflower Bio-Strip`** in `Build`.
+  - Research **`🧪 Algae Photobioreactor Blueprint`** → unlocks `🧪 Algae` bays **and** reveals **`Algae & Reed Bio-Basin`** in `Build`.
+  - Research **`🍄 Mycelium Biochar Blueprint`** → unlocks `🍄 Biochar` bays **and** reveals **`Solar Biochar & Mycelium Scrubber`** in `Build`.
+- **Finite-but-Regenerating Valley Scrap Pile (`♻️ Valley Recycling`)**: Visible `100/100` scrap pile meter with diminishing hauls as you pick the valley clean (`+6 → +4 → +2 → +1 ⚙`, pausing gently at `0`). New scrap accumulates from running mills/townsfolk (`~10/m` at 100% smog → `~3/m` when clear) plus `+4/m` neighbor drop-offs per `Community Recycling & Repair Bench`.
 - **Unhurried Cozy Rhythm**: Bench bays run **~1.5–3 min** with chunky yields (zero plant/algae death — dry/unbalanced bays pause cleanly); roof soot arrives dirty at **`20%`** and settles slowly at **`~2%/min`** (~25 min from `100%` to `50%`, never cutting out dead). Valley story milestones supply the 2-choice permanent buffs (separate `Valley Mapping (0/4)` scanner bar removed for simplicity).
 - **Lumen's 3 Visible Hardware Upgrades (on the Bench & Canvas)**:
   1. **Tier 1 · Wired Greenhouse Bus** — Copper/brass conduit on the bench; auto-tends dry/unbalanced bays & boosts `⚡`/`🌱`.

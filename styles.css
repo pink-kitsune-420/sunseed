@@ -1199,6 +1199,19 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .station-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.78rem; }
 .station-explain { font-size: 0.7rem; color: var(--ink-muted); line-height: 1.3; }
 .station-sub { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.67rem; color: var(--ink-muted); }
+.scrap-pile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+.scrap-pile-status { font-weight: 700; color: #544128; }
+.scrap-refill-rate { color: var(--accent-strong); font-weight: 700; }
+.meter-fill.scrap { background: #9f7c4a; }
+.meter-fill.scrap.low { background: #c96c44; }
 .chore-btn {
   position: relative;
   overflow: hidden;
