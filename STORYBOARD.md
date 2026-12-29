@@ -1,6 +1,6 @@
 # Sunseed — Storyboard & Ecological AI Design (`v3`)
 
-A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and **Lumen** — a 5-watt, open-source **Folding Solar-Wing Rover** — working together to heal polluted regions through small, transparent, community-owned ecological AI.
+A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and **Lumen** — a compact, open-source **Solar-Deck Tabletop Rover** — working together to heal polluted regions through small, transparent, community-owned ecological AI.
 
 ---
 
@@ -11,27 +11,30 @@ A grounded, hopeful 16-bit solarpunk incremental game about a quiet restorer and
 - **Power & Solar Geometry**:
   - **Realistic angled top deep-teal photovoltaic deck/canopy** mounted on twin articulated brass tilt struts right above the roof.
   - Lowered flat while resting/sleeping; raised and angled upward toward sunlight (MPPT sun-tracking) when charging or working.
+- **Character Voice**: Gentle, earnest, and slightly literal (*Mosscap / Baymax* warmth) — calm, observant, sincere, and unhurried. Emotional scenes stay human and lived-in (zero defensive tech-spec disclaimers outside natural neighbor Q&A).
 - **Sensors & Privacy (by physical hardware)**:
-  - One small brass **optical/environmental sensor lens** on the upper-right chassis bevel — sees leaf health, soil, sunlight, and you by the bench (NOT blind!), while staying strictly **offline, zero-cloud, zero-recording, and zero facial-recognition** (every optical frame clears out of RAM).
+  - One small brass **optical/environmental sensor lens** on the upper-right chassis bevel — sees leaf health, soil, sunlight, and you by the bench (NOT blind!), while staying strictly offline and local.
   - Large curved dark-teal **pixel LED face screen** framed in brushed brass with warm golden expressive eyes (`o o`, `^ ^`, `- -`) and soft peach blush.
-  - Why Lumen knows your name/work, not your face: you and Elena were text/schematics research friends (never video-called) and Lumen never runs face-ID — so Lumen stays cautious until recognizing Elena's green ribbon and hearing `{name}` from the solar notes loaded in its memory.
+  - Why Lumen knows your work before seeing you: you and Elena were online research friends (notes & dew-sensor charts only), so Elena used to read `{their}` margin notes aloud to Lumen.
 - **Power Budget**: ~5 watts of salvaged sunlight (less than a porch bulb).
 
 ---
 
-## 2. 9-Beat Unhurried First-Person Opening Storyboard (Gender-Neutral POV)
+## 2. 12-Beat Opening Storyboard (About You → Elena → Lumen)
 
-For two quiet years, you and **Elena** traded 5-watt circuit notes on a tiny open-source makers' thread. When she posted a short demo of her soil-mapping rover online, people flooded her inbox with threats and shared her town name. Because everyone already recognized the exact cream-and-brass rover from that clip — and its salvaged battery was too heavy for a rushed bus escape — she put Lumen in cautious sleep under a folded cloth, deleted her accounts, and privately mailed the greenhouse brass key and permission letter to *you*.
+Opening with **About You** keeps the prologue spoiler-free and lets the story use your name and pronouns from the very first scene.
 
 | Beat | Title | Visual | Story Beat |
 | --- | --- | --- | --- |
-| **1** | *Four Quiet Days* | `assets/prologue-0.png` — Dusk apartment rain desk POV; muted gray offline dot on Elena's chat monitor; unopened cream envelope & brass key wrapped in tissue. | Four days of silence, then a letter and key arrive in the mail. |
-| **2** | *Addressed to You* | `assets/prologue-0.png` + inline identity form — Clean stacked picker with live-updating sub-pronoun strip. | Elena's looping handwriting has no return address—just your name. |
-| **3–4** | *Elena's Letter (p.1–2)* | Cream handwritten-style letter overlay over `prologue-0.png` + emotional 2-choice beat. | Permission to look after the greenhouse, plus the P.S. hint about *"the little one on the bench."* |
-| **5** | *The Dawn Bus* | `assets/prologue-1.png` — Rain-streaked dawn bus window tray POV (zero human figure). | Watching streetlights thin out beside the green-ribboned key. |
-| **6** | *The Ridge Path* | `assets/prologue-2.png` — First-person gravel path overlooking Smog Valley toward the sunlit glasshouse. | Walking up the stone steps in morning haze. |
-| **7** | *Inside the Glasshouse* | Live Hub Canvas (`explore` stage) — Folded canvas cloth with faint emerald hum + 3 twinkling sparkle spots (`mug`, `shelf`, `cloth`). | Optional cozy clicks to check Elena's peppermint mug & shelf sketches, or lift the cloth to prop open the shutter. |
-| **8–9** | *First Light & Recognition* | Live Hub Canvas (`waking` → `awake`) + 2-choice greeting. | Lumen spots Elena's green ribbon, stays cautious until hearing `{name}`, lights up recognizing your circuit notes (*no face-ID!*), and hands gently into the `Bench` tab. |
+| **0** | *About You* | `assets/prologue-2.png` + inline identity form (`▸ Begin Story`). | Optional name, gender, pronouns, and live sub-pronoun strip with a spoiler-free preview (zero mention of Lumen or Elena). |
+| **1** | *Late Evening* | `assets/prologue-0.png` — Rain-lit desk POV. | Your eco-sensor notes stay in local folders now, away from hostile threads. |
+| **2** | *One Open Tab* | `assets/prologue-0.png` | Introduces Elena — warm, scatterbrained, the one person who stayed excited about your solar charts (plus her peppermint-tea message). |
+| **3** | *Four Quiet Days* | `assets/prologue-0.png` | Four nights of silence, a gray offline dot, then a cream envelope and brass key in your mailbox. |
+| **4–5** | *Elena's Letter (p.1–2)* | Cream letter overlay over `prologue-0.png` + 3 focused emotional choices. | Online threats pushed Elena to leave; permission to use the Smog Valley greenhouse and a P.S. about *"the little one on the bench."* |
+| **6** | *Dawn Bus* | `assets/prologue-1.png` — Rain-streaked bus window tray POV (zero human figure). | Watching streetlights thin out beside the paper tea cup, letter, and green-ribboned key. |
+| **7** | *Ridge Path* | `assets/prologue-2.png` — First-person gravel path toward the glasshouse. | Mist over the valley, clover in cracked gravel, stone steps up to the arched glasshouse. |
+| **8** | *Glasshouse* | Live Hub Canvas (`explore` stage) — Folded cloth with faint emerald glow + 3 sparkle spots (`mug`, `shelf`, `cloth`). | Optional cozy inspects of Elena's peppermint mug & shelf sketches, or lift the cloth to open the shutter. |
+| **9–11** | *Waking, Recognition & Settling In* | Live Hub Canvas (`waking` → `awake`) + 2 gentle choices. | Lumen spots Elena's green ribbon, inches forward cautiously, recognizes `{name}` from the dew-sensor margin notes Elena read aloud, and hands into the `Bench` tab. |
 
 ---
 
@@ -58,7 +61,7 @@ Each region shows a concrete, believable reason **human craft + tiny ecological 
 
 - **What YOU do (`Gather & Tend`)**: Hands-on stewardship — collecting soil/water samples, weaving filter crates, digging swales, planting seedlings, and tending the bench. Every click gathers resources AND feeds real sample data into Lumen's Field Scan.
 - **What LUMEN does (3 Switchable AI Focus Modes)**:
-  1. **☀ Sun-Track & Grid** — Unfolds solar wings toward sunlight & balances MPPT micro-grid input (`×1.45 Solar`, `×1.15 Scan speed`).
+  1. **☀ Sun-Track & Grid** — Raises the top solar deck toward sunlight & balances MPPT micro-grid input (`×1.45 Solar`, `×1.15 Scan speed`).
   2. **🔬 Soil & Strain Model** — Runs 5W TinyML spatial mapping & bioremediation matching (`×1.40 Bio-Matter`, `×1.45 Scrubbing`).
   3. **📡 Open Telemetry** — Posts plain-language offline readings to the porch chalkboard (`×1.55 Trust`, `×1.15 Scrubbing`).
 - **Lumen's Field Scans**: Quietly fills to 100% as you work. Clicking **Apply Finding** deploys a concrete biome insight (e.g., *North Culvert Wind-Trap Mapped*), giving a satisfying restoration burst and a gentle stacking local efficiency bonus.

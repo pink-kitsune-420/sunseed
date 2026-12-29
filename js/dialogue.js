@@ -120,8 +120,9 @@
       els.box.classList.toggle('mode-intro', activeQueue.mode === 'intro');
       els.box.classList.toggle('mode-milestone', activeQueue.mode === 'milestone');
       els.speaker.textContent = Sunseed.formatText(step.speaker || 'Lumen', getProfile());
-      els.tag.textContent = activeQueue.tag || '';
-      els.tag.hidden = !activeQueue.tag;
+      var activeTag = step.tag || activeQueue.tag || '';
+      els.tag.textContent = activeTag;
+      els.tag.hidden = !activeTag;
       setPortrait(step.portrait || 'neutral');
 
       els.choices.innerHTML = '';

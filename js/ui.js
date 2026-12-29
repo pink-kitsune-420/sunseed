@@ -423,7 +423,7 @@
         engine.completeIntro();
         syncDeckMode();
         updateNumbers();
-        showToast('Lumen unfolded its wings! Gather samples or run a Field Scan.');
+        showToast('Lumen unfolded its solar deck! Gather samples or run a Field Scan.');
       });
       syncDeckMode();
     }
@@ -452,17 +452,17 @@
       };
     }
 
-    function buildPreview(name, gender, pronounKey, fields) {
+    function buildPreview(name, gender, pronounKey, fields, mode) {
       var mock = {
         name: name,
         gender: gender,
         pronounKey: pronounKey,
         customPronouns: readSubPronouns(fields)
       };
-      return Sunseed.formatText(
-        'Lumen: “{name}? {They} {is} the friend Elena trusted—I saved {their} note and kept the bench warm for {them}.”',
-        mock
-      );
+      var template = mode === 'intro'
+        ? 'Preview: “{name} keeps {their} notes in local folders—{they} {is} careful with what {they} build{s}, even when few people understand {them}.”'
+        : 'Lumen: “{name}? {They} {is} the friend Elena trusted—I kept {their} bench tidy and saved a spot for {them}.”';
+      return Sunseed.formatText(template, mock);
     }
 
     function updateSubSummary(node, fields) {
@@ -478,7 +478,7 @@
         '<span>(' + verb + ')</span>';
     }
 
-    // Inline identity wiring (Prologue Beat 4)
+    // Inline identity wiring (Prologue Step 0: About You)
     var inDraftGender = 'nonbinary';
     var inDraftPronoun = 'they';
     var inFields = {
@@ -487,7 +487,7 @@
     };
     function updateInlinePreview() {
       updateSubSummary(el.inSubSummary, inFields);
-      el.inPronounPreview.textContent = buildPreview(el.inName.value, inDraftGender, inDraftPronoun, inFields);
+      el.inPronounPreview.textContent = buildPreview(el.inName.value, inDraftGender, inDraftPronoun, inFields, 'intro');
     }
     function syncInlinePills() {
       el.inGenderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.gender === inDraftGender); });
@@ -993,7 +993,7 @@
     };
     function updateIdentityPreview() {
       updateSubSummary(el.modalSubSummary, modalFields);
-      el.pronounPreview.textContent = buildPreview(el.inputName.value, draftGender, draftPronoun, modalFields);
+      el.pronounPreview.textContent = buildPreview(el.inputName.value, draftGender, draftPronoun, modalFields, 'modal');
     }
     function syncModalPills() {
       el.genderChoices.querySelectorAll('.choice-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.gender === draftGender); });
