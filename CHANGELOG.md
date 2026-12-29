@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **7 Believable Crafting Materials, Weather-Synergy Green Energy Trio & Modular Green Compute Nodes**:
+  - Split `🪵 Wood & Glass` into separate **`🪵 Wood`** and **`🪟 Glass`**, and added **`☀️ Solar Cells`** (salvaged from cracked yard lamps in scrap piles + reliable Co-Op Barter & Neighbor Drops) across physical solar, glasshouse, algae, and bot recipes (with clean migration for existing saves).
+  - Added **`🌬 Small Rooftop Wind Turbine`** (Stage 1, steady at Night & Rain, `+55%` on Breezy Days, animated outside the left eaves) and **`💧 Rainwater Micro-Hydro Wheel`** (Stage 2, surges to `+2.6W` on Rainy Days, animated along the copper downpipe) alongside **`☀ Roof Solar Panel`**.
+  - Added the **`Fanless Green Micro-Cluster`** Co-Op project (with an Elena margin note) unlocking repeatable **`🖥 Green Compute Nodes`** (`−1.2W`, max `6`, visibly mounted as a blinking emerald blade rack in the Left Power Corner), upgrading Research into true **parallel simultaneous jobs** and adding a clean **3-Pill Idle Worker Policy** (`⚡ Grid Tuning`, `🌿 Soil Modeling`, `📡 Open Telemetry`) on the `Lumen` tab.
 - **Cozy Real-Time Day & Weather Loop, Meaningful Power/Water Trade-Offs & Valley Standing (`♡`)**:
   - Added a `3.5 min` (`210s`) Day loop (**Morning → Bright Day → Warm Dusk → Cozy Night**) with a Day counter, tomorrow’s forecast from Lumen, starry Night sky with glowing fairy lights & Lumen’s bench lamp, and 4 rotating weathers (**☀ Sunny**, **⛅ Partly Cloudy**, **🌧 Rainy** with falling pixel rain, `+28 L/m` cistern refill & `+4%/m` natural roof rinse, and **🌬 Breezy** boosting Wind Looms `+55%`).
   - Rebalanced power with a greenhouse baseline (`0.45W`) and realistic active loads (`0.75–1.5W` rigs, `0.9W` analysis, `1.1W` research, `1.4W` 3D printing) so Nights & Rainy Days meaningfully draw down Battery Banks; removed constant sunny-day water refill and added Stage 1 **`Rainwater Cistern Barrel` (`+80 L`)** in `Build` (plus exterior companion barrel on canvas).

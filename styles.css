@@ -2247,6 +2247,25 @@ body.reduced-motion .tut-pulse { animation: none; }
   font-weight: 800;
   color: var(--ink);
 }
+.research-active-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.research-job-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #fffdf7;
+  border: 1.5px solid #9dc3b8;
+}
+.research-job-row.is-paused {
+  opacity: 0.78;
+  border-style: dashed;
+}
 .battery-wh-label { color: #8c550a; font-weight: 800; }
 .meter-fill.solar-batt { background: linear-gradient(90deg, #d4961a, #e8b838); }
 .meter-fill.solar-batt.low { background: #c96c44; }

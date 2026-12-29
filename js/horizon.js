@@ -66,7 +66,7 @@
     var BAY_CENTERS = [148, 217, 286, 355, 424, 493];
     var LUMEN_POS = { x: 280, y: 306 };
     var LUMEN_RECT = { x: 246, y: 268, w: 68, h: 68 };
-    var BATTERY_RECT = { x: 6, y: 174, w: 86, h: 98 };
+    var BATTERY_RECT = { x: 6, y: 162, w: 86, h: 110 };
     var TOOLS_RECT = { x: 102, y: 284, w: 76, h: 48 };
     var MUG_POS = { x: 84, y: 304 };
     var TENDER_POS = { x: 386, y: 310 };
@@ -774,6 +774,22 @@
           ctx.fillRect(345, puffY, 8, 4);
         }
       }
+      if ((units.wind_turbine || 0) >= 1) {
+        var wtCount = Math.min(2, units.wind_turbine);
+        var wtSpd = wInfo.weatherId === 'breezy' ? 6.4 : (wInfo.isRainy ? 4.2 : 3.4);
+        for (var wt = 0; wt < wtCount; wt++) {
+          var wtx = 156 + wt * 28;
+          var wty = 96 + wt * 6;
+          ctx.fillStyle = '#3b332c'; ctx.fillRect(wtx - 1, wty, 3, 56);
+          var wtPhase = reduced ? wt : (time * wtSpd + wt * 1.1);
+          ctx.strokeStyle = '#f2e8ce'; ctx.lineWidth = 2;
+          for (var wb = 0; wb < 3; wb++) {
+            var wa = wtPhase + (wb * Math.PI * 2) / 3;
+            ctx.beginPath(); ctx.moveTo(wtx, wty); ctx.lineTo(wtx + Math.cos(wa) * 11, wty + Math.sin(wa) * 11); ctx.stroke();
+          }
+          ctx.fillStyle = '#d4a24c'; ctx.fillRect(wtx - 2, wty - 2, 5, 5);
+        }
+      }
       if ((units.wind_loom || 0) >= 1) {
         var wc = Math.min(3, units.wind_loom);
         var wSpd = wInfo.weatherId === 'breezy' ? 5.2 : 3.0;
@@ -828,6 +844,28 @@
         // Copper gutter downpipe feeding barrel from eaves
         ctx.fillStyle = '#2f2117'; ctx.fillRect(bx + 17, 74, 5, 52);
         ctx.fillStyle = '#b87d3e'; ctx.fillRect(bx + 18, 74, 3, 52);
+        // Rainwater Micro-Hydro Wheel mounted along copper downpipe (spins briskly on Rainy Days!)
+        if ((units.micro_hydro || 0) >= 1) {
+          var hx = bx + 18, hy = by - 12;
+          var hSpd = wInfo.isRainy ? 7.5 : 1.8;
+          var hPhase = reduced ? 0.4 : (time * hSpd);
+          ctx.fillStyle = '#2f2117'; ctx.fillRect(hx - 8, hy - 8, 16, 16);
+          ctx.fillStyle = '#6e4c2e'; ctx.fillRect(hx - 7, hy - 7, 14, 14);
+          ctx.strokeStyle = '#d8ae62'; ctx.lineWidth = 2;
+          for (var hp = 0; hp < 4; hp++) {
+            var ha = hPhase + (hp * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(hx - Math.cos(ha) * 6, hy - Math.sin(ha) * 6);
+            ctx.lineTo(hx + Math.cos(ha) * 6, hy + Math.sin(ha) * 6);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#c49442'; ctx.fillRect(hx - 2, hy - 2, 4, 4);
+          if (wInfo.isRainy && !reduced) {
+            ctx.fillStyle = 'rgba(182, 240, 255, 0.85)';
+            var spY = hy + 6 + Math.floor((time * 28) % 8);
+            ctx.fillRect(hx - 4, spY, 2, 2); ctx.fillRect(hx + 3, spY - 2, 2, 2);
+          }
+        }
         // Cedar barrel with iron hoops
         ctx.fillStyle = '#2f2117'; ctx.fillRect(bx, by, 24, 32);
         ctx.fillStyle = '#755033'; ctx.fillRect(bx + 2, by + 2, 20, 28);
@@ -1092,7 +1130,23 @@
       var maxB = Sunseed.getMaxBattery ? Sunseed.getMaxBattery(state) : 120;
       var pct = clamp((state.resources.solar || 0) / Math.max(1, maxB), 0, 1);
       var bankCount = (state.units && state.units.battery_bank) || 0;
+      var nodeCount = (state.units && state.units.compute_node) || 0;
       var lowGrid = pct < 0.2;
+
+      // 0. Fanless Green Compute Micro-Cluster Blade Rack (x=16..84, y=163..176) right above Charge Controller!
+      if (nodeCount >= 1) {
+        ctx.fillStyle = '#221811'; ctx.fillRect(16, 163, 68, 13);
+        ctx.fillStyle = '#2d3b3c'; ctx.fillRect(18, 165, 64, 9);
+        ctx.fillStyle = '#c49442'; ctx.fillRect(18, 165, 64, 1); // passive copper heatsink spine
+        var shownNodes = Math.min(6, nodeCount);
+        for (var ni = 0; ni < shownNodes; ni++) {
+          var nx = 21 + ni * 10;
+          ctx.fillStyle = '#182426'; ctx.fillRect(nx, 167, 8, 6);
+          var nPulse = reduced ? 0.9 : (0.45 + 0.55 * Math.sin(time * 3.8 + ni * 1.1));
+          ctx.fillStyle = lowGrid ? '#f2b857' : ('rgba(120, 245, 194, ' + nPulse.toFixed(2) + ')');
+          ctx.fillRect(nx + 2, 169, 4, 2);
+        }
+      }
 
       // 1. Starter Wall-Mounted Solar Charge Controller (x=16..84, y=178..208) linked to vertical roof conduit
       ctx.fillStyle = '#221811'; ctx.fillRect(16, 178, 68, 30);
@@ -1228,12 +1282,21 @@
       var isWaking = introStage === 'waking' && !(state && state.introComplete);
       var mode = (state && state.lumenMode) || 'soil_model';
       var tier = (state && state.lumenTier) || 0;
+      var activeResObj = null;
+      if (state && Array.isArray(state.activeResearchList)) {
+        for (var ari = 0; ari < state.activeResearchList.length; ari++) {
+          if (state.activeResearchList[ari] && !state.activeResearchList[ari].paused) {
+            activeResObj = state.activeResearchList[ari];
+            break;
+          }
+        }
+      }
       var workState = 'idle';
       if (!isSleeping && !isWaking) {
         if (isNapping) workState = 'napping';
         else if ((state && state.coop && state.coop.phase === 'crafting') || (state && state.buildQueue && state.buildQueue[0] && state.buildQueue[0].kind === 'lumen_tier')) workState = 'crafting';
         else if (state && state.coop && state.coop.phase === 'analyzing') workState = 'analyzing';
-        else if (state && state.activeResearch && !state.activeResearch.paused) workState = 'researching';
+        else if (activeResObj) workState = 'researching';
         else if (state && state.printerUnlocked && state.activePrint) workState = 'printing';
       }
       var bob = (!reduced && !isSleeping && !isNapping)
@@ -1349,7 +1412,7 @@
           ctx.fillStyle = '#6de6dc'; ctx.fillRect(wx, 1 - wh, 2, wh);
           ctx.fillStyle = '#ffe384'; ctx.fillRect(wx, 1 - wh, 2, 1);
         }
-        var resPct = (state && state.activeResearch) ? clamp(state.activeResearch.elapsed / Math.max(1, state.activeResearch.duration), 0, 1) : 0;
+        var resPct = activeResObj ? clamp(activeResObj.elapsed / Math.max(1, activeResObj.duration), 0, 1) : 0;
         var resFillW = Math.round(resPct * 26);
         ctx.fillStyle = '#0f2226'; ctx.fillRect(-13, 3, 26, 3);
         if (resFillW > 0) {

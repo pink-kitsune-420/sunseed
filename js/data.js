@@ -140,7 +140,7 @@
       scrubPerSec: 0.30,
       unlockStage: 2,
       researchSec: 110,
-      unlockCost: { bio: 30, timber: 8, parts: 6 },
+      unlockCost: { bio: 30, glass: 8, parts: 6 },
       unlockTitle: '🧪 Algae Photobioreactor Blueprint',
       unlockDesc: 'Bubbling glass algae tube that scrubs CO₂ live while growing 🧪 Algae (1→2 🌱). Also unlocks the Algae & Reed Bio-Basin in Build!',
       guideLabel: '🧪 Algae: +14 🧪 & clears CO₂ (~2.8m) · 1→2 🌱',
@@ -175,10 +175,10 @@
   var PLANTER_SLOT_COSTS = [
     null,
     null,
-    { timber: 6, parts: 4 },
-    { timber: 14, parts: 8 },
-    { timber: 28, parts: 16 },
-    { timber: 50, parts: 28 }
+    { timber: 4, glass: 3, parts: 3 },
+    { timber: 10, glass: 6, parts: 6 },
+    { timber: 20, glass: 12, parts: 12 },
+    { timber: 36, glass: 20, parts: 22 }
   ];
 
   // Physical material costs for shaded lower-rack mushroom bays 6..11 (first 2 open with Biochar)
@@ -194,7 +194,7 @@
   var BAY_BUILD_SEC = 15;
   var SHADE_BAY_BUILD_SEC = 18;
 
-  // 5-Material Valley Recycling strip/refine & Community Co-Op Barter prices
+  // 7-Material Valley Recycling strip/refine & Community Co-Op Barter prices
   var RECYCLE_RECIPES = {
     cells: { from: 'parts', ratio: 4, unlockStage: 2, label: '4⚙→1🔋' },
     electronics: { from: 'parts', ratio: 4, unlockStage: 2, label: '4⚙→1🔌' },
@@ -202,12 +202,45 @@
   };
 
   var COOP_BARTER_SHOP = {
-    timber: { creditCost: 6, yield: 3, unlockStage: 1, icon: '🪵', name: 'Wood & Glass' },
+    timber: { creditCost: 5, yield: 3, unlockStage: 1, icon: '🪵', name: 'Wood' },
+    glass: { creditCost: 6, yield: 3, unlockStage: 1, icon: '🪟', name: 'Glass' },
     parts: { creditCost: 6, yield: 3, unlockStage: 1, icon: '⚙', name: 'Hardware' },
-    cells: { creditCost: 12, yield: 2, unlockStage: 2, icon: '🔋', name: 'Power Cells' },
-    electronics: { creditCost: 10, yield: 2, unlockStage: 2, icon: '🔌', name: 'Simple Electronics' },
+    solarCells: { creditCost: 10, yield: 2, unlockStage: 1, icon: '☀️', name: 'Solar Cells' },
+    cells: { creditCost: 12, yield: 2, unlockStage: 2, icon: '🔋', name: 'Battery Cells' },
+    electronics: { creditCost: 10, yield: 2, unlockStage: 2, icon: '🔌', name: 'Electronics' },
     circuits: { creditCost: 18, yield: 1, unlockStage: 3, icon: '💾', name: 'Circuit Boards' }
   };
+
+  // Idle Parallel Worker Background Policies (runs on any free worker slot across Lumen + Green Compute Nodes)
+  var IDLE_WORKER_POLICIES = [
+    {
+      id: 'grid',
+      icon: '⚡',
+      shortName: 'Grid Tuning',
+      effectLabel: '+12% green power & −4% draw / idle worker',
+      powerGenPerWorker: 0.12,
+      powerCutPerWorker: 0.04,
+      desc: 'Idle workers fine-tune solar, wind & hydro inverters and trim wasted draw.'
+    },
+    {
+      id: 'soil',
+      icon: '🌿',
+      shortName: 'Soil Modeling',
+      effectLabel: '+12% bay speed & +10% smog clear / idle worker',
+      baySpeedPerWorker: 0.12,
+      scrubPerWorker: 0.10,
+      desc: 'Idle workers run micro-climate & spore models to boost greenhouse bays and valley cleanup.'
+    },
+    {
+      id: 'telemetry',
+      icon: '📡',
+      shortName: 'Open Telemetry',
+      effectLabel: '+10% Standing & +8% salvage / idle worker',
+      trustPerWorker: 0.10,
+      salvagePerWorker: 0.08,
+      desc: 'Idle workers share open valley weather curves and optimize automated e-waste sorting.'
+    }
+  ];
 
   // Cozy Greenhouse Care Moments (60-90s calm rhythm, zero penalty if ignored, Lumen Tier 2+ auto-handles routine checks!)
   var CARE_MOMENTS = [
@@ -438,8 +471,8 @@
       lumenFinding: '“E-ink only draws power when the screen updates—if I refresh it every fifteen minutes as the wind shifts, one tiny scrap solar cell runs it all week.”',
       assembleLabel: 'Mount Solar E-Ink Display',
       craftLabel: 'Wiring e-ink screen & mounting porch frame',
-      craftCost: { timber: 5, parts: 4 },
-      rewardText: '+32 Eng XP · +12 ♡ Trust · +10% Trust gain',
+      craftCost: { timber: 4, glass: 2, solarCells: 1, parts: 3 },
+      rewardText: '+32 Eng XP · +12 ♡ Standing · +10% Standing gain',
       engXp: 32,
       rewards: { trust: 12 },
       permBuff: { trustMult: 1.10 },
@@ -533,6 +566,30 @@
       rewards: { trust: 16, parts: 10, credits: 18 },
       permBuff: null,
       journal: 'Set a bamboo silt float upstream of the creek reeds with the lock-keeper—he insisted we take a crate of salvaged brass fittings from the boathouse in return.'
+    },
+    {
+      id: 'green_compute_cluster',
+      badge: 'Unlocks Station',
+      title: 'Fanless Green Micro-Cluster',
+      prompt: 'One compact board can only juggle so many blueprints and soil models at once. Design a passive-cooled wall rack with Lumen so salvaged low-watt boards can run side by side on clean solar, wind, and rain power.',
+      elenaSketch: '“If one five-watt board can tend a greenhouse, a row of quiet salvaged boards on clean wind and rain can model the whole valley without ever touching a dirty grid.”',
+      minEng: 3,
+      minTier: 1,
+      analyzeSec: 36,
+      craftSec: 16,
+      lumenEnergyCost: 6,
+      analyzeLabel: 'Lumen planning passive heatsinks & parallel task bus',
+      lumenFinding: '“Mounting salvaged low-watt boards vertically on a copper spine cools them silently with zero fans—each blade adds a full parallel worker slot for just 1.2W of clean power.”',
+      assembleLabel: 'Build First Compute Blade',
+      craftLabel: 'Mounting copper heatsink spine & wiring first node',
+      craftCost: { parts: 12, electronics: 5, circuits: 2 },
+      rewardText: 'Unlocks Green Compute Nodes (+1 built · +1 AI Worker) · +48 Eng XP · +10 ♡ Standing',
+      engXp: 48,
+      unlocksUnit: 'compute_node',
+      grantsUnit: true,
+      rewards: { trust: 10 },
+      permBuff: null,
+      journal: 'Mounted our first fanless Green Compute Node on the Left Power Corner—Lumen can now run parallel research and background valley models cleanly on renewable power.'
     },
     {
       id: 'tool_library_bench',
@@ -1072,10 +1129,10 @@
       id: 'solar_panel',
       name: 'Roof Solar Panel',
       category: 'human',
-      desc: 'Salvaged glass cells mounted on the glasshouse roof to generate ⚡ power in daylight (dimmed by soot, rain & night).',
+      desc: 'Salvaged photovoltaic cells sealed under glass on the roof to generate ⚡ power in daylight (dimmed by soot, rain & night).',
       flavor: 'First thing Lumen’s solar panel helped you angle.',
       buildSec: 12,
-      baseCost: { timber: 5, parts: 4 },
+      baseCost: { solarCells: 2, glass: 3, parts: 3 },
       costScale: 1.24,
       solarPerSec: 1.6,
       powerUse: 0,
@@ -1084,6 +1141,43 @@
       trustPerSec: 0,
       scrubPerSec: 0,
       unlockAt: { scrubbed: 0 }
+    },
+    {
+      id: 'wind_turbine',
+      name: 'Small Rooftop Wind Turbine',
+      category: 'human',
+      desc: 'Compact cedar-and-aluminum turbine perched above the eaves — generates steady ⚡ through Night & Rain, and surges +55% on Breezy days.',
+      flavor: 'Whirs softly whenever valley air shifts over the ridge.',
+      buildSec: 14,
+      baseCost: { timber: 5, parts: 5 },
+      costScale: 1.25,
+      solarPerSec: 1.1,
+      sunIndependent: true,
+      powerUse: 0,
+      bioPerSec: 0,
+      partsPerSec: 0,
+      trustPerSec: 0,
+      scrubPerSec: 0,
+      unlockAt: { scrubbed: 0 }
+    },
+    {
+      id: 'micro_hydro',
+      name: 'Rainwater Micro-Hydro Wheel',
+      category: 'human',
+      desc: 'Small cedar-and-copper dynamo tucked under the rain downpipe — modest base flow (+0.35W) that surges to +2.6W on Rainy Days when solar dims.',
+      flavor: 'Turns every gray downpour into quiet clean wattage.',
+      buildSec: 18,
+      baseCost: { timber: 8, parts: 8, electronics: 2 },
+      costScale: 1.26,
+      hydroPerSec: 0.35,
+      rainHydroPerSec: 2.6,
+      solarPerSec: 0,
+      powerUse: 0,
+      bioPerSec: 0,
+      partsPerSec: 0,
+      trustPerSec: 0,
+      scrubPerSec: 0,
+      unlockAt: { scrubbed: 150 }
     },
     {
       id: 'rain_cistern',
@@ -1123,6 +1217,25 @@
       unlockAt: { coopId: 'salvage_battery_pack' }
     },
     {
+      id: 'compute_node',
+      name: 'Green Compute Node',
+      category: 'human',
+      desc: 'Fanless wall-mounted low-watt blade running Lumen’s models in parallel (+1 AI Worker slot for simultaneous Research, Co-Op & idle Grid/Soil/Telemetry optimization).',
+      flavor: 'Blinks soft emerald beside the battery rack — cool to the touch.',
+      buildSec: 26,
+      maxCount: 6,
+      baseCost: { parts: 10, electronics: 4, circuits: 2 },
+      costScale: 1.42,
+      workerSlots: 1,
+      solarPerSec: 0,
+      powerUse: 1.2,
+      bioPerSec: 0,
+      partsPerSec: 0,
+      trustPerSec: 0,
+      scrubPerSec: 0,
+      unlockAt: { coopId: 'green_compute_cluster' }
+    },
+    {
       id: 'mycelium_filter',
       name: 'Clover & Sunflower Bio-Strip',
       category: 'human',
@@ -1147,7 +1260,7 @@
       desc: 'Sunlit outdoor algae ponds and gravel reed beds filtering heavy runoff, catching clean rainwater (+25 L cistern) & capturing CO₂.',
       flavor: 'Neighbors stop to listen once the tree frogs move in.',
       buildSec: 20,
-      baseCost: { algae: 18, timber: 10, parts: 6, electronics: 3 },
+      baseCost: { algae: 18, timber: 6, glass: 6, parts: 6, electronics: 3 },
       costScale: 1.24,
       waterCap: 25,
       waterPerSec: 0.12,
@@ -1167,7 +1280,7 @@
       desc: 'Solar-powered outdoor scrubber pulling heavy valley smog & CO₂ through bench-grown biochar & oyster-mycelium cartridges.',
       flavor: 'Smells pleasantly like wet cedar after rain.',
       buildSec: 24,
-      baseCost: { biochar: 18, timber: 12, parts: 18, electronics: 6, circuits: 2 },
+      baseCost: { biochar: 18, timber: 10, parts: 16, electronics: 6, circuits: 2 },
       costScale: 1.24,
       solarPerSec: 0,
       powerUse: 1.5,
@@ -1185,16 +1298,18 @@
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach Familiar standing (♡ 12) so neighbors welcome roaming garden bots.',
       welcomeText: 'The valley reached Familiar standing (♡ 12)! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers reclaimed wood, hardware & electronics.',
+      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers reclaimed wood, glass, hardware & solar cells.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       buildSec: 28,
-      baseCost: { bio: 95, parts: 22, cells: 4, electronics: 8, circuits: 2, credits: 12 },
+      baseCost: { bio: 95, solarCells: 2, parts: 20, cells: 4, electronics: 8, circuits: 2, credits: 12 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 0.85,
       bioPerSec: 1.2,
       timberPerSec: 0.14,
+      glassPerSec: 0.12,
       partsPerSec: 0.18,
+      solarCellsPerSec: 0.02,
       cellsPerSec: 0.03,
       electronicsPerSec: 0.04,
       trustPerSec: 0.05,
@@ -1205,16 +1320,18 @@
       id: 'repair_bench',
       name: 'Community Recycling & Repair Bench',
       category: 'human',
-      desc: 'Neighbors bring broken electronics, timber & scrap to sort together—passively producing 🪵 Wood/Glass, ⚙ Hardware, 🔌 Electronics, 💾 Circuits & ♡ Standing.',
+      desc: 'Neighbors bring broken electronics, wood, glass & lamps to sort together—passively producing all workshop materials & ♡ Standing.',
       flavor: 'Two cups of herbal tea usually sit beside the soldering iron.',
       buildSec: 32,
-      baseCost: { bio: 240, timber: 32, parts: 42, electronics: 14, circuits: 4, credits: 20 },
+      baseCost: { bio: 240, timber: 24, glass: 12, parts: 42, electronics: 14, circuits: 4, credits: 20 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 1.2,
       bioPerSec: 1.8,
-      timberPerSec: 0.45,
+      timberPerSec: 0.40,
+      glassPerSec: 0.35,
       partsPerSec: 0.55,
+      solarCellsPerSec: 0.05,
       cellsPerSec: 0.10,
       electronicsPerSec: 0.14,
       circuitsPerSec: 0.05,
@@ -1232,14 +1349,16 @@
       desc: 'Quiet quilted turbines generating steady clean power through rain, clouds & night (extra +55% on Breezy days) while clearing valley haze.',
       flavor: 'Hums a low soft note when the afternoon breeze rolls in.',
       buildSec: 38,
-      baseCost: { bio: 850, timber: 65, parts: 120, cells: 14, electronics: 30, circuits: 10, credits: 40 },
+      baseCost: { bio: 850, timber: 55, parts: 120, cells: 14, electronics: 30, circuits: 10, credits: 40 },
       costScale: 1.25,
       solarPerSec: 7.5,
       sunIndependent: true,
       powerUse: 0,
       bioPerSec: 4.5,
-      timberPerSec: 0.70,
+      timberPerSec: 0.65,
+      glassPerSec: 0.55,
       partsPerSec: 0.9,
+      solarCellsPerSec: 0.08,
       cellsPerSec: 0.16,
       electronicsPerSec: 0.22,
       circuitsPerSec: 0.09,
@@ -1257,13 +1376,15 @@
       desc: 'A gentle milliwatt guild of plant-tending bots & canopy towers balancing shade, moisture & wildflowers.',
       flavor: 'Beloved by elders, kids, and sleepy owls alike.',
       buildSec: 45,
-      baseCost: { bio: 2600, timber: 160, parts: 310, cells: 32, electronics: 70, circuits: 22, credits: 80 },
+      baseCost: { bio: 2600, timber: 140, glass: 60, solarCells: 8, parts: 300, cells: 32, electronics: 70, circuits: 22, credits: 80 },
       costScale: 1.25,
       solarPerSec: 14.0,
       powerUse: 0,
       bioPerSec: 14.0,
-      timberPerSec: 1.2,
+      timberPerSec: 1.1,
+      glassPerSec: 0.9,
       partsPerSec: 1.5,
+      solarCellsPerSec: 0.14,
       cellsPerSec: 0.28,
       electronicsPerSec: 0.36,
       circuitsPerSec: 0.16,
@@ -1282,7 +1403,7 @@
       desc: 'Wipe baked soot off Lumen’s top solar panel and polish roof glass edges.',
       effectLabel: '×1.5 ⚡ Solar & +25% Bay speed',
       researchSec: 45,
-      cost: { timber: 6, parts: 6 },
+      cost: { glass: 5, parts: 5 },
       unlockAt: { unitId: 'solar_panel', count: 1 },
       effect: { solarMult: 1.5, planterSpeedMult: 1.25 }
     },
@@ -1538,6 +1659,7 @@
   Sunseed.SHADE_BAY_BUILD_SEC = SHADE_BAY_BUILD_SEC;
   Sunseed.RECYCLE_RECIPES = RECYCLE_RECIPES;
   Sunseed.COOP_BARTER_SHOP = COOP_BARTER_SHOP;
+  Sunseed.IDLE_WORKER_POLICIES = IDLE_WORKER_POLICIES;
   Sunseed.CARE_MOMENTS = CARE_MOMENTS;
   Sunseed.DAY_WEATHER_TYPES = DAY_WEATHER_TYPES;
   Sunseed.WEATHER_DECK = WEATHER_DECK;

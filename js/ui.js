@@ -40,17 +40,19 @@
       : (key === 'sprouts' ? '☘ Sprouts'
       : (key === 'algae' ? '🧪 Algae'
       : (key === 'biochar' ? '🍄 Biochar'
-      : (key === 'timber' ? '🪵 Wood/Glass'
+      : (key === 'timber' ? '🪵 Wood'
+      : (key === 'glass' ? '🪟 Glass'
       : (key === 'parts' ? '⚙ Hardware'
+      : (key === 'solarCells' ? '☀️ Solar Cells'
       : (key === 'cells' ? '🔋 Cells'
       : (key === 'electronics' ? '🔌 Elec'
       : (key === 'circuits' ? '💾 Circuits'
-      : (key === 'credits' ? '🪙 Credits' : '♡ Trust')))))))))));
+      : (key === 'credits' ? '🪙 Credits' : '♡ Standing')))))))))))));
     return fmtNum(val) + ' ' + label;
   }
 
   function formatCompactCost(costObj) {
-    var icons = { timber: '🪵', parts: '⚙', cells: '🔋', electronics: '🔌', circuits: '💾', bio: '🌱', credits: '🪙' };
+    var icons = { timber: '🪵', glass: '🪟', parts: '⚙', solarCells: '☀️', cells: '🔋', electronics: '🔌', circuits: '💾', bio: '🌱', credits: '🪙' };
     return Object.keys(costObj || {}).map(function (k) {
       return (icons[k] || '') + fmtNum(costObj[k]);
     }).join(' ');
@@ -60,15 +62,19 @@
     var parts = [];
     if (u.batteryCap > 0) parts.push('+' + u.batteryCap + ' Wh max battery');
     if (u.waterCap > 0) parts.push('+' + u.waterCap + ' L cistern');
+    if (u.workerSlots > 0) parts.push('+' + u.workerSlots + ' AI Worker (max ' + (u.maxCount || 6) + ')');
     if (u.waterPerSec > 0) parts.push('+' + u.waterPerSec + 'L/s 💧');
-    if (u.solarPerSec > 0) parts.push('+' + u.solarPerSec + 'W' + (u.sunIndependent ? ' (steady in clouds/dusk)' : ''));
+    if (u.hydroPerSec > 0 || u.rainHydroPerSec > 0) parts.push('+' + (u.hydroPerSec || 0) + 'W (+' + (u.rainHydroPerSec || 0) + 'W in 🌧 Rain)');
+    if (u.solarPerSec > 0) parts.push('+' + u.solarPerSec + 'W' + (u.sunIndependent ? ' (Night & Rain · +55% Breezy)' : ''));
     if (u.powerUse > 0) parts.push('−' + u.powerUse + 'W');
     if (u.sproutsPerSec > 0) parts.push('+' + u.sproutsPerSec + '☘/s');
     if (u.algaePerSec > 0) parts.push('+' + u.algaePerSec + '🧪/s');
     if (u.biocharPerSec > 0) parts.push('+' + u.biocharPerSec + '🍄/s');
     if (u.bioPerSec > 0) parts.push('+' + u.bioPerSec + '🌱/s');
     if (u.timberPerSec > 0) parts.push('+' + u.timberPerSec + '🪵/s');
+    if (u.glassPerSec > 0) parts.push('+' + u.glassPerSec + '🪟/s');
     if (u.partsPerSec > 0) parts.push('+' + u.partsPerSec + '⚙/s');
+    if (u.solarCellsPerSec > 0) parts.push('+' + u.solarCellsPerSec + '☀️/s');
     if (u.cellsPerSec > 0) parts.push('+' + u.cellsPerSec + '🔋/s');
     if (u.electronicsPerSec > 0) parts.push('+' + u.electronicsPerSec + '🔌/s');
     if (u.circuitsPerSec > 0) parts.push('+' + u.circuitsPerSec + '💾/s');
@@ -270,9 +276,15 @@
       binTimber: document.getElementById('bin-timber'),
       binTimberVal: document.getElementById('bin-timber-val'),
       btnBuyTimber: document.getElementById('btn-buy-timber'),
+      binGlass: document.getElementById('bin-glass'),
+      binGlassVal: document.getElementById('bin-glass-val'),
+      btnBuyGlass: document.getElementById('btn-buy-glass'),
       binParts: document.getElementById('bin-parts'),
       binPartsVal: document.getElementById('bin-parts-val'),
       btnBuyParts: document.getElementById('btn-buy-parts'),
+      binSolarCells: document.getElementById('bin-solar-cells'),
+      binSolarCellsVal: document.getElementById('bin-solar-cells-val'),
+      btnBuySolarCells: document.getElementById('btn-buy-solar-cells'),
       binCells: document.getElementById('bin-cells'),
       binCellsVal: document.getElementById('bin-cells-val'),
       btnCraftCells: document.getElementById('btn-craft-cells'),
@@ -314,6 +326,10 @@
       lumenBattFill: document.getElementById('lumen-batt-fill'),
       lumenBattSub: document.getElementById('lumen-batt-sub'),
       btnChargeLumen: document.getElementById('btn-charge-lumen'),
+      workerPolicyCard: document.getElementById('worker-policy-card'),
+      workerPolicyChip: document.getElementById('worker-policy-chip'),
+      workerPolicyRow: document.getElementById('worker-policy-row'),
+      workerPolicyDesc: document.getElementById('worker-policy-desc'),
       standingCard: document.getElementById('standing-card'),
       standingTierChip: document.getElementById('standing-tier-chip'),
       standingXpFill: document.getElementById('standing-xp-fill'),
@@ -341,12 +357,9 @@
       coopBusyResearchText: document.getElementById('coop-busy-research-text'),
       btnCoopPauseResearch: document.getElementById('btn-coop-pause-research'),
       researchActiveCard: document.getElementById('research-active-card'),
-      researchActiveTitle: document.getElementById('research-active-title'),
-      researchPowerChip: document.getElementById('research-power-chip'),
-      researchPhaseLabel: document.getElementById('research-phase-label'),
-      researchPhasePct: document.getElementById('research-phase-pct'),
-      researchProgressFill: document.getElementById('research-progress-fill'),
-      btnResearchPause: document.getElementById('btn-research-pause'),
+      researchActiveHeader: document.getElementById('research-active-header'),
+      researchSlotsChip: document.getElementById('research-slots-chip'),
+      researchActiveList: document.getElementById('research-active-list'),
       toggleShowCoopDone: document.getElementById('toggle-show-coop-done'),
       coopChecklist: document.getElementById('coop-checklist'),
       printerCard: document.getElementById('printer-card'),
@@ -508,6 +521,23 @@
       });
       el.lumenModeRow.appendChild(btn);
       modeBtnMap[m.id] = btn;
+    });
+
+    // Build Idle Parallel Worker Policy buttons once
+    var workerPolicyBtnMap = {};
+    (Sunseed.IDLE_WORKER_POLICIES || []).forEach(function (pol) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-btn';
+      btn.innerHTML = pol.icon + ' ' + pol.shortName + '<span>' + pol.effectLabel.split(' / ')[0] + '</span>';
+      btn.addEventListener('click', function () {
+        if (engine.setIdleWorkerPolicy(pol.id)) {
+          Sunseed.audio.playScrub();
+          updateNumbers();
+        }
+      });
+      el.workerPolicyRow.appendChild(btn);
+      workerPolicyBtnMap[pol.id] = btn;
     });
 
     function syncPrologueClass(activeQueue) {
@@ -1194,6 +1224,8 @@
     var lastPrinterSig = '';
     var printerNodeMap = {};
     var lastBuildQueueSig = '';
+    var lastResearchListSig = '';
+    var researchRowMap = {};
     var lastTierShown = -1;
 
     function buildBayCard(slotIdx, zone, container) {
@@ -1595,12 +1627,14 @@
       var showT2 = uStage >= 2 || engLv >= 2 || (st.resources.electronics || 0) > 0 || (st.resources.cells || 0) > 0;
       var showT3 = uStage >= 3 || engLv >= 3 || (st.resources.circuits || 0) > 0;
       var items = [
-        { icon: '🪵', val: Math.floor(st.resources.timber || 0), title: 'Wood & Glass' },
-        { icon: '⚙', val: Math.floor(st.resources.parts || 0), title: 'Hardware' }
+        { icon: '🪵', val: Math.floor(st.resources.timber || 0), title: 'Wood' },
+        { icon: '🪟', val: Math.floor(st.resources.glass || 0), title: 'Glass' },
+        { icon: '⚙', val: Math.floor(st.resources.parts || 0), title: 'Hardware' },
+        { icon: '☀️', val: Math.floor(st.resources.solarCells || 0), title: 'Solar Cells' }
       ];
       if (showT2) {
-        items.push({ icon: '🔋', val: Math.floor(st.resources.cells || 0), title: 'Power Cells' });
-        items.push({ icon: '🔌', val: Math.floor(st.resources.electronics || 0), title: 'Simple Electronics' });
+        items.push({ icon: '🔋', val: Math.floor(st.resources.cells || 0), title: 'Battery Cells' });
+        items.push({ icon: '🔌', val: Math.floor(st.resources.electronics || 0), title: 'Electronics' });
       }
       if (showT3) {
         items.push({ icon: '💾', val: Math.floor(st.resources.circuits || 0), title: 'Circuit Boards' });
@@ -1809,47 +1843,117 @@
       }
 
       var nextCrop = engine.getNextCropUnlock();
-      var ar = st.activeResearch;
+      var rList = engine.getActiveResearchList();
+      var activeResearchJobs = rList.filter(function (r) { return r && !r.paused; });
       var hasTaskSlot = engine.hasFreeLumenTaskSlot();
       var activeTasks = engine.getLumenActiveTaskCount();
       var maxTasks = engine.getLumenTaskCapacity();
+      var idleWorkers = engine.getIdleWorkerCount();
       var researchSpd = engine.getLumenResearchSpeedMult();
-      if (nextCrop && !(ar && ar.kind === 'crop' && ar.id === nextCrop.id)) {
+      var nextCropActive = Boolean(nextCrop && engine.isResearchInProgress('crop', nextCrop.id));
+      if (nextCrop && !nextCropActive) {
         el.cropUnlockCard.hidden = false;
         el.cropUnlockTitle.textContent = nextCrop.unlockTitle || (nextCrop.icon + ' ' + nextCrop.name);
         el.cropUnlockDesc.textContent = nextCrop.unlockDesc || nextCrop.desc;
         updateCostPills(el.cropUnlockCosts, nextCrop.unlockCost, st);
-        var cropCanStart = !ar && hasTaskSlot && !st.lumenNapping && engine.canAfford(nextCrop.unlockCost);
+        var cropCanStart = hasTaskSlot && !st.lumenNapping && engine.canAfford(nextCrop.unlockCost);
         el.btnUnlockCrop.disabled = !cropCanStart;
-        if (ar) el.btnUnlockCrop.textContent = ar.paused ? 'Research Paused' : 'Lab Busy';
-        else if (!hasTaskSlot) el.btnUnlockCrop.textContent = 'Lumen Busy (' + activeTasks + '/' + maxTasks + ')';
+        if (!hasTaskSlot) el.btnUnlockCrop.textContent = 'Workers Busy (' + activeTasks + '/' + maxTasks + ')';
         else el.btnUnlockCrop.textContent = '🔬 Research (~' + fmtDuration((nextCrop.researchSec || 90) / researchSpd) + ')';
       } else {
         el.cropUnlockCard.hidden = true;
       }
 
-      // Active Research banner on Upgrades tab
-      if (ar) {
-        var rItem = ar.kind === 'crop'
-          ? Sunseed.CROPS.find(function (c) { return c.id === ar.id; })
-          : Sunseed.UPGRADES.find(function (u) { return u.id === ar.id; });
-        var rDrawW = ((Sunseed.RESEARCH_POWER_DRAW || 0.5) * (rates.mods.powerUseMult || 1)).toFixed(2);
-        var rRate = Math.max(0.25, rates.gridThrottle) * researchSpd;
-        var rLeft = Math.max(0, Math.ceil((ar.duration - ar.elapsed) / rRate));
-        var rPct = Math.min(100, Math.round((ar.elapsed / Math.max(1, ar.duration)) * 100));
+      // Parallel Active Research list on Upgrades tab
+      if (rList.length > 0) {
         el.researchActiveCard.hidden = false;
-        el.researchActiveTitle.textContent = '🔬 ' + (rItem ? rItem.name : ar.id);
-        el.researchPowerChip.textContent = ar.paused ? 'Paused · 0W' : ('−' + rDrawW + 'W');
-        el.researchPowerChip.classList.toggle('soot-warn', Boolean(ar.paused || rates.gridThrottle < 0.99));
-        el.researchPhaseLabel.textContent = ar.paused
-          ? 'Paused — progress saved'
-          : (st.lumenNapping ? 'Paused (Lumen sun-napping)…' : ('Researching… ' + fmtDuration(rLeft) + ' left'));
-        el.researchPhasePct.textContent = rPct + '%';
-        el.researchProgressFill.style.width = rPct + '%';
-        el.btnResearchPause.textContent = ar.paused ? '▶ Resume' : '⏸ Pause';
-        el.btnResearchPause.disabled = Boolean(ar.paused && !hasTaskSlot);
+        el.researchActiveHeader.textContent = rList.length > 1 ? ('🔬 Parallel Research (' + rList.length + ' active)') : '🔬 Active Research';
+        el.researchSlotsChip.textContent = 'Workers ' + activeTasks + '/' + maxTasks;
+        var rSig = rList.map(function (r) { return r.kind + ':' + r.id; }).join(',');
+        if (rSig !== lastResearchListSig) {
+          lastResearchListSig = rSig;
+          researchRowMap = {};
+          el.researchActiveList.innerHTML = '';
+          rList.forEach(function (job) {
+            var key = job.kind + ':' + job.id;
+            var rItem = job.kind === 'crop'
+              ? Sunseed.CROPS.find(function (c) { return c.id === job.id; })
+              : Sunseed.UPGRADES.find(function (u) { return u.id === job.id; });
+            var row = document.createElement('div');
+            row.className = 'research-job-row';
+            var top = document.createElement('div');
+            top.className = 'ai-head';
+            var ttl = document.createElement('strong');
+            ttl.className = 'coop-title';
+            ttl.textContent = '🔬 ' + (rItem ? rItem.name : job.id);
+            var pw = document.createElement('span');
+            pw.className = 'tiny-chip';
+            top.appendChild(ttl);
+            top.appendChild(pw);
+            row.appendChild(top);
+
+            var sub = document.createElement('div');
+            sub.className = 'scrap-pile-row';
+            var lbl = document.createElement('span');
+            var pct = document.createElement('span');
+            sub.appendChild(lbl);
+            sub.appendChild(pct);
+            row.appendChild(sub);
+
+            var trk = document.createElement('div');
+            trk.className = 'meter-track';
+            var fl = document.createElement('div');
+            fl.className = 'meter-fill research';
+            trk.appendChild(fl);
+            row.appendChild(trk);
+
+            var ft = document.createElement('div');
+            ft.className = 'coop-ready-foot';
+            var ht = document.createElement('span');
+            ht.className = 'muted-note';
+            ht.textContent = '1 AI Worker · continues offline when active';
+            var pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = 'btn btn-ghost btn-sm';
+            pBtn.addEventListener('click', function () {
+              if (engine.toggleResearchPause(job.kind, job.id)) {
+                Sunseed.audio.playScrub();
+                updateNumbers();
+              }
+            });
+            ft.appendChild(ht);
+            ft.appendChild(pBtn);
+            row.appendChild(ft);
+            el.researchActiveList.appendChild(row);
+
+            researchRowMap[key] = { row: row, pw: pw, lbl: lbl, pct: pct, fl: fl, pBtn: pBtn };
+          });
+        }
+        var rDrawW = ((Sunseed.RESEARCH_POWER_DRAW || 1.1) * (rates.mods.powerUseMult || 1)).toFixed(2);
+        var rRate = Math.max(0.25, rates.gridThrottle) * researchSpd;
+        rList.forEach(function (job) {
+          var refs = researchRowMap[job.kind + ':' + job.id];
+          if (!refs) return;
+          var rLeft = Math.max(0, Math.ceil((job.duration - job.elapsed) / rRate));
+          var rPct = Math.min(100, Math.round((job.elapsed / Math.max(1, job.duration)) * 100));
+          refs.row.classList.toggle('is-paused', Boolean(job.paused));
+          refs.pw.textContent = job.paused ? 'Paused · 0W' : ('−' + rDrawW + 'W');
+          refs.pw.classList.toggle('soot-warn', Boolean(job.paused || rates.gridThrottle < 0.99));
+          refs.lbl.textContent = job.paused
+            ? 'Paused — progress saved'
+            : (st.lumenNapping ? 'Paused (Lumen sun-napping)…' : ('Researching… ' + fmtDuration(rLeft) + ' left'));
+          refs.pct.textContent = rPct + '%';
+          refs.fl.style.width = rPct + '%';
+          refs.pBtn.textContent = job.paused ? '▶ Resume' : '⏸ Pause';
+          refs.pBtn.disabled = Boolean(job.paused && !hasTaskSlot);
+        });
       } else {
         el.researchActiveCard.hidden = true;
+        if (lastResearchListSig !== '') {
+          lastResearchListSig = '';
+          researchRowMap = {};
+          el.researchActiveList.innerHTML = '';
+        }
       }
 
       // Greenhouse Bays (Sunlit Sill 0..5 + Shaded Mushroom Rack 6..11)
@@ -1995,26 +2099,36 @@
       el.scrapPileFill.style.width = ((haul.pool / haul.maxPool) * 100).toFixed(1) + '%';
       el.scrapPileFill.classList.toggle('low', haul.pool < 30);
 
-      // 5-Material Recycling & Valley Co-Op Barter rack
+      // 7-Material Recycling & Valley Co-Op Barter rack
       var engLvNow = st.engLevel || 1;
       var showElec = uStage >= 2 || engLvNow >= 2 || (st.resources.electronics || 0) > 0 || (st.resources.cells || 0) > 0;
       var showCirc = uStage >= 3 || engLvNow >= 3 || (st.resources.circuits || 0) > 0;
       var timbVal = Math.floor(st.resources.timber || 0);
+      var glassVal = Math.floor(st.resources.glass || 0);
       var partVal = Math.floor(st.resources.parts || 0);
+      var scVal = Math.floor(st.resources.solarCells || 0);
       var cellVal = Math.floor(st.resources.cells || 0);
       var elecVal = Math.floor(st.resources.electronics || 0);
       var circVal = Math.floor(st.resources.circuits || 0);
       var timbCost = engine.getCoopMaterialCost('timber');
+      var glassCost = engine.getCoopMaterialCost('glass');
       var partCost = engine.getCoopMaterialCost('parts');
+      var scCost = engine.getCoopMaterialCost('solarCells');
       var cellCost = engine.getCoopMaterialCost('cells');
       var elecCost = engine.getCoopMaterialCost('electronics');
       var circCost = engine.getCoopMaterialCost('circuits');
       el.binTimberVal.textContent = String(timbVal);
+      el.binGlassVal.textContent = String(glassVal);
       el.binPartsVal.textContent = String(partVal);
+      el.binSolarCellsVal.textContent = String(scVal);
       el.btnBuyTimber.textContent = timbCost + '🪙→+3🪵';
       el.btnBuyTimber.disabled = credVal < timbCost;
+      el.btnBuyGlass.textContent = glassCost + '🪙→+3🪟';
+      el.btnBuyGlass.disabled = credVal < glassCost;
       el.btnBuyParts.textContent = partCost + '🪙→+3⚙';
       el.btnBuyParts.disabled = credVal < partCost;
+      el.btnBuySolarCells.textContent = scCost + '🪙→+2☀️';
+      el.btnBuySolarCells.disabled = credVal < scCost;
       el.binCells.hidden = !showElec;
       el.binCellsVal.textContent = String(cellVal);
       el.btnCraftCells.disabled = !showElec || partVal < 4;
@@ -2031,7 +2145,8 @@
       el.btnBuyCirc.textContent = circCost + '🪙→+1💾';
       el.btnBuyCirc.disabled = !showCirc || credVal < circCost;
 
-      var haulPieces = ['+' + (haul.timberGain || 0) + '🪵', '+' + haul.partsGain + '⚙'];
+      var haulPieces = ['+' + (haul.timberGain || 0) + '🪵', '+' + (haul.glassGain || 0) + '🪟', '+' + haul.partsGain + '⚙'];
+      if (haul.solarCellsGain > 0) haulPieces.push('+' + haul.solarCellsGain + '☀️');
       if (haul.cellsGain > 0) haulPieces.push('+' + haul.cellsGain + '🔋');
       if (haul.electronicsGain > 0) haulPieces.push('+' + haul.electronicsGain + '🔌');
       if (haul.circuitsGain > 0) haulPieces.push('+' + haul.circuitsGain + '💾');
@@ -2039,10 +2154,12 @@
       el.salvageHaulLine.textContent = haul.canSort
         ? ('Next sort (−' + Math.round(haul.poolCost) + ' pile): ' + haulSummary)
         : 'Scrap pile empty — waiting for fresh mill waste (+' + refillMin.toFixed(1) + '/m)';
-      if (rates.timber > 0 || rates.parts > 0 || rates.cells > 0 || rates.electronics > 0 || rates.circuits > 0) {
+      if (rates.timber > 0 || rates.glass > 0 || rates.parts > 0 || rates.solarCells > 0 || rates.cells > 0 || rates.electronics > 0 || rates.circuits > 0) {
         var rParts = [];
         if (rates.timber > 0) rParts.push('+' + fmtNum(rates.timber) + '🪵/s');
+        if (rates.glass > 0) rParts.push('+' + fmtNum(rates.glass) + '🪟/s');
         if (rates.parts > 0) rParts.push('+' + fmtNum(rates.parts) + '⚙/s');
+        if (rates.solarCells > 0) rParts.push('+' + fmtNum(rates.solarCells) + '☀️/s');
         if (rates.cells > 0) rParts.push('+' + fmtNum(rates.cells) + '🔋/s');
         if (rates.electronics > 0) rParts.push('+' + fmtNum(rates.electronics) + '🔌/s');
         if (rates.circuits > 0) rParts.push('+' + fmtNum(rates.circuits) + '💾/s');
@@ -2089,6 +2206,24 @@
         ? ('Resting in sun until 45% (' + netStr + ')')
         : ('Solar panel ' + netStr);
       el.btnChargeLumen.disabled = st.resources.solar < 10 || batt >= 98;
+
+      // Card 0a: Parallel AI Workers & Idle Policy (visible once capacity >= 2!)
+      if (el.workerPolicyCard) {
+        el.workerPolicyCard.hidden = maxTasks < 2;
+        if (maxTasks >= 2) {
+          var activePolId = st.idleWorkerPolicy || 'soil';
+          var activePol = (Sunseed.IDLE_WORKER_POLICIES || []).find(function (p) { return p.id === activePolId; }) || (Sunseed.IDLE_WORKER_POLICIES && Sunseed.IDLE_WORKER_POLICIES[1]);
+          el.workerPolicyChip.textContent = idleWorkers + ' Idle · ' + activeTasks + ' Busy';
+          (Sunseed.IDLE_WORKER_POLICIES || []).forEach(function (pol) {
+            if (workerPolicyBtnMap[pol.id]) workerPolicyBtnMap[pol.id].classList.toggle('active', pol.id === activePolId);
+          });
+          if (activePol) {
+            el.workerPolicyDesc.textContent = idleWorkers > 0
+              ? (idleWorkers + ' idle worker' + (idleWorkers === 1 ? '' : 's') + ' running ' + activePol.shortName + ': ' + activePol.desc)
+              : ('All ' + maxTasks + ' workers are busy right now — build Green Compute Nodes in Build for extra parallel slots!');
+          }
+        }
+      }
 
       // Card 0b: Valley Standing (♡ Relationship Meter — Never Spent!)
       var basketInfo = engine.canSharePorchBasket();
@@ -2240,13 +2375,14 @@
       }
 
       var coopBusy = coop.phase !== 'idle';
-      var researchBlockingCoop = Boolean(ar && !ar.paused && !hasTaskSlot && !coopBusy);
+      var researchBlockingCoop = Boolean(activeResearchJobs.length > 0 && !hasTaskSlot && !coopBusy);
       el.coopBusyResearchBar.hidden = !researchBlockingCoop;
       if (researchBlockingCoop) {
-        var brItem = ar.kind === 'crop'
-          ? Sunseed.CROPS.find(function (c) { return c.id === ar.id; })
-          : Sunseed.UPGRADES.find(function (u) { return u.id === ar.id; });
-        el.coopBusyResearchText.textContent = 'Lumen (' + activeTasks + '/' + maxTasks + ') is researching ' + (brItem ? brItem.name : 'a blueprint') + '. Pause it to analyze a Co-Op project.';
+        var firstAr = activeResearchJobs[0];
+        var brItem = firstAr.kind === 'crop'
+          ? Sunseed.CROPS.find(function (c) { return c.id === firstAr.id; })
+          : Sunseed.UPGRADES.find(function (u) { return u.id === firstAr.id; });
+        el.coopBusyResearchText.textContent = 'All workers (' + activeTasks + '/' + maxTasks + ') are researching ' + (brItem ? brItem.name : 'a blueprint') + '. Pause one to analyze a Co-Op project.';
       }
       Object.keys(coopBtnMap).forEach(function (pid) {
         var entry = coopBtnMap[pid];
@@ -2557,19 +2693,31 @@
       Object.keys(unitNodeMap).forEach(function (uid) {
         var u = Sunseed.UNITS.find(function (x) { return x.id === uid; });
         var refs = unitNodeMap[uid];
+        var ownedU = st.units[uid] || 0;
         var queuedU = engine.getQueuedUnitCount(uid);
-        refs.count.textContent = queuedU > 0 ? (String(st.units[uid] || 0) + ' (+' + queuedU + ')') : String(st.units[uid] || 0);
+        var maxCap = u.maxCount > 0 ? u.maxCount : 0;
+        refs.count.textContent = maxCap > 0
+          ? (ownedU + '/' + maxCap + (queuedU > 0 ? (' (+' + queuedU + ')') : ''))
+          : (queuedU > 0 ? (String(ownedU) + ' (+' + queuedU + ')') : String(ownedU));
         if (!refs.welcomed) {
           newlyLockedCount += 1;
           refs.btn.disabled = true;
           refs.btn.textContent = 'Locked (♡' + u.trustGate + ')';
           if (refs.gateNote) {
-            refs.gateNote.textContent = 'Town Trust: ♡ ' + Math.floor(st.resources.trust) + ' / ' + u.trustGate + ' to welcome';
+            refs.gateNote.textContent = 'Valley Standing: ♡ ' + Math.floor(st.resources.trust) + ' / ' + u.trustGate + ' to welcome';
           }
           updateCostPills(refs.costs, u.baseCost, st);
           return;
         }
-        var qty = buyQty === 'max' ? Math.max(1, engine.getMaxAffordable(uid)) : parseInt(buyQty, 10);
+        if (maxCap > 0 && ownedU + queuedU >= maxCap) {
+          refs.card.classList.remove('affordable');
+          refs.btn.disabled = true;
+          refs.btn.textContent = 'Maxed ✓';
+          refs.costs.innerHTML = '';
+          return;
+        }
+        var capLeft = maxCap > 0 ? Math.max(1, maxCap - (ownedU + queuedU)) : 1000;
+        var qty = buyQty === 'max' ? Math.max(1, engine.getMaxAffordable(uid)) : Math.min(capLeft, parseInt(buyQty, 10));
         var cost = engine.getUnitBulkCost(uid, qty);
         var ok = engine.canAfford(cost);
         var estSec = Math.max(1, Math.ceil((u.buildSec || 8) / buildSpd));
@@ -2583,22 +2731,21 @@
       el.dockDotBuild.hidden = !buildDockAlert;
       el.dockDotBuild.textContent = unseenTabs.build ? '!' : ((st.buildQueue && st.buildQueue.length > 0) ? String(st.buildQueue.length) : '!');
 
-      // Upgrades (include affordable Bay Blueprint)
+      // Upgrades (parallel research slots + affordable Bay Blueprint)
       rebuildUpgradesList();
-      var availUpgrades = (nextCrop && !ar && hasTaskSlot && engine.canAfford(nextCrop.unlockCost)) ? 1 : 0;
+      var availUpgrades = (nextCrop && !nextCropActive && hasTaskSlot && engine.canAfford(nextCrop.unlockCost)) ? 1 : 0;
       var boughtUpgrades = 0;
       Sunseed.UPGRADES.forEach(function (up) {
         if (st.upgrades[up.id]) boughtUpgrades += 1;
-        else if (!ar && hasTaskSlot && engine.isUpgradeUnlocked(up) && engine.canAfford(up.cost)) availUpgrades += 1;
+        else if (!engine.isResearchInProgress('upgrade', up.id) && hasTaskSlot && engine.isUpgradeUnlocked(up) && engine.canAfford(up.cost)) availUpgrades += 1;
         var refs = upgradeNodeMap[up.id];
         if (!refs || refs.bought) return;
-        var isThisActive = Boolean(ar && ar.kind === 'upgrade' && ar.id === up.id);
-        var ok = !ar && hasTaskSlot && !st.lumenNapping && engine.canAfford(up.cost);
+        var activeEntry = rList.find(function (r) { return r.kind === 'upgrade' && r.id === up.id; }) || null;
+        var ok = !activeEntry && hasTaskSlot && !st.lumenNapping && engine.canAfford(up.cost);
         refs.card.classList.toggle('affordable', ok);
         refs.btn.disabled = !ok;
-        if (isThisActive) refs.btn.textContent = ar.paused ? 'Paused…' : 'Researching…';
-        else if (ar) refs.btn.textContent = 'Lab Busy';
-        else if (!hasTaskSlot) refs.btn.textContent = 'Lumen Busy';
+        if (activeEntry) refs.btn.textContent = activeEntry.paused ? 'Paused…' : 'Researching…';
+        else if (!hasTaskSlot) refs.btn.textContent = 'Workers Busy (' + activeTasks + '/' + maxTasks + ')';
         else refs.btn.textContent = '🔬 ~' + fmtDuration((up.researchSec || 60) / researchSpd);
         updateCostPills(refs.costs, up.cost, st);
       });
@@ -2683,7 +2830,9 @@
       });
     }
     wireCoopBuy(el.btnBuyTimber, 'timber');
+    wireCoopBuy(el.btnBuyGlass, 'glass');
     wireCoopBuy(el.btnBuyParts, 'parts');
+    wireCoopBuy(el.btnBuySolarCells, 'solarCells');
     wireCoopBuy(el.btnBuyCells, 'cells');
     wireCoopBuy(el.btnBuyElec, 'electronics');
     wireCoopBuy(el.btnBuyCirc, 'circuits');
@@ -2801,17 +2950,12 @@
       engine.setAutoHarvestEnabled(el.toggleAutoHarvest.checked);
       showToast(el.toggleAutoHarvest.checked ? 'Lumen Auto-Harvest enabled.' : 'Auto-Harvest paused — manual harvest active.');
     });
-    el.btnResearchPause.addEventListener('click', function () {
-      if (engine.toggleResearchPause()) {
-        Sunseed.audio.playScrub();
-        updateNumbers();
-      }
-    });
     el.btnCoopPauseResearch.addEventListener('click', function () {
-      var arNow = engine.getState().activeResearch;
-      if (arNow && !arNow.paused && engine.toggleResearchPause()) {
+      var listNow = engine.getActiveResearchList();
+      var running = listNow.find(function (r) { return r && !r.paused; });
+      if (running && engine.toggleResearchPause(running.kind, running.id)) {
         Sunseed.audio.playScrub();
-        showToast('Paused research — Lumen is free for a Co-Op project!');
+        showToast('Paused 1 research job — freed up a worker slot for Co-Op!');
         updateNumbers();
       }
     });
@@ -3144,7 +3288,9 @@
         } else if (res.type === 'salvage') {
           var sBits = [];
           if (res.timber > 0) sBits.push('+' + res.timber + ' 🪵');
+          if (res.glass > 0) sBits.push('+' + res.glass + ' 🪟');
           sBits.push('+' + res.parts + ' ⚙');
+          if (res.solarCells > 0) sBits.push('+' + res.solarCells + ' ☀️');
           if (res.cells > 0) sBits.push('+' + res.cells + ' 🔋');
           if (res.electronics > 0) sBits.push('+' + res.electronics + ' 🔌');
           if (res.circuits > 0) sBits.push('+' + res.circuits + ' 💾');
@@ -3214,6 +3360,8 @@
           if (res.project.grantsUnit) {
             if (unlockedUnit && unlockedUnit.batteryCap > 0) {
               showToast('🔋 Learned Build Recipe: ' + uName + ' (+1 built · +' + unlockedUnit.batteryCap + ' Wh)!');
+            } else if (unlockedUnit && unlockedUnit.workerSlots > 0) {
+              showToast('🖥 Mounted ' + uName + ' (+1 AI Worker) — build more in Build or set Idle Workers in Lumen!');
             } else {
               showToast('🔧 Learned Build Recipe: ' + uName + ' (+1 built)!');
             }
@@ -3345,7 +3493,13 @@
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.bio) + '</strong><span>🌱 Bio</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.parts) + '</strong><span>⚙ Hardware</span></div>';
         if (off.timber > 0.05) {
-          offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.timber) + '</strong><span>🪵 Wood/Glass</span></div>';
+          offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.timber) + '</strong><span>🪵 Wood</span></div>';
+        }
+        if (off.glass > 0.05) {
+          offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.glass) + '</strong><span>🪟 Glass</span></div>';
+        }
+        if (off.solarCells > 0.05) {
+          offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.solarCells) + '</strong><span>☀️ Solar Cells</span></div>';
         }
         if (off.cells > 0.05) {
           offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.cells) + '</strong><span>🔋 Cells</span></div>';
