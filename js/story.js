@@ -238,14 +238,14 @@
   // Optional cozy inspection flavor inside the dim glasshouse (Beat 8)
   var INTRO_EXPLORE_FLAVOR = {
     mug: {
-      speaker: 'Mug & Tools',
+      speaker: 'Maker Bench & Tools',
       portrait: 'note',
-      text: 'A chipped white mug still smells faintly of peppermint tea beside a half-turned wrench. She really did pack in a hurry.'
+      text: 'A chipped white mug still smells faintly of peppermint tea beside a compact soldering iron, a yellow pocket multimeter, and a neat little breadboard. She really did build everything right here.'
     },
     shelf: {
-      speaker: 'Shelf Blueprints',
+      speaker: 'Shelf & Printer Corner',
       portrait: 'note',
-      text: 'Rolled garden sketches tucked beside seed jars—small weather vanes and margin notes in your shared shorthand with Elena.'
+      text: 'Rolled blueprints, labeled capacitor trays, and seed jars line the shelf—and tucked beneath a dusty dropcloth in the corner sits the frame of an old compact 3D printer.'
     }
   };
 

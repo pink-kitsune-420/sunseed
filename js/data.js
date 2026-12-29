@@ -263,6 +263,25 @@
       journal: 'Rebuilt fourteen healthy salvaged cells into a cool greenhouse backup pack—plus two warm solar lanterns for the evening bus stop.'
     },
     {
+      id: 'refurb_3d_printer',
+      badge: 'Co-Op Design',
+      title: 'Refurbish Elena’s 3D Printer',
+      prompt: 'Under a dusty dropcloth in the corner sits Elena’s compact 3D printer with two seized belt motors. Have Lumen check the controller board while you rebuild the gantry and feed recycled plastic filament.',
+      minEng: 2,
+      minTier: 0,
+      analyzeSec: 32,
+      craftSec: 16,
+      lumenEnergyCost: 6,
+      lumenFinding: '“The controller board is still healthy—swapping two salvaged steppers and leveling the heated bed will have it printing custom brackets and shells on recycled plastic.”',
+      assembleLabel: 'Refurbish 3D Printer',
+      rewardText: 'Unlocks Solar 3D Printer · +40 Eng XP · +10 ♡',
+      engXp: 40,
+      rewards: { trust: 10 },
+      permBuff: null,
+      unlocksPrinter: true,
+      journal: 'Got Elena’s compact solar 3D printer humming again—now Lumen can sketch custom parts and we can print them right on the workbench.'
+    },
+    {
       id: 'algae_light_curve',
       badge: 'Co-Op Design',
       title: 'Cloudy-Day Algae Lights',
@@ -371,6 +390,77 @@
     permBuff: null,
     journal: 'Spent a quiet few minutes at the bench with Lumen fixing up a neighbor’s porch lamp over tea.'
   };
+
+  // Solar 3D Printer & Lumen CAD Designs (actively printing draws -0.6 ⚡/s)
+  var PRINTER_POWER_DRAW = 0.6;
+  var PRINTER_DESIGNS = [
+    {
+      id: 'drip_nozzles',
+      name: 'Custom Drip Nozzles',
+      icon: '💧',
+      maxPrints: 3,
+      printSec: 45,
+      baseCost: { solar: 25, parts: 12 },
+      costScale: 1.55,
+      engXp: 24,
+      effectLabel: '+12% Bay growth speed per set',
+      desc: 'Fine recycled-plastic nozzles designed by Lumen to keep every bay evenly watered.',
+      effectPerLevel: { planterSpeedPct: 0.12 }
+    },
+    {
+      id: 'solar_brackets',
+      name: 'Solar Tilt Brackets',
+      icon: '☀',
+      maxPrints: 3,
+      printSec: 55,
+      baseCost: { solar: 40, parts: 18 },
+      costScale: 1.55,
+      engXp: 28,
+      effectLabel: '+12% ⚡ Solar generation per set',
+      desc: 'Angled roof mounts printed to fit Elena’s frames so panels catch low morning light.',
+      effectPerLevel: { solarPct: 0.12 }
+    },
+    {
+      id: 'filter_housings',
+      name: 'Biochar Filter Housings',
+      icon: '🌬',
+      maxPrints: 3,
+      printSec: 65,
+      baseCost: { solar: 60, parts: 26 },
+      costScale: 1.6,
+      engXp: 32,
+      effectLabel: '+10% All Smog clearing per set',
+      desc: 'Snug snap-fit fan shrouds that pull more valley haze through outdoor scrubbers.',
+      effectPerLevel: { scrubPct: 0.10 }
+    },
+    {
+      id: 'bot_shells',
+      name: 'Precision Bot Shells',
+      icon: '🤖',
+      maxPrints: 3,
+      minTier: 1,
+      printSec: 80,
+      baseCost: { solar: 90, parts: 36, bio: 25 },
+      costScale: 1.6,
+      engXp: 38,
+      effectLabel: '+15% Bot output & −4% ⚡ draw per set',
+      desc: 'Weatherproof curved shells & clips for welcomed neighborhood helper bots.',
+      effectPerLevel: { botPct: 0.15, powerCutPct: 0.04 }
+    },
+    {
+      id: 'neighbor_spares',
+      name: 'Neighbor Replacement Parts',
+      icon: '🔧',
+      maxPrints: 0,
+      printSec: 50,
+      baseCost: { solar: 20, parts: 10 },
+      costScale: 1.0,
+      engXp: 24,
+      effectLabel: '+10 ♡ Trust & +24 Eng XP each print',
+      desc: 'Print custom kettle knobs, tool clips, and garden hose fittings for folks down the lane.',
+      repeatableReward: { trust: 10 }
+    }
+  ];
 
   // 3 Grounded Ecological AI Focus Modes for Lumen (Tabletop Solar-Deck Rover)
   var LUMEN_MODES = [
@@ -1139,6 +1229,8 @@
   Sunseed.LUMEN_TIERS = LUMEN_TIERS;
   Sunseed.COOP_PROJECTS = COOP_PROJECTS;
   Sunseed.COOP_DAILY_FAVOR = COOP_DAILY_FAVOR;
+  Sunseed.PRINTER_POWER_DRAW = PRINTER_POWER_DRAW;
+  Sunseed.PRINTER_DESIGNS = PRINTER_DESIGNS;
   Sunseed.LUMEN_MODES = LUMEN_MODES;
   Sunseed.SCAN_FINDINGS = SCAN_FINDINGS;
   Sunseed.UNITS = UNITS;

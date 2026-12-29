@@ -92,6 +92,9 @@
       autoProcessCrops: false,
       autoWaterEnabled: true,
       autoHarvestEnabled: true,
+      printerUnlocked: false,
+      printedCounts: {},
+      activePrint: null,
       engLevel: 1,
       engXp: 0,
       coop: { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 0 },
@@ -134,6 +137,7 @@
         wipes: 0,
         salvages: 0,
         coopCompleted: 0,
+        printsCompleted: 0,
         scansApplied: 0,
         journeys: 0,
         timePlayedSec: 0
@@ -229,6 +233,31 @@
     var eng = state.engLevel || 1;
     var tier = state.lumenTier || 0;
     return list.filter(function (p) { return p.minEng <= eng && p.minTier <= tier; });
+  }
+
+  function getPrinterDesignById(designId) {
+    return (Sunseed.PRINTER_DESIGNS || []).find(function (d) { return d.id === designId; }) || null;
+  }
+
+  function isPrinterDesignUnlocked(state, design) {
+    if (!design) return false;
+    return (state.lumenTier || 0) >= (design.minTier || 0);
+  }
+
+  function getPrinterDesignCost(state, designId) {
+    var d = getPrinterDesignById(designId);
+    if (!d) return {};
+    var m = computeModifiers(state);
+    var count = (state.printedCounts && state.printedCounts[d.id]) || 0;
+    var scale = Math.pow(d.costScale || 1, count);
+    var discount = 1 - m.costDiscount;
+    var cost = {};
+    var keys = Object.keys(d.baseCost || {});
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      cost[k] = Math.ceil(d.baseCost[k] * scale * discount);
+    }
+    return cost;
   }
 
   function getUnlockStage(state) {
@@ -378,6 +407,20 @@
       if (pe.offlineBonus) m.offlineEfficiency += pe.offlineBonus * lvl;
     }
 
+    // Solar 3D Printer permanent design bonuses
+    var pDesigns = Sunseed.PRINTER_DESIGNS || [];
+    for (var pd = 0; pd < pDesigns.length; pd++) {
+      var design = pDesigns[pd];
+      var cnt = (state.printedCounts && state.printedCounts[design.id]) || 0;
+      if (cnt <= 0 || !design.effectPerLevel) continue;
+      var de = design.effectPerLevel;
+      if (de.planterSpeedPct) m.planterSpeedMult *= 1 + de.planterSpeedPct * cnt;
+      if (de.solarPct) m.solarMult *= 1 + de.solarPct * cnt;
+      if (de.scrubPct) m.scrubMult *= 1 + de.scrubPct * cnt;
+      if (de.botPct) m.botMult *= 1 + de.botPct * cnt;
+      if (de.powerCutPct) m.powerUseMult *= Math.pow(1 - de.powerCutPct, cnt);
+    }
+
     m.powerUseMult = Math.max(0.25, m.powerUseMult);
     m.costDiscount = Math.min(m.costDiscount, 0.55);
     m.offlineEfficiency = Math.min(m.offlineEfficiency, 1.0);
@@ -409,6 +452,9 @@
       var uMult = (m.unitMult[u.id] || 1) * (u.category === 'bot' ? m.botMult : 1);
       if (u.solarPerSec > 0) rawSolarGen += u.solarPerSec * count * uMult;
       if (u.powerUse > 0) rawSolarUse += u.powerUse * count;
+    }
+    if (state.printerUnlocked && state.activePrint) {
+      rawSolarUse += Sunseed.PRINTER_POWER_DRAW || 0.6;
     }
 
     var solarGen = rawSolarGen * m.solarMult * m.clarityMult * m.journeyBonus;
@@ -767,6 +813,7 @@
       onUnlockStage: null,
       onEngLevelUp: null,
       onCoopComplete: null,
+      onPrintComplete: null,
       onSave: null,
       onChange: null
     };
@@ -864,6 +911,17 @@
         };
       }
       base.completedCoopIds = raw.completedCoopIds && typeof raw.completedCoopIds === 'object' ? Object.assign({}, raw.completedCoopIds) : {};
+      base.printerUnlocked = Boolean(raw.printerUnlocked || base.completedCoopIds.refurb_3d_printer);
+      base.printedCounts = raw.printedCounts && typeof raw.printedCounts === 'object' ? Object.assign({}, raw.printedCounts) : {};
+      if (raw.activePrint && typeof raw.activePrint === 'object' && getPrinterDesignById(raw.activePrint.designId)) {
+        base.activePrint = {
+          designId: raw.activePrint.designId,
+          elapsed: Math.max(0, Number(raw.activePrint.elapsed) || 0),
+          duration: Math.max(1, Number(raw.activePrint.duration) || 45)
+        };
+      } else {
+        base.activePrint = null;
+      }
       if (raw.coopBuffs && typeof raw.coopBuffs === 'object') {
         base.coopBuffs = {
           solarMult: Math.max(1, Number(raw.coopBuffs.solarMult) || 1),
@@ -1202,12 +1260,35 @@
                 if (pb.powerUseMult) state.coopBuffs.powerUseMult = Math.max(0.4, state.coopBuffs.powerUseMult * pb.powerUseMult);
               }
               if (!isFavor) state.completedCoopIds[proj.id] = true;
+              if (proj.unlocksPrinter) state.printerUnlocked = true;
               state.stats.coopCompleted = (state.stats.coopCompleted || 0) + 1;
               addEngXp(state, proj.engXp || 25, callbacks);
               addJournal(state, proj.title, 'neighbor', proj.journal);
               save();
               if (callbacks.onCoopComplete) callbacks.onCoopComplete({ project: proj, isFavor: isFavor, isFirst: isFirst });
             }
+          }
+        }
+      }
+
+      // Solar 3D Printer active print progress (gently throttles with solar balance)
+      if (state.printerUnlocked && state.activePrint) {
+        state.activePrint.elapsed += dt * rates.gridThrottle;
+        if (state.activePrint.elapsed >= state.activePrint.duration) {
+          var pDesign = getPrinterDesignById(state.activePrint.designId);
+          state.activePrint = null;
+          if (pDesign) {
+            if (!state.printedCounts) state.printedCounts = {};
+            state.printedCounts[pDesign.id] = (state.printedCounts[pDesign.id] || 0) + 1;
+            state.stats.printsCompleted = (state.stats.printsCompleted || 0) + 1;
+            if (pDesign.repeatableReward && pDesign.repeatableReward.trust) {
+              state.resources.trust += pDesign.repeatableReward.trust;
+            }
+            addEngXp(state, pDesign.engXp || 24, callbacks);
+            addJournal(state, 'Solar 3D Printer', 'you', 'Printed ' + pDesign.name + ' using Lumen’s CAD schematic.');
+            notifyUnlockStage();
+            save();
+            if (callbacks.onPrintComplete) callbacks.onPrintComplete({ design: pDesign, count: state.printedCounts[pDesign.id] });
           }
         }
       }
@@ -1310,6 +1391,25 @@
 
     function chooseCoopDesign() {
       return startCoopAssemble();
+    }
+
+    function startPrint(designId) {
+      if (!state.printerUnlocked || state.activePrint) return null;
+      var design = getPrinterDesignById(designId);
+      if (!design || !isPrinterDesignUnlocked(state, design)) return null;
+      var count = (state.printedCounts && state.printedCounts[design.id]) || 0;
+      if (design.maxPrints > 0 && count >= design.maxPrints) return null;
+      var cost = getPrinterDesignCost(state, design.id);
+      if (!canAfford(state, cost)) return null;
+      spend(state, cost);
+      state.activePrint = {
+        designId: design.id,
+        elapsed: 0,
+        duration: design.printSec || 45
+      };
+      save();
+      if (callbacks.onChange) callbacks.onChange('print_start');
+      return design;
     }
 
     function chargeLumenFromGrid() {
@@ -1600,6 +1700,8 @@
       state.activeChore = null;
       state.coop = { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: 0 };
       state.coopBuffs = { solarMult: 1, bioMult: 1, trustMult: 1, scrubMult: 1, powerUseMult: 1, planterYieldMult: 1, salvageMult: 1 };
+      state.printedCounts = {};
+      state.activePrint = null;
       state.scanProgress = 0;
       state.scanIndex = 0;
       state.mappedSites = {};
@@ -1644,6 +1746,9 @@
       startCoopAnalyze: startCoopAnalyze,
       startCoopAssemble: startCoopAssemble,
       chooseCoopDesign: chooseCoopDesign,
+      getPrinterDesignCost: function (id) { return getPrinterDesignCost(state, id); },
+      isPrinterDesignUnlocked: function (d) { return isPrinterDesignUnlocked(state, d); },
+      startPrint: startPrint,
       setAutoWaterEnabled: setAutoWaterEnabled,
       setAutoHarvestEnabled: setAutoHarvestEnabled,
       getCurrentFinding: function () { return getCurrentFinding(state); },

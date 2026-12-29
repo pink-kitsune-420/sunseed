@@ -1289,8 +1289,28 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 }
 .lumen-toggles-row[hidden] { display: none; }
 
+.printer-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.printer-item {
+  background: #fffdf7;
+  border: 1.5px solid #b5aa91;
+  border-radius: 8px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.printer-item.is-done {
+  opacity: 0.72;
+  background: var(--bg-card-soft);
+}
+.meter-fill.print { background: linear-gradient(90deg, #c9863a, #e2a94b); }
+
 @media (max-width: 640px) {
-  .partnership-grid { grid-template-columns: 1fr; }
+  .partnership-grid, .printer-list { grid-template-columns: 1fr; }
 }
 
 .crop-unlock-card {

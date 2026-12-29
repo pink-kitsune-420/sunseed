@@ -488,6 +488,131 @@
       ctx.restore();
     }
 
+    // Crisp pixel-art maker tools on Elena's workbench (soldering station, multimeter, breadboard)
+    function drawMakerTools(t, state, reduced) {
+      var bx = 172;
+      var by = 294;
+      // Compact teal-and-brass soldering station
+      ctx.fillStyle = 'rgba(24, 18, 14, 0.30)';
+      ctx.fillRect(bx - 1, by + 17, 24, 4);
+      ctx.fillStyle = '#263432';
+      ctx.fillRect(bx, by, 22, 18);
+      ctx.fillStyle = '#336b70';
+      ctx.fillRect(bx + 1, by + 1, 20, 16);
+      ctx.fillStyle = '#4e9699';
+      ctx.fillRect(bx + 1, by + 1, 20, 2);
+      ctx.fillStyle = '#c49442';
+      ctx.fillRect(bx + 3, by + 6, 6, 6);
+      ctx.fillStyle = '#263432';
+      ctx.fillRect(bx + 5, by + 8, 2, 2);
+      var ledGlow = (!reduced && state && state.introComplete) ? (0.65 + 0.35 * Math.sin(t * 2.5)) : 0.45;
+      ctx.fillStyle = 'rgba(255, 198, 92, ' + ledGlow.toFixed(2) + ')';
+      ctx.fillRect(bx + 15, by + 5, 3, 3);
+      // Resting soldering iron on brass cradle
+      ctx.fillStyle = '#845c26';
+      ctx.fillRect(bx + 14, by - 5, 4, 6);
+      ctx.fillStyle = '#d4cdc0';
+      ctx.fillRect(bx + 17, by - 9, 2, 7);
+      ctx.fillStyle = '#3d3630';
+      ctx.fillRect(bx + 16, by - 13, 4, 5);
+
+      // Yellow pocket multimeter
+      var mx = 200;
+      var my = 301;
+      ctx.fillStyle = '#2d2621';
+      ctx.fillRect(mx, my, 12, 14);
+      ctx.fillStyle = '#d9a938';
+      ctx.fillRect(mx + 1, my + 1, 10, 12);
+      ctx.fillStyle = '#a8c2b4';
+      ctx.fillRect(mx + 2, my + 2, 8, 4);
+      ctx.fillStyle = '#2c2520';
+      ctx.fillRect(mx + 4, my + 8, 4, 4);
+
+      // Mini breadboard with jumper wires
+      var wx = 216;
+      var wy = 307;
+      ctx.fillStyle = '#2d2621';
+      ctx.fillRect(wx, wy, 20, 9);
+      ctx.fillStyle = '#f2ecdc';
+      ctx.fillRect(wx + 1, wy + 1, 18, 7);
+      ctx.fillStyle = '#48a66a';
+      ctx.fillRect(wx + 4, wy + 2, 6, 2);
+      ctx.fillStyle = '#d46b4c';
+      ctx.fillRect(wx + 11, wy + 4, 5, 2);
+      ctx.fillStyle = '#3b83a8';
+      ctx.fillRect(wx + 6, wy + 5, 4, 2);
+    }
+
+    // Compact Solar 3D Printer (appears on the right workbench once refurbished!)
+    function draw3DPrinter(x, y, t, state, reduced) {
+      var isPrinting = Boolean(state && state.activePrint);
+      var progress = isPrinting ? clamp(state.activePrint.elapsed / Math.max(1, state.activePrint.duration), 0, 1) : 0;
+      var px = Math.round(x);
+      var py = Math.round(y);
+      // Contact shadow
+      ctx.fillStyle = 'rgba(24, 18, 14, 0.34)';
+      ctx.fillRect(px - 26, py + 34, 52, 6);
+      // Base housing
+      ctx.fillStyle = '#263432';
+      ctx.fillRect(px - 24, py + 22, 48, 14);
+      ctx.fillStyle = '#2e686d';
+      ctx.fillRect(px - 22, py + 24, 44, 10);
+      ctx.fillStyle = '#c49442';
+      ctx.fillRect(px - 22, py + 24, 44, 2);
+      // Status LED
+      ctx.fillStyle = isPrinting
+        ? ('rgba(255, 198, 92, ' + (reduced ? 0.95 : (0.65 + 0.35 * Math.sin(t * 7))).toFixed(2) + ')')
+        : '#6ce0a6';
+      ctx.fillRect(px + 14, py + 28, 4, 3);
+      // Gantry uprights & crossbar
+      ctx.fillStyle = '#2d2621';
+      ctx.fillRect(px - 22, py - 14, 5, 38);
+      ctx.fillRect(px + 17, py - 14, 5, 38);
+      ctx.fillRect(px - 22, py - 14, 44, 5);
+      ctx.fillStyle = '#b58d46';
+      ctx.fillRect(px - 21, py - 12, 3, 34);
+      ctx.fillRect(px + 18, py - 12, 3, 34);
+      ctx.fillRect(px - 21, py - 13, 42, 3);
+      // Recycled teal filament spool on top
+      ctx.fillStyle = '#2d2621';
+      ctx.fillRect(px - 10, py - 24, 20, 12);
+      ctx.fillStyle = '#48a68a';
+      ctx.fillRect(px - 8, py - 22, 16, 8);
+      ctx.fillStyle = '#d4c6a8';
+      ctx.fillRect(px - 2, py - 20, 4, 4);
+      // Heated print bed
+      ctx.fillStyle = '#212928';
+      ctx.fillRect(px - 15, py + 19, 30, 4);
+      if (isPrinting) {
+        // Warm amber glow on bed
+        ctx.fillStyle = 'rgba(255, 168, 72, 0.32)';
+        ctx.fillRect(px - 14, py + 16, 28, 3);
+        // Rising printed object silhouette
+        var objH = Math.max(2, Math.round(progress * 15));
+        ctx.fillStyle = '#75d4ab';
+        ctx.fillRect(px - 8, py + 19 - objH, 16, objH);
+        ctx.fillStyle = '#a6f0ce';
+        ctx.fillRect(px - 8, py + 19 - objH, 16, 1);
+        // Animated gantry rail & nozzle sliding back and forth
+        var nozzleX = px + (reduced ? 0 : Math.round(Math.sin(t * 5.2) * 8));
+        var railY = py + 12 - objH;
+        ctx.fillStyle = '#4b5552';
+        ctx.fillRect(px - 19, railY, 38, 3);
+        ctx.fillStyle = '#2d2621';
+        ctx.fillRect(nozzleX - 4, railY - 4, 8, 9);
+        ctx.fillStyle = '#c49442';
+        ctx.fillRect(nozzleX - 3, railY - 3, 6, 6);
+        ctx.fillStyle = '#ffd66b';
+        ctx.fillRect(nozzleX - 1, railY + 5, 2, 2);
+      } else {
+        // Idle parked rail
+        ctx.fillStyle = '#4b5552';
+        ctx.fillRect(px - 19, py + 2, 38, 3);
+        ctx.fillStyle = '#c49442';
+        ctx.fillRect(px - 14, py - 1, 6, 6);
+      }
+    }
+
     // Tiny community-welcomed Dew-Drop Tender Bot tending the pots on the right!
     function drawTenderMiniBot(x, y, t, reduced) {
       var px = Math.round(x + (reduced ? 0 : Math.sin(t * 0.9) * 5));
@@ -610,6 +735,9 @@
         }
       }
 
+      // Always show Elena's maker workbench tools (soldering station, multimeter, breadboard)
+      drawMakerTools(time, state, reduced);
+
       // Hidden under folded canvas cloth during dim glasshouse intro, otherwise live rover!
       if (introStage === 'explore' || introStage === 'sleeping') {
         drawCanvasCloth(LUMEN_POS.x, LUMEN_POS.y, time, reduced);
@@ -629,6 +757,11 @@
       // Community-welcomed Dew-Drop Tender Bot joins the right side of the workbench!
       if (state && state.units && (state.units.lumen_sensor || 0) >= 1) {
         drawTenderMiniBot(TENDER_BOT_POS.x, TENDER_BOT_POS.y, time, reduced);
+      }
+
+      // Refurbished Solar 3D Printer animates on the far right workbench!
+      if (state && state.printerUnlocked) {
+        draw3DPrinter(562, 276, time, state, reduced);
       }
 
       // Burst particles
@@ -727,6 +860,7 @@
         spawnBurst(LUMEN_POS.x + 62, LUMEN_POS.y - 4, '#9eeef5', 8);
       },
       triggerUpgradeFx: function () { spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 12, '#ffe89c', 16); },
+      triggerPrintFx: function () { spawnBurst(562, 286, '#9ef5cb', 16); },
       triggerScanFx: function () { spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 18, '#8be8ff', 14); },
       destroy: function () {
         if (rafId) window.cancelAnimationFrame(rafId);

@@ -357,7 +357,26 @@
               <div id="coop-checklist" class="coop-checklist"></div>
             </div>
 
-            <!-- Card 2: Upgrade Lumen (3-step hardware path + agency toggles) -->
+            <!-- Card 2: Solar 3D Printer & Lumen CAD Queue (unlocked via Refurbish Elena's 3D Printer) -->
+            <div id="printer-card" class="lumen-card" hidden>
+              <div class="ai-head">
+                <span class="bench-label">Solar 3D Printer</span>
+                <span id="printer-status-chip" class="tiny-chip">Idle · 0 ⚡/s</span>
+              </div>
+              <div class="card-sub">Lumen sketches custom CAD parts while the printer builds them from recycled plastic (−0.6 ⚡/s while printing).</div>
+              <div id="printer-active-wrap" class="coop-progress-wrap" hidden>
+                <div class="scrap-pile-row">
+                  <span id="printer-active-label">Printing…</span>
+                  <span id="printer-active-pct">0%</span>
+                </div>
+                <div class="meter-track">
+                  <div id="printer-progress-fill" class="meter-fill print" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div id="printer-list" class="printer-list"></div>
+            </div>
+
+            <!-- Card 3: Upgrade Lumen (3-step hardware path + agency toggles) -->
             <div id="lumen-tier-section" class="lumen-card" hidden>
               <div class="ai-head">
                 <span class="bench-label">Upgrade Lumen</span>

@@ -212,6 +212,13 @@
       btnCoopAssemble: document.getElementById('btn-coop-assemble'),
       toggleShowCoopDone: document.getElementById('toggle-show-coop-done'),
       coopChecklist: document.getElementById('coop-checklist'),
+      printerCard: document.getElementById('printer-card'),
+      printerStatusChip: document.getElementById('printer-status-chip'),
+      printerActiveWrap: document.getElementById('printer-active-wrap'),
+      printerActiveLabel: document.getElementById('printer-active-label'),
+      printerActivePct: document.getElementById('printer-active-pct'),
+      printerProgressFill: document.getElementById('printer-progress-fill'),
+      printerList: document.getElementById('printer-list'),
       lumenTogglesRow: document.getElementById('lumen-toggles-row'),
       toggleAutoWater: document.getElementById('toggle-auto-water'),
       toggleAutoHarvestWrap: document.getElementById('toggle-autoharvest-wrap'),
@@ -717,6 +724,8 @@
     var lastCoopListSig = '';
     var showCoopDone = false;
     var coopBtnMap = {};
+    var lastPrinterSig = '';
+    var printerNodeMap = {};
     var lastTierShown = -1;
 
     function rebuildPlanters() {
@@ -1418,7 +1427,103 @@
         }
       });
 
-      // Card 2: Upgrade Lumen (visual 1→2→3 stepper + agency toggles)
+      // Card 2: Solar 3D Printer & Lumen CAD Queue
+      el.printerCard.hidden = !st.printerUnlocked;
+      if (st.printerUnlocked) {
+        var ap = st.activePrint;
+        var drawW = (Sunseed.PRINTER_POWER_DRAW || 0.6) * (rates.mods.powerUseMult || 1);
+        if (ap) {
+          var apDesign = (Sunseed.PRINTER_DESIGNS || []).find(function (d) { return d.id === ap.designId; });
+          var pLeft = Math.max(0, Math.ceil((ap.duration - ap.elapsed) / Math.max(0.25, rates.gridThrottle)));
+          var ppct = Math.min(100, Math.round((ap.elapsed / Math.max(1, ap.duration)) * 100));
+          el.printerStatusChip.textContent = 'Printing · −' + drawW.toFixed(2) + ' ⚡/s';
+          el.printerStatusChip.classList.toggle('soot-warn', rates.gridThrottle < 0.99);
+          el.printerActiveWrap.hidden = false;
+          el.printerActiveLabel.textContent = (apDesign ? (apDesign.icon + ' ' + apDesign.name) : 'Printing') + '… ' + pLeft + 's left';
+          el.printerActivePct.textContent = ppct + '%';
+          el.printerProgressFill.style.width = ppct + '%';
+        } else {
+          el.printerStatusChip.textContent = 'Idle · 0 ⚡/s';
+          el.printerStatusChip.classList.remove('soot-warn');
+          el.printerActiveWrap.hidden = true;
+        }
+
+        var visDesigns = (Sunseed.PRINTER_DESIGNS || []).filter(function (d) { return engine.isPrinterDesignUnlocked(d); });
+        var pSig = visDesigns.map(function (d) { return d.id + ':' + ((st.printedCounts && st.printedCounts[d.id]) || 0); }).join(',');
+        if (pSig !== lastPrinterSig) {
+          lastPrinterSig = pSig;
+          printerNodeMap = {};
+          el.printerList.innerHTML = '';
+          visDesigns.forEach(function (d) {
+            var count = (st.printedCounts && st.printedCounts[d.id]) || 0;
+            var maxed = d.maxPrints > 0 && count >= d.maxPrints;
+            var card = document.createElement('div');
+            card.className = 'printer-item' + (maxed ? ' is-done' : '');
+
+            var hd = document.createElement('div');
+            hd.className = 'ai-head';
+            var nm = document.createElement('strong');
+            nm.className = 'coop-title';
+            nm.textContent = d.icon + ' ' + d.name;
+            var ct = document.createElement('span');
+            ct.className = 'tiny-chip';
+            ct.textContent = d.maxPrints > 0 ? (count + '/' + d.maxPrints) : ('Done ' + count);
+            hd.appendChild(nm);
+            hd.appendChild(ct);
+            card.appendChild(hd);
+
+            var ds = document.createElement('div');
+            ds.className = 'item-desc';
+            ds.textContent = d.desc;
+            card.appendChild(ds);
+
+            var ef = document.createElement('div');
+            ef.className = 'item-effect';
+            ef.textContent = d.effectLabel;
+            card.appendChild(ef);
+
+            var bot = document.createElement('div');
+            bot.className = 'item-bottom';
+            var costs = document.createElement('div');
+            costs.className = 'cost-pills';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'buy-btn';
+            btn.addEventListener('click', function () {
+              var started = engine.startPrint(d.id);
+              if (started) {
+                Sunseed.audio.playBuy();
+                updateNumbers();
+              }
+            });
+            bot.appendChild(costs);
+            bot.appendChild(btn);
+            card.appendChild(bot);
+            el.printerList.appendChild(card);
+
+            printerNodeMap[d.id] = { costs: costs, btn: btn, design: d, maxed: maxed };
+          });
+        }
+        Object.keys(printerNodeMap).forEach(function (did) {
+          var pn = printerNodeMap[did];
+          var d = pn.design;
+          var cost = engine.getPrinterDesignCost(did);
+          updateCostPills(pn.costs, cost, st);
+          if (pn.maxed) {
+            pn.btn.disabled = true;
+            pn.btn.textContent = 'Maxed ✓';
+          } else if (ap) {
+            pn.btn.disabled = true;
+            pn.btn.textContent = ap.designId === did ? 'Printing…' : 'Printer Busy';
+          } else {
+            var ok = engine.canAfford(cost);
+            pn.btn.disabled = !ok;
+            pn.btn.textContent = '🖨 Print (~' + d.printSec + 's)';
+          }
+        });
+      }
+
+      // Card 3: Upgrade Lumen (visual 1→2→3 stepper + agency toggles)
       el.lumenTierChip.textContent = st.lumenTier + '/3';
       var stepEls = [el.stepTier1, el.stepTier2, el.stepTier3];
       for (var si = 0; si < stepEls.length; si++) {
@@ -1869,9 +1974,23 @@
       onCoopComplete: function (res) {
         Sunseed.audio.playComplete();
         lastCoopListSig = '';
+        if (res.project.unlocksPrinter) {
+          lastPrinterSig = '';
+          if (horizon) horizon.triggerPrintFx();
+          showToast('🖨 Refurbished Elena’s Solar 3D Printer! Check the Lumen tab to start printing.');
+        } else {
+          showToast('Co-Op Complete: ' + res.project.title + ' (+' + res.project.engXp + ' Eng XP)');
+        }
         renderJournal();
         updateNumbers();
-        showToast('Co-Op Complete: ' + res.project.title + ' (+' + res.project.engXp + ' Eng XP)');
+      },
+      onPrintComplete: function (res) {
+        Sunseed.audio.playComplete();
+        lastPrinterSig = '';
+        if (horizon) horizon.triggerPrintFx();
+        renderJournal();
+        updateNumbers();
+        showToast('🖨 Printed ' + res.design.name + ' (+' + res.design.engXp + ' Eng XP)');
       },
       onUnlockStage: function (stage) {
         Sunseed.audio.playMilestone();
