@@ -40,7 +40,7 @@
   }
 
   function createStarterPlanters() {
-    var slots = [{ cropId: 'clover', growth: 45, moisture: 88 }];
+    var slots = [{ cropId: 'clover', growth: 45, moisture: 28 }];
     for (var i = 1; i < MAX_PLANTERS; i++) {
       slots.push({ cropId: null, growth: 0, moisture: 100 });
     }
@@ -856,9 +856,16 @@
       };
     }
     if ((stats.harvests || 0) < 1) {
+      var b0 = state.planters && state.planters[0];
+      if ((stats.waters || 0) < 1 && b0 && b0.cropId && b0.growth < 100 && b0.moisture <= 60) {
+        return {
+          num: 2, total: 6, id: 'water',
+          text: 'Step 2/6 · Elena’s starter sprouts are thirsty! Tap 💧 Water on Bay #1 (uses 💧 cistern water) to perk them up.'
+        };
+      }
       return {
         num: 2, total: 6, id: 'harvest',
-        text: 'Step 2/6 · Water Bay #1 if thirsty (uses 💧 cistern), then click 🌿 Harvest when ripe for ☘ Sprouts!'
+        text: 'Step 2/6 · Bay #1 is growing nicely! Plant Bay #2 if you like, then click 🌿 Harvest when ripe for ☘ Sprouts.'
       };
     }
     if ((stats.salvages || 0) < 1) {

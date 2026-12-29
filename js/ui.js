@@ -1660,6 +1660,11 @@
       el.btnBarterSprouts.classList.toggle('tut-pulse', tid === 'pantry' && !el.btnBarterSprouts.disabled);
       el.btnChatLumen.classList.toggle('tut-pulse', tid === 'chat');
       el.btnMobChat.classList.toggle('tut-pulse', tid === 'chat');
+      if (planterNodes[0] && planterNodes[0].actBtn) {
+        var b0Slot = st.planters && st.planters[0];
+        var pulseBay0 = (tid === 'water' && b0Slot && b0Slot.moisture <= 60) || (tid === 'harvest' && b0Slot && b0Slot.growth >= 100);
+        planterNodes[0].actBtn.classList.toggle('tut-pulse', Boolean(pulseBay0));
+      }
 
       // Greenhouse Bays: decluttered Bay Guide (only shown once multiple crops are unlocked) & no-death hint (hidden after 1st harvest)
       var unlockedCropsList = Sunseed.CROPS.filter(function (c) { return engine.isCropUnlocked(c.id); });
