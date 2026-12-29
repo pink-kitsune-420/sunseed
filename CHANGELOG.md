@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Cohesive Greenhouse Switchboard, Automation Handoff & Unified Tactile Button System**:
+  - Upgraded the Quick-Care Bar into a balanced **2-line Greenhouse Switchboard** (**`🧹 Glass` · `♻️ Sort` · `💧 Cistern`**) with matching heights, smooth tinted progress fills (`cursor: progress`), and calm emerald **`🌧 Rainwash · AUTO ✓`** / **`Clean ✓`** / **`Full ✓`** states instead of grey dead buttons.
+  - Added a contextual **Smart Steward Strip** directly beneath the Switchboard (hidden when idle) that graduates with you from early manual care (**`🌿 Harvest All`**, **`💧 Water All`**) to mid/late stewardship (**`🧪 Field Tuning Ready`**, **`🎁 Share Basket (+6 ♡)`**, **`🤝 Team Project Ready`**).
+  - Replaced ugly grey disabled bay buttons with calm status pills (**`🌱 Growing…`**, **`🤖 Lumen Drip`**, **`🤖 Brass Arm · Auto`**), upgraded Pantry buttons to readable pills (**`+🌱 Bio`**, **`+🪙 Co-Op`**, **`🤖 Auto-process`**), and unified 3D press bevels and color roles across `buy-btn`, `chore-btn`, `steward-pill`, `pantry-*-btn`, and `codesign-choice-btn`.
 - **Permanent Field Tunings, Live Continuous AI Lab Power Draw & Neighbor-Friction Consequences**:
   - Replaced temporary 3-minute "Co-Design Sprints" with **12 Permanent Field Tunings** (`+5%` standard / `+8%` **`✨ Sharp Eye!`** permanent greenhouse & Lumen bonuses that persist across Eras, with 1-click **`🔄 Re-tune`** chips to refine any non-Sharp-Eye note later).
   - Context-gated all 12 Field Tunings to owned/unlocked gear (**6 baseline Stage 1** tunings + **6 unlock-gated** tunings for **Roof Solar Panel**, **Wind Turbine**, **Micro-Hydro Wheel**, **Algae Photobioreactor**, **Elena’s 3D Printer**, and **Stage 2+**), with newly unlocked gear tunings surfacing first.

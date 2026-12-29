@@ -149,6 +149,7 @@
       btnQuickWipe: document.getElementById('btn-quick-wipe'),
       quickWipeFill: document.getElementById('quick-wipe-fill'),
       quickWipeLabel: document.getElementById('quick-wipe-label'),
+      quickWipeSub: document.getElementById('quick-wipe-sub'),
       btnQuickSalvage: document.getElementById('btn-quick-salvage'),
       quickSalvageFill: document.getElementById('quick-salvage-fill'),
       quickSalvageLabel: document.getElementById('quick-salvage-label'),
@@ -156,6 +157,13 @@
       btnQuickWater: document.getElementById('btn-quick-water'),
       quickWaterFill: document.getElementById('quick-water-fill'),
       quickWaterLabel: document.getElementById('quick-water-label'),
+      quickWaterSub: document.getElementById('quick-water-sub'),
+      stewardStrip: document.getElementById('steward-strip'),
+      btnStewardHarvestAll: document.getElementById('btn-steward-harvest-all'),
+      btnStewardWaterAll: document.getElementById('btn-steward-water-all'),
+      btnStewardTuning: document.getElementById('btn-steward-tuning'),
+      btnStewardBasket: document.getElementById('btn-steward-basket'),
+      btnStewardCoop: document.getElementById('btn-steward-coop'),
       terminalDrawerHandle: document.getElementById('terminal-drawer-handle'),
       btnTabletMinimize: document.getElementById('btn-tablet-minimize'),
       mobileTabletDock: document.getElementById('mobile-tablet-dock'),
@@ -2059,6 +2067,11 @@
         }
       }
 
+      var manualRipeCount = 0;
+      var manualThirstyCount = 0;
+      var autoWaterOn = Boolean(st.lumenTier >= 1 && st.autoWaterEnabled !== false && !st.lumenNapping);
+      var autoHarvestOn = Boolean(st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping);
+
       for (var pi = 0; pi < planterNodes.length; pi++) {
         var pn = planterNodes[pi];
         var p = st.planters[pn.slotIdx];
@@ -2087,24 +2100,32 @@
         pn.gFill.style.width = Math.round(p ? p.growth : 0) + '%';
         pn.gPct.textContent = Math.round(p ? p.growth : 0) + '%';
 
-        pn.actBtn.classList.remove('water', 'ripe');
+        pn.actBtn.classList.remove('water', 'ripe', 'is-status', 'is-auto');
         if (!crop) {
           pn.actBtn.disabled = false;
-          pn.actBtn.textContent = pn.zone === 'shade' ? 'Plant Biochar' : 'Plant Sprouts';
+          pn.actBtn.textContent = pn.zone === 'shade' ? '🍄 Plant Biochar' : '🌱 Plant Sprouts';
         } else if (isRipe) {
+          manualRipeCount += 1;
           pn.actBtn.disabled = false;
           pn.actBtn.classList.add('ripe');
           pn.actBtn.textContent = '🌿 Harvest';
-        } else if (st.lumenTier >= 1 && st.autoWaterEnabled !== false && !st.lumenNapping && p.moisture <= 55 && curWater >= waterCost) {
+        } else if (autoWaterOn && p.moisture <= 55 && curWater >= waterCost) {
           pn.actBtn.disabled = true;
-          pn.actBtn.textContent = 'Auto-Tended';
+          pn.actBtn.classList.add('is-auto');
+          pn.actBtn.textContent = '🤖 Lumen Drip';
         } else if (p.moisture <= 60) {
+          if (curWater >= waterCost) manualThirstyCount += 1;
           pn.actBtn.disabled = false;
           pn.actBtn.classList.add('water');
-          pn.actBtn.textContent = curWater < waterCost ? '💧 Refill Water' : ((crop.actionVerb || '💧 Water') + ' (-' + waterCost + 'L)');
+          pn.actBtn.textContent = curWater < waterCost ? '💧 Refill Water' : ((crop.actionVerb || '💧 Water') + ' (−' + waterCost + 'L)');
+        } else if (autoHarvestOn) {
+          pn.actBtn.disabled = true;
+          pn.actBtn.classList.add('is-auto');
+          pn.actBtn.textContent = '🤖 Brass Arm · Auto';
         } else {
           pn.actBtn.disabled = true;
-          pn.actBtn.textContent = (st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping) ? 'Brass Arm On' : (crop.id === 'algae' ? 'Scrubbing CO₂' : (crop.id === 'mycelium' ? 'Growing in shade' : 'Growing…'));
+          pn.actBtn.classList.add('is-status');
+          pn.actBtn.textContent = crop.id === 'algae' ? '🫧 Scrubbing CO₂' : (crop.id === 'mycelium' ? '🍄 In Shade' : '🌱 Growing…');
         }
       }
 
@@ -2243,32 +2264,68 @@
       var wipeBusy = chore && chore.type === 'wipe_panels';
       var waterBusy = chore && chore.type === 'filter_water';
       var salvBusy = chore && chore.type === 'salvage';
-      var glassClean = st.lumenTier >= 3 || clarity >= 99;
+      var glassAuto = st.lumenTier >= 3;
+      var glassClean = glassAuto || clarity >= 99;
+      var waterFull = curWater >= maxWater;
+      var chorePct = chore ? Math.min(100, Math.round((chore.elapsed / Math.max(0.1, chore.duration)) * 100)) : 0;
+
       el.btnWipePanels.disabled = Boolean(chore) || glassClean;
-      el.btnFilterWater.disabled = Boolean(chore) || curWater >= maxWater;
+      el.btnWipePanels.classList.toggle('is-running', Boolean(wipeBusy));
+      el.btnWipePanels.classList.toggle('is-auto', Boolean(glassAuto && !wipeBusy));
+      el.btnWipePanels.classList.toggle('is-clean', Boolean(!glassAuto && glassClean && !wipeBusy));
+
+      el.btnFilterWater.disabled = Boolean(chore) || waterFull;
+      el.btnFilterWater.classList.toggle('is-running', Boolean(waterBusy));
+      el.btnFilterWater.classList.toggle('is-clean', Boolean(waterFull && !waterBusy));
+
       el.btnSalvage.disabled = Boolean(chore) || !haul.canSort;
+      el.btnSalvage.classList.toggle('is-running', Boolean(salvBusy));
+      el.btnSalvage.classList.toggle('is-auto', Boolean(!haul.canSort && !salvBusy && (rates.parts > 0 || rates.timber > 0)));
+
       el.wipeBtnFill.style.width = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.waterBtnFill.style.width = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-      el.wipeBtnLabel.textContent = wipeBusy ? 'Rinsing roof & glass…' : (st.lumenTier >= 3 ? 'Rainwash Active ✓' : (clarity >= 99 ? 'Glass Clean ✓' : '🧹 Rinse Roof & Glass'));
-      el.waterBtnLabel.textContent = waterBusy ? 'Filtering wellwater…' : (curWater >= maxWater ? 'Cistern Full ✓' : '💧 Filter Wellwater (+18 L)');
-      el.salvageBtnLabel.textContent = salvBusy ? 'Sorting scrap…' : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
+      el.wipeBtnLabel.textContent = wipeBusy ? ('Rinsing roof & glass… ' + chorePct + '%') : (glassAuto ? '🌧 Rainwash AUTO ✓' : (glassClean ? '✨ Glass Clean ✓' : '🧹 Rinse Roof & Glass'));
+      el.waterBtnLabel.textContent = waterBusy ? ('Filtering wellwater… ' + chorePct + '%') : (waterFull ? '💧 Cistern Full ✓' : '💧 Filter Wellwater (+18 L)');
+      el.salvageBtnLabel.textContent = salvBusy ? ('Sorting scrap… ' + chorePct + '%') : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
 
-      // Shared Quick-Care Chore Bar (Glass · Sort · Well — identical on Desktop & Mobile!)
+      // Shared 2-Line Greenhouse Switchboard (Glass · Sort · Cistern — identical on Desktop & Mobile!)
       var pilePct = Math.round((haul.pool / haul.maxPool) * 100);
       if (el.quickCareActions) {
         el.quickCareActions.classList.toggle('two-col', uStage < 1);
+
         el.btnQuickWipe.disabled = el.btnWipePanels.disabled;
+        el.btnQuickWipe.classList.toggle('is-running', Boolean(wipeBusy));
+        el.btnQuickWipe.classList.toggle('is-auto', Boolean(glassAuto && !wipeBusy));
+        el.btnQuickWipe.classList.toggle('is-clean', Boolean(!glassAuto && glassClean && !wipeBusy));
         el.quickWipeFill.style.width = el.wipeBtnFill.style.width;
-        el.quickWipeLabel.textContent = wipeBusy ? 'Rinsing…' : (glassClean ? 'Glass ✓' : ('🧹 Glass ' + Math.round(clarity) + '%'));
+        el.quickWipeLabel.textContent = wipeBusy ? '🧹 Rinsing…' : (glassAuto ? '🌧 Rainwash' : '🧹 Glass');
+        if (el.quickWipeSub) {
+          el.quickWipeSub.textContent = wipeBusy
+            ? (chorePct + '%')
+            : (glassAuto ? 'AUTO · 100% ✓' : (glassClean ? '100% · Clean ✓' : (Math.round(clarity) + '% · Rinse')));
+        }
+
         el.btnQuickSalvage.hidden = uStage < 1;
         el.btnQuickSalvage.disabled = el.btnSalvage.disabled;
+        el.btnQuickSalvage.classList.toggle('is-running', Boolean(salvBusy));
+        el.btnQuickSalvage.classList.toggle('is-auto', Boolean(!haul.canSort && !salvBusy && (rates.parts > 0 || rates.timber > 0)));
         el.quickSalvageFill.style.width = el.salvageBtnFill.style.width;
-        el.quickSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort ' + pilePct + '%') : '♻️ Pile 0%');
-        el.quickSalvageSub.textContent = haul.canSort ? haulSummary : ('+' + refillMin.toFixed(0) + '/m');
+        el.quickSalvageLabel.textContent = salvBusy ? '♻️ Sorting…' : '♻️ Sort';
+        el.quickSalvageSub.textContent = salvBusy
+          ? (chorePct + '%')
+          : (haul.canSort ? (pilePct + '% · ' + haulSummary) : ('Refilling +' + refillMin.toFixed(0) + '/m'));
+
         el.btnQuickWater.disabled = el.btnFilterWater.disabled;
+        el.btnQuickWater.classList.toggle('is-running', Boolean(waterBusy));
+        el.btnQuickWater.classList.toggle('is-clean', Boolean(waterFull && !waterBusy));
         el.quickWaterFill.style.width = el.waterBtnFill.style.width;
-        el.quickWaterLabel.textContent = waterBusy ? 'Filtering…' : (curWater >= maxWater ? 'Cistern ✓' : ('💧 Well ' + curWater + '/' + maxWater + 'L'));
+        el.quickWaterLabel.textContent = waterBusy ? '💧 Pumping…' : '💧 Cistern';
+        if (el.quickWaterSub) {
+          el.quickWaterSub.textContent = waterBusy
+            ? (chorePct + '%')
+            : (waterFull ? (curWater + '/' + maxWater + ' L · Full ✓') : (curWater + '/' + maxWater + ' L · +18L'));
+        }
       }
 
       // Lumen AI Lab: Permanent Field Tunings & Live-Draw Mini-Model Training
@@ -2293,6 +2350,32 @@
       var csReady = Boolean(uStage >= 1 && cs.phase === 'idle' && hasTuningTarget && engine.canPowerAiLabDraw(csDrawW));
       if (el.labReadyDot) {
         el.labReadyDot.hidden = !(cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
+      }
+
+      // Smart Steward & Batch Action Strip (graduates with you: Harvest/Water All -> Tuning / Basket / Team Project)
+      if (el.stewardStrip) {
+        var showHarvestAll = manualRipeCount >= 2;
+        var showWaterAll = manualThirstyCount >= 2 && curWater >= waterCost;
+        var showTuningShortcut = uStage >= 1 && (cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
+        var basketCheck = uStage >= 1 ? engine.canSharePorchBasket() : { ready: false };
+        var showBasketShortcut = Boolean(basketCheck && basketCheck.ready);
+        var showCoopShortcut = Boolean(uStage >= 2 && st.coop && st.coop.phase === 'ready');
+
+        el.btnStewardHarvestAll.hidden = !showHarvestAll;
+        if (showHarvestAll) el.btnStewardHarvestAll.textContent = '🌿 Harvest All (' + manualRipeCount + ')';
+
+        el.btnStewardWaterAll.hidden = !showWaterAll;
+        if (showWaterAll) el.btnStewardWaterAll.textContent = '💧 Water All (' + manualThirstyCount + ')';
+
+        el.btnStewardTuning.hidden = !showTuningShortcut;
+        if (showTuningShortcut) el.btnStewardTuning.textContent = cs.phase === 'review' ? '🧪 Pick Tuning Approach!' : '🧪 Field Tuning Ready';
+
+        el.btnStewardBasket.hidden = !showBasketShortcut;
+        if (showBasketShortcut) el.btnStewardBasket.textContent = '🎁 Share Basket (+6 ♡)';
+
+        el.btnStewardCoop.hidden = !showCoopShortcut;
+
+        el.stewardStrip.hidden = !(showHarvestAll || showWaterAll || showTuningShortcut || showBasketShortcut || showCoopShortcut);
       }
       if (el.codesignStatusChip) {
         if (cs.phase === 'simulating') {
@@ -3256,6 +3339,66 @@
         Sunseed.audio.playScrub();
         updateNumbers();
       }
+    });
+    if (el.btnStewardHarvestAll) el.btnStewardHarvestAll.addEventListener('click', function () {
+      var count = 0;
+      for (var i = 0; i < Sunseed.MAX_PLANTERS; i++) {
+        if (!engine.isBayUnlocked(i)) continue;
+        var bp = engine.getState().planters[i];
+        if (bp && bp.cropId && bp.growth >= 100) {
+          var r = engine.harvestPlanter(i);
+          if (r) {
+            count += 1;
+            if (horizon) horizon.spawnBayFeedback(i, '+' + (r.cropAmount || 0) + ' ' + r.crop.icon, '#ffe384');
+          }
+        }
+      }
+      if (count > 0) {
+        Sunseed.audio.playSunbeam();
+        showToast('🌿 Harvested ' + count + ' ripe bays!');
+        updateNumbers();
+      }
+    });
+    if (el.btnStewardWaterAll) el.btnStewardWaterAll.addEventListener('click', function () {
+      var count = 0;
+      for (var i = 0; i < Sunseed.MAX_PLANTERS; i++) {
+        if (!engine.isBayUnlocked(i)) continue;
+        var bp = engine.getState().planters[i];
+        if (bp && bp.cropId && bp.growth < 100 && bp.moisture <= 60) {
+          if (engine.waterPlanter(i)) {
+            count += 1;
+            if (horizon) horizon.spawnBayFeedback(i, '💧 Watered!', '#8ceee2');
+          } else {
+            break;
+          }
+        }
+      }
+      if (count > 0) {
+        Sunseed.audio.playScrub();
+        showToast('💧 Watered ' + count + ' thirsty bays!');
+        updateNumbers();
+      }
+    });
+    if (el.btnStewardTuning) el.btnStewardTuning.addEventListener('click', function () {
+      Sunseed.audio.playScrub();
+      switchTab('lumen');
+      setLumenSub('lab');
+      if (isMobileViewport()) setMobileTabletOpen(true);
+    });
+    if (el.btnStewardBasket) el.btnStewardBasket.addEventListener('click', function () {
+      var res = engine.sharePorchBasket();
+      if (res) {
+        Sunseed.audio.playComplete();
+        showToast('🎁 Shared a Porch Harvest Basket! +' + res.trust + ' ♡ Valley Standing');
+        renderJournal();
+        updateNumbers();
+      }
+    });
+    if (el.btnStewardCoop) el.btnStewardCoop.addEventListener('click', function () {
+      Sunseed.audio.playScrub();
+      switchTab('lumen');
+      setLumenSub('gear');
+      if (isMobileViewport()) setMobileTabletOpen(true);
     });
     if (el.btnStartCodesign) el.btnStartCodesign.addEventListener('click', function () {
       var sp = engine.startCodesignSprint();
