@@ -134,6 +134,7 @@
       inCpRefl: document.getElementById('in-cp-refl'),
       inCpPlural: document.getElementById('in-cp-plural'),
       inPronounPreview: document.getElementById('in-pronoun-preview'),
+      btnInlineSkip: document.getElementById('btn-inline-skip'),
 
       // Interactive Greenhouse Bench
       benchHintLine: document.getElementById('bench-hint-line'),
@@ -445,7 +446,7 @@
       },
       onStepChange: function (step, activeQueue) {
         syncPrologueClass(activeQueue);
-        el.dlgSkipBtn.hidden = !Boolean(step && activeQueue && activeQueue.mode === 'intro');
+        el.dlgSkipBtn.hidden = !Boolean(step && activeQueue && activeQueue.mode === 'intro' && step.type !== 'identity');
         if (!step) {
           horizon.setSceneImage(null);
           horizon.setIntroStage('awake');
@@ -653,8 +654,8 @@
       });
       inp.addEventListener('click', function (e) { e.stopPropagation(); });
     });
-    el.dlgSkipBtn.addEventListener('click', function (ev) {
-      ev.stopPropagation();
+    function skipPrologueNow(ev) {
+      if (ev) ev.stopPropagation();
       if (!el.dlgInlineIdentity.hidden) {
         engine.updateProfile({
           name: el.inName.value,
@@ -665,7 +666,9 @@
       }
       Sunseed.audio.playBuy();
       dialogue.skip();
-    });
+    }
+    el.dlgSkipBtn.addEventListener('click', skipPrologueNow);
+    el.btnInlineSkip.addEventListener('click', skipPrologueNow);
     el.dlgInlineIdentity.addEventListener('submit', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();

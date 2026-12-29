@@ -543,7 +543,7 @@ html, body {
   cursor: default;
 }
 .inline-id-row { display: grid; grid-template-columns: minmax(140px, 0.9fr) minmax(0, 1.1fr); gap: 10px; }
-.inline-id-actions { display: flex; justify-content: flex-end; }
+.inline-id-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 /* Mode B: 5-Tab Workshop Deck */
 .workshop-deck { padding: 12px 14px 14px; }
