@@ -598,7 +598,7 @@
         engine.completeIntro();
         syncDeckMode();
         updateNumbers();
-        showToast('Lumen unfolded its solar deck! Tend pots & deploy filters to clear the smog.');
+        showToast('Lumen tilted up its solar panel! Tend pots & deploy filters to clear the smog.');
       });
       syncDeckMode();
     }
@@ -1332,7 +1332,7 @@
       var netStr = (bRates.netPerSec >= 0 ? '+' : '−') + Math.abs(bRates.netPerSec).toFixed(2) + '%/s';
       el.lumenBattSub.textContent = st.lumenNapping
         ? ('Resting in sun until 45% (' + netStr + ')')
-        : ('Solar deck ' + netStr);
+        : ('Solar panel ' + netStr);
       el.btnChargeLumen.disabled = st.resources.solar < 10 || batt >= 98;
 
       // Card 1: Zero-FOMO Co-Op Project Checklist (single cozy upgrade per project)

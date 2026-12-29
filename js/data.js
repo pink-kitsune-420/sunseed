@@ -26,7 +26,7 @@
         accentStrong: '#1f6140',
         accentSoft: '#d2edd9'
       },
-      blurb: 'Smog hangs low over the old mill basin outside Elena’s glasshouse. A quiet solar-deck rover waits beside the workbench.'
+      blurb: 'Smog hangs low over the old mill basin outside Elena’s glasshouse. A quiet solar rover waits beside the workbench.'
     },
     {
       id: 'rust_harbor',
@@ -496,14 +496,14 @@
     }
   ];
 
-  // 3 Grounded Ecological AI Focus Modes for Lumen (Tabletop Solar-Deck Rover)
+  // 3 Grounded Ecological AI Focus Modes for Lumen (Tabletop Solar Rover)
   var LUMEN_MODES = [
     {
       id: 'sun_track',
       name: 'More Power',
       shortName: 'More Power',
       icon: '☀',
-      desc: 'Lumen tilts its solar deck and balances rooftop power so your battery charges faster.',
+      desc: 'Lumen tilts its solar panel and balances rooftop power so your battery charges faster.',
       effectLabel: '+45% ⚡ · +15% Bay speed',
       solarMult: 1.45,
       bioMult: 1.0,
@@ -878,7 +878,7 @@
       name: 'Roof Solar Panel',
       category: 'human',
       desc: 'Salvaged glass cells mounted on the glasshouse roof to generate ⚡ power in daylight (affected by soot & clouds).',
-      flavor: 'First thing Lumen’s solar deck helped you angle.',
+      flavor: 'First thing Lumen’s solar panel helped you angle.',
       baseCost: { parts: 8 },
       costScale: 1.24,
       solarPerSec: 1.6,
@@ -964,7 +964,7 @@
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach ♡ 12 Trust so neighbors welcome roaming garden bots.',
       welcomeText: 'The valley reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-deck bot that mists seedlings at dawn, checks leaf health, and gathers small scrap for recycling.',
+      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers small scrap for recycling.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       baseCost: { bio: 95, parts: 42, trust: 4 },
       costScale: 1.25,
@@ -1038,7 +1038,7 @@
     {
       id: 'clean_glass',
       name: 'Rainwater Deck Polish',
-      desc: 'Wipe baked soot off Lumen’s top solar deck and polish roof glass edges.',
+      desc: 'Wipe baked soot off Lumen’s top solar panel and polish roof glass edges.',
       effectLabel: '×1.5 ⚡ Solar & +25% Planter speed',
       cost: { parts: 12 },
       unlockAt: { unitId: 'solar_panel', count: 1 },
@@ -1177,7 +1177,7 @@
     },
     {
       id: 'gentle_solar',
-      name: 'High-Efficiency Solar Deck',
+      name: 'High-Efficiency Solar Panel',
       desc: 'Refined low-glare cells sip even diffuse overcast light effortlessly.',
       effectLabel: '+35% Solar Battery output per level',
       baseCost: 1,

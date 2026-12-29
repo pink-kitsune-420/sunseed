@@ -19,7 +19,7 @@
   var LUMEN_MOODS = [
     { max: 0.12, lines: [
       '“Take your time, {name}. The glass warms slowly in the morning.”',
-      '“My solar deck is tilted toward the east pane whenever you want to check the valley.”',
+      '“My solar panel is tilted toward the east pane whenever you want to check the valley.”',
       '“The room feels quieter—in a better way—with someone else here.”'
     ]},
     { max: 0.38, lines: [
@@ -35,7 +35,7 @@
     { max: 1.01, lines: [
       '“The valley outside is holding green light again.”',
       '“Not bad for salvaged panels and a very patient workbench.”',
-      '“Whenever you are ready for the next view, I will lower my solar deck.”'
+      '“Whenever you are ready for the next view, I will lower my solar panel.”'
     ]}
   ];
 
@@ -312,16 +312,16 @@
       title: 'Following the Sun',
       biome: 'any',
       beats: [
-        { speaker: 'Lumen', portrait: 'neutral', text: '“Watch—if I tilt my solar deck a few degrees east, I catch the early sunbeam right through the arched pane before the haze thickens.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“Elena wanted me to sip gently from whatever daylight reaches the bench, and stay steady even when clouds roll in.”' }
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Watch—if I tilt my little solar panel a few degrees east, I catch the early sunbeam right through the arched pane before the haze thickens.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Elena built me to sip gently from whatever daylight reaches the bench, and stay steady even when clouds roll in.”' }
       ],
       choices: [
         {
           label: '“Small, careful hardware is my favorite kind.”',
           reply: [
-            { speaker: 'Lumen', portrait: 'happy', text: 'The deck adjusts a degree brighter. “Mine too. Doing a useful job quietly seems more polite.”' }
+            { speaker: 'Lumen', portrait: 'happy', text: 'The little panel tilts a degree brighter. “Mine too. Doing a useful job quietly seems more polite.”' }
           ],
-          journal: 'Talked through solar-deck tilt geometry with Lumen at the bench.',
+          journal: 'Talked through solar-panel tilt geometry with Lumen at the bench.',
           reward: { solar: 18, trust: 2 }
         },
         {
@@ -636,7 +636,7 @@
       biome: 'any',
       beats: [
         { speaker: 'Lumen', portrait: 'neutral', text: '“Whenever you need to step away and rest, please do not worry about leaving me here.”' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“I lower my solar deck, watch the moon move across the glass, and keep the trays safe until you return.”' }
+        { speaker: 'Lumen', portrait: 'happy', text: '“I lower my solar panel, watch the moon move across the glass, and keep the trays safe until you return.”' }
       ],
       choices: [
         {
@@ -663,7 +663,7 @@
       title: 'The Bold Seagull',
       biome: 'rust_harbor',
       beats: [
-        { speaker: 'Lumen', portrait: 'shy', text: '“A seagull stared at my solar deck for forty seconds today. I think she was deciding whether glass panels count as mackerel.”' }
+        { speaker: 'Lumen', portrait: 'shy', text: '“A seagull stared at my solar panel for forty seconds today. I think she was deciding whether glass panels count as mackerel.”' }
       ],
       choices: [
         {
@@ -679,7 +679,7 @@
           reply: [
             { speaker: 'Lumen', portrait: 'happy', text: '“That is possible. I did rinse the salt off with rainwater this morning.”' }
           ],
-          journal: 'Lumen tilted its freshly rinsed solar deck toward the harbor sun.',
+          journal: 'Lumen tilted its freshly rinsed solar panel toward the harbor sun.',
           reward: { bio: 35, trust: 3 }
         }
       ]
@@ -778,7 +778,7 @@
       beats: [
         { speaker: 'Mara', portrait: 'neighbor', text: 'A woman in a faded machinist jacket stops outside the cracked frame with an empty steel thermos. Her eyes go straight to Lumen on the bench.' },
         { speaker: 'Mara', portrait: 'neighbor', text: '“Thought this place stayed locked,” she says. “Last time somebody parked a machine down here, it cost half the street their pensions. What’s that one taking?”' },
-        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen lowers its solar deck closer to its shell and dims its screen.' }
+        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen lowers its solar panel closer to its shell and dims its screen.' }
       ],
       choices: [
         {
@@ -955,7 +955,7 @@
           rewardText: 'Valley warmth & momentum boosted',
           buff: { solarMult: 1.15, scrubMult: 1.15, trustMult: 1.15 },
           after: [
-            { speaker: 'Nadia', portrait: 'neighbor', text: '“Deal—on one condition. We stamp a little solar-deck doodle at the top corner.”' }
+            { speaker: 'Nadia', portrait: 'neighbor', text: '“Deal—on one condition. We stamp a little solar-panel doodle at the top corner.”' }
           ],
           journal: 'Co-authored the harbor kelp-buoy guide with Nadia and a tiny Lumen stamp.'
         }
@@ -1032,7 +1032,7 @@
       title: 'Mint Tea & Tired Eyes',
       beats: [
         { speaker: 'Samira', portrait: 'neighbor', text: 'Elder Samira looks out over the chalky mining benches—not angry, just deeply tired of shiny vans promising miracles.' },
-        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen lowers its solar deck flat and rests quietly beside your canvas pack.' }
+        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen lowers its solar panel flat and rests quietly beside your canvas pack.' }
       ],
       choices: [
         {
@@ -1284,7 +1284,7 @@
     { id: 'sv_a4', biomeId: 'smog_valley', at: 0.68, speaker: 'Neighbor', role: 'neighbor', text: 'Two dented solar yard lamps sat by the gate with a sticky note: “for the bench rover.”' },
     { id: 'sv_a5', biomeId: 'smog_valley', at: 0.94, speaker: 'Radio', role: 'radio', text: '“First robin song picked up along the valley reed bed this morning.”' },
 
-    { id: 'rh_a1', biomeId: 'rust_harbor', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“A gull stared at my solar deck like it might be mackerel. Staying politely inside the arch.”' },
+    { id: 'rh_a1', biomeId: 'rust_harbor', at: 0.03, speaker: 'Lumen', role: 'lumen', text: '“A gull stared at my solar panel like it might be mackerel. Staying politely inside the arch.”' },
     { id: 'rh_a2', biomeId: 'rust_harbor', at: 0.32, speaker: 'Radio', role: 'radio', text: 'Harbor channel: “Zero sheen past the buoy line east of Pier Four.”' },
     { id: 'rh_a3', biomeId: 'rust_harbor', at: 0.64, speaker: 'Neighbor', role: 'neighbor', text: 'Nadia dropped off a tiny stitched oilskin cover with painted yellow anchors.' },
     { id: 'rh_a4', biomeId: 'rust_harbor', at: 0.94, speaker: 'Field Note', role: 'you', text: 'Salt and cedar instead of diesel. A harbor seal popped up right past the kelp raft.' },
