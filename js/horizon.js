@@ -57,27 +57,27 @@
     var introStage = 'awake'; // 'sleeping' | 'explore' | 'waking' | 'awake'
     var armMistTimer = 0;
 
-    // Verified zero-overlap 640x360 landmarks
-    // Arch glass opening: x=104..536 (elliptical arch crest at (320, 22), jambs y=108..208)
-    // Sill: y=208..218 | Shaded under-sill alcove: y=218..264 | Floor: y=264..286 | Workbench: y=286..360
+    // Audited zero-overlap 640x360 room landmarks
+    // Left wall: 2 upper shelves (y=48..168) + Dedicated Left Power Corner (y=174..272)
+    // Center: arched glasshouse (x=104..536) + 6 sunlit bays (y=162..214) + 6 shaded bays (y=220..264)
+    // Far-right wall: hinged Roof Access Hatch (y=20..58) + unobstructed cedar ladder (y=58..276)
+    // Workbench (y=286..360): tools (102..178) · open space · Lumen (246..314) · Tender Bot (386) · 3D Printer (454..520)
     var BAY_CENTERS = [148, 217, 286, 355, 424, 493];
     var LUMEN_POS = { x: 280, y: 306 };
     var LUMEN_RECT = { x: 246, y: 268, w: 68, h: 68 };
-    var BATTERY_POS = { x: 200, y: 306 };
-    var BATTERY_RECT = { x: 180, y: 282, w: 40, h: 48 };
+    var BATTERY_RECT = { x: 6, y: 174, w: 86, h: 98 };
     var TOOLS_RECT = { x: 102, y: 284, w: 76, h: 48 };
     var MUG_POS = { x: 84, y: 304 };
-    var TENDER_POS = { x: 428, y: 308 };
-    var PRINTER_POS = { x: 564, y: 290 };
-    var PRINTER_RECT = { x: 534, y: 266, w: 60, h: 64 };
-    var LADDER_RECT = { x: 548, y: 84, w: 78, h: 176 };
-    var SHELF_RECT = { x: 4, y: 64, w: 84, h: 182 };
-    var WINDOW_RECT = { x: 120, y: 24, w: 400, h: 136 };
-    var EINK_POS = { x: 96, y: 126 };
+    var TENDER_POS = { x: 386, y: 310 };
+    var PRINTER_POS = { x: 487, y: 294 };
+    var PRINTER_RECT = { x: 454, y: 268, w: 66, h: 66 };
+    var LADDER_RECT = { x: 564, y: 20, w: 66, h: 256 };
+    var SHELF_RECT = { x: 4, y: 48, w: 88, h: 120 };
+    var WINDOW_RECT = { x: 120, y: 24, w: 400, h: 132 };
 
     var EXPLORE_SPOTS = [
       { id: 'mug', x: 112, y: 298, r: 44 },
-      { id: 'shelf', x: 44, y: 158, r: 46 },
+      { id: 'shelf', x: 48, y: 118, r: 44 },
       { id: 'cloth', x: 280, y: 304, r: 52 }
     ];
 
@@ -258,42 +258,49 @@
       g.fillRect(414, 157, 122, 3);
       g.restore();
 
-      // 5. Lush layered flowering ivy vines draped around the upper arch
-      var leafC = ['#234d2d', '#3c7a45', '#65ad5e', '#99cf78'];
-      var drawLeafCluster = function (lx, ly, rad, seedN) {
+      // 5. Refined organic flowering ivy vines along the curved arch (finer curved stems & 2-4px leaves)
+      var drawLeafSpray = function (lx, ly, spread, seedN) {
         var lr = makeRng(seedN);
-        // Drop shadow on wood frame
-        g.fillStyle = 'rgba(20, 16, 12, 0.34)';
-        g.fillRect(lx - rad + 2, ly - rad + 3, rad * 2, rad * 2 - 2);
-        for (var l = 0; l < 11; l++) {
-          var px = lx + Math.round((lr() - 0.5) * rad * 2.1);
-          var py = ly + Math.round((lr() - 0.5) * rad * 1.4);
-          var lw = 5 + Math.floor(lr() * 6);
-          var lh = 4 + Math.floor(lr() * 5);
-          g.fillStyle = leafC[Math.min(3, Math.floor(lr() * 3.6))];
-          g.fillRect(px, py, lw, lh);
-          if (lr() > 0.6) {
-            g.fillStyle = '#99cf78';
-            g.fillRect(px + 1, py, 2, 2);
+        // Delicate dark vine stem
+        g.fillStyle = '#1e3f24';
+        for (var st = -spread; st <= spread; st += 3) {
+          var sy0 = ly + Math.round(Math.sin(st * 0.22 + seedN) * 3);
+          g.fillRect(lx + st, sy0, 3, 2);
+        }
+        // Tapered layered pixel leaves (2-4px clusters, zero blocky squares)
+        var leafPal = ['#234d2d', '#3c7a45', '#65ad5e', '#99cf78'];
+        for (var l = 0; l < 14; l++) {
+          var px = lx + Math.round((lr() - 0.5) * spread * 2.2);
+          var py = ly + Math.round((lr() - 0.5) * spread * 1.15);
+          var cIdx = Math.min(3, Math.floor(lr() * 3.7));
+          g.fillStyle = 'rgba(20, 14, 10, 0.28)';
+          g.fillRect(px + 1, py + 2, 4, 3);
+          g.fillStyle = leafPal[cIdx];
+          g.fillRect(px, py, 4, 3);
+          g.fillRect(px + (lr() > 0.5 ? 2 : -1), py - 1, 3, 2);
+          if (cIdx >= 2) {
+            g.fillStyle = '#a8de83';
+            g.fillRect(px + 1, py, 2, 1);
           }
         }
-        // Cream / marigold blossoms
+        // Subtle cream / marigold blossoms
         if (lr() > 0.35) {
-          var fx = lx + Math.round((lr() - 0.5) * rad);
-          var fy = ly + Math.round((lr() - 0.5) * (rad * 0.7));
+          var fx = lx + Math.round((lr() - 0.5) * spread * 1.1);
+          var fy = ly + Math.round((lr() - 0.5) * spread * 0.6);
           g.fillStyle = lr() > 0.5 ? '#f5d278' : '#fff4d4';
-          g.fillRect(fx, fy, 5, 5);
+          g.fillRect(fx, fy - 1, 2, 4);
+          g.fillRect(fx - 1, fy, 4, 2);
           g.fillStyle = '#b8762c';
-          g.fillRect(fx + 2, fy + 2, 2, 2);
+          g.fillRect(fx, fy, 2, 2);
         }
       };
       var archVines = [
-        [118, 92, 16], [138, 72, 18], [164, 54, 18], [194, 42, 16], [228, 34, 14],
-        [412, 34, 14], [448, 44, 17], [482, 58, 18], [508, 76, 17], [524, 98, 15],
-        [124, 118, 12], [130, 142, 10], [516, 124, 12], [512, 148, 9]
+        [114, 96, 11], [132, 74, 13], [158, 56, 14], [188, 43, 13], [220, 34, 11],
+        [420, 34, 11], [452, 44, 13], [484, 58, 14], [510, 78, 13], [526, 100, 11],
+        [118, 118, 8], [122, 138, 7], [520, 122, 8], [516, 142, 7]
       ];
       for (var av = 0; av < archVines.length; av++) {
-        drawLeafCluster(archVines[av][0], archVines[av][1], archVines[av][2], 900 + av * 37);
+        drawLeafSpray(archVines[av][0], archVines[av][1], archVines[av][2], 900 + av * 37);
       }
 
       // 6. Sunlit golden-cedar windowsill (y=208..218) + soft cast shadow below
@@ -305,19 +312,28 @@
       g.fillStyle = '#eed095'; g.fillRect(104, 208, 432, 1);
       g.fillStyle = '#7c5833'; g.fillRect(100, 215, 440, 3);
 
-      // 7. Left Wall Seed & Blueprint Shelves (x=8..88, y=92, 152, 212)
-      var shelfYs = [94, 152, 210];
+      // 7. Left Wall: Roof Solar Conduit + 2 Spacious Upper Shelves (y=92, 152) + Power Corner Steel Rails (y=178..266)
+      // Vertical copper roof-solar conduit descending from sloped roof into Left Power Corner
+      g.fillStyle = '#2d1f15'; g.fillRect(10, 12, 8, 232);
+      g.fillStyle = '#9c6c34'; g.fillRect(12, 12, 4, 230);
+      g.fillStyle = '#d8ae62'; g.fillRect(12, 12, 2, 230);
+      for (var clY = 34; clY <= 230; clY += 46) {
+        g.fillStyle = '#2f2117'; g.fillRect(8, clY, 12, 5);
+        g.fillStyle = '#687074'; g.fillRect(9, clY + 1, 10, 3);
+      }
+
+      // 2 Upper Seed & Blueprint Shelves (shifted neatly right of roof conduit: x=20..90)
+      var shelfYs = [92, 152];
       for (var sh = 0; sh < shelfYs.length; sh++) {
         var sy = shelfYs[sh];
-        g.fillStyle = 'rgba(20, 14, 10, 0.44)'; g.fillRect(6, sy + 8, 82, 8);
-        g.fillStyle = '#2d1f15'; g.fillRect(6, sy, 84, 10);
-        g.fillStyle = '#7c5b3e'; g.fillRect(8, sy + 2, 80, 6);
-        g.fillStyle = '#a47e55'; g.fillRect(8, sy + 2, 80, 2);
-        // Side brackets
-        g.fillStyle = '#3c2a1d'; g.fillRect(14, sy + 10, 5, 10); g.fillRect(72, sy + 10, 5, 10);
+        g.fillStyle = 'rgba(20, 14, 10, 0.44)'; g.fillRect(20, sy + 8, 70, 7);
+        g.fillStyle = '#2d1f15'; g.fillRect(20, sy, 72, 9);
+        g.fillStyle = '#7c5b3e'; g.fillRect(22, sy + 2, 68, 5);
+        g.fillStyle = '#a47e55'; g.fillRect(22, sy + 2, 68, 2);
+        g.fillStyle = '#3c2a1d'; g.fillRect(26, sy + 9, 5, 9); g.fillRect(78, sy + 9, 5, 9);
       }
-      // Top shelf: glass seed jars with cork/brass lids
-      var jars = [[14, 68, 16, 26, '#7cb8a2'], [36, 72, 14, 22, '#d4b572'], [56, 74, 18, 20, '#96c292']];
+      // Shelf 1: 3 glass seed jars with cork/brass lids
+      var jars = [[24, 66, 15, 26, '#7cb8a2'], [44, 70, 14, 22, '#d4b572'], [64, 72, 18, 20, '#96c292']];
       for (var jr = 0; jr < jars.length; jr++) {
         var jx = jars[jr][0], jy = jars[jr][1], jw = jars[jr][2], jh = jars[jr][3], jc = jars[jr][4];
         g.fillStyle = '#2f2117'; g.fillRect(jx, jy, jw, jh);
@@ -327,49 +343,62 @@
         g.fillStyle = '#a87c45'; g.fillRect(jx + 1, jy - 4, jw - 2, 5);
         g.fillStyle = '#d4ad68'; g.fillRect(jx + 2, jy - 3, jw - 4, 2);
       }
-      // Middle shelf: rolled blueprint scrolls & brass watering can
-      g.fillStyle = '#2f2117'; g.fillRect(12, 134, 42, 18);
-      g.fillStyle = '#f0e4c8'; g.fillRect(14, 136, 38, 14);
-      g.fillStyle = '#d4c29e'; g.fillRect(14, 145, 38, 5);
-      g.fillStyle = '#3f7868'; g.fillRect(28, 136, 6, 14); // ribbon
-      g.fillStyle = '#2f2117'; g.fillRect(58, 128, 22, 24);
-      g.fillStyle = '#a87a38'; g.fillRect(60, 130, 18, 20);
-      g.fillStyle = '#d8ae62'; g.fillRect(61, 130, 6, 18);
-      g.fillStyle = '#a87a38'; g.fillRect(50, 132, 10, 4); // spout
-      // Bottom shelf: tiny potted starts
-      var starts = [18, 50];
-      for (var st = 0; st < starts.length; st++) {
-        var bx = starts[st];
-        g.fillStyle = '#2f2117'; g.fillRect(bx, 192, 20, 18);
-        g.fillStyle = '#a86242'; g.fillRect(bx + 2, 194, 16, 14);
-        g.fillStyle = '#d4875e'; g.fillRect(bx + 1, 192, 18, 4);
-        g.fillStyle = '#3c7a45'; g.fillRect(bx + 6, 178, 8, 14);
-        g.fillStyle = '#7ec46c'; g.fillRect(bx + 4, 180, 5, 5); g.fillRect(bx + 11, 178, 6, 5);
+      // Shelf 2: rolled blueprint scrolls, Elena's green-bound field notebook & brass watering can
+      g.fillStyle = '#2f2117'; g.fillRect(23, 134, 28, 18);
+      g.fillStyle = '#f0e4c8'; g.fillRect(25, 136, 24, 14);
+      g.fillStyle = '#d4c29e'; g.fillRect(25, 145, 24, 5);
+      g.fillStyle = '#3f7868'; g.fillRect(34, 136, 5, 14);
+      // Green field notebook standing upright
+      g.fillStyle = '#2f2117'; g.fillRect(52, 128, 11, 24);
+      g.fillStyle = '#356b4d'; g.fillRect(54, 130, 7, 20);
+      g.fillStyle = '#e8c26c'; g.fillRect(55, 134, 5, 2);
+      // Brass watering can
+      g.fillStyle = '#2f2117'; g.fillRect(66, 130, 21, 22);
+      g.fillStyle = '#a87a38'; g.fillRect(68, 132, 17, 18);
+      g.fillStyle = '#d8ae62'; g.fillRect(69, 132, 5, 16);
+      g.fillStyle = '#a87a38'; g.fillRect(61, 134, 7, 3);
+
+      // Dedicated Left Power Corner recessed dark-steel backing & horizontal wall-mount rails (x=14..88, y=176..266)
+      g.fillStyle = '#241a13'; g.fillRect(14, 176, 74, 92);
+      g.fillStyle = '#30251d'; g.fillRect(16, 178, 70, 88);
+      // Horizontal steel Unistrut mounting rails for modular Battery Banks
+      var railYs = [224, 250];
+      for (var rl = 0; rl < railYs.length; rl++) {
+        g.fillStyle = '#22282a'; g.fillRect(16, railYs[rl], 70, 6);
+        g.fillStyle = '#586466'; g.fillRect(17, railYs[rl] + 1, 68, 3);
+        g.fillStyle = '#7c8a8c'; g.fillRect(17, railYs[rl] + 1, 68, 1);
       }
 
-      // 8. Right Wall Roof-Access Wooden Ladder (x=554..622, y=84..258) & hanging fern
+      // 8. Far-Right Utility Wall: Hinged Wooden Roof Access Hatch (y=20..58) & Unobstructed Cedar Ladder (y=58..276)
+      // Hinged Roof Access Hatch flush in sloped eaves (zero hanging fern!)
+      g.fillStyle = 'rgba(18, 12, 8, 0.45)'; g.fillRect(566, 22, 62, 38);
+      g.fillStyle = '#241a13'; g.fillRect(564, 20, 62, 38);
+      g.fillStyle = '#6c4f34'; g.fillRect(567, 23, 56, 32);
+      g.fillStyle = '#826040'; g.fillRect(570, 26, 50, 26);
+      // Recessed panel grain & subtle daylight seam along hatch edge
+      g.fillStyle = 'rgba(255, 246, 204, 0.35)'; g.fillRect(568, 24, 54, 2);
+      g.fillStyle = '#523b26'; g.fillRect(570, 38, 50, 2);
+      // Twin brass hinges on top & brass latch handle at bottom
+      g.fillStyle = '#c49442';
+      g.fillRect(574, 21, 8, 4); g.fillRect(608, 21, 8, 4);
+      g.fillStyle = '#2f2117'; g.fillRect(588, 48, 14, 5);
+      g.fillStyle = '#e5be6d'; g.fillRect(590, 49, 10, 3);
+
+      // Far-right slim cedar ladder running from wooden floor (y=276) straight up into the Roof Access Hatch (y=58)
       g.fillStyle = 'rgba(20, 14, 10, 0.36)';
-      g.fillRect(560, 88, 10, 172); g.fillRect(612, 88, 10, 172);
-      // Rails
+      g.fillRect(576, 60, 8, 216); g.fillRect(618, 60, 8, 216);
       g.fillStyle = '#2f2117';
-      g.fillRect(556, 84, 10, 176); g.fillRect(608, 84, 10, 176);
+      g.fillRect(572, 58, 9, 218); g.fillRect(615, 58, 9, 218);
       g.fillStyle = '#78573a';
-      g.fillRect(558, 86, 6, 172); g.fillRect(610, 86, 6, 172);
+      g.fillRect(574, 59, 5, 216); g.fillRect(617, 59, 5, 216);
       g.fillStyle = '#9e7852';
-      g.fillRect(558, 86, 2, 172); g.fillRect(610, 86, 2, 172);
-      // Rungs with cast shadows
-      for (var rg = 104; rg <= 240; rg += 26) {
-        g.fillStyle = 'rgba(20,14,10,0.34)'; g.fillRect(564, rg + 7, 46, 5);
-        g.fillStyle = '#2f2117'; g.fillRect(562, rg, 50, 8);
-        g.fillStyle = '#856241'; g.fillRect(564, rg + 2, 46, 4);
-        g.fillStyle = '#b0875a'; g.fillRect(564, rg + 2, 46, 1);
+      g.fillRect(574, 59, 2, 216); g.fillRect(617, 59, 2, 216);
+      for (var rg = 76; rg <= 258; rg += 26) {
+        g.fillStyle = 'rgba(20,14,10,0.34)'; g.fillRect(579, rg + 6, 38, 4);
+        g.fillStyle = '#2f2117'; g.fillRect(577, rg, 42, 7);
+        g.fillStyle = '#856241'; g.fillRect(579, rg + 2, 38, 3);
+        g.fillStyle = '#b0875a'; g.fillRect(579, rg + 2, 38, 1);
       }
-      // Hanging fern near upper right eaves
-      g.fillStyle = '#2f2117'; g.fillRect(584, 20, 4, 20);
-      g.fillRect(572, 38, 28, 16);
-      g.fillStyle = '#a66242'; g.fillRect(574, 40, 24, 12);
-      g.fillStyle = '#3c7a45'; g.fillRect(566, 36, 10, 16); g.fillRect(596, 36, 10, 18); g.fillRect(576, 30, 20, 10);
-      g.fillStyle = '#7ec46c'; g.fillRect(578, 30, 12, 5);
 
       // 9. Perspective Wooden Floor Planks (y=264..286)
       g.fillStyle = '#6c4d32'; g.fillRect(0, 264, W, 24);
@@ -656,35 +685,38 @@
         }
       }
 
-      // Near valley meadow strip
+      // Raised valley garden terrace (y=146..210) so built outdoor units show clearly ABOVE the sunlit sill bays!
       ctx.fillStyle = lerpColor('#6f6856', '#4a8e54', p);
-      ctx.fillRect(96, 174, 448, 36);
-      ctx.fillStyle = lerpColor('#7f7762', '#64ad5c', p);
-      ctx.fillRect(96, 174, 448, 6);
+      ctx.fillRect(96, 148, 448, 62);
+      ctx.fillStyle = lerpColor('#827a64', '#64ad5c', p);
+      ctx.fillRect(96, 148, 448, 6);
 
-      // Animated Built Outdoor Units visible right through the glass!
+      // Animated Built Outdoor Units clearly visible above the sill planters!
       var units = (state && state.units) || {};
       if ((units.mycelium_filter || 0) >= 1) {
         var sc = Math.min(6, units.mycelium_filter);
         for (var sf = 0; sf < sc; sf++) {
-          var fx = 122 + sf * 28;
-          ctx.fillStyle = '#337542'; ctx.fillRect(fx, 180, 22, 8);
+          var fx = 148 + sf * 28;
+          ctx.fillStyle = '#2b6138'; ctx.fillRect(fx, 152, 22, 7);
+          ctx.fillStyle = '#4f9c54'; ctx.fillRect(fx + 1, 150, 20, 4);
           ctx.fillStyle = '#f5cf54';
-          ctx.fillRect(fx + 3, 176, 4, 4); ctx.fillRect(fx + 14, 175, 4, 4);
+          ctx.fillRect(fx + 3, 146, 4, 4); ctx.fillRect(fx + 14, 145, 4, 4);
+          ctx.fillStyle = '#5c3c22';
+          ctx.fillRect(fx + 4, 147, 2, 2); ctx.fillRect(fx + 15, 146, 2, 2);
         }
       }
       if ((units.reed_bed || 0) >= 1) {
-        ctx.fillStyle = '#2b7d8a'; ctx.fillRect(262, 180, 56, 12);
-        ctx.fillStyle = '#5eb8be'; ctx.fillRect(266, 182, 48, 4);
+        ctx.fillStyle = '#2b7d8a'; ctx.fillRect(262, 150, 56, 11);
+        ctx.fillStyle = '#5eb8be'; ctx.fillRect(266, 152, 48, 4);
         ctx.fillStyle = '#4e9656';
-        ctx.fillRect(268, 172, 3, 10); ctx.fillRect(280, 170, 3, 12); ctx.fillRect(306, 173, 3, 9);
+        ctx.fillRect(268, 141, 3, 10); ctx.fillRect(280, 139, 3, 12); ctx.fillRect(306, 142, 3, 9);
       }
       if ((units.biochar_scrubber || 0) >= 1) {
-        ctx.fillStyle = '#6c5238'; ctx.fillRect(334, 168, 30, 20);
-        ctx.fillStyle = '#2c7080'; ctx.fillRect(330, 162, 38, 6);
-        ctx.fillStyle = '#9cf0b4'; ctx.fillRect(344, 176, 10, 6);
+        ctx.fillStyle = '#6c5238'; ctx.fillRect(334, 138, 30, 19);
+        ctx.fillStyle = '#2c7080'; ctx.fillRect(330, 132, 38, 6);
+        ctx.fillStyle = '#9cf0b4'; ctx.fillRect(344, 145, 10, 6);
         if (!reduced) {
-          var puffY = 156 - Math.floor((time * 12) % 14);
+          var puffY = 126 - Math.floor((time * 12) % 14);
           ctx.fillStyle = 'rgba(224, 252, 236, 0.72)';
           ctx.fillRect(345, puffY, 8, 4);
         }
@@ -692,14 +724,14 @@
       if ((units.wind_loom || 0) >= 1) {
         var wc = Math.min(3, units.wind_loom);
         for (var wl = 0; wl < wc; wl++) {
-          var lx = 414 + wl * 38;
-          var ly = 132 + (wl % 2) * 10;
-          ctx.fillStyle = '#4f483e'; ctx.fillRect(lx - 1, ly, 3, 52);
+          var lx = 414 + wl * 36;
+          var ly = 112 + (wl % 2) * 9;
+          ctx.fillStyle = '#4f483e'; ctx.fillRect(lx - 1, ly, 3, 46);
           var phase = reduced ? wl : (time * 3.0 + wl * 1.4);
           ctx.strokeStyle = '#efe6ce'; ctx.lineWidth = 3;
           for (var bl = 0; bl < 3; bl++) {
             var ba = phase + (bl * Math.PI * 2) / 3;
-            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(ba) * 16, ly + Math.sin(ba) * 16); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(ba) * 15, ly + Math.sin(ba) * 15); ctx.stroke();
           }
           ctx.fillStyle = '#c49442'; ctx.fillRect(lx - 3, ly - 3, 6, 6);
         }
@@ -707,10 +739,30 @@
       if ((units.canopy_spire || 0) >= 1 && !reduced) {
         for (var pb = 0; pb < Math.min(4, units.canopy_spire); pb++) {
           var pbx = Math.round(180 + pb * 76 + Math.sin(time * 1.6 + pb * 2.1) * 20);
-          var pby = Math.round(134 + Math.cos(time * 2.2 + pb * 1.4) * 9);
+          var pby = Math.round(114 + Math.cos(time * 2.2 + pb * 1.4) * 8);
           ctx.fillStyle = '#ffe89c'; ctx.fillRect(pbx, pby, 4, 4);
           ctx.fillStyle = 'rgba(255,255,240,0.6)'; ctx.fillRect(pbx - 2, pby - 2, 2, 2);
         }
+      }
+
+      // Exterior Porch Post Solar E-Ink Air Display visible outside the left window pane!
+      if (state && state.introComplete && state.completedCoopIds && state.completedCoopIds.porch_chalkboard) {
+        var px = 114, py = 118;
+        // Cedar porch post descending to porch rail
+        ctx.fillStyle = '#2f2117'; ctx.fillRect(px + 9, py + 24, 8, 42);
+        ctx.fillStyle = '#755338'; ctx.fillRect(px + 11, py + 24, 4, 42);
+        // Angled mini solar cell atop e-ink board
+        ctx.fillStyle = '#2f2117'; ctx.fillRect(px + 2, py - 5, 22, 6);
+        ctx.fillStyle = '#245d6b'; ctx.fillRect(px + 3, py - 4, 20, 4);
+        ctx.fillStyle = '#5ca9b5'; ctx.fillRect(px + 4, py - 4, 18, 1);
+        // Weatherproof e-ink frame
+        ctx.fillStyle = '#2f2117'; ctx.fillRect(px, py, 26, 26);
+        ctx.fillStyle = '#6c4f34'; ctx.fillRect(px + 2, py + 2, 22, 22);
+        ctx.fillStyle = '#efe9d4'; ctx.fillRect(px + 4, py + 4, 18, 17);
+        ctx.fillStyle = '#384a40'; ctx.fillRect(px + 6, py + 7, 12, 2); ctx.fillRect(px + 6, py + 11, 9, 2);
+        var airBarW = Math.max(3, Math.round(clamp(p, 0, 1) * 14));
+        ctx.fillStyle = '#b8ceb8'; ctx.fillRect(px + 6, py + 15, 14, 4);
+        ctx.fillStyle = '#2e8459'; ctx.fillRect(px + 6, py + 15, airBarW, 4);
       }
 
       // Atmospheric haze film fading as valley clears
@@ -719,23 +771,6 @@
         ctx.fillStyle = 'rgba(204, 192, 160, ' + hazeA.toFixed(3) + ')';
         ctx.fillRect(96, 18, 448, 192);
       }
-    }
-
-    function drawSolarEInkDisplay(p) {
-      var x = EINK_POS.x - 16;
-      var y = EINK_POS.y - 16;
-      ctx.fillStyle = 'rgba(28, 20, 14, 0.42)'; ctx.fillRect(x + 2, y + 2, 32, 30);
-      ctx.fillStyle = '#2f2117'; ctx.fillRect(x, y, 32, 28);
-      ctx.fillStyle = '#6c4f34'; ctx.fillRect(x + 2, y + 2, 28, 24);
-      ctx.fillStyle = '#245d6b'; ctx.fillRect(x + 4, y - 4, 24, 5);
-      ctx.fillStyle = '#5ca9b5'; ctx.fillRect(x + 5, y - 3, 22, 1);
-      ctx.fillStyle = '#efe9d4'; ctx.fillRect(x + 4, y + 5, 24, 18);
-      ctx.fillStyle = '#d4ccb4'; ctx.fillRect(x + 4, y + 21, 24, 2);
-      ctx.fillStyle = '#384a40'; ctx.fillRect(x + 6, y + 8, 14, 2); ctx.fillRect(x + 6, y + 12, 10, 2);
-      var barW = Math.max(3, Math.round(clamp(p, 0, 1) * 18));
-      ctx.fillStyle = '#b8ceb8'; ctx.fillRect(x + 6, y + 16, 18, 4);
-      ctx.fillStyle = '#2e8459'; ctx.fillRect(x + 6, y + 16, barW, 4);
-      ctx.fillStyle = '#7cd196'; ctx.fillRect(x + 6, y + 16, barW, 1);
     }
 
     // Sunlit Sill Bays (0..5) flush on sill y=212
@@ -915,14 +950,14 @@
       var isWiping = Boolean(state.activeChore && state.activeChore.type === 'wipe_panels');
       if (isWiping) {
         var wp = clamp(state.activeChore.elapsed / Math.max(0.1, state.activeChore.duration), 0, 1);
-        ctx.fillStyle = '#24362e'; ctx.fillRect(562, 74, 52, 8);
-        ctx.fillStyle = '#9ef5cb'; ctx.fillRect(564, 76, Math.round(48 * wp), 4);
-        ctx.fillStyle = '#fffef0'; ctx.fillRect(564 + Math.round(46 * wp), 75, 3, 6);
+        ctx.fillStyle = '#24362e'; ctx.fillRect(568, 38, 54, 9);
+        ctx.fillStyle = '#9ef5cb'; ctx.fillRect(570, 40, Math.round(50 * wp), 5);
+        ctx.fillStyle = '#fffef0'; ctx.fillRect(570 + Math.round(48 * wp), 39, 3, 7);
         return;
       }
       if (clarity < 55 && (state.lumenTier || 0) < 3) {
-        var bob = reduced ? 0 : Math.round(Math.sin(time * 3.8) * 2.2);
-        var ax = 588, ay = 76 + bob;
+        var bob = reduced ? 0 : Math.round(Math.sin(time * 3.8) * 1.8);
+        var ax = 595, ay = 40 + bob;
         ctx.fillStyle = '#2f2117'; ctx.fillRect(ax - 11, ay - 9, 22, 18);
         ctx.fillStyle = '#c47b35'; ctx.fillRect(ax - 9, ay - 7, 18, 14);
         ctx.fillStyle = '#f5ca6e'; ctx.fillRect(ax - 8, ay - 6, 16, 12);
@@ -934,44 +969,83 @@
       }
     }
 
-    function drawBatteryBank(state) {
-      var hasBatt = Boolean(state && ((state.units && state.units.battery_bank > 0) || (state.completedCoopIds && state.completedCoopIds.salvage_battery_pack)));
-      if (!hasBatt) return;
-      var x = BATTERY_POS.x, y = BATTERY_POS.y;
+    // Dedicated Left Power Corner: Wall-Mounted Solar Charge Controller + Modular Stacking Salvaged Battery Banks
+    function drawPowerCorner(state, reduced) {
+      if (!state || !state.introComplete) return;
       var maxB = Sunseed.getMaxBattery ? Sunseed.getMaxBattery(state) : 120;
       var pct = clamp((state.resources.solar || 0) / Math.max(1, maxB), 0, 1);
-      ctx.fillStyle = 'rgba(32, 22, 14, 0.44)'; ctx.fillRect(x - 21, y + 18, 44, 7);
-      ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 19, y - 16, 38, 36);
-      ctx.fillStyle = '#475758'; ctx.fillRect(x - 17, y - 14, 34, 32);
-      ctx.fillStyle = '#687a7a'; ctx.fillRect(x - 17, y - 14, 34, 4);
-      ctx.fillStyle = '#333f3f'; ctx.fillRect(x - 17, y + 13, 34, 5);
-      ctx.fillStyle = '#8c5e27';
-      ctx.fillRect(x - 15, y - 12, 3, 3); ctx.fillRect(x + 12, y - 12, 3, 3);
-      ctx.fillRect(x - 15, y + 10, 3, 3); ctx.fillRect(x + 12, y + 10, 3, 3);
-      ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 12, y - 21, 7, 6); ctx.fillRect(x + 5, y - 21, 7, 6);
-      ctx.fillStyle = '#cfa04e'; ctx.fillRect(x - 10, y - 20, 4, 4); ctx.fillRect(x + 6, y - 20, 4, 4);
-      ctx.fillStyle = '#232c2c';
-      for (var vy = -4; vy <= 6; vy += 4) ctx.fillRect(x - 12, y + vy, 11, 2);
-      ctx.fillStyle = '#182628'; ctx.fillRect(x + 3, y - 7, 10, 18);
-      for (var bar = 0; bar < 4; bar++) {
-        ctx.fillStyle = pct > bar * 0.22 ? (pct < 0.25 ? '#e07a52' : '#7ae8aa') : '#293e40';
-        ctx.fillRect(x + 5, y + 6 - bar * 4, 6, 3);
+      var bankCount = (state.units && state.units.battery_bank) || 0;
+      var lowGrid = pct < 0.2;
+
+      // 1. Starter Wall-Mounted Solar Charge Controller (x=16..84, y=178..208) linked to vertical roof conduit
+      ctx.fillStyle = '#221811'; ctx.fillRect(16, 178, 68, 30);
+      ctx.fillStyle = '#475758'; ctx.fillRect(18, 180, 64, 26);
+      ctx.fillStyle = '#687a7a'; ctx.fillRect(18, 180, 64, 3);
+      ctx.fillStyle = '#333f3f'; ctx.fillRect(18, 202, 64, 4);
+      // Copper conduit elbow entering left side of controller
+      ctx.fillStyle = '#c49442'; ctx.fillRect(13, 188, 6, 5);
+      // Small charge controller LCD & live status LED
+      ctx.fillStyle = '#182628'; ctx.fillRect(24, 186, 36, 12);
+      var miniFill = Math.max(2, Math.round(pct * 30));
+      ctx.fillStyle = lowGrid ? '#e07a52' : '#7ae8aa';
+      ctx.fillRect(27, 190, miniFill, 4);
+      var ledPulse = reduced ? 0.9 : (0.55 + 0.45 * Math.sin(time * 3.2));
+      ctx.fillStyle = lowGrid ? '#f2b857' : ('rgba(126, 232, 173, ' + ledPulse.toFixed(2) + ')');
+      ctx.fillRect(67, 188, 6, 6);
+      // Insulated power lead dropping toward workbench floor
+      ctx.fillStyle = '#2a221b'; ctx.fillRect(82, 196, 6, 90);
+      ctx.fillStyle = '#485454'; ctx.fillRect(84, 196, 2, 90);
+
+      // 2. Modular Vented Steel Salvaged Battery Banks bolted onto steel wall rails (y=214..264)
+      var drawWallModule = function (mx, my) {
+        // Copper jumper up to controller / busbar
+        ctx.fillStyle = '#c49442'; ctx.fillRect(mx + 6, my - 5, 4, 5); ctx.fillRect(mx + 22, my - 5, 4, 5);
+        // Vented steel enclosure
+        ctx.fillStyle = '#221811'; ctx.fillRect(mx, my, 32, 48);
+        ctx.fillStyle = '#465658'; ctx.fillRect(mx + 2, my + 2, 28, 44);
+        ctx.fillStyle = '#687c7e'; ctx.fillRect(mx + 2, my + 2, 28, 3);
+        ctx.fillStyle = '#303b3d'; ctx.fillRect(mx + 2, my + 41, 28, 5);
+        // Brass mounting bolts
+        ctx.fillStyle = '#cfa04e';
+        ctx.fillRect(mx + 4, my + 4, 2, 2); ctx.fillRect(mx + 26, my + 4, 2, 2);
+        ctx.fillRect(mx + 4, my + 42, 2, 2); ctx.fillRect(mx + 26, my + 42, 2, 2);
+        // Cooling louver slits on left
+        ctx.fillStyle = '#232c2c';
+        for (var vy = 12; vy <= 32; vy += 5) ctx.fillRect(mx + 5, my + vy, 9, 2);
+        // Live 4-bar LED charge gauge on right
+        ctx.fillStyle = '#162426'; ctx.fillRect(mx + 18, my + 12, 9, 22);
+        for (var bar = 0; bar < 4; bar++) {
+          ctx.fillStyle = pct > bar * 0.22 ? (lowGrid ? '#e07a52' : '#7ae8aa') : '#293e40';
+          ctx.fillRect(mx + 20, my + 28 - bar * 5, 5, 3);
+        }
+      };
+
+      if (bankCount >= 1) {
+        drawWallModule(16, 214);
+      }
+      if (bankCount >= 2) {
+        // Copper busbar linking module 1 & 2
+        ctx.fillStyle = '#cfa04e'; ctx.fillRect(46, 222, 6, 4);
+        drawWallModule(50, 214);
+      }
+      if (bankCount >= 3) {
+        // Compact expansion cell pack & glowing count badge above rails
+        ctx.fillStyle = '#221811'; ctx.fillRect(24, 207, 50, 8);
+        ctx.fillStyle = '#385c4e'; ctx.fillRect(26, 209, 46, 4);
+        ctx.fillStyle = '#9ef5cb'; ctx.fillRect(28, 210, Math.min(42, bankCount * 7), 2);
       }
     }
 
     function drawSpareBenchProps() {
-      // Cozy terracotta pots & coiled twine on right bench when 3D Printer isn't built yet
-      var x = 510, y = 306;
+      // Cozy spare terracotta pots & coiled twine on right-center workbench before 3D Printer is refurbished
+      var x = 486, y = 308;
       ctx.fillStyle = 'rgba(30, 20, 12, 0.36)'; ctx.fillRect(x - 18, y + 12, 58, 7);
-      // Coiled twine
       ctx.fillStyle = '#2f2117'; ctx.fillRect(x + 18, y + 6, 24, 10);
       ctx.fillStyle = '#b08b58'; ctx.fillRect(x + 20, y + 8, 20, 6);
       ctx.fillStyle = '#d4b482'; ctx.fillRect(x + 22, y + 8, 16, 2);
-      // Larger pot
       ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 2, y - 8, 20, 24);
       ctx.fillStyle = '#a86242'; ctx.fillRect(x, y - 4, 16, 18);
       ctx.fillStyle = '#d4875e'; ctx.fillRect(x - 3, y - 8, 22, 5);
-      // Smaller pot
       ctx.fillStyle = '#2f2117'; ctx.fillRect(x - 20, y, 16, 16);
       ctx.fillStyle = '#995538'; ctx.fillRect(x - 18, y + 3, 12, 11);
       ctx.fillStyle = '#c47b54'; ctx.fillRect(x - 21, y, 18, 4);
@@ -1005,21 +1079,28 @@
       ctx.fillStyle = '#fffef4'; ctx.fillRect(x - 1, y - 1, 3, 3);
     }
 
+    // Tier 1 Wired Greenhouse Bus: copper conduit linking Lumen back to Left Power Corner & bay drip manifold
     function drawWiredBusConduit(t, reduced) {
-      var y = LUMEN_POS.y + 18;
-      ctx.fillStyle = 'rgba(24, 18, 12, 0.42)'; ctx.fillRect(LUMEN_POS.x + 25, y + 3, 124, 4);
-      ctx.fillStyle = '#2d2621'; ctx.fillRect(LUMEN_POS.x + 24, y - 2, 126, 6);
-      ctx.fillStyle = '#b47c3e'; ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 4);
-      ctx.fillStyle = '#e5be6d'; ctx.fillRect(LUMEN_POS.x + 25, y - 1, 124, 1);
-      var bx = LUMEN_POS.x + 124;
-      ctx.fillStyle = '#2d2621'; ctx.fillRect(bx, y - 10, 18, 16);
-      ctx.fillStyle = '#385c4e'; ctx.fillRect(bx + 2, y - 8, 14, 12);
-      ctx.fillStyle = '#c49442'; ctx.fillRect(bx + 2, y - 8, 14, 2);
+      var y = 288;
+      var xStart = 88;
+      var xEnd = LUMEN_POS.x - 22;
+      ctx.fillStyle = 'rgba(24, 18, 12, 0.38)'; ctx.fillRect(xStart, y + 3, xEnd - xStart, 4);
+      ctx.fillStyle = '#2d2621'; ctx.fillRect(xStart, y - 2, xEnd - xStart + 4, 6);
+      ctx.fillStyle = '#b47c3e'; ctx.fillRect(xStart, y - 1, xEnd - xStart + 2, 4);
+      ctx.fillStyle = '#e5be6d'; ctx.fillRect(xStart, y - 1, xEnd - xStart + 2, 1);
+      // Brass junction box linking into Left Power Corner lead
+      ctx.fillStyle = '#2d2621'; ctx.fillRect(xStart - 6, y - 7, 16, 14);
+      ctx.fillStyle = '#385c4e'; ctx.fillRect(xStart - 4, y - 5, 12, 10);
+      ctx.fillStyle = '#c49442'; ctx.fillRect(xStart - 4, y - 5, 12, 2);
       var pulse = reduced ? 0.8 : (0.45 + 0.55 * Math.sin(t * 3.4));
       ctx.fillStyle = 'rgba(110, 242, 186, ' + pulse.toFixed(2) + ')';
-      ctx.fillRect(bx + 5, y - 3, 4, 4); ctx.fillRect(bx + 11, y - 3, 3, 3);
+      ctx.fillRect(xStart - 1, y - 1, 4, 4);
+      // Small vertical drop into Lumen's left port
+      ctx.fillStyle = '#2d2621'; ctx.fillRect(xEnd - 2, y, 5, LUMEN_POS.y + 12 - y);
+      ctx.fillStyle = '#b47c3e'; ctx.fillRect(xEnd - 1, y, 3, LUMEN_POS.y + 11 - y);
       if (!reduced) {
-        var sx = LUMEN_POS.x + 28 + Math.floor((t * 42) % 92);
+        var span = xEnd - xStart - 16;
+        var sx = xEnd - 10 - Math.floor((t * 48) % Math.max(12, span));
         ctx.fillStyle = '#9ef5cb'; ctx.fillRect(sx, y, 4, 2);
       }
     }
@@ -1318,10 +1399,8 @@
         }
       }
 
-      // 5. Mounted Solar E-Ink Air Display, 12 Two-Zone Interactive Bays & Rooftop Ladder Cue
-      if (state && state.introComplete && state.completedCoopIds && state.completedCoopIds.porch_chalkboard) {
-        drawSolarEInkDisplay(p);
-      }
+      // 5. Wall-Mounted Left Power Corner, 12 Two-Zone Interactive Bays & Roof Hatch Ladder Cue
+      drawPowerCorner(state, reduced);
       drawSunlitBays(state, reduced);
       drawShadedMushroomRack(state, reduced);
       drawLadderCue(state, reduced);
@@ -1354,8 +1433,7 @@
         }
       }
 
-      // 7. Foreground workbench stations
-      drawBatteryBank(state);
+      // 7. Foreground workbench stations (clean open bench — Battery Banks live on Left Power Corner!)
       if (introStage === 'explore' || introStage === 'sleeping') {
         drawCanvasCloth(LUMEN_POS.x, LUMEN_POS.y, time, reduced);
         ctx.fillStyle = 'rgba(22, 26, 28, 0.28)';
@@ -1430,8 +1508,7 @@
       if (!state || !state.introComplete) return null;
       if (inRect(pt, LUMEN_RECT)) return 'lumen';
       if (state.printerUnlocked && inRect(pt, PRINTER_RECT)) return 'printer';
-      var hasBatt = Boolean((state.units && state.units.battery_bank > 0) || (state.completedCoopIds && state.completedCoopIds.salvage_battery_pack));
-      if (hasBatt && inRect(pt, BATTERY_RECT)) return 'battery';
+      if ((!opts.canOpenTab || opts.canOpenTab('build')) && inRect(pt, BATTERY_RECT)) return 'battery';
       if (state.unlockedCrops && state.unlockedCrops.mycelium) {
         for (var j = 0; j < (state.shadeBayCount || 0); j++) {
           if (inRect(pt, getBayRect(6 + j))) return 'bay_' + (6 + j);
@@ -1496,7 +1573,7 @@
         spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 16, '#ffe89c', 8);
         if (opts.onLumenClick) opts.onLumenClick();
       } else if (hit === 'ladder') {
-        spawnBurst(586, 118, '#ffe89c', 8);
+        spawnBurst(595, 54, '#ffe89c', 8);
         if (opts.onLadderClick) opts.onLadderClick();
       } else if (hit && hit.indexOf('bay_') === 0) {
         if (opts.onBayClick) opts.onBayClick(parseInt(hit.slice(4), 10));

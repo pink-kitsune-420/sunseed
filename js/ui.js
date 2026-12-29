@@ -498,8 +498,14 @@
             ? '✨ Rooftop solar panels auto-washed (100%)'
             : ('🪜 Climb ladder to wipe rooftop panels (' + skClarity + '%)');
         } else if (target === 'battery') {
+          var stBat = engine.getState();
+          var curWhB = Math.round(stBat.resources.solar || 0);
+          var maxWhB = Math.round(engine.getMaxBattery());
+          var banksB = (stBat.units && stBat.units.battery_bank) || 0;
           el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '🔋 Salvaged Battery Bank (Build)';
+          el.hoverHint.textContent = banksB > 0
+            ? ('🔋 Wall Power Panel · ' + curWhB + '/' + maxWhB + ' Wh (' + banksB + ' Bank' + (banksB === 1 ? '' : 's') + ')')
+            : ('⚡ Solar Charge Controller · ' + curWhB + '/' + maxWhB + ' Wh (Build)');
         } else if (target === 'tools') {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '🛠 Build & Salvage';
@@ -555,15 +561,15 @@
       onLadderClick: function () {
         var stS = engine.getState();
         if (stS.lumenTier >= 3) {
-          if (horizon) horizon.spawnFloatingText(568, 104, '✨ Auto-Wash Active!', '#9ef5cb');
+          if (horizon) horizon.spawnFloatingText(580, 62, '✨ Auto-Wash Active!', '#9ef5cb');
           return;
         }
         if (engine.startChore('wipe_panels')) {
           Sunseed.audio.playScrub();
-          if (horizon) horizon.spawnFloatingText(576, 108, '🪜 Climbing to roof…', '#ffe89c');
+          if (horizon) horizon.spawnFloatingText(580, 62, '🪜 Climbing to roof…', '#ffe89c');
           updateNumbers();
         } else if (stS.activeChore && stS.activeChore.type === 'wipe_panels') {
-          if (horizon) horizon.spawnFloatingText(576, 108, 'Wiping panels…', '#fff8dc');
+          if (horizon) horizon.spawnFloatingText(580, 62, 'Wiping panels…', '#fff8dc');
         }
       },
       onSceneSpotClick: function (spotId) {
@@ -2251,7 +2257,7 @@
       onChoreComplete: function (res) {
         Sunseed.audio.playSunbeam();
         if (res.type === 'wipe_panels') {
-          if (horizon) horizon.spawnFloatingText(568, 104, '✨ Roof panels 100%!', '#ffe384');
+          if (horizon) horizon.spawnFloatingText(580, 62, '✨ Roof panels 100%!', '#ffe384');
           showToast(res.solar > 0 ? ('Roof panels wiped to 100%! (+' + res.solar + ' Wh)') : 'Roof panels wiped to 100%! (Battery full)');
         } else if (res.type === 'salvage') {
           showToast('Recycled +' + res.parts + ' ⚙ Parts' + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
