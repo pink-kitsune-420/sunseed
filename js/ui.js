@@ -234,6 +234,8 @@
       ramUsageFill: document.getElementById('ram-usage-fill'),
       ramCapSub: document.getElementById('ram-cap-sub'),
       clusterWorkersList: document.getElementById('cluster-workers-list'),
+      miniModelsSection: document.getElementById('mini-models-section'),
+      miniModelsLockedHint: document.getElementById('mini-models-locked-hint'),
       codingCountChip: document.getElementById('coding-count-chip'),
       codingActiveWrap: document.getElementById('coding-active-wrap'),
       codingActiveTitle: document.getElementById('coding-active-title'),
@@ -248,6 +250,8 @@
       codingRevPrompt: document.getElementById('coding-rev-prompt'),
       codingChoices: document.getElementById('coding-choices'),
       codingSpecsList: document.getElementById('coding-specs-list'),
+      codingShippedChips: document.getElementById('coding-shipped-chips'),
+      codingLockedHint: document.getElementById('coding-locked-hint'),
       codesignStatusChip: document.getElementById('codesign-status-chip'),
       codesignIdleWrap: document.getElementById('codesign-idle-wrap'),
       btnStartCodesign: document.getElementById('btn-start-codesign'),
@@ -634,14 +638,25 @@
       el.modelsList.innerHTML = '';
       (Sunseed.MINI_MODELS || []).forEach(function (def) {
         var row = document.createElement('div');
-        row.className = 'model-row';
+        row.className = 'model-row compact';
         var top = document.createElement('div');
-        top.className = 'ai-head';
+        top.className = 'model-compact-top';
+
+        var left = document.createElement('div');
+        left.className = 'model-compact-left';
         var nm = document.createElement('strong');
         nm.className = 'coop-title';
         nm.textContent = def.icon + ' ' + def.name;
-        var chips = document.createElement('span');
-        chips.className = 'head-chips';
+        var sub = document.createElement('span');
+        sub.className = 'station-sub';
+        sub.title = def.desc;
+        left.appendChild(nm);
+        left.appendChild(sub);
+
+        var actions = document.createElement('div');
+        actions.className = 'model-compact-actions';
+        var chip = document.createElement('span');
+        chip.className = 'tiny-chip';
         var ramBtn = document.createElement('button');
         ramBtn.type = 'button';
         ramBtn.className = 'ram-toggle-btn';
@@ -655,30 +670,6 @@
             showToast('Need ' + res.needGb + ' GB free RAM (only ' + res.freeGb + ' GB free) — unload a model or add a Green Compute Node.');
           }
         });
-        var chip = document.createElement('span');
-        chip.className = 'tiny-chip';
-        chips.appendChild(ramBtn);
-        chips.appendChild(chip);
-        top.appendChild(nm);
-        top.appendChild(chips);
-        row.appendChild(top);
-
-        var ds = document.createElement('div');
-        ds.className = 'item-desc';
-        ds.textContent = def.effectPerLv + ' · ' + def.desc;
-        row.appendChild(ds);
-
-        var trk = document.createElement('div');
-        trk.className = 'meter-track';
-        var fl = document.createElement('div');
-        fl.className = 'meter-fill model';
-        trk.appendChild(fl);
-        row.appendChild(trk);
-
-        var foot = document.createElement('div');
-        foot.className = 'model-foot';
-        var sub = document.createElement('span');
-        sub.className = 'station-sub';
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'buy-btn';
@@ -699,11 +690,23 @@
             updateNumbers();
           }
         });
-        foot.appendChild(sub);
-        foot.appendChild(btn);
-        row.appendChild(foot);
+        actions.appendChild(chip);
+        actions.appendChild(ramBtn);
+        actions.appendChild(btn);
+
+        top.appendChild(left);
+        top.appendChild(actions);
+        row.appendChild(top);
+
+        var trk = document.createElement('div');
+        trk.className = 'meter-track';
+        var fl = document.createElement('div');
+        fl.className = 'meter-fill model';
+        trk.appendChild(fl);
+        row.appendChild(trk);
+
         el.modelsList.appendChild(row);
-        modelRowMap[def.id] = { row: row, chip: chip, ramBtn: ramBtn, fl: fl, sub: sub, btn: btn, def: def };
+        modelRowMap[def.id] = { row: row, chip: chip, ramBtn: ramBtn, trk: trk, fl: fl, sub: sub, btn: btn, def: def };
       });
     }
 
@@ -2679,13 +2682,14 @@
         if (isCodingNow) {
           var cPct = Math.min(100, Math.round((ac.elapsed / Math.max(1, ac.duration)) * 100));
           var cLeft = Math.max(0, Math.ceil((ac.duration - ac.elapsed) / codeSpd));
+          var cLeftStr = cLeft >= 60 ? (Math.floor(cLeft / 60) + 'm ' + (cLeft % 60) + 's') : (cLeft + 's');
           var steps = acSpec.steps || ['Drafting & testing…'];
           var stepIdx = Math.min(steps.length - 1, Math.floor((cPct / 100) * steps.length));
           el.codingActiveTitle.textContent = acSpec.icon + ' ' + acSpec.name;
           el.codingActiveNote.textContent = acSpec.elenaNote || '';
           el.codingActiveStep.textContent = rates.ecoActive
             ? '🌙 Paused in Eco Mode (0W — resumes at dawn)'
-            : (rates.aiLabPowerPaused ? 'Paused · Battery empty' : ('⌨️ ' + steps[stepIdx] + ' (' + cLeft + 's)'));
+            : (rates.aiLabPowerPaused ? 'Paused · Battery empty' : ('⌨️ ' + steps[stepIdx] + ' (' + cLeftStr + ')'));
           el.codingActivePct.textContent = cPct + '%';
           el.codingActiveFill.style.width = cPct + '%';
           el.codingActiveMeta.textContent = (acSpec.codeRamGb || 2) + ' GB RAM reserved · −' + swCat.drawW.toFixed(1) + 'W live';
@@ -2731,10 +2735,21 @@
         if (specsSig !== lastCodingSpecsSig) {
           lastCodingSpecsSig = specsSig;
           el.codingSpecsList.innerHTML = '';
+          if (el.codingShippedChips) el.codingShippedChips.innerHTML = '';
+          var actionable = [];
+          var shippedList = [];
+          var lockedList = [];
           swCat.items.forEach(function (it) {
+            if (it.shipped) shippedList.push(it);
+            else if (it.unlocked) actionable.push(it);
+            else lockedList.push(it);
+          });
+
+          el.codingSpecsList.hidden = actionable.length === 0;
+          actionable.forEach(function (it) {
             var sp = it.spec;
             var row = document.createElement('div');
-            row.className = 'coding-row' + (it.shipped ? ' is-shipped' : (!it.unlocked ? ' is-locked' : ''));
+            row.className = 'coding-row';
             var top = document.createElement('div');
             top.className = 'ai-head';
             var nm = document.createElement('strong');
@@ -2742,58 +2757,86 @@
             nm.textContent = sp.icon + ' ' + sp.name;
             var tag = document.createElement('span');
             tag.className = 'tiny-chip';
-            tag.textContent = it.shipped
-              ? (it.cleanCommit ? '✨ Clean Commit' : '✓ Shipped')
-              : (sp.kind === 'worker' ? (sp.workerRamGb + ' GB Worker') : '0 GB Firmware');
+            tag.textContent = sp.kind === 'worker' ? (sp.workerRamGb + ' GB Worker') : '0 GB Firmware';
             top.appendChild(nm);
             top.appendChild(tag);
             row.appendChild(top);
 
             var ds = document.createElement('div');
             ds.className = 'item-desc';
-            ds.textContent = it.unlocked ? sp.effectSummary : ('🔒 ' + it.lockReason);
+            ds.textContent = sp.effectSummary;
             row.appendChild(ds);
 
-            if (it.unlocked && !it.shipped) {
-              var foot = document.createElement('div');
-              foot.className = 'model-foot';
-              var estSec = Math.max(1, Math.ceil((sp.codeSec || 20) / codeSpd));
-              var sub = document.createElement('span');
-              sub.className = 'station-sub';
-              sub.textContent = 'Needs ' + sp.codeRamGb + ' GB free RAM · −' + swCat.drawW.toFixed(1) + 'W · ~' + estSec + 's';
-              var btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'buy-btn';
-              btn.disabled = !it.canStart;
-              if (ac) {
-                btn.textContent = ac.specId === sp.id ? 'In Progress…' : 'Bench Busy';
-              } else if (rates.ecoActive) {
-                btn.textContent = '🌙 Eco Standby';
-              } else if (!it.hasRam) {
-                btn.textContent = 'Need ' + sp.codeRamGb + ' GB RAM';
-              } else {
-                btn.textContent = '▶ Code with Lumen';
-              }
-              btn.addEventListener('click', function () {
-                var started = engine.startAgenticCoding(sp.id);
-                if (started) {
-                  Sunseed.audio.playScrub();
-                  showToast('💻 Co-writing ' + sp.name + ' (' + sp.codeRamGb + ' GB RAM · −' + started.drawW.toFixed(1) + 'W)…');
-                  updateNumbers();
-                }
-              });
-              foot.appendChild(sub);
-              foot.appendChild(btn);
-              row.appendChild(foot);
+            var foot = document.createElement('div');
+            foot.className = 'model-foot';
+            var estSec = Math.max(1, Math.ceil((sp.codeSec || 45) / codeSpd));
+            var estStr = estSec >= 60 ? (Math.floor(estSec / 60) + 'm ' + (estSec % 60) + 's') : (estSec + 's');
+            var sub = document.createElement('span');
+            sub.className = 'station-sub';
+            sub.textContent = sp.codeRamGb + ' GB RAM · −' + swCat.drawW.toFixed(1) + 'W · ~' + estStr;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'buy-btn';
+            btn.disabled = !it.canStart;
+            if (ac) {
+              btn.textContent = ac.specId === sp.id ? 'In Progress…' : 'Bench Busy';
+            } else if (rates.ecoActive) {
+              btn.textContent = '🌙 Eco Standby';
+            } else if (!it.hasRam) {
+              btn.textContent = 'Need ' + sp.codeRamGb + ' GB RAM';
+            } else {
+              btn.textContent = '▶ Code with Lumen';
             }
+            btn.addEventListener('click', function () {
+              var started = engine.startAgenticCoding(sp.id);
+              if (started) {
+                Sunseed.audio.playScrub();
+                showToast('💻 Co-writing ' + sp.name + ' (' + sp.codeRamGb + ' GB RAM · −' + started.drawW.toFixed(1) + 'W)…');
+                updateNumbers();
+              }
+            });
+            foot.appendChild(sub);
+            foot.appendChild(btn);
+            row.appendChild(foot);
             el.codingSpecsList.appendChild(row);
           });
+
+          if (el.codingShippedChips) {
+            el.codingShippedChips.hidden = shippedList.length === 0;
+            shippedList.forEach(function (it) {
+              var chip = document.createElement('span');
+              chip.className = 'shipped-chip';
+              chip.textContent = '✓ ' + it.spec.icon + ' ' + it.spec.name + (it.cleanCommit ? ' ✨' : '');
+              chip.title = it.spec.effectSummary;
+              el.codingShippedChips.appendChild(chip);
+            });
+          }
+
+          if (el.codingLockedHint) {
+            if (lockedList.length === 0) {
+              el.codingLockedHint.hidden = true;
+            } else {
+              el.codingLockedHint.hidden = false;
+              var nextLocked = lockedList[0];
+              el.codingLockedHint.textContent = '🔒 ' + lockedList.length + ' more design' + (lockedList.length > 1 ? 's' : '') + ' ahead — next: ' + nextLocked.lockReason + '.';
+            }
+          }
         }
       }
 
       if (el.modelsSpeedChip) {
         el.modelsSpeedChip.textContent = trainSpd.toFixed(1) + '× Speed';
       }
+      var hasMiniUnlock = swCat.shippedCount > 0
+        || tuningStatus.solvedCount > 0
+        || (st.lumenTier || 0) >= 1
+        || Boolean(st.activeTraining)
+        || Boolean(st.miniModels && ((st.miniModels.vision && (st.miniModels.vision.lv > 0 || st.miniModels.vision.xp > 0))
+          || (st.miniModels.botany && (st.miniModels.botany.lv > 0 || st.miniModels.botany.xp > 0))
+          || (st.miniModels.grid && (st.miniModels.grid.lv > 0 || st.miniModels.grid.xp > 0))));
+      if (el.miniModelsSection) el.miniModelsSection.hidden = !hasMiniUnlock;
+      if (el.miniModelsLockedHint) el.miniModelsLockedHint.hidden = hasMiniUnlock;
+
       var activeTr = st.activeTraining;
       var loadedMapUi = st.loadedModels || {};
       Object.keys(modelRowMap).forEach(function (mid) {
@@ -2811,7 +2854,7 @@
         if (mr.ramBtn) {
           var mRamGb = def.ramGb || 2;
           if (slot.lv < 1) {
-            mr.ramBtn.textContent = mRamGb + ' GB (Lv.1+)';
+            mr.ramBtn.textContent = mRamGb + ' GB';
             mr.ramBtn.className = 'ram-toggle-btn';
             mr.ramBtn.disabled = true;
           } else {
@@ -2820,6 +2863,7 @@
             mr.ramBtn.disabled = !mLoaded && ramInfo.freeGb < mRamGb;
           }
         }
+        if (mr.trk) mr.trk.hidden = !isThisTr && slot.xp <= 0 && !maxed;
         if (isThisTr) {
           var trPct = Math.min(100, Math.round((activeTr.elapsed / Math.max(1, activeTr.duration)) * 100));
           var trLeft = Math.max(0, Math.ceil((activeTr.duration - activeTr.elapsed) / trainSpd));
@@ -2833,15 +2877,15 @@
           mr.btn.textContent = '⏹ Stop';
         } else if (maxed) {
           mr.fl.style.width = '100%';
-          mr.sub.textContent = 'Maxed out ✓';
+          mr.sub.textContent = def.effectPerLv + ' · Maxed ✓';
           mr.btn.disabled = true;
-          mr.btn.textContent = 'Maxed ✓';
+          mr.btn.textContent = 'Max ✓';
         } else {
           mr.fl.style.width = Math.min(100, Math.round((slot.xp / Math.max(1, needXp)) * 100)) + '%';
-          mr.sub.textContent = 'XP ' + Math.floor(slot.xp) + '/' + needXp;
+          mr.sub.textContent = def.effectPerLv + (slot.xp > 0 ? (' · XP ' + Math.floor(slot.xp) + '/' + needXp) : '');
           var canTr = !activeTr && engine.canPowerAiLabDraw(trDrawW);
           mr.btn.disabled = !canTr;
-          mr.btn.textContent = activeTr ? 'Busy…' : (rates.ecoActive ? '🌙 Eco Standby' : ('⚡ Train (−' + trDrawW.toFixed(1) + 'W · ~' + estSec + 's)'));
+          mr.btn.textContent = activeTr ? 'Busy' : (rates.ecoActive ? '🌙 Eco' : ('⚡ Train (~' + estSec + 's)'));
         }
       });
 
