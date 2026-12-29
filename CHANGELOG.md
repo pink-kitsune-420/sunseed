@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Modular Story Architecture & Live Interactive Story Reviewer (`story-review.html`)**:
+  - Split the 1,500-line `js/story.js` monolith into 4 clean, easy-to-edit story modules under `js/story/` (**`prologue.js`**, **`chats.js`**, **`milestones.js`**, **`letters.js`**) plus a compact **`js/story.js`** registry & `Sunseed.getStoryCatalog()` helper (100% zero-build classic scripts).
+  - Added standalone **`story-review.html`** (works offline on `file://` and live on GitHub Pages) to browse, search, filter by category/Era, test live `{name}` / pronoun rendering, read every branch reply side-by-side, and click **`▶ Preview`** to step interactively through any Prologue beat, Workbench Chat, Elena Letter, Era Milestone, Postcard, Field Tuning, or Team Project.
 - **Live Power Load Breakdown & Strategic `🌙 Eco / Low-Power Mode`**:
   - Added a live itemized **`Loads:`** breakdown inside **Solar, Roof & Glass** (`Greenhouse`, `Night Heat/Lamp`, `Rigs`, `AI Lab`, `Research`, `3D Printer`, `Team Project`) so you always know exactly what is drawing battery power.
   - Added **`🌙 Eco Mode`** (1-tap toggle in **Solar, Roof & Glass** + contextual **`🌙 Eco Mode`** pill on the Steward Strip at night/low battery, plus an **`Auto at Night`** checkbox): greenhouse bays and passive human eco-tech keep running at **100%** (and Lumen can still chat!), while Lumen’s auto-tending, AI Lab, Research, Team Project analysis, and 3D Printer rest safely at `0W`, powered rigs & AI bots drop into low-power standby (`−70%` draw / `40%` pace), and baseline/night lamps dim `−60%` (`1.10W → 0.44W`).
