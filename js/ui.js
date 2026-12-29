@@ -213,6 +213,8 @@
       coopReadyWrap: document.getElementById('coop-ready-wrap'),
       coopFindingLine: document.getElementById('coop-finding-line'),
       coopReadyReward: document.getElementById('coop-ready-reward'),
+      coopReadyCosts: document.getElementById('coop-ready-costs'),
+      btnCoopCancel: document.getElementById('btn-coop-cancel'),
       btnCoopAssemble: document.getElementById('btn-coop-assemble'),
       toggleShowCoopDone: document.getElementById('toggle-show-coop-done'),
       coopChecklist: document.getElementById('coop-checklist'),
@@ -1349,7 +1351,7 @@
         if (coop.phase === 'analyzing') {
           el.coopProgressWrap.hidden = false;
           el.coopReadyWrap.hidden = true;
-          var aLeft = Math.max(0, Math.ceil(coop.duration - coop.elapsed));
+          var aLeft = Math.max(0, Math.ceil((coop.duration - coop.elapsed) / Math.max(0.25, rates.gridThrottle)));
           var apct = Math.min(100, Math.round((coop.elapsed / Math.max(0.1, coop.duration)) * 100));
           el.coopPhaseLabel.textContent = st.lumenNapping ? 'Paused (Lumen sun-napping)…' : ((activeProj.analyzeLabel || 'Lumen analyzing') + '… ' + aLeft + 's left');
           el.coopPhasePct.textContent = apct + '%';
@@ -1359,6 +1361,9 @@
           el.coopReadyWrap.hidden = false;
           el.coopFindingLine.textContent = activeProj.lumenFinding;
           el.coopReadyReward.textContent = activeProj.rewardText;
+          var craftCost = engine.getCoopCraftCost(activeProj.id);
+          updateCostPills(el.coopReadyCosts, craftCost, st);
+          el.btnCoopAssemble.disabled = !engine.canAfford(craftCost);
           el.btnCoopAssemble.textContent = '🛠 ' + (activeProj.assembleLabel || 'Assemble Together') + ' (~' + activeProj.craftSec + 's)';
         } else if (coop.phase === 'crafting') {
           el.coopProgressWrap.hidden = false;
@@ -1450,7 +1455,8 @@
         } else if (batt < 16) {
           entry.btn.textContent = 'Needs 16% 🔋';
         } else {
-          entry.btn.textContent = '🔍 Analyze (~' + p.analyzeSec + 's · −' + (p.lumenEnergyCost || 6) + '% 🔋)';
+          var analyzeDrawW = ((Sunseed.COOP_ANALYZE_POWER_DRAW || 0.4) * (rates.mods.powerUseMult || 1)).toFixed(2);
+          entry.btn.textContent = '🔍 Analyze (~' + p.analyzeSec + 's · −' + analyzeDrawW + 'W)';
         }
       });
 
@@ -1711,6 +1717,12 @@
         Sunseed.audio.playSunbeam();
         updateNumbers();
         showToast('Topped up Lumen’s battery (+35% 🔋)!');
+      }
+    });
+    el.btnCoopCancel.addEventListener('click', function () {
+      if (engine.cancelCoopReady()) {
+        Sunseed.audio.playScrub();
+        updateNumbers();
       }
     });
     el.btnCoopAssemble.addEventListener('click', function () {

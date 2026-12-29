@@ -263,7 +263,23 @@
     var list = Sunseed.COOP_PROJECTS || [];
     var eng = state.engLevel || 1;
     var tier = state.lumenTier || 0;
-    return list.filter(function (p) { return p.minEng <= eng && p.minTier <= tier; });
+    return list.filter(function (p) {
+      return p.minEng <= eng && p.minTier <= tier && (!p.reqCrop || isCropUnlocked(state, p.reqCrop));
+    });
+  }
+
+  function getCoopCraftCost(state, projectId) {
+    var proj = getCoopProjectById(projectId);
+    if (!proj || !proj.craftCost) return {};
+    var m = computeModifiers(state);
+    var discount = 1 - m.costDiscount;
+    var cost = {};
+    var keys = Object.keys(proj.craftCost);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      cost[k] = Math.ceil(proj.craftCost[k] * discount);
+    }
+    return cost;
   }
 
   function getPrinterDesignById(designId) {
@@ -493,6 +509,9 @@
     }
     if (state.printerUnlocked && state.activePrint) {
       rawSolarUse += Sunseed.PRINTER_POWER_DRAW || 0.6;
+    }
+    if (state.coop && state.coop.phase === 'analyzing' && !state.lumenNapping) {
+      rawSolarUse += Sunseed.COOP_ANALYZE_POWER_DRAW || 0.4;
     }
 
     var sunGen = rawSunGen * m.solarMult * m.clarityMult * weather.sunMult * m.journeyBonus;
@@ -1296,7 +1315,7 @@
           state.coop.cooldown = Math.max(0, state.coop.cooldown - dt);
         }
         if (state.coop.phase === 'analyzing' && !state.lumenNapping) {
-          state.coop.elapsed += dt;
+          state.coop.elapsed += dt * rates.gridThrottle;
           if (state.coop.elapsed >= state.coop.duration) {
             state.coop.phase = 'ready';
             state.coop.elapsed = state.coop.duration;
@@ -1450,11 +1469,22 @@
       if (!state.coop || state.coop.phase !== 'ready') return false;
       var proj = getCoopProjectById(state.coop.projectId);
       if (!proj) return false;
+      var cost = getCoopCraftCost(state, proj.id);
+      if (!canAfford(state, cost)) return false;
+      spend(state, cost);
       state.coop.phase = 'crafting';
       state.coop.elapsed = 0;
       state.coop.duration = proj.craftSec || 12;
       save();
       if (callbacks.onChange) callbacks.onChange('coop_assemble');
+      return true;
+    }
+
+    function cancelCoopReady() {
+      if (!state.coop || state.coop.phase !== 'ready') return false;
+      state.coop = { projectId: null, phase: 'idle', elapsed: 0, duration: 0, choiceIndex: null, cooldown: state.coop.cooldown || 0 };
+      save();
+      if (callbacks.onChange) callbacks.onChange('coop_cancel');
       return true;
     }
 
@@ -1816,9 +1846,11 @@
       getLumenBatteryRates: function () { return getLumenBatteryRates(state); },
       getEngXpForNext: function (lv) { return getEngXpForNext(lv != null ? lv : state.engLevel); },
       getUnlockedCoopProjects: function () { return getUnlockedCoopProjects(state); },
+      getCoopCraftCost: function (id) { return getCoopCraftCost(state, id); },
       getCoopProjectById: getCoopProjectById,
       startCoopAnalyze: startCoopAnalyze,
       startCoopAssemble: startCoopAssemble,
+      cancelCoopReady: cancelCoopReady,
       chooseCoopDesign: chooseCoopDesign,
       getPrinterDesignCost: function (id) { return getPrinterDesignCost(state, id); },
       isPrinterDesignUnlocked: function (d) { return isPrinterDesignUnlocked(state, d); },

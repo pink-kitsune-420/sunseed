@@ -206,7 +206,8 @@
     }
   ];
 
-  // 8 Curated Single-Upgrade Cozy Co-Op Engineering Projects & Neighbor Requests (zero FOMO)
+  // 9 Curated Single-Upgrade Cozy Co-Op Engineering Projects & Neighbor Requests (zero FOMO)
+  var COOP_ANALYZE_POWER_DRAW = 0.4;
   var COOP_PROJECTS = [
     {
       id: 'mrs_chen_cistern',
@@ -222,9 +223,10 @@
       lumenFinding: '“If the mesh is too fine, a heavy downpour overflows the gutter. Pairing a slanted leaf screen above a pop-out charcoal-and-mesh cartridge catches fine ash cleanly—here are the exact cut lengths for your scrap pipe.”',
       assembleLabel: 'Build & Fit Filter',
       craftLabel: 'Cutting pipe & assembling filter from Lumen’s sketch',
-      rewardText: '+30 Eng XP · +8 ♡ · +10 ⚙ · +6% Smog clear · +5% Trust',
+      craftCost: { parts: 4, sprouts: 6 },
+      rewardText: '+30 Eng XP · +10 ♡ · +6% Smog clear · +5% Trust',
       engXp: 30,
-      rewards: { trust: 8, parts: 10 },
+      rewards: { trust: 10 },
       permBuff: { scrubMult: 1.06, trustMult: 1.05 },
       journal: 'Designed and built a rinseable downspout filter with Lumen for Mrs. Chen’s rain barrel—catches fine ash without clogging in storms, and she asked for the sketch to share down the lane.'
     },
@@ -242,9 +244,10 @@
       lumenFinding: '“E-ink only draws power when the screen updates—if I refresh it every fifteen minutes as the wind shifts, one tiny scrap solar cell runs it all week.”',
       assembleLabel: 'Mount Solar E-Ink Display',
       craftLabel: 'Wiring e-ink screen & mounting porch frame',
-      rewardText: '+32 Eng XP · +10 ♡ · +8 ⚙ · +10% Trust · +5% Solar',
+      craftCost: { parts: 8 },
+      rewardText: '+32 Eng XP · +12 ♡ · +10% Trust · +5% Solar',
       engXp: 32,
-      rewards: { trust: 10, parts: 8 },
+      rewards: { trust: 12 },
       permBuff: { trustMult: 1.10, solarMult: 1.05 },
       journal: 'Mounted a small solar e-ink display on the porch post showing today’s air quality and clear walking windows.'
     },
@@ -262,11 +265,12 @@
       lumenFinding: '“Fourteen cells still hold a rock-steady charge. Matching their voltages inside a vented steel enclosure with a BMS and thermal fuse gives us a safe, repeatable blueprint whenever we need extra storage.”',
       assembleLabel: 'Wire Prototype Battery Bank',
       craftLabel: 'Wiring matched cells & thermal fuse',
-      rewardText: 'Unlocks Salvaged Battery Bank (+1 built · +150 Wh) · +36 Eng XP · +12 ⚙ · −5% ⚡ draw',
+      craftCost: { parts: 12 },
+      rewardText: 'Unlocks Salvaged Battery Bank (+1 built · +150 Wh) · +36 Eng XP · −5% ⚡ draw',
       engXp: 36,
       unlocksUnit: 'battery_bank',
       grantsUnit: true,
-      rewards: { solar: 150, parts: 12 },
+      rewards: { solar: 150 },
       permBuff: { powerUseMult: 0.95 },
       journal: 'Matched fourteen healthy depot laptop cells with Lumen to wire our first Salvaged Battery Bank (+150 Wh) and wrote down the recipe in Build.'
     },
@@ -284,6 +288,7 @@
       lumenFinding: '“The controller board is still healthy—swapping two salvaged steppers and leveling the heated bed will have it printing custom brackets and shells on recycled plastic.”',
       assembleLabel: 'Refurbish 3D Printer',
       craftLabel: 'Swapping belt motors & leveling heated bed',
+      craftCost: { parts: 20 },
       rewardText: 'Unlocks Solar 3D Printer · +40 Eng XP · +10 ♡',
       engXp: 40,
       rewards: { trust: 10 },
@@ -298,6 +303,7 @@
       prompt: 'Gray overcast mornings slow down the bubbling algae tubes on the bench, and steady grow lights drain too much battery. Work with Lumen to find a low-watt way to keep them thriving.',
       minEng: 2,
       minTier: 1,
+      reqCrop: 'algae',
       analyzeSec: 32,
       craftSec: 14,
       lumenEnergyCost: 6,
@@ -305,6 +311,7 @@
       lumenFinding: '“Algae thrive with short rests between flashes, so blinking scrap LEDs beside angled reflectors grows denser batches on less battery.”',
       assembleLabel: 'Mount Reflectors & Timer',
       craftLabel: 'Shaping tin reflectors & wiring blink timer',
+      craftCost: { parts: 14, algae: 8 },
       rewardText: '+40 Eng XP · +20 🌱 · +30 Wh ⚡ · +10% Bay yield · −4% ⚡ draw',
       engXp: 40,
       rewards: { bio: 20, solar: 30 },
@@ -325,9 +332,10 @@
       lumenFinding: '“A tiny light sensor inside a hollow bamboo float reads silt depth and tips a bright wooden flag visible right from the bank.”',
       assembleLabel: 'Launch Bamboo Float',
       craftLabel: 'Sealing bamboo float & painted warning flag',
-      rewardText: '+44 Eng XP · +24 🌱 · +10 ♡ · +14 ⚙ · +7% Smog clear · +8% Bio',
+      craftCost: { parts: 18, bio: 15 },
+      rewardText: '+44 Eng XP · +14 ♡ · +7% Smog clear · +8% Bio',
       engXp: 44,
-      rewards: { bio: 24, trust: 10, parts: 14 },
+      rewards: { trust: 14 },
       permBuff: { scrubMult: 1.07, bioMult: 1.08 },
       journal: 'Set a bamboo silt float upstream of the creek reeds with the lock-keeper so muddy runoff never catches anyone off guard.'
     },
@@ -345,10 +353,11 @@
       lumenFinding: '“Grouping screwdrivers, tape, and a tester by repair job cuts hunting time in half and leaves room for tea mugs.”',
       assembleLabel: 'Set Up Tool Table',
       craftLabel: 'Setting up shared pegboard & repair guides',
-      rewardText: 'Unlocks Repair Bench recipe · +46 Eng XP · +26 ⚙ · +12 ♡ · +10% Scrap · +8% Trust',
+      craftCost: { parts: 28 },
+      rewardText: 'Unlocks Repair Bench recipe · +46 Eng XP · +14 ♡ · +10% Scrap · +8% Trust',
       engXp: 46,
       unlocksUnit: 'repair_bench',
-      rewards: { parts: 26, trust: 12 },
+      rewards: { trust: 14 },
       permBuff: { salvageMult: 1.10, trustMult: 1.08 },
       journal: 'Put together a shared porch tool board with labeled bins and sketches—now we have the Community Recycling & Repair Bench recipe ready in Build.'
     },
@@ -366,9 +375,10 @@
       lumenFinding: '“Dwarf sunflowers and clover shade each other nicely, and a painted wooden stick dipped in the pot shows dry soil at a glance.”',
       assembleLabel: 'Pack Classroom Seed Kits',
       craftLabel: 'Packing cedar window boxes & soil-check sticks',
-      rewardText: '+52 Eng XP · +32 🌱 · +14 ♡ · +10% Bay yield · +7% Smog clear',
+      craftCost: { parts: 22, sprouts: 20 },
+      rewardText: '+52 Eng XP · +32 🌱 · +18 ♡ · +10% Bay yield · +7% Smog clear',
       engXp: 52,
-      rewards: { bio: 32, trust: 14 },
+      rewards: { bio: 32, trust: 18 },
       permBuff: { planterYieldMult: 1.10, scrubMult: 1.07 },
       journal: 'Brought cedar window planters, heirloom seed envelopes, and painted wooden moisture sticks over to the schoolhouse.'
     },
@@ -386,9 +396,10 @@
       lumenFinding: '“Two thin cork rings under the top collar cut the evening hum nearly in half and let the blades spin much more smoothly.”',
       assembleLabel: 'Fit Cork Shims',
       craftLabel: 'Cutting recycled cork shims & fitting collar',
-      rewardText: '+58 Eng XP · +80 Wh ⚡ · +20 ⚙ · +8% Solar · −5% ⚡ draw',
+      craftCost: { parts: 30, bio: 30 },
+      rewardText: '+58 Eng XP · +80 Wh ⚡ · +8% Solar · −5% ⚡ draw',
       engXp: 58,
-      rewards: { solar: 80, parts: 20 },
+      rewards: { solar: 80 },
       permBuff: { solarMult: 1.08, powerUseMult: 0.95 },
       journal: 'Tucked recycled cork rings beneath the wind-loom collars—now the evening breeze hums softly while generating steadier power.'
     }
@@ -1268,6 +1279,7 @@
   Sunseed.CROPS = CROPS;
   Sunseed.PLANTER_SLOT_COSTS = PLANTER_SLOT_COSTS;
   Sunseed.LUMEN_TIERS = LUMEN_TIERS;
+  Sunseed.COOP_ANALYZE_POWER_DRAW = COOP_ANALYZE_POWER_DRAW;
   Sunseed.COOP_PROJECTS = COOP_PROJECTS;
   Sunseed.COOP_DAILY_FAVOR = COOP_DAILY_FAVOR;
   Sunseed.PRINTER_POWER_DRAW = PRINTER_POWER_DRAW;
