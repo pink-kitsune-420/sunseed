@@ -20,9 +20,9 @@ All game dialogue lives in small, focused modules under `js/story/`:
 ## 2. Character Voice Cards & Canon Backstory
 
 - **Prologue / Field Narrator**: Spare, sensory, unhurried. Rain on glass, cold tea, cedar, brass keys. Show small lived-in details instead of explaining the theme.
-- **Elena**: Fast-thinking, hyper-creative, ADHD mind that jumps three steps ahead of her hands. Brilliant with software, not a natural hardware engineer (she only managed to assemble Lumen's working prototype frame by having an AI walk her step-by-step through wiring and schematics). Built Lumen so she'd have a calm, local thought-partner to catch her racing ideas and organize her messy notebooks. Currently offline at her aunt's coastal cabin with her open-hardware friend **Priya** writing up the clean-room proof to shut down her old company's legal claim. Never uses corporate buzzwords.
-- **Lumen**: Gentle, modest, slightly literal (*Mosscap / Baymax* warmth). Deeply capable on a 5-watt board (running on Elena's code + `{name}`'s power-routing layout). Works wonderfully on a quiet desk, yet its prototype casing is too delicate for a bumpy bus trip because Elena simply doesn't have steady hands for tiny screws and solder—which is why Lumen stayed behind on the bench and loves collaborating with `{name}` on repairs and valley builds.
-- **Player (`{name}`)**: A quiet, steady-handed hardware maker who stopped posting schematics online after getting tired of strangers picking fights. The one person who could read Elena's chaotic shorthand without getting dizzy. Short, natural replies — never thesis statements.
+- **Elena**: Fast-thinking, creative ADHD mind who lives in software and code (assembled Lumen's prototype with AI guidance rather than hardware experience). Built Lumen to help catch her racing thoughts and keep her ideas organized. Currently offline at her aunt's coastal cabin with her friend **Priya** writing up the clean-room proof. Warm, casual, never corporate.
+- **Lumen**: Gentle, modest, slightly literal (*Mosscap / Baymax* warmth). Runs on a 5-watt board (Elena's code + `{name}`'s power-routing notes). Works great on a quiet desk, a bit too delicate for travel—stayed on the bench and loves teaming up with `{name}` on repairs and valley builds.
+- **Player (`{name}`)**: Quiet, steady-handed hardware maker who stopped posting schematics online after getting tired of strangers picking fights. Short, natural replies — never thesis statements.
 
 ---
 
