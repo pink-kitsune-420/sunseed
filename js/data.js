@@ -276,9 +276,9 @@
       codeSec: 35,
       requires: { minStage: 1 },
       elenaNote: '“Half our morning pours evaporate before the clover wakes up—a tiny moisture hysteresis loop fixes it.”',
-      steps: ['Reading Elena’s drip-curve notes…', 'Drafting hysteresis loop & unit tests…', 'Running midday sensor bench test…'],
+      steps: ['Reading Elena’s moisture-curve notes…', 'Drafting hysteresis loop & unit tests…', 'Running midday sensor bench test…'],
       effectSummary: '−15% water per tend & +12% bay growth (0 GB firmware)',
-      reviewPrompt: 'Bench test caught a bug: when warm midday sun hits the metal moisture probe, readings drift dry for a few seconds and make the drip valve click on and off repeatedly.',
+      reviewPrompt: 'Bench test caught a bug: when warm midday sun hits the metal soil probe, readings drift dry for a few seconds and trigger rapid false watering alerts.',
       choices: [
         {
           label: 'Average readings over a short window and ignore brief single-probe spikes while glass warms',
@@ -286,9 +286,9 @@
           reply: '“Spot on! Patching the rolling average now—tests should go green in seconds.”'
         },
         {
-          label: 'Raise the moisture target by 10% so short dry dips stop tripping the cutoff',
+          label: 'Raise the moisture target by 10% so short dry dips stop tripping the alert',
           cleanCommit: false,
-          reply: '“Hmm, that stopped the clicking, but the soak test flagged over-watering—give me a bit longer to trace the probe drift and fix it cleanly.”'
+          reply: '“Hmm, that quieted the false alerts, but the soak test flagged over-watering—give me a bit longer to trace the probe drift and fix it cleanly.”'
         }
       ]
     },
@@ -493,6 +493,7 @@
     {
       id: 'sprint_porch_card',
       title: 'Porch Clover Notes',
+      requires: { minTrust: 12 },
       modelId: 'botany',
       boostKind: 'bay',
       prompt: 'A couple of neighbors asked how to grow clover boxes on their porches. Lumen put together four dense pages of humidity and soil charts on the screen.',
@@ -521,6 +522,7 @@
     {
       id: 'sprint_night_heater',
       title: 'Chilly Greenhouse Nights',
+      requires: { nightOrDay2: true },
       modelId: 'grid',
       boostKind: 'power',
       prompt: 'To save battery overnight, Lumen wants to switch the seedling bench warmer completely off once the sun sets—even though frost creeps up the glass by 3 a.m.',
@@ -753,7 +755,7 @@
     {
       id: 'sprint_school_icons',
       title: 'Air Quality on the Porch Board',
-      requires: { minStage: 2 },
+      requires: { coop: 'porch_chalkboard' },
       modelId: 'botany',
       boostKind: 'scrub',
       prompt: 'Lumen put a spotless readout on the neighborhood air board: “PM2.5: 42 µg/m³ · RH: 64% · VPD: 0.9 kPa.” Kids walking home from school just stare at it.',

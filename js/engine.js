@@ -3150,6 +3150,11 @@
       if (req.crop && !isCropUnlocked(state, req.crop)) return false;
       if (req.coop && !(state.completedCoopIds && state.completedCoopIds[req.coop])) return false;
       if (req.minStage && getUnlockStage(state) < req.minStage) return false;
+      if (req.minTrust && ((state.resources && state.resources.trust) || 0) < req.minTrust) return false;
+      if (req.nightOrDay2) {
+        var w = getWeatherInfo(state);
+        if (!w.isNight && (state.dayNumber || 1) < 2) return false;
+      }
       return true;
     }
 

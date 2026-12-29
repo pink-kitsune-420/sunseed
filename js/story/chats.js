@@ -227,6 +227,7 @@
       id: 'chat_local_brain',
       title: 'Under the Hood',
       biome: 'any',
+      reqCoop: 'mrs_chen_cistern',
       beats: [
         { speaker: 'Lumen', portrait: 'neutral', text: '“Mrs. Chen asked me yesterday where I hide my server rack. She looked genuinely surprised when I popped my top latch and showed her one little board running warm on window light.”' },
         { speaker: 'Lumen', portrait: 'shy', text: '“Your power-saving layout keeps me cool enough to touch—though for everything I can calculate, I still forget which jar holds the brass washers.”' }
@@ -311,6 +312,7 @@
       id: 'chat_community_bots',
       title: 'Asking Before Launching',
       biome: 'any',
+      reqPrinter: true,
       beats: [
         { speaker: 'Lumen', portrait: 'neutral', text: '“I appreciate our rule for the Dew-Drop Tender Bots. None of them roll down the lane until the street actually invites them.”' },
         { speaker: 'Lumen', portrait: 'shy', text: '“So many machines arrive without knocking. It seems kinder to wait by the porch.”' }
@@ -500,6 +502,7 @@
       id: 'chat_quilt_colors',
       title: 'Wind-Loom Colors',
       biome: 'any',
+      reqUnit: 'wind_turbine',
       beats: [
         { speaker: 'Lumen', portrait: 'neutral', text: '“If we paint the wind-loom sails, what colors would you like? Clean power does not have to match office printers.”' }
       ],

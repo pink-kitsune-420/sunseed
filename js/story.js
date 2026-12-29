@@ -39,10 +39,13 @@
     var st = state || {};
     var tier = st.lumenTier || 0;
     var units = st.units || {};
+    var coops = st.completedCoopIds || {};
     return LUMEN_CHATS.filter(function (c) {
       if (c.biome !== 'any' && c.biome !== biomeId) return false;
       if (c.reqTier && tier < c.reqTier) return false;
       if (c.reqUnit && (units[c.reqUnit] || 0) < 1) return false;
+      if (c.reqCoop && !coops[c.reqCoop]) return false;
+      if (c.reqPrinter && !st.printerUnlocked) return false;
       return true;
     });
   }
@@ -89,6 +92,8 @@
     if (req.crop) bits.push('Requires Crop: ' + req.crop);
     if (req.coop) bits.push('Requires Project: ' + req.coop);
     if (req.minStage) bits.push('Requires Stage ' + req.minStage + '+');
+    if (req.minTrust) bits.push('Requires Standing ≥' + req.minTrust + ' ♡');
+    if (req.nightOrDay2) bits.push('Requires Night or Day 2+');
     return bits.join(' · ');
   }
 
@@ -147,6 +152,9 @@
     LUMEN_CHATS.forEach(function (c) {
       var trig = [];
       if (c.reqTier) trig.push('Lumen Tier ' + c.reqTier + '+');
+      if (c.reqUnit) trig.push('Unit: ' + c.reqUnit);
+      if (c.reqCoop) trig.push('Project: ' + c.reqCoop);
+      if (c.reqPrinter) trig.push('3D Printer Refurbished');
       if (c.priority) trig.push('Priority');
       trig.push(BIOME_NAMES[c.biome] || c.biome || 'Universal');
       scenes.push({
