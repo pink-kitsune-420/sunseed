@@ -96,8 +96,8 @@
       </div>
     </section>
 
-      <!-- Ultra-Compact Mobile Quick-Care Strip (zero-scroll on phones) -->
-      <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Quick greenhouse care">
+      <!-- Mobile Home Greenhouse Care Tray (fills space flush below room: quick bar + live Bays) -->
+      <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Greenhouse care and bays">
         <div id="mob-hint-line" class="mob-hint-line">Tend your greenhouse bays or open the Field Tablet below.</div>
         <div class="mob-quick-actions">
           <button id="btn-mob-wipe" class="chore-btn mob-quick-btn" type="button">
@@ -106,12 +106,13 @@
           </button>
           <button id="btn-mob-salvage" class="chore-btn chore-salvage mob-quick-btn" type="button" hidden>
             <span id="mob-salvage-fill" class="chore-fill" style="width: 0%;"></span>
-            <span id="mob-salvage-label" class="chore-label">♻️ Scrap</span>
+            <span id="mob-salvage-label" class="chore-label">♻️ Sort</span>
           </button>
           <button id="btn-mob-chat" class="btn-bezel-chat mob-quick-btn" type="button">
             💬 Lumen <span id="mob-chat-dot" class="chat-dot" hidden></span>
           </button>
         </div>
+        <div id="mobile-bays-host" class="mobile-bays-host"></div>
       </section>
 
       <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation (directly below 16:9 screen) -->
@@ -186,20 +187,17 @@
       </section>
       </div>
 
-      <!-- Mobile Drawer Dim Backdrop (tap to minimize open Field Tablet) -->
-      <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden aria-hidden="true"></div>
-
-      <!-- MODE B: Warm Solarpunk E-Ink Field Terminal Monitor (right column on desktop, slide-up drawer on mobile) -->
+      <!-- MODE B: Warm Solarpunk E-Ink Field Terminal Monitor (right column on desktop, slide-up drawer between top bar & dock on mobile) -->
       <main class="bottom-deck terminal-chassis" id="workshop-shell">
         <div id="terminal-drawer-handle" class="terminal-bezel-top">
           <span class="term-drag-pill" aria-hidden="true"></span>
           <span class="term-brand-group">
             <span id="term-led" class="term-led"></span>
-            <span class="term-brand">LUMEN-OS · FIELD TERMINAL</span>
+            <span id="term-brand-label" class="term-brand">LUMEN-OS · FIELD TERMINAL</span>
           </span>
           <span class="term-top-right">
             <span id="term-status-readout" class="term-readout">5W LOCAL · TASKS 0/1</span>
-            <button id="btn-tablet-minimize" class="btn-tablet-minimize" type="button" aria-label="Minimize Field Tablet">▾ Minimize</button>
+            <button id="btn-tablet-minimize" class="btn-tablet-minimize" type="button" aria-label="Return to Greenhouse Room">▾ Room</button>
           </span>
         </div>
         <section id="workshop-deck" class="workshop-deck">
@@ -235,13 +233,20 @@
           </div>
         </div>
 
-        <!-- TAB 1: BENCH (Strictly daily greenhouse care: Bays + Roof Solar + Valley Recycling) -->
+        <!-- TAB 1: BENCH (Clean 2-view split: Bays | Supply & Co-Op) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
           <div id="bench-hint-line" class="bench-hint">Harvest crops from your greenhouse bays &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
 
-          <div class="bench-layout">
+          <div id="bench-subtabs" class="bench-subtabs" role="tablist" aria-label="Bench sections">
+            <button id="btn-bench-sub-bays" class="bench-sub-btn active" type="button" data-bench-sub="bays">🌿 Bays</button>
+            <button id="btn-bench-sub-supply" class="bench-sub-btn" type="button" data-bench-sub="supply">
+              ♻️ Supply &amp; Co-Op <span id="supply-alert-dot" class="chat-dot" hidden></span>
+            </button>
+          </div>
+
+          <div id="bench-layout" class="bench-layout">
             <!-- Greenhouse Bays (Sunlit Sill 0..5 + Dedicated Shaded Mushroom Rack 6..11) -->
-            <div class="bench-col bench-planters-col">
+            <div id="bench-bays-col" class="bench-col bench-planters-col">
               <div class="ai-head">
                 <span class="bench-label">☀ Sunlit Bays (<span id="planter-count-label">2/6</span>)</span>
                 <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Sun Bay (⚙ 10)</button>
@@ -279,11 +284,11 @@
                 <div class="shade-rack-note">Cool cedar rack beneath the bench — oyster mushrooms thrive in shade, never direct sun.</div>
                 <div id="shade-planters-grid" class="planter-grid"></div>
               </div>
-              <div class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
+              <div id="bench-no-death-hint" class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
             </div>
 
-            <!-- Roof Solar & Valley Recycling Chores -->
-            <div class="bench-col bench-side-col">
+            <!-- Roof Solar & Valley Recycling/Co-Op -->
+            <div id="bench-supply-col" class="bench-col bench-side-col">
               <div class="station-row">
                 <div class="station-card">
                   <div class="station-head">
@@ -619,13 +624,10 @@
     </main>
     </div>
 
-    <!-- Compact 1-Row Mobile Docked Matte-Black Quick Tab Bar -->
-    <nav id="mobile-tablet-dock" class="mobile-tablet-dock" aria-label="Field Tablet quick tabs">
-      <button id="mobile-dock-handle" class="mobile-dock-handle" type="button" aria-label="Open Field Tablet">
-        <span class="dock-pill" aria-hidden="true"></span>
-      </button>
-      <div class="mobile-dock-tabs" role="group" aria-label="Open Field Tablet to tab">
-        <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Bench</button>
+    <!-- Persistent Matte-Black Mobile App Bottom Nav Bar (1-tap open/switch/minimize) -->
+    <nav id="mobile-tablet-dock" class="mobile-tablet-dock" aria-label="Field Tablet navigation">
+      <div class="mobile-dock-tabs" role="group" aria-label="Open Field Tablet section">
+        <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Co-Op<span id="dock-dot-supply" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="lumen" id="dock-btn-lumen" type="button" hidden>Lumen<span id="dock-dot-lumen" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="build" id="dock-btn-build" type="button" hidden>Build<span id="dock-dot-build" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="upgrades" id="dock-btn-upgrades" type="button" hidden>Upgr<span id="dock-dot-upgrades" class="dock-badge" hidden></span></button>

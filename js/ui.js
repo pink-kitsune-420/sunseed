@@ -77,6 +77,7 @@
     var engine = Sunseed.createEngine();
     var loadRes = engine.load();
     var activeTab = 'bench';
+    var activeBenchSub = 'bays';
     var buyQty = '1';
     var showBoughtUpgrades = false;
     var hardResetArmed = false;
@@ -95,6 +96,7 @@
       workshopShell: document.getElementById('workshop-shell'),
       terminalFoot: document.querySelector('.terminal-bezel-foot'),
       termLed: document.getElementById('term-led'),
+      termBrandLabel: document.getElementById('term-brand-label'),
       termStatusReadout: document.getElementById('term-status-readout'),
       biomeBadge: document.getElementById('biome-badge'),
       seasonBadge: document.getElementById('season-badge'),
@@ -130,12 +132,12 @@
       mobSalvageLabel: document.getElementById('mob-salvage-label'),
       btnMobChat: document.getElementById('btn-mob-chat'),
       mobChatDot: document.getElementById('mob-chat-dot'),
-      mobileDrawerBackdrop: document.getElementById('mobile-drawer-backdrop'),
+      mobileBaysHost: document.getElementById('mobile-bays-host'),
       terminalDrawerHandle: document.getElementById('terminal-drawer-handle'),
       btnTabletMinimize: document.getElementById('btn-tablet-minimize'),
       mobileTabletDock: document.getElementById('mobile-tablet-dock'),
-      mobileDockHandle: document.getElementById('mobile-dock-handle'),
       dockBtnBench: document.getElementById('dock-btn-bench'),
+      dockDotSupply: document.getElementById('dock-dot-supply'),
       dockBtnLumen: document.getElementById('dock-btn-lumen'),
       dockBtnBuild: document.getElementById('dock-btn-build'),
       dockBtnUpgrades: document.getElementById('dock-btn-upgrades'),
@@ -183,6 +185,14 @@
 
       // Interactive Greenhouse Bench
       benchHintLine: document.getElementById('bench-hint-line'),
+      benchSubtabs: document.getElementById('bench-subtabs'),
+      btnBenchSubBays: document.getElementById('btn-bench-sub-bays'),
+      btnBenchSubSupply: document.getElementById('btn-bench-sub-supply'),
+      supplyAlertDot: document.getElementById('supply-alert-dot'),
+      benchLayout: document.getElementById('bench-layout'),
+      benchBaysCol: document.getElementById('bench-bays-col'),
+      benchSupplyCol: document.getElementById('bench-supply-col'),
+      benchNoDeathHint: document.getElementById('bench-no-death-hint'),
       planterCountLabel: document.getElementById('planter-count-label'),
       btnAddPlanter: document.getElementById('btn-add-planter'),
       bayGuideBar: document.getElementById('bay-guide-bar'),
@@ -467,14 +477,70 @@
       return typeof window !== 'undefined' && window.innerWidth <= 680;
     }
 
+    function syncResponsiveBenchPlacement() {
+      var mob = isMobileViewport();
+      if (mob) {
+        if (el.benchBaysCol && el.mobileBaysHost && el.benchBaysCol.parentNode !== el.mobileBaysHost) {
+          el.mobileBaysHost.appendChild(el.benchBaysCol);
+        }
+        if (el.benchBaysCol) el.benchBaysCol.hidden = false;
+        if (el.benchSupplyCol) el.benchSupplyCol.hidden = false;
+      } else {
+        if (el.benchBaysCol && el.benchLayout && el.benchBaysCol.parentNode !== el.benchLayout) {
+          el.benchLayout.insertBefore(el.benchBaysCol, el.benchSupplyCol);
+        }
+        if (el.benchBaysCol) el.benchBaysCol.hidden = activeBenchSub !== 'bays';
+        if (el.benchSupplyCol) el.benchSupplyCol.hidden = activeBenchSub !== 'supply';
+      }
+      if (el.btnBenchSubBays) el.btnBenchSubBays.classList.toggle('active', activeBenchSub === 'bays');
+      if (el.btnBenchSubSupply) el.btnBenchSubSupply.classList.toggle('active', activeBenchSub === 'supply');
+    }
+
+    function setBenchSub(sub) {
+      activeBenchSub = sub === 'supply' ? 'supply' : 'bays';
+      syncResponsiveBenchPlacement();
+    }
+
+    function syncTerminalHeaderTitle() {
+      if (!el.termBrandLabel) return;
+      if (!isMobileViewport()) {
+        el.termBrandLabel.textContent = 'LUMEN-OS · FIELD TERMINAL';
+        return;
+      }
+      if (dialogue && dialogue.isOpen()) {
+        el.termBrandLabel.textContent = 'LUMEN-OS · LUMEN';
+        return;
+      }
+      var names = {
+        bench: 'SUPPLY & CO-OP',
+        lumen: 'LUMEN',
+        build: 'BUILD',
+        upgrades: 'UPGRADES',
+        harmony: 'HARMONY',
+        journal: 'JOURNAL'
+      };
+      el.termBrandLabel.textContent = 'LUMEN-OS · ' + (names[activeTab] || 'TERMINAL');
+    }
+
     function setMobileTabletOpen(open) {
       mobileTabletOpen = Boolean(open);
       el.cabinetRoot.classList.toggle('mobile-tablet-open', mobileTabletOpen);
-      el.mobileDrawerBackdrop.hidden = !mobileTabletOpen;
       if (el.workshopShell) {
         el.workshopShell.style.transform = '';
         el.workshopShell.style.transition = '';
       }
+      syncTerminalHeaderTitle();
+      syncDockActiveStates();
+    }
+
+    function syncDockActiveStates() {
+      var showActive = mobileTabletOpen && !(dialogue && dialogue.isOpen());
+      el.dockBtnBench.classList.toggle('active', showActive && activeTab === 'bench');
+      el.dockBtnLumen.classList.toggle('active', showActive && activeTab === 'lumen');
+      el.dockBtnBuild.classList.toggle('active', showActive && activeTab === 'build');
+      el.dockBtnUpgrades.classList.toggle('active', showActive && activeTab === 'upgrades');
+      el.dockBtnHarmony.classList.toggle('active', showActive && activeTab === 'harmony');
+      el.dockBtnJournal.classList.toggle('active', showActive && activeTab === 'journal');
     }
 
     function switchTab(tabName) {
@@ -489,14 +555,13 @@
         b.classList.toggle('active', isAct);
         b.setAttribute('aria-selected', isAct ? 'true' : 'false');
       });
-      document.querySelectorAll('.dock-tab-btn').forEach(function (b) {
-        b.classList.toggle('active', b.dataset.dockTab === tabName);
-      });
       document.querySelectorAll('.tab-pane').forEach(function (pane) {
         var show = pane.id === 'tab-' + activeTab;
         pane.hidden = !show;
         pane.classList.toggle('active', show);
       });
+      syncTerminalHeaderTitle();
+      syncDockActiveStates();
       if (activeTab === 'harmony') renderAtlas();
       updateNumbers();
     }
@@ -1447,8 +1512,10 @@
       // Bench 1-line guide
       el.benchHintLine.textContent = engine.getNextStepHint();
 
-      // Greenhouse Bays: zero-hover Bay Guide & Earned Blueprint Unlock card
+      // Greenhouse Bays: decluttered Bay Guide (only shown once multiple crops are unlocked) & no-death hint (hidden after 1st harvest)
       var unlockedCropsList = Sunseed.CROPS.filter(function (c) { return engine.isCropUnlocked(c.id); });
+      el.bayGuideBar.hidden = unlockedCropsList.length <= 1;
+      if (el.benchNoDeathHint) el.benchNoDeathHint.hidden = (st.stats && (st.stats.harvests || 0) >= 1);
       var bayGuideSig = unlockedCropsList.map(function (c) { return c.id; }).join(',');
       if (bayGuideSig !== lastBayGuideSig) {
         lastBayGuideSig = bayGuideSig;
@@ -2040,7 +2107,13 @@
         ? '5W LOCAL · THROTTLED'
         : ('5W LOCAL · TASKS ' + activeTasks + '/' + maxTasks);
 
-      // Ultra-Compact Mobile Quick-Care Strip & 1-Row Quick Tab Dock
+      // Mobile Home Greenhouse Tray & Persistent Matte-Black Bottom Nav Bar
+      var supplyNeedsAttention = (st.lumenTier < 3 && clarity < 50) || (rates.gridThrottle < 0.99);
+      if (el.supplyAlertDot) el.supplyAlertDot.hidden = !supplyNeedsAttention;
+      if (el.dockDotSupply) {
+        el.dockDotSupply.hidden = !supplyNeedsAttention;
+        el.dockDotSupply.textContent = supplyNeedsAttention ? '!' : '';
+      }
       el.mobHintLine.textContent = engine.getNextStepHint();
       el.btnMobWipe.disabled = el.btnWipePanels.disabled;
       el.mobWipeFill.style.width = el.wipeBtnFill.style.width;
@@ -2053,16 +2126,13 @@
       el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? '♻️ Sort' : 'Empty');
       el.mobChatDot.hidden = !hasUnread;
 
+      el.dockBtnBench.firstChild.nodeValue = uStage >= 1 ? 'Co-Op' : 'Solar';
       el.dockBtnLumen.hidden = el.tabBtnLumen.hidden;
       el.dockBtnBuild.hidden = el.tabBtnBuild.hidden;
       el.dockBtnUpgrades.hidden = el.tabBtnUpgrades.hidden;
       el.dockBtnHarmony.hidden = el.tabBtnHarmony.hidden;
-      el.dockBtnBench.classList.toggle('active', activeTab === 'bench');
-      el.dockBtnLumen.classList.toggle('active', activeTab === 'lumen');
-      el.dockBtnBuild.classList.toggle('active', activeTab === 'build');
-      el.dockBtnUpgrades.classList.toggle('active', activeTab === 'upgrades');
-      el.dockBtnHarmony.classList.toggle('active', activeTab === 'harmony');
-      el.dockBtnJournal.classList.toggle('active', activeTab === 'journal');
+      syncDockActiveStates();
+      syncTerminalHeaderTitle();
       el.dockDotLumen.hidden = !unseenTabs.lumen;
       el.dockDotLumen.textContent = unseenTabs.lumen ? '!' : '';
       el.dockDotHarmony.hidden = !ready;
@@ -2361,20 +2431,26 @@
       }
     });
     el.btnMobChat.addEventListener('click', openChatWithLumen);
+    el.btnBenchSubBays.addEventListener('click', function () { setBenchSub('bays'); });
+    el.btnBenchSubSupply.addEventListener('click', function () { setBenchSub('supply'); });
     el.btnTabletMinimize.addEventListener('click', function () {
       setMobileTabletOpen(false);
     });
-    el.mobileDrawerBackdrop.addEventListener('click', function () {
-      setMobileTabletOpen(false);
-    });
-    el.mobileDockHandle.addEventListener('click', function () {
-      setMobileTabletOpen(true);
-    });
     document.querySelectorAll('.dock-tab-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        switchTab(btn.dataset.dockTab);
+        var target = btn.dataset.dockTab;
+        if (mobileTabletOpen && !(dialogue && dialogue.isOpen()) && activeTab === target) {
+          setMobileTabletOpen(false);
+          return;
+        }
+        switchTab(target);
         setMobileTabletOpen(true);
       });
+    });
+    window.addEventListener('resize', function () {
+      syncResponsiveBenchPlacement();
+      syncTerminalHeaderTitle();
+      syncDockActiveStates();
     });
 
     // 1-thumb swipe down on the dark LUMEN-OS sheet header to minimize on mobile
@@ -2784,6 +2860,7 @@
     applySettingsUI();
     applyBiomeTheme();
     syncPrologueClass(null);
+    syncResponsiveBenchPlacement();
     rebuildPlanters();
     rebuildPerksList();
     rebuildUnitsList();

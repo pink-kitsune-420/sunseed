@@ -211,13 +211,45 @@ html, body {
 .btn-bezel-chat:hover { filter: brightness(1.04); }
 .btn-bezel-chat:active { transform: translate(1px, 1px); }
 
-/* Mobile-only drawer controls (hidden on desktop/tablet >= 681px) */
+/* Mobile-only controls (hidden on desktop/tablet >= 681px) */
 .mobile-quick-card,
 .mobile-tablet-dock,
-.mobile-drawer-backdrop,
 .btn-tablet-minimize,
 .term-drag-pill {
   display: none;
+}
+
+/* Clean 2-pill sub-toggle inside Bench (Desktop) */
+.bench-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 9px;
+  padding: 3px;
+  background: var(--bg-card-soft);
+  border: 2px solid #b5aa91;
+  border-radius: 9px;
+}
+.bench-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bench-sub-btn.active {
+  background: #fffdf7;
+  border-color: var(--border);
+  color: var(--ink);
+  box-shadow: 1px 1px 0 rgba(34, 53, 44, 0.14);
 }
 
 .term-top-right {
@@ -660,6 +692,10 @@ html, body {
 }
 .bottom-deck.terminal-chassis .item-grid {
   grid-template-columns: 1fr;
+}
+.bottom-deck.terminal-chassis .station-row {
+  grid-template-columns: 1fr;
+  gap: 9px;
 }
 .bottom-deck.terminal-chassis .dialogue-box.dialogue-in-tablet {
   flex: 1 1 0;
@@ -2008,8 +2044,9 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .r-pill { flex: 1 1 auto; justify-content: center; padding: 3px 5px; font-size: 0.72rem; border-width: 1.5px; }
   .r-pill strong { font-size: 0.78rem; }
 
-  /* Room-First zero-scroll mobile layout (~440px total: top bar + 16:9 room + ultra-compact quick strip + 1-row dock) */
+  /* Flush App-Style Mobile Layout: Top Bar -> Stage (Room + Live Bays) -> Persistent Bottom Nav Bar */
   .cabinet:not(.mode-dialogue) .stage-grid {
+    position: relative;
     display: flex;
     flex-direction: column;
     flex: 1 1 0;
@@ -2022,15 +2059,14 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     min-height: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 6px;
     padding-bottom: 0;
   }
   .cabinet:not(.mode-dialogue) .screen-frame {
     border-width: 2.5px;
     border-radius: 11px;
-    flex: 0 1 auto;
-    min-height: 0;
+    flex: 0 0 auto;
   }
   .screen-overlays { top: 5px; left: 5px; right: 5px; }
   .overlay-chip { font-size: 0.62rem; padding: 2px 6px; }
@@ -2108,12 +2144,12 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     box-shadow: 3px 3px 0 rgba(20, 26, 28, 0.35);
   }
 
-  /* Crisp roomy uncropped 16:9 interactive greenhouse on phones */
+  /* Crisp uncropped 16:9 interactive greenhouse anchored flush at top */
   .cabinet:not(.mode-dialogue) .canvas-wrap {
     width: 100%;
     aspect-ratio: 16 / 9;
     height: auto;
-    max-height: 40dvh;
+    max-height: 31dvh;
     display: grid;
     place-items: center;
     background: #2f2117;
@@ -2137,36 +2173,37 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .bezel-rate { font-size: 0.66rem; }
   .bezel-right .btn-bezel-chat { display: none; }
 
-  /* Ultra-Compact Zero-Scroll Mobile Quick-Care Strip */
+  /* Live Greenhouse Care Tray filling 100% of remaining home height below the room (zero empty green voids!) */
   .cabinet:not(.mode-dialogue):not(.mode-prologue) .mobile-quick-card {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    flex: 0 0 auto;
+    gap: 7px;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: var(--bg-card);
     border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 6px 7px;
+    border-radius: 11px;
+    padding: 7px 8px 9px;
     box-shadow: var(--px-shadow-sm);
   }
   .mob-hint-line {
-    font-size: 0.7rem;
+    font-size: 0.71rem;
     font-weight: 700;
     color: #214a35;
     background: #eef7f0;
     border: 1.5px solid #9dc3a8;
     border-radius: 6px;
-    padding: 4px 7px;
-    line-height: 1.25;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    padding: 5px 7px;
+    line-height: 1.28;
+    flex: 0 0 auto;
   }
   .mob-quick-actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
+    flex: 0 0 auto;
   }
   .mob-quick-actions.two-col {
     grid-template-columns: 1fr 1fr;
@@ -2181,36 +2218,31 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .mobile-bays-host {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1.5px dashed #cfc2a4;
+  }
+  .mobile-bays-host .bench-planters-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
 
-  /* Sleek 1-Row Matte-Black Quick Tab Dock pinned cleanly at bottom */
+  /* Persistent Matte-Black Bottom App Nav Bar (always visible & tappable!) */
   .cabinet:not(.mode-dialogue):not(.mode-prologue) .mobile-tablet-dock {
     display: flex;
     flex-direction: column;
-    gap: 4px;
     flex: 0 0 auto;
+    position: relative;
+    z-index: 40;
     background: linear-gradient(180deg, #222629 0%, #131618 100%);
     border: 2px solid #0b0d0e;
-    border-radius: 13px 13px 9px 9px;
-    padding: 4px 6px 6px;
+    border-radius: 12px 12px 9px 9px;
+    padding: 5px 6px;
     box-shadow: 0 -2px 10px rgba(15, 24, 20, 0.22);
-  }
-  .cabinet.mobile-tablet-open .mobile-tablet-dock {
-    visibility: hidden;
-  }
-  .mobile-dock-handle {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    border: none;
-    background: transparent;
-    padding: 2px 0;
-    cursor: pointer;
-  }
-  .dock-pill {
-    width: 36px;
-    height: 4px;
-    border-radius: 99px;
-    background: rgba(226, 232, 228, 0.36);
   }
   .mobile-dock-tabs {
     display: flex;
@@ -2221,14 +2253,14 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .dock-tab-btn {
     position: relative;
     flex: 1 0 auto;
-    min-height: 34px;
+    min-height: 36px;
     padding: 4px 7px;
     border: 1.5px solid #394044;
     border-radius: 7px;
     background: #272c30;
     color: #eef3ef;
     font-family: ui-monospace, SFMono-Regular, monospace;
-    font-size: 0.7rem;
+    font-size: 0.71rem;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
@@ -2258,31 +2290,18 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   }
   .dock-badge[hidden] { display: none; }
 
-  /* Native-Style Slide-Up Field Tablet Sheet (~86dvh, zero side double-bezels!) */
-  .cabinet:not(.mode-dialogue).mobile-tablet-open .mobile-drawer-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(16, 26, 22, 0.52);
-    z-index: 45;
-    backdrop-filter: blur(2px);
-  }
+  /* Clean Field Tablet Sheet anchored strictly BETWEEN Top Bar & Bottom Nav Bar (never blurs resources!) */
   .cabinet:not(.mode-dialogue) .bottom-deck.terminal-chassis {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 86dvh;
-    max-height: calc(100dvh - 44px);
-    z-index: 50;
-    border: none;
-    border-top: 2.5px solid #0b0d0e;
-    border-radius: 16px 16px 0 0;
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    border: 2px solid #0b0d0e;
+    border-radius: 12px;
     padding: 0;
-    box-shadow: 0 -8px 28px rgba(10, 18, 15, 0.45);
+    box-shadow: 0 -4px 18px rgba(10, 18, 15, 0.34);
     transform: translateY(105%);
     pointer-events: none;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
   body.reduced-motion .cabinet:not(.mode-dialogue) .bottom-deck.terminal-chassis {
     transition: none;
@@ -2293,8 +2312,8 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   }
   .terminal-bezel-top {
     position: relative;
-    padding: 15px 12px 8px;
-    font-size: 0.65rem;
+    padding: 13px 10px 7px;
+    font-size: 0.66rem;
     gap: 6px;
     touch-action: none;
     cursor: grab;
@@ -2302,10 +2321,10 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .term-drag-pill {
     display: block;
     position: absolute;
-    top: 6px;
+    top: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 40px;
+    width: 38px;
     height: 4px;
     border-radius: 99px;
     background: rgba(226, 232, 228, 0.35);
@@ -2334,14 +2353,18 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
     border-top: 2px solid #0d1012;
     border-radius: 0;
     box-shadow: none;
-    padding: 8px 10px 14px;
+    padding: 8px 9px 10px;
   }
+  /* Hide duplicate inner tab bar, sub-tabs & duplicate hint inside mobile sheet */
+  .bottom-deck.terminal-chassis .tab-bar { display: none; }
+  #bench-subtabs { display: none; }
+  #bench-hint-line { display: none; }
   .bottom-deck.terminal-chassis .dialogue-box.dialogue-in-tablet {
     border: none;
     border-top: 2px solid #0d1012;
     border-radius: 0;
     box-shadow: none;
-    padding: 12px 13px 16px;
+    padding: 11px 12px 14px;
     gap: 9px;
   }
   .dialogue-in-tablet .dlg-portrait-wrap { padding-bottom: 6px; gap: 8px; }
