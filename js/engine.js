@@ -147,6 +147,10 @@
       shippedSoftware: {},
       activeCoding: null,
       activeTraining: null,
+      scannedLandmarks: {},
+      restoredLandmarks: {},
+      activeHotspotScan: null,
+      claimedChapters: {},
       codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false },
       solvedTunings: {},
       engLevel: 1,
@@ -315,6 +319,181 @@
     };
   }
 
+  function getLandmarkPerks(state) {
+    var out = { sootMult: 1, waterCatchMult: 1, salvageMult: 1, solarMult: 1, planterYieldMult: 1, scrubMult: 1, powerUseMult: 1 };
+    if (!state || !state.restoredLandmarks) return out;
+    var biome = Sunseed.getBiome(state.biomeIndex || 0);
+    var list = Sunseed.getLandmarksForBiome ? Sunseed.getLandmarksForBiome(biome.id) : [];
+    for (var i = 0; i < list.length; i++) {
+      var lm = list[i];
+      if (!state.restoredLandmarks[lm.id] || !lm.perk) continue;
+      if (lm.perk.sootMult) out.sootMult *= lm.perk.sootMult;
+      if (lm.perk.waterCatchMult) out.waterCatchMult *= lm.perk.waterCatchMult;
+      if (lm.perk.salvageMult) out.salvageMult *= lm.perk.salvageMult;
+      if (lm.perk.solarMult) out.solarMult *= lm.perk.solarMult;
+      if (lm.perk.planterYieldMult) out.planterYieldMult *= lm.perk.planterYieldMult;
+      if (lm.perk.scrubMult) out.scrubMult *= lm.perk.scrubMult;
+      if (lm.perk.powerUseMult) out.powerUseMult *= lm.perk.powerUseMult;
+    }
+    return out;
+  }
+
+  function isMatchModelActive(state, modelKey) {
+    if (!state || !modelKey) return false;
+    var loaded = state.loadedModels || {};
+    var mm = state.miniModels || {};
+    if (mm[modelKey]) {
+      return (mm[modelKey].lv || 0) >= 1 && loaded[modelKey] !== false;
+    }
+    var sw = state.shippedSoftware || {};
+    if (sw[modelKey]) {
+      var sp = Sunseed.getSoftwareSpec ? Sunseed.getSoftwareSpec(modelKey) : null;
+      if (!sp || sp.kind === 'firmware') return true;
+      return isWorkerModelRunning(state, modelKey);
+    }
+    return false;
+  }
+
+  function getValleyLandmarksStatus(state) {
+    var biome = Sunseed.getBiome((state && state.biomeIndex) || 0);
+    var rawList = Sunseed.getLandmarksForBiome ? Sunseed.getLandmarksForBiome(biome.id) : [];
+    var goal = Sunseed.getBiomeGoal((state && state.biomeIndex) || 0, (state && state.season) || 1);
+    var rawSum = rawList.reduce(function (acc, l) { return acc + (l.goal || 0); }, 0) || 1;
+    var scale = goal / rawSum;
+    var scrubbed = Math.max(0, (state && state.scrubbed) || 0);
+    var scannedMap = (state && state.scannedLandmarks) || {};
+    var restoredMap = (state && state.restoredLandmarks) || {};
+    var cfg = Sunseed.HOTSPOT_SCAN_CONFIG || { scanSec: 12, scanPowerDrawW: 1.0, unitMatchBonus: 0.40, modelMatchBonus: 0.40 };
+
+    var cursor = 0;
+    var activeItem = null;
+    var restoredCount = 0;
+    var readyCount = 0;
+    var items = rawList.map(function (lm, idx) {
+      var siteGoal = idx === rawList.length - 1 ? Math.max(1, Math.round(goal - cursor)) : Math.max(1, Math.round((lm.goal || 100) * scale));
+      var startAt = cursor;
+      var endAt = cursor + siteGoal;
+      cursor = endAt;
+
+      var siteDone = clamp(scrubbed - startAt, 0, siteGoal);
+      var pct = clamp((siteDone / Math.max(1, siteGoal)) * 100, 0, 100);
+      var restored = Boolean(restoredMap[lm.id]);
+      var scanned = Boolean(scannedMap[lm.id]);
+      var readyToRestore = !restored && scrubbed >= endAt - 0.5;
+      if (restored) restoredCount += 1;
+      if (readyToRestore) readyCount += 1;
+
+      var units = (state && state.units) || {};
+      var unitMatched = Boolean(
+        (lm.matchUnit && (units[lm.matchUnit] || 0) >= 1) ||
+        (lm.matchFallbackUnit && (units[lm.matchFallbackUnit] || 0) >= 1)
+      );
+      var modelMatched = Boolean(
+        isMatchModelActive(state, lm.matchModel) ||
+        isMatchModelActive(state, lm.matchFallbackModel) ||
+        isMatchModelActive(state, lm.matchFallbackSoftware)
+      );
+      var synergyMult = 1.0;
+      if (scanned) {
+        if (unitMatched) synergyMult += cfg.unitMatchBonus;
+        if (modelMatched) synergyMult += cfg.modelMatchBonus;
+      }
+
+      var item = {
+        landmark: lm,
+        index: idx,
+        startAt: startAt,
+        endAt: endAt,
+        siteGoal: siteGoal,
+        siteDone: siteDone,
+        pct: pct,
+        scanned: scanned,
+        restored: restored,
+        readyToRestore: readyToRestore,
+        unitMatched: unitMatched,
+        modelMatched: modelMatched,
+        synergyMult: synergyMult
+      };
+      if (!restored && !activeItem) activeItem = item;
+      return item;
+    });
+
+    return {
+      biome: biome,
+      items: items,
+      active: activeItem,
+      restoredCount: restoredCount,
+      readyCount: readyCount,
+      totalCount: items.length,
+      activeSynergyMult: activeItem ? activeItem.synergyMult : 1.0
+    };
+  }
+
+  function getElenaMissionStatus(state) {
+    var chapters = Sunseed.ELENA_MISSION_CHAPTERS || [];
+    var stats = (state && state.stats) || {};
+    var units = (state && state.units) || {};
+    var sw = (state && state.shippedSoftware) || {};
+    var coops = (state && state.completedCoopIds) || {};
+    var restored = (state && state.restoredLandmarks) || {};
+    var claimed = (state && state.claimedChapters) || {};
+
+    var swCount = Object.keys(sw).filter(function (k) { return Boolean(sw[k]); }).length;
+    var coopCount = Object.keys(coops).filter(function (k) { return Boolean(coops[k]); }).length;
+    var workerShipped = (Sunseed.ELENA_SOFTWARE_SPECS || []).some(function (s) { return s.kind === 'worker' && Boolean(sw[s.id]); });
+
+    function checkObj(id) {
+      if (id === 'care') return (stats.harvests || 0) >= 1 && (stats.wipes || 0) >= 1;
+      if (id === 'strip') return (units.mycelium_filter || 0) >= 1;
+      if (id === 'site1') return Boolean(restored.sv_culvert || (state && (state.biomeIndex || 0) > 0) || (state && (state.season || 1) > 1));
+      if (id === 'tier1') return (state && state.lumenTier || 0) >= 1;
+      if (id === 'sw1') return swCount >= 1;
+      if (id === 'coop1') return coopCount >= 1;
+      if (id === 'site2') return Boolean(restored.sv_soot_lane || (state && (state.biomeIndex || 0) > 0) || (state && (state.season || 1) > 1));
+      if (id === 'printer') return Boolean(state && state.printerUnlocked);
+      if (id === 'node1') return (units.compute_node || 0) >= 1;
+      if (id === 'worker1') return workerShipped;
+      if (id === 'site3') return Boolean(restored.sv_creek_bend || (state && (state.biomeIndex || 0) > 0) || (state && (state.season || 1) > 1));
+      if (id === 'trust100') return ((state && state.resources && state.resources.trust) || 0) >= 100;
+      if (id === 'site4') return Boolean(restored.sv_smelter_yard || (state && (state.biomeIndex || 0) > 0) || (state && (state.season || 1) > 1));
+      if (id === 'site5') return Boolean(restored.sv_basin_meadow || (state && (state.biomeIndex || 0) > 0) || (state && (state.season || 1) > 1));
+      return false;
+    }
+
+    var activeChapter = null;
+    var claimableCount = 0;
+    var doneChapters = 0;
+    var list = chapters.map(function (ch) {
+      var objs = (ch.objectives || []).map(function (o) {
+        return { id: o.id, label: o.label, done: checkObj(o.id) };
+      });
+      var allDone = objs.every(function (o) { return o.done; });
+      var isClaimed = Boolean(claimed[ch.id]);
+      if (isClaimed) doneChapters += 1;
+      if (allDone && !isClaimed) claimableCount += 1;
+      var entry = {
+        chapter: ch,
+        objectives: objs,
+        doneCount: objs.filter(function (o) { return o.done; }).length,
+        totalCount: objs.length,
+        allDone: allDone,
+        claimed: isClaimed,
+        canClaim: allDone && !isClaimed
+      };
+      if (!isClaimed && !activeChapter) activeChapter = entry;
+      return entry;
+    });
+
+    return {
+      chapters: list,
+      active: activeChapter || list[list.length - 1] || null,
+      allClaimed: doneChapters >= list.length,
+      doneChapters: doneChapters,
+      totalChapters: list.length,
+      claimableCount: claimableCount
+    };
+  }
+
   function getWaterRefillPerSec(state) {
     var wInfo = getWeatherInfo(state);
     var weatherCatch = (wInfo.rainPerMin || 0) / 60;
@@ -324,7 +503,8 @@
       var u = Sunseed.UNITS[i];
       if (u.waterPerSec > 0 && units[u.id] > 0) unitCatch += u.waterPerSec * units[u.id];
     }
-    return weatherCatch + unitCatch;
+    var lmPerks = getLandmarkPerks(state);
+    return (weatherCatch + unitCatch) * (lmPerks.waterCatchMult || 1);
   }
 
   function getWaterCostPerTend(state) {
@@ -399,7 +579,8 @@
 
   function getSootRatePerSec(state) {
     if ((state.lumenTier || 0) >= 3) return 0; // Mesh Relay rainwater self-wash
-    return 0.033333 * getRemainingPollution(state); // ~2.0%/min at 0% cleared (~25m 100%->50%, ~50m->0%)
+    var lmPerks = getLandmarkPerks(state);
+    return 0.033333 * getRemainingPollution(state) * (lmPerks.sootMult || 1);
   }
 
   function getScrapRefillPerSec(state) {
@@ -939,6 +1120,17 @@
       m.bioMult *= 1.25;
       m.trustMult *= 1.20;
     }
+
+    // Restored Valley Landmark permanent perks & Active Hotspot Scan Synergy (up to ×1.8 scrub!)
+    var lmPerks = getLandmarkPerks(state);
+    m.solarMult *= lmPerks.solarMult;
+    m.salvageMult *= lmPerks.salvageMult;
+    m.planterYieldMult *= lmPerks.planterYieldMult;
+    m.scrubMult *= lmPerks.scrubMult;
+    m.powerUseMult *= lmPerks.powerUseMult;
+    var lmStat = getValleyLandmarksStatus(state);
+    m.hotspotSynergyMult = lmStat.activeSynergyMult || 1.0;
+    m.scrubMult *= m.hotspotSynergyMult;
     var solved = state.solvedTunings || {};
     var solvedKeys = Object.keys(solved);
     for (var si = 0; si < solvedKeys.length; si++) {
@@ -1034,6 +1226,9 @@
       }
       if (state.activeCoding && (state.activeCoding.phase === 'coding' || state.activeCoding.phase === 'patching') && !state.lumenNapping) {
         rawAiLabLoad += (Sunseed.CLUSTER_RAM_CONFIG && Sunseed.CLUSTER_RAM_CONFIG.codingPowerDrawW) || 2.0;
+      }
+      if (state.activeHotspotScan && !state.lumenNapping) {
+        rawAiLabLoad += (Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.scanPowerDrawW) || 1.0;
       }
       if (ramStatus.standbyW > 0 && !state.lumenNapping) {
         rawModelsLoad += ramStatus.standbyW;
@@ -1874,7 +2069,21 @@
         if (base.resources.parts < 6 && base.scrubbed === 0) base.resources.parts = 6;
         base.scanIndex = Math.min(base.scanIndex, getFindingsList(base).length);
       }
-      base.scrubbed = Math.max(0, Number(raw.scrubbed) || 0);
+      base.scannedLandmarks = raw.scannedLandmarks && typeof raw.scannedLandmarks === 'object' ? Object.assign({}, raw.scannedLandmarks) : {};
+      base.restoredLandmarks = raw.restoredLandmarks && typeof raw.restoredLandmarks === 'object' ? Object.assign({}, raw.restoredLandmarks) : {};
+      base.claimedChapters = raw.claimedChapters && typeof raw.claimedChapters === 'object' ? Object.assign({}, raw.claimedChapters) : {};
+      if (raw.activeHotspotScan && typeof raw.activeHotspotScan === 'object' && raw.activeHotspotScan.landmarkId && !base.scannedLandmarks[raw.activeHotspotScan.landmarkId]) {
+        var hsDur = Math.max(1, Number(raw.activeHotspotScan.duration) || 12);
+        base.activeHotspotScan = {
+          landmarkId: String(raw.activeHotspotScan.landmarkId),
+          elapsed: clamp(Number(raw.activeHotspotScan.elapsed) || 0, 0, hsDur),
+          duration: hsDur
+        };
+      } else {
+        base.activeHotspotScan = null;
+      }
+      var maxGoalForSave = Sunseed.getBiomeGoal(base.biomeIndex, base.season);
+      base.scrubbed = clamp(Number(raw.scrubbed) || 0, 0, maxGoalForSave);
       base.totalScrubbed = Math.max(0, Number(raw.totalScrubbed) || 0);
       base.harmonySeeds = Math.max(0, Math.floor(Number(raw.harmonySeeds) || 0));
       base.totalHarmonyEarned = Math.max(0, Math.floor(Number(raw.totalHarmonyEarned) || 0));
@@ -2564,6 +2773,23 @@
           } else if (state.activeCoding.phase === 'patching') {
             finishSoftwarePatch();
           }
+        }
+      }
+
+      // Valley Hotspot local scan (−1.0W live draw, pauses cleanly in Eco Mode)
+      if (state.activeHotspotScan && !state.lumenNapping && !rates.aiLabPowerPaused) {
+        state.activeHotspotScan.elapsed += dt * getCodingSpeedMult(state);
+        if (state.activeHotspotScan.elapsed >= state.activeHotspotScan.duration) {
+          var doneLmId = state.activeHotspotScan.landmarkId;
+          state.activeHotspotScan = null;
+          if (!state.scannedLandmarks) state.scannedLandmarks = {};
+          state.scannedLandmarks[doneLmId] = true;
+          var scannedLm = (Sunseed.VALLEY_LANDMARKS || []).find(function (l) { return l.id === doneLmId; }) || null;
+          if (scannedLm) {
+            addJournal(state, 'Valley Scan', 'lumen', 'Scanned ' + scannedLm.name + ': ' + scannedLm.scanNote);
+          }
+          save();
+          if (callbacks && callbacks.onHotspotScanned) callbacks.onHotspotScanned(scannedLm);
         }
       }
 
@@ -3733,6 +3959,80 @@
       return Sunseed.getBiomeSeedReward(state.biomeIndex, state.season) + (state.pendingBonusSeeds || 0);
     }
 
+    function startHotspotScan(landmarkId) {
+      if (state.activeHotspotScan || state.lumenNapping) return null;
+      var status = getValleyLandmarksStatus(state);
+      var target = landmarkId
+        ? status.items.find(function (it) { return it.landmark.id === landmarkId; })
+        : status.active;
+      if (!target || target.scanned || target.restored) return null;
+      var cfg = Sunseed.HOTSPOT_SCAN_CONFIG || { scanSec: 12, scanPowerDrawW: 1.0 };
+      if (!canPowerAiLabDraw(cfg.scanPowerDrawW)) return null;
+      state.activeHotspotScan = {
+        landmarkId: target.landmark.id,
+        elapsed: 0,
+        duration: cfg.scanSec || 12
+      };
+      save();
+      if (callbacks.onChange) callbacks.onChange('hotspot_scan_start');
+      return { landmark: target.landmark, drawW: cfg.scanPowerDrawW, duration: cfg.scanSec || 12 };
+    }
+
+    function cancelHotspotScan() {
+      if (!state.activeHotspotScan) return false;
+      state.activeHotspotScan = null;
+      save();
+      if (callbacks.onChange) callbacks.onChange('hotspot_scan_cancel');
+      return true;
+    }
+
+    function restoreLandmark(landmarkId) {
+      var status = getValleyLandmarksStatus(state);
+      var target = landmarkId
+        ? status.items.find(function (it) { return it.landmark.id === landmarkId; })
+        : status.active;
+      if (!target || !target.readyToRestore || target.restored) return null;
+      var lm = target.landmark;
+      if (!state.restoredLandmarks) state.restoredLandmarks = {};
+      if (!state.scannedLandmarks) state.scannedLandmarks = {};
+      state.restoredLandmarks[lm.id] = true;
+      state.scannedLandmarks[lm.id] = true;
+      if (state.activeHotspotScan && state.activeHotspotScan.landmarkId === lm.id) {
+        state.activeHotspotScan = null;
+      }
+      var rw = lm.reward || {};
+      if (rw.trust) state.resources.trust = (state.resources.trust || 0) + rw.trust;
+      if (rw.credits) state.resources.credits = (state.resources.credits || 0) + rw.credits;
+      addEngXp(state, 18, callbacks);
+      addJournal(state, lm.name, 'lumen', lm.celebrate + ' (' + lm.perkLabel + ')');
+      save();
+      if (callbacks.onChange) callbacks.onChange('landmark_restored');
+      return { landmark: lm, reward: rw };
+    }
+
+    function claimMissionChapter(chapterId) {
+      var status = getElenaMissionStatus(state);
+      var target = chapterId
+        ? status.chapters.find(function (c) { return c.chapter.id === chapterId; })
+        : status.active;
+      if (!target || !target.canClaim) return null;
+      var ch = target.chapter;
+      if (!state.claimedChapters) state.claimedChapters = {};
+      state.claimedChapters[ch.id] = true;
+      var rw = ch.reward || {};
+      if (rw.trust) state.resources.trust = (state.resources.trust || 0) + rw.trust;
+      if (rw.credits) state.resources.credits = (state.resources.credits || 0) + rw.credits;
+      if (rw.engXp) addEngXp(state, rw.engXp, callbacks);
+      if (rw.harmonySeeds) {
+        state.harmonySeeds = (state.harmonySeeds || 0) + rw.harmonySeeds;
+        state.totalHarmonyEarned = (state.totalHarmonyEarned || 0) + rw.harmonySeeds;
+      }
+      addJournal(state, ch.title, 'inventor', ch.journal);
+      save();
+      if (callbacks.onChange) callbacks.onChange('chapter_claimed');
+      return { chapter: ch, reward: rw };
+    }
+
     function canJourney() {
       return state.scrubbed >= Sunseed.getBiomeGoal(state.biomeIndex, state.season);
     }
@@ -3799,6 +4099,9 @@
       state.activeResearchList = [];
       state.activeTraining = null;
       state.activeCoding = null;
+      state.activeHotspotScan = null;
+      state.scannedLandmarks = {};
+      state.restoredLandmarks = {};
       state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
       state.activeTuning = null;
       trimLoadedModelsToCapacity(state);
@@ -3870,6 +4173,12 @@
       getTrainingSpeedMult: function () { return getTrainingSpeedMult(state); },
       getCodingSpeedMult: function () { return getCodingSpeedMult(state); },
       getClusterRamStatus: function () { return getClusterRamStatus(state); },
+      getValleyLandmarksStatus: function () { return getValleyLandmarksStatus(state); },
+      getElenaMissionStatus: function () { return getElenaMissionStatus(state); },
+      startHotspotScan: startHotspotScan,
+      cancelHotspotScan: cancelHotspotScan,
+      restoreLandmark: restoreLandmark,
+      claimMissionChapter: claimMissionChapter,
       toggleModelLoaded: toggleModelLoaded,
       isSoftwareSpecUnlocked: isSoftwareSpecUnlocked,
       getSoftwareCatalogStatus: getSoftwareCatalogStatus,

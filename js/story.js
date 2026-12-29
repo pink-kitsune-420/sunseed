@@ -333,6 +333,27 @@
       });
     });
 
+    // 7b. Valley Hotspot Landmarks & Elena's Mission Chapters (from js/data.js)
+    (Sunseed.VALLEY_LANDMARKS || []).forEach(function (lm) {
+      scenes.push({
+        id: lm.id,
+        category: 'postcards',
+        categoryLabel: 'Valley Landmark',
+        biome: lm.biomeId || 'smog_valley',
+        biomeLabel: BIOME_NAMES[lm.biomeId] || 'Universal',
+        source: 'js/data.js',
+        title: (lm.icon ? lm.icon + ' ' : '') + lm.name + ' (Site #' + lm.order + ')',
+        trigger: 'Goal: ' + lm.goal + ' · Match: ' + lm.matchUnitLabel + ' + ' + lm.matchModelLabel,
+        beats: [
+          { speaker: 'Site Pollution', portrait: 'note', text: lm.pollutionNote },
+          { speaker: 'Lumen Scan', portrait: 'neutral', text: lm.scanNote },
+          { speaker: 'Restored', portrait: 'happy', text: lm.celebrate }
+        ],
+        choices: [],
+        rewardText: lm.perkLabel
+      });
+    });
+
     // 8. Ambient Notes & Lumen Moods
     AMBIENT_NOTES.forEach(function (an) {
       scenes.push({

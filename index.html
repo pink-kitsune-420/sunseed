@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229ah">
+  <link rel="stylesheet" href="styles.css?v=20261229ai">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -84,18 +84,22 @@
         </button>
       </div>
 
-      <!-- Integrated Slim Progress Bezel -->
-      <div class="bezel-progress">
-        <div class="bezel-meta">
+      <!-- Integrated Slim Progress Bezel (shows Active Hotspot & clickable Landmark pips) -->
+      <div class="bezel-progress" id="bezel-progress-bar">
+        <div class="bezel-meta bezel-valley-link" id="bezel-valley-jump" title="Open Valley Hotspots &amp; Elena’s Mission">
           <span id="biome-title-text" class="bezel-title">Smog Valley · Mill Basin</span>
-          <span id="pollution-counter" class="bezel-sub">0 / 6.50M cleared</span>
+          <span id="pollution-counter" class="bezel-sub">Site 1/5 · 0 / 250 cleared</span>
         </div>
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="restoration-progressbar">
-          <div id="restoration-fill" class="progress-fill" style="width: 0%;"></div>
+        <div class="bezel-track-wrap bezel-valley-link" id="bezel-track-jump" title="Open Valley Hotspots &amp; Elena’s Mission">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="restoration-progressbar">
+            <div id="restoration-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div id="bezel-landmark-pips" class="bezel-landmark-pips" aria-label="Valley landmarks progress"></div>
         </div>
         <div class="bezel-right">
-          <span id="restoration-pct" class="bezel-pct">100.0% Smog</span>
+          <span id="restoration-pct" class="bezel-pct">0% Site</span>
           <span id="scrub-rate" class="bezel-rate">0/s</span>
+          <button id="btn-bezel-restore" class="btn btn-harmony btn-sm" type="button" hidden>🌻 Restore!</button>
           <button id="btn-journey-open" class="btn btn-harmony btn-sm" type="button" hidden>Advance Era ✿</button>
           <button id="btn-elena-letter" class="btn-bezel-letter" type="button" hidden title="New handwritten letter from Elena">
             ✉ Elena
@@ -295,7 +299,7 @@
             Upgrades <span id="upgrades-new-dot" class="tab-new-dot" hidden>NEW</span><span id="upgrades-badge" class="tab-badge" hidden>0</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="harmony" id="tab-btn-harmony" type="button" hidden>
-            Harmony <span id="harmony-badge" class="tab-badge badge-harmony" hidden>!</span>
+            Valley <span id="harmony-badge" class="tab-badge badge-harmony" hidden>!</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="journal" id="tab-btn-journal" type="button">
             Journal <span id="journal-count" class="tab-count">0</span>
@@ -796,28 +800,101 @@
           <div id="upgrades-list" class="item-grid"></div>
         </div>
 
-        <!-- TAB 4: HARMONY (Prestige, Permanent Perks & Biome Atlas) -->
+        <!-- TAB 4: VALLEY (Elena's Mission Chapters, Valley Hotspots & Era Harmony) -->
         <div id="tab-harmony" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-harmony" hidden>
-          <div class="harmony-summary-box">
-            <div class="harmony-summary-row">
-              <div>
-                <div class="harmony-label">Harmony Seeds</div>
-                <div id="harmony-seeds-big" class="harmony-big">✿ 0</div>
+          <div class="lumen-cards-stack">
+            <!-- Card 1: Elena's Mission Chapter Arc -->
+            <div id="mission-chapter-card" class="lumen-card mission-card">
+              <div class="ai-head">
+                <span id="mission-chapter-title" class="bench-label">📓 Chapter I · Open the Shutter</span>
+                <span id="mission-chapter-chip" class="tiny-chip">Ch. 1/4</span>
               </div>
-              <div class="harmony-next">
-                <div class="harmony-label">Next Era</div>
-                <div id="harmony-pending" class="harmony-pending">Clear to 0% smog</div>
+              <div id="mission-chapter-sub" class="card-sub"></div>
+              <div id="mission-objectives-list" class="mission-obj-list"></div>
+              <div class="mission-foot">
+                <span id="mission-reward-line" class="station-sub"></span>
+                <button id="btn-claim-chapter" class="buy-btn" type="button" hidden>🎁 Claim Chapter Reward</button>
               </div>
-              <button id="btn-journey-panel" class="btn btn-harmony" type="button" disabled>
-                Clear to 0%
-              </button>
             </div>
-            <p class="harmony-desc" id="biome-ai-summary"></p>
+
+            <!-- Card 2: Valley Hotspots & Lumen Scan Targeting -->
+            <div id="valley-hotspots-card" class="lumen-card">
+              <div class="ai-head">
+                <span class="bench-label">🗺 Valley Hotspots</span>
+                <span id="hotspots-count-chip" class="tiny-chip">0/5 Restored</span>
+              </div>
+
+              <div id="hotspot-active-box" class="hotspot-active-box">
+                <div class="ai-head">
+                  <strong id="hotspot-active-name" class="coop-title">🌻 Old Mill Runoff Culvert</strong>
+                  <span id="hotspot-synergy-chip" class="tiny-chip">1.0× Rate</span>
+                </div>
+                <div id="hotspot-active-desc" class="item-desc"></div>
+                <div class="scrap-pile-row">
+                  <span id="hotspot-progress-text" class="station-sub">0 / 250 cleared</span>
+                  <span id="hotspot-progress-pct" class="station-sub">0%</span>
+                </div>
+                <div class="meter-track">
+                  <div id="hotspot-progress-fill" class="meter-fill grow" style="width: 0%;"></div>
+                </div>
+
+                <!-- Scan / Match Controls -->
+                <div id="hotspot-scan-idle" class="hotspot-scan-row">
+                  <span class="station-sub">Scrubbers clear at 1.0× — scan with Lumen to unlock up to ×1.8 match synergy!</span>
+                  <button id="btn-scan-hotspot" class="buy-btn" type="button">📡 Scan Site (−1.0W · ~12s)</button>
+                </div>
+                <div id="hotspot-scan-running" class="coop-progress-wrap" hidden>
+                  <div class="scrap-pile-row">
+                    <span id="hotspot-scan-label">📡 Lumen scanning hotspot…</span>
+                    <span id="hotspot-scan-pct">0%</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="hotspot-scan-fill" class="meter-fill model" style="width: 0%;"></div>
+                  </div>
+                  <div class="sim-foot-row">
+                    <span id="hotspot-scan-draw" class="station-sub">Drawing −1.0W live</span>
+                    <button id="btn-cancel-scan" class="tut-skip-btn" type="button">⏹ Stop</button>
+                  </div>
+                </div>
+                <div id="hotspot-match-box" class="hotspot-match-box" hidden>
+                  <div id="hotspot-scan-note" class="coding-note"></div>
+                  <div id="hotspot-match-chips" class="hotspot-match-chips"></div>
+                </div>
+
+                <!-- Restore Celebration CTA -->
+                <div id="hotspot-restore-wrap" class="hotspot-restore-wrap" hidden>
+                  <div id="hotspot-restore-perk" class="station-sub"></div>
+                  <button id="btn-restore-hotspot" class="btn btn-harmony" type="button">🌻 Restore Site</button>
+                </div>
+              </div>
+
+              <div id="landmarks-list" class="landmarks-list"></div>
+            </div>
+
+            <!-- Card 3: Harmony Seeds, Permanent Perks & Era Atlas (unlocks at >=40% Era progress or once Harmony Seeds > 0) -->
+            <div id="harmony-section-wrap" hidden>
+              <div class="harmony-summary-box">
+                <div class="harmony-summary-row">
+                  <div>
+                    <div class="harmony-label">Harmony Seeds</div>
+                    <div id="harmony-seeds-big" class="harmony-big">✿ 0</div>
+                  </div>
+                  <div class="harmony-next">
+                    <div class="harmony-label">Next Era</div>
+                    <div id="harmony-pending" class="harmony-pending">Clear to 0% smog</div>
+                  </div>
+                  <button id="btn-journey-panel" class="btn btn-harmony" type="button" disabled>
+                    Clear to 0%
+                  </button>
+                </div>
+                <p class="harmony-desc" id="biome-ai-summary"></p>
+              </div>
+              <h3 class="sub-heading">Permanent Harmony Perks</h3>
+              <div id="perks-list" class="item-grid"></div>
+              <h3 class="sub-heading">Smog Valley Eras</h3>
+              <div id="atlas-list" class="atlas-grid"></div>
+            </div>
           </div>
-          <h3 class="sub-heading">Permanent Harmony Perks</h3>
-          <div id="perks-list" class="item-grid"></div>
-          <h3 class="sub-heading">Smog Valley Eras</h3>
-          <div id="atlas-list" class="atlas-grid"></div>
         </div>
 
         <!-- TAB 5: JOURNAL -->
@@ -839,7 +916,7 @@
         <button class="dock-tab-btn" data-dock-tab="lumen" id="dock-btn-lumen" type="button" hidden>Lumen<span id="dock-dot-lumen" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="build" id="dock-btn-build" type="button" hidden>Build<span id="dock-dot-build" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="upgrades" id="dock-btn-upgrades" type="button" hidden>Upgr<span id="dock-dot-upgrades" class="dock-badge" hidden></span></button>
-        <button class="dock-tab-btn" data-dock-tab="harmony" id="dock-btn-harmony" type="button" hidden>Harm<span id="dock-dot-harmony" class="dock-badge" hidden></span></button>
+        <button class="dock-tab-btn" data-dock-tab="harmony" id="dock-btn-harmony" type="button" hidden>Valley<span id="dock-dot-harmony" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="journal" id="dock-btn-journal" type="button">Log</button>
       </div>
     </nav>
@@ -1004,17 +1081,17 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229ah"></script>
-  <script defer src="js/data.js?v=20261229ah"></script>
-  <script defer src="js/story/prologue.js?v=20261229ah"></script>
-  <script defer src="js/story/chats.js?v=20261229ah"></script>
-  <script defer src="js/story/milestones.js?v=20261229ah"></script>
-  <script defer src="js/story/letters.js?v=20261229ah"></script>
-  <script defer src="js/story.js?v=20261229ah"></script>
-  <script defer src="js/dialogue.js?v=20261229ah"></script>
-  <script defer src="js/audio.js?v=20261229ah"></script>
-  <script defer src="js/engine.js?v=20261229ah"></script>
-  <script defer src="js/horizon.js?v=20261229ah"></script>
-  <script defer src="js/ui.js?v=20261229ah"></script>
+  <script defer src="js/pronouns.js?v=20261229ai"></script>
+  <script defer src="js/data.js?v=20261229ai"></script>
+  <script defer src="js/story/prologue.js?v=20261229ai"></script>
+  <script defer src="js/story/chats.js?v=20261229ai"></script>
+  <script defer src="js/story/milestones.js?v=20261229ai"></script>
+  <script defer src="js/story/letters.js?v=20261229ai"></script>
+  <script defer src="js/story.js?v=20261229ai"></script>
+  <script defer src="js/dialogue.js?v=20261229ai"></script>
+  <script defer src="js/audio.js?v=20261229ai"></script>
+  <script defer src="js/engine.js?v=20261229ai"></script>
+  <script defer src="js/horizon.js?v=20261229ai"></script>
+  <script defer src="js/ui.js?v=20261229ai"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
       eraLabel: 'Era I · Mill Basin',
       shortName: 'Era I',
       subtitle: 'Elena’s glasshouse · Old factory basin',
-      goal: 6500000,
+      goal: 465000,
       baseSeeds: 3,
       aiProblem: 'Soot & heavy metals settle in wind-eddy traps and buried runoff seams; guessing kills seedlings.',
       aiRole: 'Distilled leaf-and-soil models map invisible hotspots & keep roof power efficient on ~5W.',
@@ -34,7 +34,7 @@
       eraLabel: 'Era II · Creek Locks',
       shortName: 'Era II',
       subtitle: 'Downriver canal locks · Old boathouse reach',
-      goal: 16000000,
+      goal: 1600000,
       baseSeeds: 5,
       aiProblem: 'Oil sheen and runoff plumes shift with every storm surge down the creek locks.',
       aiRole: 'Local tide-curve forecasts warn crews ahead of time so straw booms land in the right bend.',
@@ -57,7 +57,7 @@
       eraLabel: 'Era III · Quarry Ridge',
       shortName: 'Era III',
       subtitle: 'Upper valley slopes · Cracked cisterns',
-      goal: 38000000,
+      goal: 4200000,
       baseSeeds: 8,
       aiProblem: 'Rare rain rushes straight off the mined quarry slopes; off-angle terraces erode into gullies.',
       aiRole: 'Slope-contour readings align 12° stone swales & frost-safe planting windows for saplings.',
@@ -80,7 +80,7 @@
       eraLabel: 'Era IV · Valley Commons',
       shortName: 'Era IV',
       subtitle: 'Old mill towers · Rooftop commons',
-      goal: 85000000,
+      goal: 10000000,
       baseSeeds: 12,
       aiProblem: 'Brick & concrete towers trap brutal summer glare while older roofs have strict weight limits.',
       aiRole: 'Transparent thermal airflow strips angle shade sails & balance neighborhood micro-grids—tracking only heat, breeze, and watts.',
@@ -98,6 +98,424 @@
       blurb: 'Downtown across the valley bridge, tired neighbors are wary of extractive corporate AI. Lumen stays transparent, community-led, and open on the porch e-ink display.'
     }
   ];
+
+  // Valley Hotspot Landmarks (5 sites in Era I + 4 each in Eras II–IV)
+  // Lumen runs a quick ~12s local scan (−1.0W, 0W in Eco Mode) to activate up to ×1.8 cleanup synergy!
+  var HOTSPOT_SCAN_CONFIG = {
+    scanSec: 12,
+    scanPowerDrawW: 1.0,
+    unitMatchBonus: 0.40,
+    modelMatchBonus: 0.40
+  };
+
+  var VALLEY_LANDMARKS = [
+    /* ERA I: SMOG VALLEY · MILL BASIN (Total = 465,000) */
+    {
+      id: 'sv_culvert',
+      biomeId: 'smog_valley',
+      order: 1,
+      icon: '🌻',
+      name: 'Old Mill Runoff Culvert',
+      goal: 250,
+      pollutionNote: 'Gray mill ash and iron runoff choke the drainage ditch right below the glasshouse path.',
+      scanNote: '“Soil test shows compacted ash along the culvert lip. Hardy clover roots and my Soil Botany curve can split it fast.”',
+      matchUnit: 'mycelium_filter',
+      matchUnitLabel: 'Clover Bio-Strip',
+      matchModel: 'botany',
+      matchModelLabel: 'Soil Botany (or Adaptive Moisture)',
+      matchFallbackSoftware: 'sw_adaptive_drip',
+      restoreLabel: '🌻 Seed Culvert Sunflowers',
+      perkLabel: '−15% roof soot · +10% rain catch',
+      perk: { sootMult: 0.85, waterCatchMult: 1.10 },
+      reward: { trust: 4, credits: 8 },
+      celebrate: 'Bright yellow sunflower shoots line the old mill culvert—the first strip of green outside Elena’s glasshouse.'
+    },
+    {
+      id: 'sv_soot_lane',
+      biomeId: 'smog_valley',
+      order: 2,
+      icon: '🏮',
+      name: 'Soot Lane & Bus Stop',
+      goal: 2500,
+      pollutionNote: 'Oily exhaust film coats the old bus shelter and dims the walk home along Hardware Lane.',
+      scanNote: '“Thermal scan spotted steady roof sun right above the bus stop. Clean solar arrays and Scrap Vision make quick work of the lane debris.”',
+      matchUnit: 'solar_panel',
+      matchUnitLabel: 'Roof Solar Panel',
+      matchModel: 'vision',
+      matchModelLabel: 'Scrap Vision (or Micro-MPPT)',
+      matchFallbackSoftware: 'sw_dynamo_mppt',
+      restoreLabel: '🏮 Hang Solar Lane Lanterns',
+      perkLabel: '−15% roof soot · +15% scrap hauls',
+      perk: { sootMult: 0.85, salvageMult: 1.15 },
+      reward: { trust: 6, credits: 12 },
+      celebrate: 'Warm amber solar lanterns glow across the evening bus stop—neighbors pause to watch the haze thin out.'
+    },
+    {
+      id: 'sv_creek_bend',
+      biomeId: 'smog_valley',
+      order: 3,
+      icon: '🌿',
+      name: 'Stagnant Creek Bend',
+      goal: 18000,
+      pollutionNote: 'Slow mill runoff pools behind the stone creek bend where native reeds used to clear silt.',
+      scanNote: '“Algae photobioreactors and reed beds can oxygenate this bend naturally while Soil Botany tunes the flow.”',
+      matchUnit: 'reed_bed',
+      matchUnitLabel: 'Algae Reed Bed',
+      matchModel: 'botany',
+      matchModelLabel: 'Soil Botany (or Grid Forecaster)',
+      matchFallbackSoftware: 'sw_grid_forecaster',
+      restoreLabel: '🌿 Open the Reed Filter Weir',
+      perkLabel: '+15% renewable power · +15% bay yield',
+      perk: { solarMult: 1.15, planterYieldMult: 1.15 },
+      reward: { trust: 10, credits: 18 },
+      celebrate: 'Clear water slips through the reed weir and two blue dragonflies skim the creek bend for the first time in years.'
+    },
+    {
+      id: 'sv_smelter_yard',
+      biomeId: 'smog_valley',
+      order: 4,
+      icon: '🛠',
+      name: 'Abandoned Smelter Yard',
+      goal: 95000,
+      pollutionNote: 'Compacted cinder and rusted slag bake under afternoon glare beside the old factory gate.',
+      scanNote: '“Biochar beds lock down the heavy metals cleanly, and a local Grid Forecaster keeps our scrubbers humming past sunset.”',
+      matchUnit: 'biochar_scrubber',
+      matchUnitLabel: 'Biochar Air Kiln',
+      matchModel: 'sw_grid_forecaster',
+      matchModelLabel: 'Grid Forecaster (or Grid Sense)',
+      matchFallbackModel: 'grid',
+      restoreLabel: '🛠 Open the Smelter Pocket Park',
+      perkLabel: '+20% valley scrubbing · −10% power draw',
+      perk: { scrubMult: 1.20, powerUseMult: 0.90 },
+      reward: { trust: 14, credits: 25 },
+      celebrate: 'Dark cinder turns into rich biochar planters beside a shaded community repair bench—locals bring out folding chairs at dusk.'
+    },
+    {
+      id: 'sv_basin_meadow',
+      biomeId: 'smog_valley',
+      order: 5,
+      icon: '☀',
+      name: 'Mill Basin Sky & Meadow',
+      goal: 349250,
+      pollutionNote: 'One last thermal pocket of stubborn high haze lingers across the heart of Mill Basin.',
+      scanNote: '“Wind looms and Elena’s Sparse-MoE Reasoner can break up the last thermal inversion cleanly—blue sky is right behind it.”',
+      matchUnit: 'wind_loom',
+      matchUnitLabel: 'Wind-Loom Bot (or Biochar Kiln)',
+      matchFallbackUnit: 'biochar_scrubber',
+      matchModel: 'sw_valley_reasoner',
+      matchModelLabel: 'Sparse-MoE Reasoner (or Local Coder)',
+      matchFallbackModel: 'sw_coder_worker',
+      restoreLabel: '☀ Open Clear Sky Over Mill Basin',
+      perkLabel: '+25% valley scrubbing · Mill Basin Restored!',
+      perk: { scrubMult: 1.25 },
+      reward: { trust: 20, credits: 40 },
+      celebrate: 'The last ribbon of gray lifts off Mill Basin! Swallows wheel through clean blue air right above Elena’s glasshouse.'
+    },
+
+    /* ERA II: CREEK LOCKS (Total = 1,600,000) */
+    {
+      id: 'rh_lock_gate',
+      biomeId: 'rust_harbor',
+      order: 1,
+      icon: '⚓',
+      name: 'Lock Gate Oil Trap',
+      goal: 45000,
+      pollutionNote: 'Diesel sheen collects behind the rusted canal lock gates every rising tide.',
+      scanNote: '“Reed beds and careful straw-boom placement catch the plume before it drifts past Pier Four.”',
+      matchUnit: 'reed_bed',
+      matchUnitLabel: 'Algae Reed Bed',
+      matchModel: 'botany',
+      matchModelLabel: 'Soil Botany',
+      restoreLabel: '⚓ Set Clean Straw Booms',
+      perkLabel: '−15% soot · +15% hydro & solar',
+      perk: { sootMult: 0.85, solarMult: 1.15 },
+      reward: { trust: 10, credits: 20 },
+      celebrate: 'Dockhands cheer as clean green water slips past Lock Gate Two without a trace of diesel sheen.'
+    },
+    {
+      id: 'rh_pier_four',
+      biomeId: 'rust_harbor',
+      order: 2,
+      icon: '⛵',
+      name: 'Pier Four Timber Slip',
+      goal: 180000,
+      pollutionNote: 'Tangled wire and weathered scrap pile up beside the old boathouse slipway.',
+      scanNote: '“Repair benches and Scrap Vision turn half this rusted pier into usable timber and marine cells.”',
+      matchUnit: 'repair_bench',
+      matchUnitLabel: 'Repair Bench',
+      matchModel: 'vision',
+      matchModelLabel: 'Scrap Vision',
+      restoreLabel: '⛵ Reopen the Boathouse Slip',
+      perkLabel: '+20% scrap hauls · +15% bay yield',
+      perk: { salvageMult: 1.20, planterYieldMult: 1.15 },
+      reward: { trust: 14, credits: 28 },
+      celebrate: 'Fresh cedar planks line Pier Four and Nadia launches her restored solar skiff at sunrise.'
+    },
+    {
+      id: 'rh_heron_shoal',
+      biomeId: 'rust_harbor',
+      order: 3,
+      icon: '🪶',
+      name: 'Kelp & Heron Shoal',
+      goal: 475000,
+      pollutionNote: 'Silted shallows east of the locks struggle to hold kelp or nesting reeds.',
+      scanNote: '“Biochar filters and Grid Forecaster tide timing keep the shoal oxygenated overnight.”',
+      matchUnit: 'biochar_scrubber',
+      matchUnitLabel: 'Biochar Air Kiln',
+      matchModel: 'sw_grid_forecaster',
+      matchModelLabel: 'Grid Forecaster (or Grid Sense)',
+      matchFallbackModel: 'grid',
+      restoreLabel: '🪶 Anchor the Kelp Rafts',
+      perkLabel: '+20% valley scrubbing · −10% draw',
+      perk: { scrubMult: 1.20, powerUseMult: 0.90 },
+      reward: { trust: 18, credits: 36 },
+      celebrate: 'Three great blue herons settle onto the kelp rafts as clear tidewater sparkles across the shoal.'
+    },
+    {
+      id: 'rh_channel_clear',
+      biomeId: 'rust_harbor',
+      order: 4,
+      icon: '🌊',
+      name: 'Harbor Channel Clear',
+      goal: 900000,
+      pollutionNote: 'Salt fog traps lingering industrial mist across the lower canal basin.',
+      scanNote: '“Wind looms and the Sparse-MoE Reasoner clear the lower basin cleanly on steady harbor breeze.”',
+      matchUnit: 'wind_loom',
+      matchUnitLabel: 'Wind-Loom Bot',
+      matchModel: 'sw_valley_reasoner',
+      matchModelLabel: 'Sparse-MoE Reasoner (or Local Coder)',
+      matchFallbackModel: 'sw_coder_worker',
+      restoreLabel: '🌊 Open the Bright Channel',
+      perkLabel: '+25% scrubbing · Creek Locks Restored!',
+      perk: { scrubMult: 1.25 },
+      reward: { trust: 24, credits: 50 },
+      celebrate: 'Salt and cedar replace diesel fumes across the entire canal reach—a harbor seal pops up right past the buoy!'
+    },
+
+    /* ERA III: QUARRY RIDGE (Total = 4,200,000) */
+    {
+      id: 'as_ridge_cistern',
+      biomeId: 'ash_steppe',
+      order: 1,
+      icon: '💧',
+      name: 'Cracked Ridge Cistern',
+      goal: 180000,
+      pollutionNote: 'Rare rain rushes straight off the mined limestone ridge without soaking into the soil.',
+      scanNote: '“Rain barrels, micro-hydro, and Soil Botany turn flash runoff into steady terrace moisture.”',
+      matchUnit: 'rain_cistern',
+      matchUnitLabel: 'Extra Rain Barrel',
+      matchModel: 'botany',
+      matchModelLabel: 'Soil Botany',
+      restoreLabel: '💧 Seal the Stone Cistern',
+      perkLabel: '+25% rain catch · −15% soot',
+      perk: { waterCatchMult: 1.25, sootMult: 0.85 },
+      reward: { trust: 14, credits: 30 },
+      celebrate: 'Cool rainwater fills the mended limestone basin, catching stars across its dark mirror at night.'
+    },
+    {
+      id: 'as_east_swales',
+      biomeId: 'ash_steppe',
+      order: 2,
+      icon: '🌱',
+      name: 'East Contour Swales',
+      goal: 620000,
+      pollutionNote: 'Chalk dust lifts off the dry eastern benches every windy afternoon.',
+      scanNote: '“Biochar beds and Repair Benches anchor the 12-degree stone contour lines permanently.”',
+      matchUnit: 'biochar_scrubber',
+      matchUnitLabel: 'Biochar Air Kiln',
+      matchModel: 'vision',
+      matchModelLabel: 'Scrap Vision',
+      restoreLabel: '🌱 Plant the Contour Swales',
+      perkLabel: '+20% bay yield · +20% scrap hauls',
+      perk: { planterYieldMult: 1.20, salvageMult: 1.20 },
+      reward: { trust: 18, credits: 40 },
+      celebrate: 'Clover and wild thyme stitch the chalky slope together—the afternoon dust settles for good.'
+    },
+    {
+      id: 'as_apricot_terrace',
+      biomeId: 'ash_steppe',
+      order: 3,
+      icon: '🍑',
+      name: 'Apricot Dew Terraces',
+      goal: 1300000,
+      pollutionNote: 'High-elevation chill threatens young orchard saplings along the upper terrace.',
+      scanNote: '“Grid Forecaster frost alerts and Dew-Drop Bots keep every sapling misted and safe.”',
+      matchUnit: 'lumen_sensor',
+      matchUnitLabel: 'Dew-Drop Tender Bot',
+      matchModel: 'sw_grid_forecaster',
+      matchModelLabel: 'Grid Forecaster (or Grid Sense)',
+      matchFallbackModel: 'grid',
+      restoreLabel: '🍑 Open the Apricot Orchard',
+      perkLabel: '+20% renewable power · +20% scrubbing',
+      perk: { solarMult: 1.20, scrubMult: 1.20 },
+      reward: { trust: 22, credits: 50 },
+      celebrate: 'Pale blossoms open along Terrace Two while Elder Samira brings warm flatbread up the stone steps.'
+    },
+    {
+      id: 'as_quarry_crown',
+      biomeId: 'ash_steppe',
+      order: 4,
+      icon: '✨',
+      name: 'Starlit Quarry Crown',
+      goal: 2100000,
+      pollutionNote: 'Dry quarry haze still dulls the upper ridge skyline at dusk.',
+      scanNote: '“Canopy Spires and the Sparse-MoE Reasoner balance dew, wind, and shade across the whole ridge.”',
+      matchUnit: 'canopy_spire',
+      matchUnitLabel: 'Canopy Spire Bot (or Wind Loom)',
+      matchFallbackUnit: 'wind_loom',
+      matchModel: 'sw_valley_reasoner',
+      matchModelLabel: 'Sparse-MoE Reasoner',
+      restoreLabel: '✨ Crown the Green Ridge',
+      perkLabel: '+25% scrubbing · Quarry Ridge Restored!',
+      perk: { scrubMult: 1.25 },
+      reward: { trust: 30, credits: 65 },
+      celebrate: 'From the ridge crown, clean stars shine clear down to the creek locks and Elena’s hilltop glasshouse.'
+    },
+
+    /* ERA IV: VALLEY COMMONS (Total = 10,000,000) */
+    {
+      id: 'hs_stairwell_seven',
+      biomeId: 'hollow_spire',
+      order: 1,
+      icon: '🪴',
+      name: 'Stairwell Seven Courtyard',
+      goal: 500000,
+      pollutionNote: 'Concrete glare bakes the shaded courtyard between the old downtown mill apartments.',
+      scanNote: '“Clover strips, reed planters, and Soil Botany cool the brick five degrees in a single afternoon.”',
+      matchUnit: 'reed_bed',
+      matchUnitLabel: 'Algae Reed Bed',
+      matchModel: 'botany',
+      matchModelLabel: 'Soil Botany',
+      restoreLabel: '🪴 Open the Courtyard Ferns',
+      perkLabel: '−15% soot · +20% bay yield',
+      perk: { sootMult: 0.85, planterYieldMult: 1.20 },
+      reward: { trust: 20, credits: 45 },
+      celebrate: 'Someone paints a crisp sage leaf beside Stairwell Seven as hanging ferns cool the whole breezeway.'
+    },
+    {
+      id: 'hs_alley_heatwall',
+      biomeId: 'hollow_spire',
+      order: 2,
+      icon: '🪁',
+      name: 'Alley Heat-Island Wall',
+      goal: 1500000,
+      pollutionNote: 'West-facing brick traps exhausting summer heat across the downtown lane.',
+      scanNote: '“Wind looms and Grid Forecaster airflow maps angle shade sails without stressing old eaves.”',
+      matchUnit: 'wind_loom',
+      matchUnitLabel: 'Wind-Loom Bot',
+      matchModel: 'sw_grid_forecaster',
+      matchModelLabel: 'Grid Forecaster',
+      restoreLabel: '🪁 Raise the Painted Shade Sails',
+      perkLabel: '+25% renewable power · −10% draw',
+      perk: { solarMult: 1.25, powerUseMult: 0.90 },
+      reward: { trust: 25, credits: 55 },
+      celebrate: 'Terracotta and sage shade sails ripple overhead while swifts tuck nests under the cool ledges.'
+    },
+    {
+      id: 'hs_makers_roof',
+      biomeId: 'hollow_spire',
+      order: 3,
+      icon: '💻',
+      name: 'Quiet Makers Roof Garden',
+      goal: 3000000,
+      pollutionNote: 'Neighbors want open, solar-powered tools on the rooftops—not opaque corporate black boxes.',
+      scanNote: '“Repair benches and our Local Coder Worker help six neighboring roofs share open plans.”',
+      matchUnit: 'repair_bench',
+      matchUnitLabel: 'Repair Bench',
+      matchModel: 'sw_coder_worker',
+      matchModelLabel: 'Local Coder Worker',
+      restoreLabel: '💻 Open the Rooftop Commons',
+      perkLabel: '+25% scrubbing · +25% scrap hauls',
+      perk: { scrubMult: 1.25, salvageMult: 1.25 },
+      reward: { trust: 30, credits: 70 },
+      celebrate: 'Six neighboring roofs sprout cedar planter boxes and open solar power logs—no secrets, just shared craft.'
+    },
+    {
+      id: 'hs_sky_canopy',
+      biomeId: 'hollow_spire',
+      order: 4,
+      icon: '🌳',
+      name: 'Valley Commons Sky Canopy',
+      goal: 5000000,
+      pollutionNote: 'One last band of urban haze hangs above the downtown bridge.',
+      scanNote: '“Canopy Spires and Elena’s Sparse-MoE Reasoner finish the green skyline from bridge to basin.”',
+      matchUnit: 'canopy_spire',
+      matchUnitLabel: 'Canopy Spire Bot',
+      matchModel: 'sw_valley_reasoner',
+      matchModelLabel: 'Sparse-MoE Reasoner',
+      restoreLabel: '🌳 Celebrate the Living Valley',
+      perkLabel: '+30% scrubbing · All of Smog Valley Blooms!',
+      perk: { scrubMult: 1.30 },
+      reward: { trust: 40, credits: 100 },
+      celebrate: 'From Elena’s hilltop glasshouse to the downtown rooftops, Smog Valley breathes clear, sunlit green!'
+    }
+  ];
+
+  // 4-Chapter "Elena's Mission" Arc (Clear North Star tying together Valley Landmarks, 5W AI/Cluster & Community Trust)
+  var ELENA_MISSION_CHAPTERS = [
+    {
+      id: 'ch_1_shutter',
+      num: 1,
+      title: 'Chapter I · Open the Shutter',
+      subtitle: 'Wake the glasshouse and prove Elena’s five-watt board can heal real soil right outside.',
+      rewardLabel: '+6 ♡ Standing · +12 🪙 · +15 Eng XP',
+      reward: { trust: 6, credits: 12, engXp: 15 },
+      journal: 'Chapter I Complete (Open the Shutter): Green shoots line the old mill culvert—Elena’s glasshouse is awake again.',
+      objectives: [
+        { id: 'care', label: 'Rinse the roof glass & harvest your first sprouts' },
+        { id: 'strip', label: 'Build a Clover & Sunflower Bio-Strip (Build tab)' },
+        { id: 'site1', label: 'Restore Hotspot #1: Old Mill Runoff Culvert' }
+      ]
+    },
+    {
+      id: 'ch_2_steady_hands',
+      num: 2,
+      title: 'Chapter II · Steady Hands',
+      subtitle: 'Reinforce Lumen’s hardware, ship Elena’s notebook code, and earn your first neighbors’ trust.',
+      rewardLabel: '+10 ♡ Standing · +20 🪙 · +25 Eng XP',
+      reward: { trust: 10, credits: 20, engXp: 25 },
+      journal: 'Chapter II Complete (Steady Hands): Soot Lane glows with solar lanterns and neighbors are stopping by the porch.',
+      objectives: [
+        { id: 'tier1', label: 'Upgrade Lumen to Tier 1 (Wired Greenhouse Bus)' },
+        { id: 'sw1', label: 'Ship your first Elena Software Design (AI Lab)' },
+        { id: 'coop1', label: 'Complete a Neighbor Request or Team Project' },
+        { id: 'site2', label: 'Restore Hotspot #2: Soot Lane & Bus Stop' }
+      ]
+    },
+    {
+      id: 'ch_3_local_compute',
+      num: 3,
+      title: 'Chapter III · Clean Local Compute',
+      subtitle: 'Refurbish Elena’s 3D printer, link Green Compute Nodes, and run local models completely off-grid.',
+      rewardLabel: '+14 ♡ Standing · +30 🪙 · +35 Eng XP',
+      reward: { trust: 14, credits: 30, engXp: 35 },
+      journal: 'Chapter III Complete (Clean Local Compute): Fanless green blades hum beside the battery rack—proving local open AI works.',
+      objectives: [
+        { id: 'printer', label: 'Refurbish Elena’s Solar 3D Printer (Team Project)' },
+        { id: 'node1', label: 'Mount your first Green Compute Node (Build tab)' },
+        { id: 'worker1', label: 'Ship a Local Worker Model (Grid, Coder, or Reasoner)' },
+        { id: 'site3', label: 'Restore Hotspot #3: Stagnant Creek Bend' }
+      ]
+    },
+    {
+      id: 'ch_4_blue_sky',
+      num: 4,
+      title: 'Chapter IV · Blue Sky Over Smog Valley',
+      subtitle: 'Clear the last haze over Mill Basin, unite the neighborhood, and welcome Elena home.',
+      rewardLabel: '+25 ♡ Standing · +50 🪙 · +1 ✿ Harmony Seed',
+      reward: { trust: 25, credits: 50, harmonySeeds: 1 },
+      journal: 'Chapter IV Complete (Blue Sky Over Smog Valley): Sunflowers and clear sky stretch across Mill Basin—Elena is coming home!',
+      objectives: [
+        { id: 'trust100', label: 'Reach Lv.4 Community Standing (100 ♡)' },
+        { id: 'site4', label: 'Restore Hotspot #4: Abandoned Smelter Yard' },
+        { id: 'site5', label: 'Restore Hotspot #5: Mill Basin Sky & Meadow' }
+      ]
+    }
+  ];
+
+  function getLandmarksForBiome(biomeId) {
+    return VALLEY_LANDMARKS.filter(function (l) { return l.biomeId === biomeId; });
+  }
 
   // Greenhouse Bench Bio-Systems (cozy & forgiving — zero plant or algae death!)
   var CROPS = [
@@ -2225,6 +2643,10 @@
   }
 
   Sunseed.BIOMES = BIOMES;
+  Sunseed.HOTSPOT_SCAN_CONFIG = HOTSPOT_SCAN_CONFIG;
+  Sunseed.VALLEY_LANDMARKS = VALLEY_LANDMARKS;
+  Sunseed.ELENA_MISSION_CHAPTERS = ELENA_MISSION_CHAPTERS;
+  Sunseed.getLandmarksForBiome = getLandmarksForBiome;
   Sunseed.CROPS = CROPS;
   Sunseed.PLANTER_SLOT_COSTS = PLANTER_SLOT_COSTS;
   Sunseed.SHADE_SLOT_COSTS = SHADE_SLOT_COSTS;
