@@ -73,6 +73,7 @@
     var PRINTER_POS = { x: 487, y: 294 };
     var PRINTER_RECT = { x: 454, y: 268, w: 66, h: 66 };
     var LADDER_RECT = { x: 564, y: 20, w: 66, h: 256 };
+    var RAIN_BARREL_RECT = { x: 494, y: 120, w: 32, h: 38 };
     var SHELF_RECT = { x: 4, y: 48, w: 88, h: 120 };
     var WINDOW_RECT = { x: 120, y: 24, w: 400, h: 132 };
 
@@ -782,11 +783,42 @@
         ctx.fillStyle = '#2e8459'; ctx.fillRect(px + 6, py + 15, airBarW, 4);
       }
 
-      // Atmospheric haze film fading as valley clears
+      // Exterior Cedar Rainwater Cistern Barrel visible outside the right window pane (clickable!)
+      if (state && state.introComplete) {
+        var bx = 498, by = 124;
+        var wNow = (state.resources && state.resources.water != null) ? state.resources.water : 80;
+        var wMax = Sunseed.getMaxWater ? Sunseed.getMaxWater(state) : 100;
+        var wPct = clamp(wNow / Math.max(1, wMax), 0, 1);
+        // Copper gutter downpipe feeding barrel from eaves
+        ctx.fillStyle = '#2f2117'; ctx.fillRect(bx + 17, 74, 5, 52);
+        ctx.fillStyle = '#b87d3e'; ctx.fillRect(bx + 18, 74, 3, 52);
+        // Cedar barrel with iron hoops
+        ctx.fillStyle = '#2f2117'; ctx.fillRect(bx, by, 24, 32);
+        ctx.fillStyle = '#755033'; ctx.fillRect(bx + 2, by + 2, 20, 28);
+        ctx.fillStyle = '#8f6544'; ctx.fillRect(bx + 4, by + 2, 6, 28);
+        ctx.fillStyle = '#384042'; ctx.fillRect(bx + 1, by + 8, 22, 3); ctx.fillRect(bx + 1, by + 22, 22, 3);
+        // Live glass sight-tube showing water level
+        ctx.fillStyle = '#1b2c33'; ctx.fillRect(bx + 14, by + 5, 6, 22);
+        var fh = Math.max(2, Math.round(wPct * 20));
+        ctx.fillStyle = wPct < 0.2 ? '#e07a52' : '#58c4e0';
+        ctx.fillRect(bx + 15, by + 26 - fh, 4, fh);
+        ctx.fillStyle = '#c8f5ff';
+        ctx.fillRect(bx + 15, by + 26 - fh, 4, 1);
+      }
+
+      // Atmospheric haze film fading as valley clears + subtle exterior glass soot tint
       if (p < 0.96) {
         var hazeA = (1 - p) * 0.30;
         ctx.fillStyle = 'rgba(204, 192, 160, ' + hazeA.toFixed(3) + ')';
         ctx.fillRect(96, 18, 448, 192);
+      }
+      if (state && state.introComplete) {
+        var gClarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
+        if (gClarity < 85) {
+          var sootA = ((100 - gClarity) / 100) * 0.16;
+          ctx.fillStyle = 'rgba(92, 82, 66, ' + sootA.toFixed(3) + ')';
+          ctx.fillRect(104, 24, 432, 186);
+        }
       }
     }
 
@@ -1477,11 +1509,32 @@
         drawSpareBenchProps();
       }
 
-      // 8. Crisp pixel corner hover brackets
+      // 8. Cozy Greenhouse Care Moment Beacon & Crisp Pixel Corner Hover Brackets
+      if (state && state.introComplete && state.activeMoment && state.activeMoment.id && Sunseed.CARE_MOMENTS) {
+        var amDef = Sunseed.CARE_MOMENTS.find(function (m) { return m.id === state.activeMoment.id; });
+        if (amDef && amDef.canvasPos) {
+          var mx = amDef.canvasPos.x;
+          var my = amDef.canvasPos.y + (reduced ? 0 : Math.round(Math.sin(time * 4.2) * 3));
+          var pulse = reduced ? 0.5 : (0.35 + 0.35 * Math.sin(time * 5.0));
+          ctx.fillStyle = 'rgba(255, 232, 132, ' + pulse.toFixed(2) + ')';
+          ctx.fillRect(mx - 15, my - 15, 30, 30);
+          ctx.fillStyle = '#264336';
+          ctx.fillRect(mx - 12, my - 12, 24, 24);
+          ctx.fillStyle = '#fff5cf';
+          ctx.fillRect(mx - 10, my - 10, 20, 20);
+          ctx.save();
+          ctx.font = '13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(amDef.icon, mx, my + 1);
+          ctx.restore();
+        }
+      }
       if (hoverTarget && state && state.introComplete) {
         if (hoverTarget === 'lumen') drawHoverBrackets(LUMEN_RECT.x, LUMEN_RECT.y, LUMEN_RECT.w, LUMEN_RECT.h, '#ffe89c');
         else if (hoverTarget === 'printer') drawHoverBrackets(PRINTER_RECT.x, PRINTER_RECT.y, PRINTER_RECT.w, PRINTER_RECT.h, '#ffe89c');
         else if (hoverTarget === 'battery') drawHoverBrackets(BATTERY_RECT.x, BATTERY_RECT.y, BATTERY_RECT.w, BATTERY_RECT.h, '#9ef5cb');
+        else if (hoverTarget === 'rain_barrel') drawHoverBrackets(RAIN_BARREL_RECT.x, RAIN_BARREL_RECT.y, RAIN_BARREL_RECT.w, RAIN_BARREL_RECT.h, '#8ceee2');
         else if (hoverTarget === 'ladder') drawHoverBrackets(LADDER_RECT.x, LADDER_RECT.y, LADDER_RECT.w, LADDER_RECT.h, '#ffe89c');
         else if (hoverTarget === 'tools') drawHoverBrackets(TOOLS_RECT.x, TOOLS_RECT.y, TOOLS_RECT.w, TOOLS_RECT.h, '#ffe89c');
         else if (hoverTarget === 'shelf_upg') drawHoverBrackets(SHELF_RECT.x, SHELF_RECT.y, SHELF_RECT.w, SHELF_RECT.h, '#ffe89c');
@@ -1523,9 +1576,17 @@
 
     function hitGameSpot(pt, state) {
       if (!state || !state.introComplete) return null;
+      if (state.activeMoment && state.activeMoment.id && Sunseed.CARE_MOMENTS) {
+        var am = Sunseed.CARE_MOMENTS.find(function (m) { return m.id === state.activeMoment.id; });
+        if (am && am.canvasPos) {
+          var adx = pt.x - am.canvasPos.x, ady = pt.y - am.canvasPos.y;
+          if (adx * adx + ady * ady <= 22 * 22) return 'care_moment';
+        }
+      }
       if (inRect(pt, LUMEN_RECT)) return 'lumen';
       if (state.printerUnlocked && inRect(pt, PRINTER_RECT)) return 'printer';
       if ((!opts.canOpenTab || opts.canOpenTab('build')) && inRect(pt, BATTERY_RECT)) return 'battery';
+      if (inRect(pt, RAIN_BARREL_RECT)) return 'rain_barrel';
       if (state.unlockedCrops && state.unlockedCrops.mycelium) {
         for (var j = 0; j < (state.shadeBayCount || 0); j++) {
           if (inRect(pt, getBayRect(6 + j))) return 'bay_' + (6 + j);
@@ -1595,7 +1656,13 @@
         return;
       }
       var hit = hitGameSpot(pt, state);
-      if (hit === 'lumen') {
+      if (hit === 'care_moment') {
+        spawnBurst(pt.x, pt.y, '#ffe89c', 12);
+        if (opts.onCareMomentClick) opts.onCareMomentClick();
+      } else if (hit === 'rain_barrel') {
+        spawnBurst(510, 140, '#8ceee2', 10);
+        if (opts.onRainBarrelClick) opts.onRainBarrelClick();
+      } else if (hit === 'lumen') {
         spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 16, '#ffe89c', 8);
         if (opts.onLumenClick) opts.onLumenClick();
       } else if (hit === 'ladder') {

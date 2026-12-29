@@ -29,6 +29,9 @@
         <div class="r-pill r-solar" title="Greenhouse Battery Bank (Current / Max Wh) &amp; live charge/discharge rate">
           <span>⚡</span><strong id="res-solar-val">60/120 Wh</strong><em id="res-solar-rate">+0W</em>
         </div>
+        <div class="r-pill r-water" id="pill-water" title="Greenhouse Rainwater Cistern (Current / Max L) for watering &amp; misting bays">
+          <span>💧</span><strong id="res-water-val">80/100 L</strong><em id="res-water-rate">+10/m</em>
+        </div>
         <div class="r-pill r-bio" title="Bio-Cultures processed from Greenhouse Bays">
           <span>🌱</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
         </div>
@@ -74,6 +77,10 @@
           <span id="stage-label" class="overlay-chip">Heavy Smog · Mill Basin</span>
           <span id="hover-hint" class="overlay-chip overlay-hover" hidden></span>
         </div>
+        <button id="btn-care-moment" class="care-moment-pill" type="button" hidden>
+          <span id="care-moment-icon">🍂</span>
+          <span id="care-moment-text">Gutter Leaf Screen · Clear (+28L 💧)</span>
+        </button>
       </div>
 
       <!-- Integrated Slim Progress Bezel -->
@@ -287,15 +294,15 @@
               <div id="bench-no-death-hint" class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
             </div>
 
-            <!-- Roof Solar & Valley Recycling/Co-Op -->
+            <!-- Roof Solar, Rainwater Cistern & Valley Recycling/Co-Op -->
             <div id="bench-supply-col" class="bench-col bench-side-col">
               <div class="station-row">
                 <div class="station-card">
                   <div class="station-head">
-                    <strong>☀ Solar &amp; Battery</strong>
+                    <strong>☀ Solar, Roof &amp; Glass</strong>
                     <span id="clarity-pct-chip" class="tiny-chip soot-warn">20%</span>
                   </div>
-                  <div class="station-explain">Sunlight charges your battery bank; clouds, dusk &amp; rigs draw from it.</div>
+                  <div class="station-explain">Soot dims both roof solar power &amp; sunlit bay growth; rinse to clear both.</div>
                   <div class="scrap-pile-row">
                     <span id="weather-status" class="weather-status">☀ Bright Sun (100%)</span>
                     <span id="battery-wh-label" class="battery-wh-label">60/120 Wh</span>
@@ -303,11 +310,29 @@
                   <div class="meter-track">
                     <div id="battery-bank-fill" class="meter-fill solar-batt" style="width: 50%;"></div>
                   </div>
-                  <div id="clarity-sub" class="station-sub">Glass ×0.50 · Soot -2%/m</div>
+                  <div id="clarity-sub" class="station-sub">Solar ×0.50 · Glass ×0.75 · Soot -2%/m</div>
                   <div id="power-balance-line" class="station-sub power-balance-line">Charging +0.4W · Gen +0.4 / Load −0.0W</div>
                   <button id="btn-wipe-panels" class="chore-btn" type="button">
                     <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="wipe-btn-label" class="chore-label">🧹 Wipe Roof Panels</span>
+                    <span id="wipe-btn-label" class="chore-label">🧹 Rinse Roof &amp; Glass</span>
+                  </button>
+                </div>
+                <div id="station-water" class="station-card">
+                  <div class="station-head">
+                    <strong>💧 Rainwater Cistern</strong>
+                    <span id="water-cap-chip" class="tiny-chip">80/100 L</span>
+                  </div>
+                  <div class="station-explain">Waters &amp; mists greenhouse bays. Refills from gutters &amp; reed basins, or filter manually anytime.</div>
+                  <div class="scrap-pile-row">
+                    <span id="water-cost-sub" class="scrap-pile-status">Bay tend: 12 L</span>
+                    <span id="water-refill-rate" class="scrap-refill-rate">+9.6 L/m</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="water-cistern-fill" class="meter-fill water" style="width: 80%;"></div>
+                  </div>
+                  <button id="btn-filter-water" class="chore-btn chore-water" type="button">
+                    <span id="water-btn-fill" class="chore-fill" style="width: 0%;"></span>
+                    <span id="water-btn-label" class="chore-label">💧 Filter Rainwater (+35 L)</span>
                   </button>
                 </div>
                 <div id="station-salvage" class="station-card" hidden>
@@ -334,6 +359,13 @@
                       <span class="pantry-label">⚙ Hardware <strong id="bin-parts-val">6</strong></span>
                       <span class="mat-btns">
                         <button id="btn-buy-parts" class="pantry-barter-btn" type="button" title="Trade 6 Co-Op Credits for +3 Hardware" disabled>6🪙→+3⚙</button>
+                      </span>
+                    </div>
+                    <div id="bin-cells" class="mat-row" hidden>
+                      <span class="pantry-label">🔋 Power Cells <strong id="bin-cells-val">0</strong></span>
+                      <span class="mat-btns">
+                        <button id="btn-craft-cells" class="pantry-proc-btn" type="button" title="Test &amp; salvage 4 Hardware into 1 Power Cell" disabled>4⚙→1🔋</button>
+                        <button id="btn-buy-cells" class="pantry-barter-btn" type="button" title="Trade 12 Co-Op Credits for +2 Power Cells" disabled>12🪙→+2🔋</button>
                       </span>
                     </div>
                     <div id="bin-electronics" class="mat-row" hidden>

@@ -455,6 +455,8 @@ html, body {
 .r-solar { background: #fff6da; }
 .r-solar.rate-deficit { background: #fbe3d5; border-color: #c96c44; color: #7c2d12; }
 .r-solar.rate-deficit em { color: #9a3412; font-weight: 800; }
+.r-water { background: #e1f3f8; }
+.r-water.is-low { background: #fbe3d5; border-color: #c96c44; color: #7c2d12; }
 .r-bio { background: #dff4e3; }
 .r-trust { background: #fce6ea; }
 .r-harmony { background: #ece2fa; color: var(--harmony); }
@@ -537,6 +539,34 @@ html, body {
   background: rgba(251, 245, 232, 0.94);
   margin-left: auto;
 }
+
+.care-moment-pill {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  padding: 5px 11px;
+  border: 2px solid var(--border);
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fff9e3 0%, #f7e3a6 100%);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 rgba(24, 38, 30, 0.34);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: readyGlow 2s ease-in-out infinite;
+}
+.care-moment-pill:hover { filter: brightness(1.04); }
+.care-moment-pill[hidden] { display: none; }
 
 /* Cream Handwritten Letter Overlay (shown over desk during Elena's letter beats) */
 .letter-overlay {
@@ -1978,8 +2008,11 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .battery-wh-label { color: #8c550a; font-weight: 800; }
 .meter-fill.solar-batt { background: linear-gradient(90deg, #d4961a, #e8b838); }
 .meter-fill.solar-batt.low { background: #c96c44; }
+.meter-fill.water { background: linear-gradient(90deg, #328ca8, #58b8d4); }
+.meter-fill.water.low { background: #c96c44; }
 .meter-fill.scrap { background: #9f7c4a; }
 .meter-fill.scrap.low { background: #c96c44; }
+.chore-btn.chore-water { background: #e1f2f7; }
 .chore-btn {
   position: relative;
   overflow: hidden;
@@ -2036,13 +2069,14 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .app-footer { display: none; }
   .brand-group { order: 1; gap: 6px; }
   .header-actions { order: 2; }
-  .resource-strip { order: 3; width: 100%; justify-content: space-between; gap: 4px; }
+  .resource-strip { order: 3; width: 100%; justify-content: space-between; gap: 3px; flex-wrap: nowrap; }
   .lumen-badge { width: 30px; height: 30px; border-width: 2px; }
   .brand-title { font-size: 0.9rem; }
   .chip { font-size: 0.6rem; padding: 1px 4px; }
   .icon-btn { width: 30px; height: 30px; font-size: 0.85rem; }
-  .r-pill { flex: 1 1 auto; justify-content: center; padding: 3px 5px; font-size: 0.72rem; border-width: 1.5px; }
-  .r-pill strong { font-size: 0.78rem; }
+  .r-pill { flex: 1 1 auto; justify-content: center; padding: 3px 4px; font-size: 0.66rem; border-width: 1.5px; gap: 2px; min-width: 0; white-space: nowrap; }
+  .r-pill strong { font-size: 0.7rem; }
+  .care-moment-pill { font-size: 0.66rem; padding: 4px 9px; bottom: 5px; }
 
   /* Flush App-Style Mobile Layout: Top Bar -> Stage (Room + Live Bays) -> Persistent Bottom Nav Bar */
   .cabinet:not(.mode-dialogue) .stage-grid {

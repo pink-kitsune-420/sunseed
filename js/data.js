@@ -194,8 +194,9 @@
   var BAY_BUILD_SEC = 8;
   var SHADE_BAY_BUILD_SEC = 10;
 
-  // 4-Material Valley Recycling strip/refine & Community Co-Op Barter prices
+  // 5-Material Valley Recycling strip/refine & Community Co-Op Barter prices
   var RECYCLE_RECIPES = {
+    cells: { from: 'parts', ratio: 4, unlockStage: 2, label: '4⚙→1🔋' },
     electronics: { from: 'parts', ratio: 4, unlockStage: 2, label: '4⚙→1🔌' },
     circuits: { from: 'electronics', ratio: 3, unlockStage: 3, label: '3🔌→1💾' }
   };
@@ -203,9 +204,50 @@
   var COOP_BARTER_SHOP = {
     timber: { creditCost: 6, yield: 3, unlockStage: 1, icon: '🪵', name: 'Wood & Glass' },
     parts: { creditCost: 6, yield: 3, unlockStage: 1, icon: '⚙', name: 'Hardware' },
+    cells: { creditCost: 12, yield: 2, unlockStage: 2, icon: '🔋', name: 'Power Cells' },
     electronics: { creditCost: 10, yield: 2, unlockStage: 2, icon: '🔌', name: 'Simple Electronics' },
     circuits: { creditCost: 18, yield: 1, unlockStage: 3, icon: '💾', name: 'Circuit Boards' }
   };
+
+  // Cozy Greenhouse Care Moments (60-90s calm rhythm, zero penalty if ignored, Lumen Tier 2+ auto-handles routine checks!)
+  var CARE_MOMENTS = [
+    {
+      id: 'gutter_leaves',
+      icon: '🍂',
+      title: 'Gutter Leaf Screen',
+      actionLabel: 'Clear Gutter (+28L 💧)',
+      autoHandledAtTier: 2,
+      canvasPos: { x: 508, y: 118 },
+      desc: 'Dry leaves collected on the rain-gutter screen—clearing them refills the cistern.'
+    },
+    {
+      id: 'vent_steam',
+      icon: '🌬',
+      title: 'Warm Vent Steam',
+      actionLabel: 'Open Vent (+18% Growth)',
+      autoHandledAtTier: 2,
+      canvasPos: { x: 320, y: 58 },
+      desc: 'Warm humid air pooled under the arched glass—cracking the vent gives sunlit bays a happy surge.'
+    },
+    {
+      id: 'neighbor_drop',
+      icon: '📦',
+      title: 'Neighbor Salvage Drop',
+      actionLabel: 'Unpack Crate (+Parts)',
+      autoHandledAtTier: 0,
+      canvasPos: { x: 140, y: 296 },
+      desc: 'A neighbor left a tidy crate of reclaimed wood, hardware & salvaged cells by the bench.'
+    },
+    {
+      id: 'sunbeam_peak',
+      icon: '☀',
+      title: 'Clear Sky Sunbeam',
+      actionLabel: 'Catch Sunbeam (+35 Wh)',
+      autoHandledAtTier: 0,
+      canvasPos: { x: 280, y: 100 },
+      desc: 'A bright break in the smog lined straight up with the glasshouse roof!'
+    }
+  ];
 
   // 3 Visible Milestone Hardware Upgrades for Lumen (installed on the Bench!)
   var LUMEN_TIERS = [
@@ -217,9 +259,9 @@
       stepLabel: '1. Auto-Water',
       reqEngLevel: 2,
       buildSec: 20,
-      cost: { parts: 10, electronics: 3 },
-      effectLabel: '2 Lumen tasks · Auto-waters bays · −15% ⚡ draw · Auto-Process',
-      desc: 'Wires Lumen into drip valves, pantry composter & a second compute channel—auto-waters bays, lets Lumen run 2 tasks at once, and trims draw by 15%.'
+      cost: { parts: 10, cells: 2, electronics: 3 },
+      effectLabel: '2 Lumen tasks · Smart drip valves (−35% 💧) · −15% ⚡ draw · Auto-Process',
+      desc: 'Wires Lumen into smart moisture drip valves, pantry composter & a second compute channel—auto-waters bays with 35% less water, runs 2 tasks at once, and trims draw by 15%.'
     },
     {
       tier: 2,
@@ -229,9 +271,9 @@
       stepLabel: '2. Brass Arm',
       reqEngLevel: 3,
       buildSec: 35,
-      cost: { bio: 90, parts: 28, electronics: 8, circuits: 2 },
-      effectLabel: 'Auto-harvests bays · ×1.6 yield · +30% Research speed',
-      desc: 'Mounts a delicate brass tending arm and faster co-processor—auto-harvests ripe bays (×1.6 yield) and speeds up Deep Research by 30%.'
+      cost: { bio: 90, parts: 24, cells: 5, electronics: 8, circuits: 2 },
+      effectLabel: 'Auto-harvests bays · ×1.6 yield · Auto-handles Gutter/Vent · +30% Research',
+      desc: 'Mounts a delicate brass tending arm and faster co-processor—auto-harvests ripe bays (×1.6 yield), auto-handles routine gutter & vent checks, and speeds up Deep Research by 30%.'
     },
     {
       tier: 3,
@@ -241,9 +283,9 @@
       stepLabel: '3. Auto-Wash & Bots',
       reqEngLevel: 5,
       buildSec: 55,
-      cost: { bio: 380, parts: 85, electronics: 22, circuits: 8, trust: 20 },
-      effectLabel: 'Auto-washes roof panels (100%) · ×1.5 Bots & ×1.35 ♡',
-      desc: 'Automates rainwater roof-panel washing (stays 100%) and boosts all invited community bots & Trust.'
+      cost: { bio: 380, parts: 75, cells: 14, electronics: 20, circuits: 8, trust: 20 },
+      effectLabel: 'Auto-rinses roof & glass (100%) · ×1.5 Bots & ×1.35 ♡',
+      desc: 'Automates rainwater roof & glass rinsing (stays 100%) and boosts all invited community bots & Trust.'
     }
   ];
 
@@ -265,9 +307,10 @@
       assembleLabel: 'Build & Fit Filter',
       craftLabel: 'Cutting pipe & assembling filter from Lumen’s sketch',
       craftCost: { timber: 3, parts: 3, sprouts: 6 },
-      rewardText: '+30 Eng XP · +14 ♡ Trust · +12 🌱 Bio · +18 🪙 Credits',
+      rewardText: '+40 L Max 💧 Cistern · +30 Eng XP · +14 ♡ Trust · +12 🌱 Bio · +18 🪙',
       engXp: 30,
-      rewards: { trust: 14, bio: 12, credits: 18 },
+      waterCapBonus: 40,
+      rewards: { trust: 14, bio: 12, credits: 18, water: 40 },
       permBuff: null,
       journal: 'Designed and built a rinseable downspout filter with Lumen for Mrs. Chen’s rain barrel—she sent us home with a jar of her rich compost starter and asked for the sketch to share down the lane.'
     },
@@ -306,7 +349,7 @@
       lumenFinding: '“Fourteen cells still hold a rock-steady charge. Matching their voltages inside a vented steel enclosure with a BMS and thermal fuse gives us a safe, repeatable blueprint whenever we need extra storage.”',
       assembleLabel: 'Wire Prototype Battery Bank',
       craftLabel: 'Wiring matched cells & thermal fuse',
-      craftCost: { parts: 10, electronics: 2 },
+      craftCost: { parts: 8, cells: 2, electronics: 2 },
       rewardText: 'Unlocks Salvaged Battery Bank (+1 built · +150 Wh) · +36 Eng XP · −5% ⚡ draw',
       engXp: 36,
       unlocksUnit: 'battery_bank',
@@ -938,7 +981,7 @@
       desc: 'Tested depot cells wired into a vented steel enclosure with a thermal fuse to safely store surplus daylight ⚡ for clouds, dusk & 3D prints.',
       flavor: 'Warm to the touch on sunny afternoons, steady all evening.',
       buildSec: 8,
-      baseCost: { parts: 8, electronics: 2 },
+      baseCost: { parts: 6, cells: 3, electronics: 2 },
       costScale: 1.28,
       batteryCap: 150,
       solarPerSec: 0,
@@ -971,11 +1014,13 @@
       id: 'reed_bed',
       name: 'Algae & Reed Bio-Basin',
       category: 'human',
-      desc: 'Sunlit outdoor algae ponds and gravel reed beds filtering heavy runoff & capturing CO₂.',
+      desc: 'Sunlit outdoor algae ponds and gravel reed beds filtering heavy runoff, catching clean rainwater (+25 L cistern) & capturing CO₂.',
       flavor: 'Neighbors stop to listen once the tree frogs move in.',
       buildSec: 10,
       baseCost: { algae: 18, timber: 10, parts: 6, electronics: 3 },
       costScale: 1.24,
+      waterCap: 25,
+      waterPerSec: 0.25,
       solarPerSec: 0,
       powerUse: 0.35,
       algaePerSec: 0.30,
@@ -1013,13 +1058,14 @@
       desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers reclaimed wood, hardware & electronics.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       buildSec: 14,
-      baseCost: { bio: 95, parts: 26, electronics: 8, circuits: 2, trust: 4 },
+      baseCost: { bio: 95, parts: 22, cells: 4, electronics: 8, circuits: 2, trust: 4 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 0.45,
       bioPerSec: 1.2,
       timberPerSec: 0.14,
       partsPerSec: 0.18,
+      cellsPerSec: 0.03,
       electronicsPerSec: 0.04,
       trustPerSec: 0.24,
       scrubPerSec: 11.0,
@@ -1032,13 +1078,14 @@
       desc: 'Neighbors bring broken electronics, timber & scrap to sort together—passively producing 🪵 Wood/Glass, ⚙ Hardware, 🔌 Electronics, 💾 Circuits & ♡ Trust.',
       flavor: 'Two cups of herbal tea usually sit beside the soldering iron.',
       buildSec: 16,
-      baseCost: { bio: 240, timber: 32, parts: 45, electronics: 14, circuits: 4, trust: 14 },
+      baseCost: { bio: 240, timber: 32, parts: 42, electronics: 14, circuits: 4, trust: 14 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 0.75,
       bioPerSec: 1.8,
       timberPerSec: 0.45,
       partsPerSec: 0.55,
+      cellsPerSec: 0.10,
       electronicsPerSec: 0.14,
       circuitsPerSec: 0.05,
       trustPerSec: 0.58,
@@ -1055,7 +1102,7 @@
       desc: 'Quiet quilted turbines generating steady clean power even through clouds & dusk while clearing valley haze.',
       flavor: 'Hums a low soft note when the afternoon breeze rolls in.',
       buildSec: 18,
-      baseCost: { bio: 850, timber: 65, parts: 130, electronics: 30, circuits: 10, trust: 36 },
+      baseCost: { bio: 850, timber: 65, parts: 120, cells: 14, electronics: 30, circuits: 10, trust: 36 },
       costScale: 1.25,
       solarPerSec: 7.5,
       sunIndependent: true,
@@ -1063,6 +1110,7 @@
       bioPerSec: 4.5,
       timberPerSec: 0.70,
       partsPerSec: 0.9,
+      cellsPerSec: 0.16,
       electronicsPerSec: 0.22,
       circuitsPerSec: 0.09,
       trustPerSec: 1.05,
@@ -1079,13 +1127,14 @@
       desc: 'A gentle milliwatt guild of plant-tending bots & canopy towers balancing shade, moisture & wildflowers.',
       flavor: 'Beloved by elders, kids, and sleepy owls alike.',
       buildSec: 22,
-      baseCost: { bio: 2600, timber: 160, parts: 340, electronics: 70, circuits: 22, trust: 90 },
+      baseCost: { bio: 2600, timber: 160, parts: 310, cells: 32, electronics: 70, circuits: 22, trust: 90 },
       costScale: 1.25,
       solarPerSec: 14.0,
       powerUse: 0,
       bioPerSec: 14.0,
       timberPerSec: 1.2,
       partsPerSec: 1.5,
+      cellsPerSec: 0.28,
       electronicsPerSec: 0.36,
       circuitsPerSec: 0.16,
       trustPerSec: 2.1,
@@ -1359,6 +1408,7 @@
   Sunseed.SHADE_BAY_BUILD_SEC = SHADE_BAY_BUILD_SEC;
   Sunseed.RECYCLE_RECIPES = RECYCLE_RECIPES;
   Sunseed.COOP_BARTER_SHOP = COOP_BARTER_SHOP;
+  Sunseed.CARE_MOMENTS = CARE_MOMENTS;
   Sunseed.LUMEN_TIERS = LUMEN_TIERS;
   Sunseed.COOP_ANALYZE_POWER_DRAW = COOP_ANALYZE_POWER_DRAW;
   Sunseed.COOP_PROJECTS = COOP_PROJECTS;
