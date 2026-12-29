@@ -42,12 +42,53 @@ html, body {
 }
 
 .cabinet {
-  max-width: 980px;
+  max-width: 1420px;
   margin: 0 auto;
-  padding: 14px 16px 24px;
+  padding: 12px 16px 22px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.cabinet.mode-dialogue {
+  max-width: 960px;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.stage-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 1040px) {
+  .cabinet:not(.mode-dialogue) .stage-grid {
+    grid-template-columns: minmax(0, 1.06fr) minmax(440px, 0.94fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .cabinet:not(.mode-dialogue) .stage-left {
+    position: sticky;
+    top: 12px;
+  }
+  .cabinet:not(.mode-dialogue) .bench-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cabinet:not(.mode-dialogue) .planter-visual {
+    height: 36px;
+    font-size: 1.3rem;
+  }
+  .cabinet:not(.mode-dialogue) .planter-card {
+    padding: 7px;
+    gap: 5px;
+  }
 }
 
 /* 1. SLIM UNIFIED TOP BAR */
@@ -306,6 +347,9 @@ html, body {
   gap: 15px;
   padding: 16px;
   background: linear-gradient(180deg, #fffaf0 0%, #f1e5ca 100%);
+  border: 3px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--px-shadow);
   align-items: start;
 }
 .dialogue-box.mode-intro { background: linear-gradient(180deg, #fbf3e0 0%, #e8dbc0 100%); }
@@ -421,10 +465,9 @@ html, body {
 .workshop-deck { padding: 12px 14px 14px; }
 
 .tab-bar {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  display: flex;
   gap: 5px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   background: var(--bg-card-soft);
   padding: 4px;
   border: 2px solid var(--border);
@@ -432,6 +475,7 @@ html, body {
 }
 
 .tab-btn {
+  flex: 1 1 0;
   border: 2px solid transparent;
   background: transparent;
   color: var(--ink-muted);
@@ -871,7 +915,8 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .bench-grid { grid-template-columns: 1fr; }
   .item-grid { grid-template-columns: 1fr; }
   .atlas-grid { grid-template-columns: 1fr 1fr; }
-  .bezel-progress { grid-template-columns: 1fr; gap: 6px; }
+  .bezel-progress { grid-template-columns: 1fr auto; gap: 4px 8px; padding: 6px 10px; }
+  .progress-track { grid-column: 1 / -1; height: 9px; }
   .inline-id-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
@@ -1062,6 +1107,8 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   .dlg-choice-btn { padding: 12px 14px; }
   .dlg-next-btn { min-height: 36px; padding: 6px 14px; }
   .station-row { grid-template-columns: 1fr; }
+  .workshop-deck { padding: 8px 9px 12px; }
+  .bench-hint { padding: 6px 9px; font-size: 0.76rem; margin-bottom: 8px; }
 }
 @media (max-width: 520px) {
   .r-pill em { display: none; }

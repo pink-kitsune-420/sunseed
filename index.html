@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="cabinet">
+  <div id="cabinet-root" class="cabinet">
     <!-- 1. SLIM UNIFIED TOP BAR (Brand + Inline Resources + Controls) -->
     <header class="top-bar">
       <div class="brand-group">
@@ -55,8 +55,11 @@
       </div>
     </header>
 
-    <!-- 2. CENTERPIECE 16:9 SCREEN (Prologue Storyboard / Biome Postcards / Living Hub Room) -->
-    <section class="screen-frame" aria-label="Greenhouse Hub Screen">
+    <!-- 2. RESPONSIVE COCKPIT STAGE (2-col widescreen desktop · stacked mobile) -->
+    <div class="stage-grid">
+      <div class="stage-left">
+        <!-- CENTERPIECE 16:9 SCREEN (Prologue Storyboard / Biome Postcards / Living Hub Room) -->
+        <section class="screen-frame" aria-label="Greenhouse Hub Screen">
       <div class="canvas-wrap">
         <canvas id="horizon-canvas" width="640" height="360" aria-label="Cozy pixel-art greenhouse with Lumen the compact tabletop solar rover on the workbench"></canvas>
         <!-- Handwritten Cream Letter Sheet (shown during Elena's letter beats) -->
@@ -89,9 +92,7 @@
       </div>
     </section>
 
-    <!-- 3. ONE UNIFIED BOTTOM DECK (cleanly switches between RPG Dialogue Mode & 5-Tab Workshop Deck) -->
-    <main class="bottom-deck">
-      <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation -->
+      <!-- MODE A: RPG Dialogue / Storyboard / Milestone Conversation (directly below 16:9 screen) -->
       <section id="dialogue-box" class="dialogue-box" hidden aria-live="polite">
         <div class="dlg-portrait-wrap">
           <div id="dlg-portrait-frame" class="dlg-portrait-frame">
@@ -157,9 +158,11 @@
           </form>
         </div>
       </section>
+      </div>
 
-      <!-- MODE B: 5-Tab Unified Workshop Deck -->
-      <section id="workshop-deck" class="workshop-deck">
+      <!-- MODE B: Unified Workshop Deck (right column on desktop, below screen on mobile) -->
+      <main class="bottom-deck" id="workshop-shell">
+        <section id="workshop-deck" class="workshop-deck">
         <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
           <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">Bench</button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="build" id="tab-btn-build" type="button" hidden>
@@ -323,6 +326,7 @@
         </div>
       </section>
     </main>
+    </div>
 
     <footer class="app-footer">
       <span>Zero tracking · zero cloud · saved locally in your browser.</span>

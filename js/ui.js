@@ -59,6 +59,8 @@
     var lastMoodSeed = -1;
 
     var el = {
+      cabinetRoot: document.getElementById('cabinet-root'),
+      workshopShell: document.getElementById('workshop-shell'),
       biomeBadge: document.getElementById('biome-badge'),
       seasonBadge: document.getElementById('season-badge'),
       resSolarVal: document.getElementById('res-solar-val'),
@@ -272,7 +274,10 @@
     });
 
     function syncDeckMode() {
-      el.workshopDeck.hidden = dialogue.isOpen();
+      var open = dialogue.isOpen();
+      el.workshopDeck.hidden = open;
+      el.workshopShell.hidden = open;
+      el.cabinetRoot.classList.toggle('mode-dialogue', open);
     }
 
     var horizon = Sunseed.createHorizon(el.canvas, {
@@ -348,9 +353,13 @@
           el.letterOverlay.hidden = true;
           el.stageLabel.hidden = false;
           el.workshopDeck.hidden = false;
+          el.workshopShell.hidden = false;
+          el.cabinetRoot.classList.remove('mode-dialogue');
           return;
         }
         el.workshopDeck.hidden = true;
+        el.workshopShell.hidden = true;
+        el.cabinetRoot.classList.add('mode-dialogue');
         el.stageLabel.hidden = Boolean(activeQueue && activeQueue.mode === 'intro');
         horizon.setSceneImage(step.sceneImage || null);
         if (step.hubIntroStage) horizon.setIntroStage(step.hubIntroStage);
