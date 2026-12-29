@@ -1204,7 +1204,7 @@
               if (!isFavor) state.completedCoopIds[proj.id] = true;
               state.stats.coopCompleted = (state.stats.coopCompleted || 0) + 1;
               addEngXp(state, proj.engXp || 25, callbacks);
-              addJournal(state, 'Co-Op · ' + proj.title, 'neighbor', proj.journal);
+              addJournal(state, proj.title, 'neighbor', proj.journal);
               save();
               if (callbacks.onCoopComplete) callbacks.onCoopComplete({ project: proj, isFavor: isFavor, isFirst: isFirst });
             }

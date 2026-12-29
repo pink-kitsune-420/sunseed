@@ -838,7 +838,7 @@
         var sp = document.createElement('span');
         sp.textContent = entry.speaker;
         var pc = document.createElement('span');
-        pc.textContent = (entry.pct || 0) + '%';
+        pc.textContent = 'Valley ' + (entry.pct || 0) + '%';
         meta.appendChild(sp);
         meta.appendChild(pc);
         var body = document.createElement('div');
