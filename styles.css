@@ -2881,16 +2881,34 @@ body.reduced-motion .tut-pulse { animation: none; }
   border-radius: 6px;
   padding: 3px 7px;
 }
-.hotspot-deliver-row {
+.hotspot-setup-wrap {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 5px 7px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 7px;
   border-radius: 7px;
   background: #f6f1e2;
   border: 1.5px solid #cfc3a8;
+}
+.site-step-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 7px;
+  border-radius: 7px;
+  background: #fffdf7;
+  border: 1.5px solid #b5aa91;
+}
+.site-step-row.is-done {
+  background: #eaf6ec;
+  border-color: #7eb592;
+}
+.site-step-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .build-section-head {
   grid-column: 1 / -1;

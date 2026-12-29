@@ -11,7 +11,7 @@
       eraLabel: 'Era I · Mill Basin',
       shortName: 'Era I',
       subtitle: 'Elena’s glasshouse · Old factory basin',
-      goal: 465000,
+      goal: 662800,
       baseSeeds: 3,
       aiProblem: 'Soot & heavy metals settle in wind-eddy traps and buried runoff seams; guessing kills seedlings.',
       aiRole: 'Distilled leaf-and-soil models map invisible hotspots & keep roof power efficient on ~5W.',
@@ -101,86 +101,88 @@
 
   // Valley Hotspot Landmarks (5 sites in Era I + 4 each in Eras II–IV)
   // Lumen runs a quick ~12s local scan (−1.0W, 0W in Eco Mode) to activate up to ×1.8 cleanup synergy!
+  // Valley Hotspot Landmarks (5 sites in Era I + 4 each in Eras II–IV)
+  // Each site starts at 0% until you install its 2 real-world physical setup steps (nursery mats, silt traps, filter boxes, etc.).
+  // Once set up, nature + your deployed outdoor units steadily heal the site (+40% for Lumen's bench analysis, +40% for matching AI model = up to ×1.8!).
   var HOTSPOT_SCAN_CONFIG = {
     scanSec: 12,
     scanPowerDrawW: 1.0,
-    unitMatchBonus: 0.40,
-    modelMatchBonus: 0.40,
-    deliverySec: 6
+    scanBonus: 0.40,
+    modelMatchBonus: 0.40
   };
 
   var VALLEY_LANDMARKS = [
-    /* ERA I: SMOG VALLEY · MILL BASIN (Total = 465,000) */
+    /* ERA I: SMOG VALLEY · MILL BASIN (Total = 662,800) */
     {
       id: 'sv_culvert',
       biomeId: 'smog_valley',
       order: 1,
       icon: '🌻',
-      name: 'Old Mill Runoff Culvert',
-      goal: 250,
+      name: 'Glasshouse Yard & Ridge Ditch',
+      goal: 1800,
+      baseSiteScrub: 0.8,
       sampleMode: 'jar',
-      deliverCrop: 'sprouts',
-      deliverCost: 12,
-      deliverPct: 0.14,
-      pollutionNote: 'Gray mill ash and iron runoff choke the drainage ditch right below the glasshouse path.',
-      scanNote: '“Your sample jar shows compacted ash from the culvert lip. Hardy clover trays you plant down there—paired with Soil Botany—will split it fast.”',
-      matchUnit: 'mycelium_filter',
-      matchUnitLabel: 'Clover Bio-Strip',
+      pollutionNote: 'Mill ash and rust wash down the ridge ditch right outside Elena’s front steps, choking the soil.',
+      scanNote: '“Your sample jar shows heavy-metal ash along the ditch lip. Sunflower and clover roots draw those metals right out of the soil once the silt trap stops fresh runoff.”',
+      setupSteps: [
+        { id: 'silt_trap', icon: '🪵', label: 'Build Gravel & Cedar Silt Trap', desc: 'Stops fresh mill ash from washing down the hillside ditch.', cost: { timber: 4, parts: 4 } },
+        { id: 'root_mats', icon: '🌻', label: 'Plant Sunflower & Clover Root Mats', desc: 'Living roots from your nursery bays pull heavy metals out of the ditch soil.', cost: { sprouts: 16 } }
+      ],
       matchModel: 'botany',
       matchModelLabel: 'Soil Botany (or Adaptive Moisture)',
       matchFallbackSoftware: 'sw_adaptive_drip',
-      restoreLabel: '🌻 Seed Culvert Sunflowers',
+      restoreLabel: '🌻 Open the Blooming Glasshouse Yard',
       perkLabel: '−15% roof soot · +10% rain catch',
       perk: { sootMult: 0.85, waterCatchMult: 1.10 },
-      reward: { trust: 4, credits: 8 },
-      celebrate: 'Bright yellow sunflower shoots line the old mill culvert—the first strip of green outside Elena’s glasshouse.'
+      reward: { trust: 5, credits: 10 },
+      celebrate: 'Bright yellow sunflowers and thick clover line Elena’s front ridge ditch—the first real strip of green outside the glasshouse.'
     },
     {
       id: 'sv_soot_lane',
       biomeId: 'smog_valley',
       order: 2,
       icon: '🏮',
-      name: 'Soot Lane & Bus Stop',
-      goal: 2500,
+      name: 'Hardware Lane & Bus Stop',
+      goal: 9000,
+      baseSiteScrub: 2.0,
       sampleMode: 'jar',
-      deliverCrop: 'sprouts',
-      deliverCost: 14,
-      deliverPct: 0.10,
-      pollutionNote: 'Oily exhaust film coats the old bus shelter and dims the walk home along Hardware Lane.',
-      scanNote: '“The swab you brought up from the bus stop is mostly dry carbon grit. Clean roof solar power and Scrap Vision help turn the lane’s salvage into working filters.”',
-      matchUnit: 'solar_panel',
-      matchUnitLabel: 'Roof Solar Panel',
+      pollutionNote: 'Oily exhaust grit coats the old bus shelter and dims the walk home along Hardware Lane.',
+      scanNote: '“The swab you brought up is mostly dry carbon soot. A living cedar moss-wall box filters street-level dust while a clean solar lamp replaces the smoky lantern.”',
+      setupSteps: [
+        { id: 'moss_wall', icon: '🌿', label: 'Mount Cedar Moss-Wall Planter Box', desc: 'Living moss & clover catch airborne soot right beside the bus shelter.', cost: { timber: 8, sprouts: 18, parts: 6 } },
+        { id: 'solar_lamp', icon: '☀', label: 'Wire Bus-Shelter Solar Lamp', desc: 'Replaces smoky kerosene with warm, steady off-grid amber light.', cost: { solarCells: 2, electronics: 2 } }
+      ],
       matchModel: 'vision',
       matchModelLabel: 'Scrap Vision (or Micro-MPPT)',
       matchFallbackSoftware: 'sw_dynamo_mppt',
-      restoreLabel: '🏮 Hang Solar Lane Lanterns',
+      restoreLabel: '🏮 Light the Bus-Stop Lanterns',
       perkLabel: '−15% roof soot · +15% scrap hauls',
       perk: { sootMult: 0.85, salvageMult: 1.15 },
-      reward: { trust: 6, credits: 12 },
-      celebrate: 'Warm amber solar lanterns glow across the evening bus stop—neighbors pause to watch the haze thin out.'
+      reward: { trust: 8, credits: 14 },
+      celebrate: 'Warm amber solar light glows over the mossy bus shelter—neighbors pause along Hardware Lane to watch the haze thin out.'
     },
     {
       id: 'sv_creek_bend',
       biomeId: 'smog_valley',
       order: 3,
       icon: '🌿',
-      name: 'Stagnant Creek Bend',
-      goal: 18000,
+      name: 'Mill Culvert & Creek Bend',
+      goal: 42000,
+      baseSiteScrub: 5.5,
       sampleMode: 'jar',
-      deliverCrop: 'algae',
-      deliverCost: 10,
-      deliverPct: 0.08,
-      pollutionNote: 'Slow mill runoff pools behind the stone creek bend where native reeds used to clear silt.',
-      scanNote: '“Your creek-water jar is low on oxygen and heavy on iron silt. Carrying down Algae Reed Beds—tuned with Soil Botany—will wake the bend back up.”',
-      matchUnit: 'reed_bed',
-      matchUnitLabel: 'Algae Reed Bed',
+      pollutionNote: 'Iron-heavy mill runoff pools behind the stone creek bend where native reeds used to clarify the water.',
+      scanNote: '“Your creek-water jar is low on oxygen and thick with iron silt. Slowing the flow with a stone weir lets your algae and reed beds scrub the water clean.”',
+      setupSteps: [
+        { id: 'stone_weir', icon: '🪨', label: 'Stack Cedar & Stone Filter Weir', desc: 'Slows runoff behind the bend so heavy iron silt settles out.', cost: { timber: 10, parts: 10 } },
+        { id: 'reed_biofilter', icon: '🧪', label: 'Seed Algae & Reed Bio-Filter', desc: 'Living algae cultures and reeds oxygenate and clarify the creek bend.', cost: { algae: 16, glass: 6 } }
+      ],
       matchModel: 'botany',
       matchModelLabel: 'Soil Botany (or Grid Forecaster)',
       matchFallbackSoftware: 'sw_grid_forecaster',
-      restoreLabel: '🌿 Open the Reed Filter Weir',
+      restoreLabel: '🌿 Open the Clear Creek Weir',
       perkLabel: '+15% renewable power · +15% bay yield',
       perk: { solarMult: 1.15, planterYieldMult: 1.15 },
-      reward: { trust: 10, credits: 18 },
+      reward: { trust: 12, credits: 20 },
       celebrate: 'Clear water slips through the reed weir and two blue dragonflies skim the creek bend for the first time in years.'
     },
     {
@@ -189,22 +191,22 @@
       order: 4,
       icon: '🛠',
       name: 'Abandoned Smelter Yard',
-      goal: 95000,
+      goal: 160000,
+      baseSiteScrub: 14.0,
       sampleMode: 'radio',
-      deliverCrop: 'biochar',
-      deliverCost: 8,
-      deliverPct: 0.07,
       pollutionNote: 'Compacted cinder and rusted slag bake under afternoon glare beside the old factory gate.',
-      scanNote: '“The neighbor sensor stake by the factory gate shows heavy metal dust in the cinder. Biochar scrubbers and our Grid Forecaster will lock it down day and night.”',
-      matchUnit: 'biochar_scrubber',
-      matchUnitLabel: 'Biochar Air Kiln',
+      scanNote: '“Neighbor sensor logs by the factory gate show heavy metal dust in the cinder. Oyster mycelium and biochar bind the toxins while a shaded canopy lets locals tend the beds.”',
+      setupSteps: [
+        { id: 'biochar_beds', icon: '🍄', label: 'Lay Biochar & Mycelium Beds', desc: 'Mycoremediation & biochar bind heavy metals right inside the smelter cinder.', cost: { biochar: 14, timber: 12 } },
+        { id: 'repair_canopy', icon: '🛠', label: 'Build Shared Shade & Repair Canopy', desc: 'Gives neighbors a cool solar porch to swap filter packs together.', cost: { parts: 12, electronics: 4 } }
+      ],
       matchModel: 'sw_grid_forecaster',
       matchModelLabel: 'Grid Forecaster (or Grid Sense)',
       matchFallbackModel: 'grid',
       restoreLabel: '🛠 Open the Smelter Pocket Park',
       perkLabel: '+20% valley scrubbing · −10% power draw',
       perk: { scrubMult: 1.20, powerUseMult: 0.90 },
-      reward: { trust: 14, credits: 25 },
+      reward: { trust: 16, credits: 28 },
       celebrate: 'Dark cinder turns into rich biochar planters beside a shaded community repair bench—locals bring out folding chairs at dusk.'
     },
     {
@@ -213,23 +215,22 @@
       order: 5,
       icon: '☀',
       name: 'Mill Basin Sky & Meadow',
-      goal: 349250,
+      goal: 450000,
+      baseSiteScrub: 30.0,
       sampleMode: 'radio',
-      deliverCrop: 'biochar',
-      deliverCost: 10,
-      deliverPct: 0.06,
       pollutionNote: 'One last thermal pocket of stubborn high haze lingers across the heart of Mill Basin.',
-      scanNote: '“Valley radio sensors show one final thermal inversion sitting over the basin floor. Wind looms and Elena’s Sparse-MoE Reasoner can clear it for good.”',
-      matchUnit: 'wind_loom',
-      matchUnitLabel: 'Wind-Loom Bot (or Biochar Kiln)',
-      matchFallbackUnit: 'biochar_scrubber',
+      scanNote: '“Valley radio sensors show one final thermal inversion sitting over the basin floor. Meadow wind-breaks and your off-grid cluster will break it open for good.”',
+      setupSteps: [
+        { id: 'meadow_strips', icon: '🪁', label: 'Anchor Meadow Wind-Breaks & Seed Strips', desc: 'Turns the dusty basin floor into cool, blooming wildflower meadow.', cost: { timber: 20, sprouts: 24, biochar: 12 } },
+        { id: 'cluster_sync', icon: '💻', label: 'Sync Basin Air Mesh to Green Cluster', desc: 'Links every valley filter, kiln, and invited bot on your clean local models.', cost: { parts: 12, circuits: 4 } }
+      ],
       matchModel: 'sw_valley_reasoner',
       matchModelLabel: 'Sparse-MoE Reasoner (or Local Coder)',
       matchFallbackModel: 'sw_coder_worker',
       restoreLabel: '☀ Open Clear Sky Over Mill Basin',
       perkLabel: '+25% valley scrubbing · Mill Basin Restored!',
       perk: { scrubMult: 1.25 },
-      reward: { trust: 20, credits: 40 },
+      reward: { trust: 22, credits: 45 },
       celebrate: 'The last ribbon of gray lifts off Mill Basin! Swallows wheel through clean blue air right above Elena’s glasshouse.'
     },
 
@@ -241,13 +242,17 @@
       icon: '⚓',
       name: 'Lock Gate Oil Trap',
       goal: 45000,
+      baseSiteScrub: 12.0,
+      sampleMode: 'jar',
       pollutionNote: 'Diesel sheen collects behind the rusted canal lock gates every rising tide.',
-      scanNote: '“Reed beds and careful straw-boom placement catch the plume before it drifts past Pier Four.”',
-      matchUnit: 'reed_bed',
-      matchUnitLabel: 'Algae Reed Bed',
+      scanNote: '“Your lock-water jar shows surface hydrocarbons. Oyster-mycelium straw booms catch the oil sheen cleanly before it drifts past Pier Four.”',
+      setupSteps: [
+        { id: 'straw_booms', icon: '🪵', label: 'Anchor Straw & Cedar Oil Booms', desc: 'Corrals floating diesel sheen inside the quiet lock pocket.', cost: { timber: 14, parts: 10 } },
+        { id: 'oil_mycelium', icon: '🍄', label: 'Inoculate Booms with Oyster Mycelium', desc: 'Living mycelium breaks down trapped hydrocarbons naturally.', cost: { biochar: 10, sprouts: 16 } }
+      ],
       matchModel: 'botany',
       matchModelLabel: 'Soil Botany',
-      restoreLabel: '⚓ Set Clean Straw Booms',
+      restoreLabel: '⚓ Open the Clean Lock Channel',
       perkLabel: '−15% soot · +15% hydro & solar',
       perk: { sootMult: 0.85, solarMult: 1.15 },
       reward: { trust: 10, credits: 20 },
@@ -260,10 +265,14 @@
       icon: '⛵',
       name: 'Pier Four Timber Slip',
       goal: 180000,
-      pollutionNote: 'Tangled wire and weathered scrap pile up beside the old boathouse slipway.',
-      scanNote: '“Repair benches and Scrap Vision turn half this rusted pier into usable timber and marine cells.”',
-      matchUnit: 'repair_bench',
-      matchUnitLabel: 'Repair Bench',
+      baseSiteScrub: 28.0,
+      sampleMode: 'jar',
+      pollutionNote: 'Tangled wire, rust flakes, and weathered scrap pile up beside the old boathouse slipway.',
+      scanNote: '“Harbor swab confirms iron scale and salt crust. Reclaiming the scrap and adding solar tide filters clears the slipway fast.”',
+      setupSteps: [
+        { id: 'pier_sort', icon: '🛠', label: 'Build Pier Salvage & Wash Rack', desc: 'Turns rusted wire and driftwood into clean repair stock.', cost: { timber: 16, parts: 14 } },
+        { id: 'slip_planters', icon: '🌿', label: 'Hang Salt-Tolerant Reed Planters', desc: 'Filters dock runoff right along the timber pilings.', cost: { algae: 18, glass: 8 } }
+      ],
       matchModel: 'vision',
       matchModelLabel: 'Scrap Vision',
       restoreLabel: '⛵ Reopen the Boathouse Slip',
@@ -279,14 +288,18 @@
       icon: '🪶',
       name: 'Kelp & Heron Shoal',
       goal: 475000,
+      baseSiteScrub: 55.0,
+      sampleMode: 'radio',
       pollutionNote: 'Silted shallows east of the locks struggle to hold kelp or nesting reeds.',
-      scanNote: '“Biochar filters and Grid Forecaster tide timing keep the shoal oxygenated overnight.”',
-      matchUnit: 'biochar_scrubber',
-      matchUnitLabel: 'Biochar Air Kiln',
+      scanNote: '“Buoy telemetry shows low dissolved oxygen at slack tide. Anchored kelp rafts and solar aerators revive the shallows.”',
+      setupSteps: [
+        { id: 'kelp_rafts', icon: '🧪', label: 'Launch Anchored Kelp & Algae Rafts', desc: 'Floating nurseries pull excess nitrogen straight from the harbor.', cost: { algae: 24, timber: 18 } },
+        { id: 'tide_aerator', icon: '⚡', label: 'Wire Solar Slack-Tide Aerator', desc: 'Keeps the shoal oxygenated overnight without diesel pumps.', cost: { solarCells: 4, electronics: 6 } }
+      ],
       matchModel: 'sw_grid_forecaster',
       matchModelLabel: 'Grid Forecaster (or Grid Sense)',
       matchFallbackModel: 'grid',
-      restoreLabel: '🪶 Anchor the Kelp Rafts',
+      restoreLabel: '🪶 Welcome Back the Heron Shoal',
       perkLabel: '+20% valley scrubbing · −10% draw',
       perk: { scrubMult: 1.20, powerUseMult: 0.90 },
       reward: { trust: 18, credits: 36 },
@@ -299,10 +312,14 @@
       icon: '🌊',
       name: 'Harbor Channel Clear',
       goal: 900000,
+      baseSiteScrub: 95.0,
+      sampleMode: 'radio',
       pollutionNote: 'Salt fog traps lingering industrial mist across the lower canal basin.',
-      scanNote: '“Wind looms and the Sparse-MoE Reasoner clear the lower basin cleanly on steady harbor breeze.”',
-      matchUnit: 'wind_loom',
-      matchUnitLabel: 'Wind-Loom Bot',
+      scanNote: '“Tide buoy logs show clean offshore breeze ready to sweep the basin once our wind filters and reasoner sync up.”',
+      setupSteps: [
+        { id: 'harbor_sails', icon: '🪁', label: 'Rig Canal Breeze Filter Sails', desc: 'Captures harbor salt-mist soot using quilted renewable sails.', cost: { timber: 24, parts: 22 } },
+        { id: 'harbor_mesh', icon: '💻', label: 'Link Buoy Sensors to Green Cluster', desc: 'Coordinates every lock filter and harbor crew forecast locally.', cost: { electronics: 8, circuits: 4 } }
+      ],
       matchModel: 'sw_valley_reasoner',
       matchModelLabel: 'Sparse-MoE Reasoner (or Local Coder)',
       matchFallbackModel: 'sw_coder_worker',
@@ -321,13 +338,17 @@
       icon: '💧',
       name: 'Cracked Ridge Cistern',
       goal: 180000,
+      baseSiteScrub: 45.0,
+      sampleMode: 'jar',
       pollutionNote: 'Rare rain rushes straight off the mined limestone ridge without soaking into the soil.',
-      scanNote: '“Rain barrels, micro-hydro, and Soil Botany turn flash runoff into steady terrace moisture.”',
-      matchUnit: 'rain_cistern',
-      matchUnitLabel: 'Extra Rain Barrel',
+      scanNote: '“Soil jar is chalky and bone-dry. Sealing the limestone cistern and laying shade cloth lets every drop linger.”',
+      setupSteps: [
+        { id: 'seal_cistern', icon: '🪨', label: 'Patch Limestone Cistern Cracks', desc: 'Holds scarce mountain rainfall cleanly instead of losing it to runoff.', cost: { parts: 18, timber: 18 } },
+        { id: 'dew_cloth', icon: '💧', label: 'Stretch Ridge Dew-Catcher Nets', desc: 'Harvests cool dawn mist right into the upper basin.', cost: { glass: 12, sprouts: 24 } }
+      ],
       matchModel: 'botany',
       matchModelLabel: 'Soil Botany',
-      restoreLabel: '💧 Seal the Stone Cistern',
+      restoreLabel: '💧 Fill the Mended Ridge Cistern',
       perkLabel: '+25% rain catch · −15% soot',
       perk: { waterCatchMult: 1.25, sootMult: 0.85 },
       reward: { trust: 14, credits: 30 },
@@ -340,13 +361,17 @@
       icon: '🌱',
       name: 'East Contour Swales',
       goal: 620000,
+      baseSiteScrub: 110.0,
+      sampleMode: 'radio',
       pollutionNote: 'Chalk dust lifts off the dry eastern benches every windy afternoon.',
-      scanNote: '“Biochar beds and Repair Benches anchor the 12-degree stone contour lines permanently.”',
-      matchUnit: 'biochar_scrubber',
-      matchUnitLabel: 'Biochar Air Kiln',
+      scanNote: '“Slope sensor readings map 12-degree contour lines—biochar mulch and clover roots will lock the chalk dust down.”',
+      setupSteps: [
+        { id: 'stone_swales', icon: '🪵', label: 'Dig 12° Contour Swales', desc: 'Slows rainwater across the slope so dust turns back into living soil.', cost: { timber: 22, parts: 20 } },
+        { id: 'chalk_biochar', icon: '🍄', label: 'Spread Biochar & Wild Thyme Mulch', desc: 'Holds moisture in chalky soil and anchors the afternoon dust.', cost: { biochar: 20, sprouts: 28 } }
+      ],
       matchModel: 'vision',
       matchModelLabel: 'Scrap Vision',
-      restoreLabel: '🌱 Plant the Contour Swales',
+      restoreLabel: '🌱 Open the Green Swale Terraces',
       perkLabel: '+20% bay yield · +20% scrap hauls',
       perk: { planterYieldMult: 1.20, salvageMult: 1.20 },
       reward: { trust: 18, credits: 40 },
@@ -359,10 +384,14 @@
       icon: '🍑',
       name: 'Apricot Dew Terraces',
       goal: 1300000,
+      baseSiteScrub: 210.0,
+      sampleMode: 'radio',
       pollutionNote: 'High-elevation chill threatens young orchard saplings along the upper terrace.',
-      scanNote: '“Grid Forecaster frost alerts and Dew-Drop Bots keep every sapling misted and safe.”',
-      matchUnit: 'lumen_sensor',
-      matchUnitLabel: 'Dew-Drop Tender Bot',
+      scanNote: '“Ridge thermometer logs warn of 3 a.m. frost pockets. Thermal rock walls and frost-aware misting keep the saplings thriving.”',
+      setupSteps: [
+        { id: 'sapling_beds', icon: '🌿', label: 'Plant Hardy Apricot & Clover Guilds', desc: 'Deep roots stabilize the terrace and feed pollinators.', cost: { sprouts: 32, algae: 22 } },
+        { id: 'frost_sensors', icon: '⚡', label: 'Mount Solar Frost-Alert Stakes', desc: 'Streams dawn temperature curves to your local Grid Forecaster.', cost: { solarCells: 5, electronics: 10 } }
+      ],
       matchModel: 'sw_grid_forecaster',
       matchModelLabel: 'Grid Forecaster (or Grid Sense)',
       matchFallbackModel: 'grid',
@@ -379,11 +408,14 @@
       icon: '✨',
       name: 'Starlit Quarry Crown',
       goal: 2100000,
+      baseSiteScrub: 340.0,
+      sampleMode: 'radio',
       pollutionNote: 'Dry quarry haze still dulls the upper ridge skyline at dusk.',
-      scanNote: '“Canopy Spires and the Sparse-MoE Reasoner balance dew, wind, and shade across the whole ridge.”',
-      matchUnit: 'canopy_spire',
-      matchUnitLabel: 'Canopy Spire Bot (or Wind Loom)',
-      matchFallbackUnit: 'wind_loom',
+      scanNote: '“Upper ridge relays show steady night breeze. Linking our wind towers and Sparse-MoE Reasoner clears the crown.”',
+      setupSteps: [
+        { id: 'crown_windbreak', icon: '🪁', label: 'Raise Ridge Wind-Break Trellises', desc: 'Shelters young saplings and traps drifting quarry dust.', cost: { timber: 30, biochar: 24 } },
+        { id: 'crown_relay', icon: '💻', label: 'Sync Ridge Weather Array', desc: 'Balances dew, wind, and shade across the entire upper ridge.', cost: { parts: 26, circuits: 6 } }
+      ],
       matchModel: 'sw_valley_reasoner',
       matchModelLabel: 'Sparse-MoE Reasoner',
       restoreLabel: '✨ Crown the Green Ridge',
@@ -401,10 +433,14 @@
       icon: '🪴',
       name: 'Stairwell Seven Courtyard',
       goal: 500000,
+      baseSiteScrub: 140.0,
+      sampleMode: 'jar',
       pollutionNote: 'Concrete glare bakes the shaded courtyard between the old downtown mill apartments.',
-      scanNote: '“Clover strips, reed planters, and Soil Botany cool the brick five degrees in a single afternoon.”',
-      matchUnit: 'reed_bed',
-      matchUnitLabel: 'Algae Reed Bed',
+      scanNote: '“Air-dust sample from the courtyard shows fine brick soot. Hanging fern boxes and greywater reeds cool it five degrees.”',
+      setupSteps: [
+        { id: 'fern_trellis', icon: '🪴', label: 'Hang Cedar Fern & Moss Trellises', desc: 'Cools sun-baked brick walls and catches street dust.', cost: { timber: 26, sprouts: 36 } },
+        { id: 'court_reeds', icon: '🧪', label: 'Plumb Courtyard Greywater Reed Box', desc: 'Filters apartment rain runoff right into the planters.', cost: { algae: 28, glass: 16 } }
+      ],
       matchModel: 'botany',
       matchModelLabel: 'Soil Botany',
       restoreLabel: '🪴 Open the Courtyard Ferns',
@@ -420,13 +456,17 @@
       icon: '🪁',
       name: 'Alley Heat-Island Wall',
       goal: 1500000,
+      baseSiteScrub: 320.0,
+      sampleMode: 'radio',
       pollutionNote: 'West-facing brick traps exhausting summer heat across the downtown lane.',
-      scanNote: '“Wind looms and Grid Forecaster airflow maps angle shade sails without stressing old eaves.”',
-      matchUnit: 'wind_loom',
-      matchUnitLabel: 'Wind-Loom Bot',
+      scanNote: '“Thermal strip sensors map the hottest reflection angles—painted shade sails and solar mist cool the whole alley.”',
+      setupSteps: [
+        { id: 'shade_sails', icon: '🪁', label: 'Rig Painted Alley Shade Sails', desc: 'Breaks afternoon glare and gives swifts cool nesting ledges.', cost: { timber: 32, parts: 28 } },
+        { id: 'wall_solar', icon: '⚡', label: 'Wire Rooftop Micro-Grid Balancers', desc: 'Shares clean shaded breeze power across neighboring porches.', cost: { solarCells: 6, electronics: 14 } }
+      ],
       matchModel: 'sw_grid_forecaster',
       matchModelLabel: 'Grid Forecaster',
-      restoreLabel: '🪁 Raise the Painted Shade Sails',
+      restoreLabel: '🪁 Celebrate the Cool Alleyway',
       perkLabel: '+25% renewable power · −10% draw',
       perk: { solarMult: 1.25, powerUseMult: 0.90 },
       reward: { trust: 25, credits: 55 },
@@ -439,10 +479,14 @@
       icon: '💻',
       name: 'Quiet Makers Roof Garden',
       goal: 3000000,
+      baseSiteScrub: 620.0,
+      sampleMode: 'radio',
       pollutionNote: 'Neighbors want open, solar-powered tools on the rooftops—not opaque corporate black boxes.',
-      scanNote: '“Repair benches and our Local Coder Worker help six neighboring roofs share open plans.”',
-      matchUnit: 'repair_bench',
-      matchUnitLabel: 'Repair Bench',
+      scanNote: '“Rooftop load sensors show plenty of margin for lightweight biochar boxes and an open community repair terminal.”',
+      setupSteps: [
+        { id: 'roof_planters', icon: '🍄', label: 'Install Lightweight Biochar Roof Boxes', desc: 'Turns bare tar roofs into cool, weight-safe green gardens.', cost: { biochar: 30, timber: 36 } },
+        { id: 'open_kiosk', icon: '💻', label: 'Set Up Open-Source Rooftop Kiosk', desc: 'Shares plain-paper plans and local solar logs with six roofs.', cost: { electronics: 16, circuits: 8 } }
+      ],
       matchModel: 'sw_coder_worker',
       matchModelLabel: 'Local Coder Worker',
       restoreLabel: '💻 Open the Rooftop Commons',
@@ -458,10 +502,14 @@
       icon: '🌳',
       name: 'Valley Commons Sky Canopy',
       goal: 5000000,
+      baseSiteScrub: 1100.0,
+      sampleMode: 'radio',
       pollutionNote: 'One last band of urban haze hangs above the downtown bridge.',
-      scanNote: '“Canopy Spires and Elena’s Sparse-MoE Reasoner finish the green skyline from bridge to basin.”',
-      matchUnit: 'canopy_spire',
-      matchUnitLabel: 'Canopy Spire Bot',
+      scanNote: '“Full-valley radio sensors show every district ready to link—one last green canopy corridor finishes the skyline.”',
+      setupSteps: [
+        { id: 'bridge_canopy', icon: '🌳', label: 'Plant the Bridge Trellis Corridor', desc: 'Connects downtown rooftops directly back to the mill basin.', cost: { sprouts: 48, biochar: 34, timber: 40 } },
+        { id: 'valley_mesh', icon: '✨', label: 'Unify All Districts on Off-Grid Cluster', desc: 'Runs Elena’s open Sparse-MoE ecology model across the whole valley.', cost: { parts: 40, circuits: 10 } }
+      ],
       matchModel: 'sw_valley_reasoner',
       matchModelLabel: 'Sparse-MoE Reasoner',
       restoreLabel: '🌳 Celebrate the Living Valley',
@@ -478,36 +526,36 @@
       id: 'ch_1_shutter',
       num: 1,
       title: 'Chapter I · Open the Shutter',
-      subtitle: 'Wake the glasshouse and prove Elena’s five-watt board can heal real soil right outside.',
+      subtitle: 'Wake the glasshouse and heal the ash-choked ridge ditch right outside Elena’s door.',
       rewardLabel: '+6 ♡ Standing · +12 🪙 · +15 Eng XP',
       reward: { trust: 6, credits: 12, engXp: 15 },
-      journal: 'Chapter I Complete (Open the Shutter): Green shoots line the old mill culvert—Elena’s glasshouse is awake again.',
+      journal: 'Chapter I Complete (Open the Shutter): Sunflowers and clover line the ridge ditch—Elena’s glasshouse is awake again.',
       objectives: [
         { id: 'care', label: 'Rinse the roof glass & harvest your first sprouts' },
         { id: 'strip', label: 'Build a Clover & Sunflower Bio-Strip (Build tab)' },
-        { id: 'site1', label: 'Restore Hotspot #1: Old Mill Runoff Culvert' }
+        { id: 'site1', label: 'Restore Site #1: Glasshouse Yard & Ridge Ditch' }
       ]
     },
     {
       id: 'ch_2_steady_hands',
       num: 2,
       title: 'Chapter II · Steady Hands',
-      subtitle: 'Reinforce Lumen’s hardware, ship Elena’s notebook code, and earn your first neighbors’ trust.',
+      subtitle: 'Reinforce Lumen’s hardware, ship Elena’s notebook code, and brighten Hardware Lane for your neighbors.',
       rewardLabel: '+10 ♡ Standing · +20 🪙 · +25 Eng XP',
       reward: { trust: 10, credits: 20, engXp: 25 },
-      journal: 'Chapter II Complete (Steady Hands): Soot Lane glows with solar lanterns and neighbors are stopping by the porch.',
+      journal: 'Chapter II Complete (Steady Hands): Hardware Lane glows with solar lanterns and neighbors are stopping by the porch.',
       objectives: [
         { id: 'tier1', label: 'Upgrade Lumen to Tier 1 (Wired Greenhouse Bus)' },
         { id: 'sw1', label: 'Ship your first Elena Software Design (AI Lab)' },
         { id: 'coop1', label: 'Complete a Neighbor Request or Team Project' },
-        { id: 'site2', label: 'Restore Hotspot #2: Soot Lane & Bus Stop' }
+        { id: 'site2', label: 'Restore Site #2: Hardware Lane & Bus Stop' }
       ]
     },
     {
       id: 'ch_3_local_compute',
       num: 3,
       title: 'Chapter III · Clean Local Compute',
-      subtitle: 'Refurbish Elena’s 3D printer, link Green Compute Nodes, and run local models completely off-grid.',
+      subtitle: 'Refurbish Elena’s 3D printer, link Green Compute Nodes, and clarify the Mill Culvert & Creek Bend.',
       rewardLabel: '+14 ♡ Standing · +30 🪙 · +35 Eng XP',
       reward: { trust: 14, credits: 30, engXp: 35 },
       journal: 'Chapter III Complete (Clean Local Compute): Fanless green blades hum beside the battery rack—proving local open AI works.',
@@ -515,7 +563,7 @@
         { id: 'printer', label: 'Refurbish Elena’s Solar 3D Printer (Team Project)' },
         { id: 'node1', label: 'Mount your first Green Compute Node (Build tab)' },
         { id: 'worker1', label: 'Ship a Local Worker Model (Grid, Coder, or Reasoner)' },
-        { id: 'site3', label: 'Restore Hotspot #3: Stagnant Creek Bend' }
+        { id: 'site3', label: 'Restore Site #3: Mill Culvert & Creek Bend' }
       ]
     },
     {
@@ -528,8 +576,8 @@
       journal: 'Chapter IV Complete (Blue Sky Over Smog Valley): Sunflowers and clear sky stretch across Mill Basin—Elena is coming home!',
       objectives: [
         { id: 'trust100', label: 'Reach Lv.4 Community Standing (100 ♡)' },
-        { id: 'site4', label: 'Restore Hotspot #4: Abandoned Smelter Yard' },
-        { id: 'site5', label: 'Restore Hotspot #5: Mill Basin Sky & Meadow' }
+        { id: 'site4', label: 'Restore Site #4: Abandoned Smelter Yard' },
+        { id: 'site5', label: 'Restore Site #5: Mill Basin Sky & Meadow' }
       ]
     }
   ];

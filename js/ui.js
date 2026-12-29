@@ -487,13 +487,9 @@
       hotspotProgressText: document.getElementById('hotspot-progress-text'),
       hotspotProgressPct: document.getElementById('hotspot-progress-pct'),
       hotspotProgressFill: document.getElementById('hotspot-progress-fill'),
-      hotspotDeliverRow: document.getElementById('hotspot-deliver-row'),
-      hotspotDeliverSub: document.getElementById('hotspot-deliver-sub'),
-      btnDeliverBatch: document.getElementById('btn-deliver-batch'),
-      hotspotDeliverRunning: document.getElementById('hotspot-deliver-running'),
-      hotspotDeliverLabel: document.getElementById('hotspot-deliver-label'),
-      hotspotDeliverPct: document.getElementById('hotspot-deliver-pct'),
-      hotspotDeliverFill: document.getElementById('hotspot-deliver-fill'),
+      hotspotSetupWrap: document.getElementById('hotspot-setup-wrap'),
+      hotspotSetupHead: document.getElementById('hotspot-setup-head'),
+      hotspotSetupList: document.getElementById('hotspot-setup-list'),
       hotspotScanIdle: document.getElementById('hotspot-scan-idle'),
       hotspotScanHint: document.getElementById('hotspot-scan-hint'),
       btnScanHotspot: document.getElementById('btn-scan-hotspot'),
@@ -680,6 +676,7 @@
     var lastMissionSig = '';
     var lastLandmarksSig = '';
     var lastMatchChipsSig = '';
+    var lastSetupStepsSig = '';
     function rebuildMiniModelsList() {
       if (!el.modelsList) return;
       modelRowMap = {};
@@ -1922,10 +1919,15 @@
       el.stageLabel.textContent = biome.stages[stageIdx];
       if (activeLm) {
         el.biomeTitleText.textContent = activeLm.landmark.icon + ' ' + activeLm.landmark.name;
-        el.pollutionCounter.textContent = 'Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ' · ' + fmtNum(activeLm.siteDone) + ' / ' + fmtNum(activeLm.siteGoal) + ' (' + (progress * 100).toFixed(1) + '% Valley)';
+        if (!activeLm.setupComplete) {
+          el.pollutionCounter.textContent = 'Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ' · Setup ' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' (Open Valley to prep)';
+          el.restorationPct.textContent = 'Setup ' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount;
+        } else {
+          el.pollutionCounter.textContent = 'Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ' · ' + fmtNum(activeLm.siteDone) + ' / ' + fmtNum(activeLm.siteGoal) + ' (' + (progress * 100).toFixed(1) + '% Valley)';
+          el.restorationPct.textContent = activeLm.readyToRestore ? 'Ready ✓' : (Math.round(activeLm.pct) + '% Site');
+        }
         el.restorationFill.style.width = activeLm.pct.toFixed(1) + '%';
         el.restorationProgressbar.setAttribute('aria-valuenow', activeLm.pct.toFixed(1));
-        el.restorationPct.textContent = activeLm.readyToRestore ? 'Ready ✓' : (Math.round(activeLm.pct) + '% Site');
       } else {
         el.biomeTitleText.textContent = biome.name;
         el.pollutionCounter.textContent = fmtNum(st.scrubbed) + ' / ' + fmtNum(goal) + ' cleared';
@@ -2033,8 +2035,7 @@
           el.hotspotProgressText.textContent = fmtNum(goal) + ' / ' + fmtNum(goal) + ' cleared';
           el.hotspotProgressPct.textContent = '100%';
           el.hotspotProgressFill.style.width = '100%';
-          if (el.hotspotDeliverRow) el.hotspotDeliverRow.hidden = true;
-          if (el.hotspotDeliverRunning) el.hotspotDeliverRunning.hidden = true;
+          if (el.hotspotSetupWrap) el.hotspotSetupWrap.hidden = true;
           el.hotspotScanIdle.hidden = true;
           el.hotspotScanRunning.hidden = true;
           el.hotspotMatchBox.hidden = true;
@@ -2042,35 +2043,86 @@
         } else {
           var lm = activeLm.landmark;
           var activeScan = st.activeHotspotScan;
-          var activeDel = st.activeDelivery;
-          var delInfo = engine.getSiteDeliveryInfo(lm.id);
           var isScanningThis = Boolean(activeScan && activeScan.landmarkId === lm.id);
           var isJarMode = lm.sampleMode !== 'radio';
           var scanDrawW = (Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.scanPowerDrawW) || 1.0;
           el.hotspotActiveBox.classList.toggle('is-ready', activeLm.readyToRestore);
           el.hotspotActiveName.textContent = lm.icon + ' ' + lm.name + ' (Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ')';
-          el.hotspotSynergyChip.textContent = activeLm.scanned
-            ? (activeLm.synergyMult >= 1.79 ? '✨ ×1.8 Full Match!' : (activeLm.synergyMult > 1.01 ? ('✨ ×' + activeLm.synergyMult.toFixed(1) + ' Match') : 'Analyzed · 1.0×'))
-            : 'Needs Sample · 1.0×';
+          el.hotspotSynergyChip.textContent = !activeLm.setupComplete
+            ? ('Setup ' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount)
+            : (activeLm.scanned
+              ? (activeLm.synergyMult >= 1.79 ? '✨ ×1.8 Full Match!' : '✨ ×1.4 Analyzed')
+              : 'Healing · 1.0×');
           el.hotspotActiveDesc.textContent = lm.pollutionNote;
-          el.hotspotProgressText.textContent = fmtNum(activeLm.siteDone) + ' / ' + fmtNum(activeLm.siteGoal) + ' cleared · +' + fmtNum(rates.scrub) + '/s';
+          el.hotspotProgressText.textContent = !activeLm.setupComplete
+            ? ('Install both physical steps below to start cleaning (' + fmtNum(activeLm.siteGoal) + ' goal)')
+            : (fmtNum(activeLm.siteDone) + ' / ' + fmtNum(activeLm.siteGoal) + ' cleared · +' + fmtNum(rates.scrub) + '/s');
           el.hotspotProgressPct.textContent = Math.round(activeLm.pct) + '%';
           el.hotspotProgressFill.style.width = activeLm.pct.toFixed(1) + '%';
 
-          if (el.hotspotDeliverRow && el.hotspotDeliverRunning) {
-            el.hotspotDeliverRow.hidden = !delInfo.available || Boolean(activeDel);
-            el.hotspotDeliverRunning.hidden = !Boolean(activeDel);
-            if (delInfo.available && !activeDel) {
-              el.hotspotDeliverSub.textContent = 'Carry harvested greenhouse ' + delInfo.cropName.toLowerCase() + ' down to help clean (+' + fmtNum(delInfo.scrubGain) + ' cleared):';
-              el.btnDeliverBatch.disabled = !delInfo.canDeliver;
-              el.btnDeliverBatch.textContent = '🧺 Deliver ' + delInfo.cost + ' ' + delInfo.cropIcon + ' (+' + fmtNum(delInfo.scrubGain) + ' · ' + delInfo.duration + 's)';
+          // 2-Step Real-World Physical Site Setup checklist
+          if (el.hotspotSetupWrap && el.hotspotSetupList) {
+            el.hotspotSetupWrap.hidden = activeLm.readyToRestore;
+            if (el.hotspotSetupHead) {
+              el.hotspotSetupHead.textContent = activeLm.setupComplete
+                ? ('✓ Site Setup Complete (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' — nature & outdoor gear are clearing this site!)')
+                : ('Physical Site Setup (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' — required to begin cleanup)');
             }
-            if (activeDel) {
-              var dlPct = Math.min(100, Math.round((activeDel.elapsed / Math.max(1, activeDel.duration)) * 100));
-              var dlLeft = Math.max(0, Math.ceil(activeDel.duration - activeDel.elapsed));
-              el.hotspotDeliverLabel.textContent = '🥾 Carrying ' + activeDel.cropIcon + ' ' + activeDel.cropName.toLowerCase() + ' down to ' + lm.name + '… (' + dlLeft + 's)';
-              el.hotspotDeliverPct.textContent = dlPct + '%';
-              el.hotspotDeliverFill.style.width = dlPct + '%';
+            var sSig = lm.id + ':' + activeLm.setupSteps.map(function (s) { return s.step.id + ':' + (s.done ? '1' : '0') + ':' + (s.canAfford ? 'a' : 'n'); }).join('|');
+            if (sSig !== lastSetupStepsSig) {
+              lastSetupStepsSig = sSig;
+              el.hotspotSetupList.innerHTML = '';
+              activeLm.setupSteps.forEach(function (stItem) {
+                var sd = stItem.step;
+                var row = document.createElement('div');
+                row.className = 'site-step-row' + (stItem.done ? ' is-done' : '');
+                var top = document.createElement('div');
+                top.className = 'ai-head';
+                var nm = document.createElement('strong');
+                nm.className = 'coop-title';
+                nm.textContent = (stItem.done ? '✓ ' : (sd.icon + ' ')) + sd.label;
+                var stTag = document.createElement('span');
+                stTag.className = 'tiny-chip';
+                stTag.textContent = stItem.done ? 'Installed ✓' : 'Step';
+                top.appendChild(nm);
+                top.appendChild(stTag);
+                row.appendChild(top);
+
+                var ds = document.createElement('div');
+                ds.className = 'item-desc';
+                ds.textContent = sd.desc;
+                row.appendChild(ds);
+
+                if (!stItem.done) {
+                  var ft = document.createElement('div');
+                  ft.className = 'site-step-foot';
+                  var cWrap = document.createElement('div');
+                  cWrap.className = 'cost-pills';
+                  updateCostPills(cWrap, sd.cost || {}, st);
+                  var btn = document.createElement('button');
+                  btn.type = 'button';
+                  btn.className = 'buy-btn';
+                  btn.disabled = !stItem.canAfford;
+                  btn.textContent = '🛠 Install';
+                  btn.addEventListener('click', function () {
+                    var res = engine.installSiteSetupStep(lm.id, sd.id);
+                    if (res) {
+                      lastSetupStepsSig = '';
+                      lastBezelPipsSig = '';
+                      Sunseed.audio.playComplete();
+                      showToast(res.setupComplete
+                        ? ('🌿 Installed ' + sd.label + ' — ' + lm.name + ' is now actively clearing!')
+                        : ('🛠 Installed ' + sd.label + ' at ' + lm.name + ' (+8 Eng XP)'));
+                      renderJournal();
+                      updateNumbers();
+                    }
+                  });
+                  ft.appendChild(cWrap);
+                  ft.appendChild(btn);
+                  row.appendChild(ft);
+                }
+                el.hotspotSetupList.appendChild(row);
+              });
             }
           }
 
@@ -2104,16 +2156,16 @@
           }
           if (activeLm.scanned) {
             el.hotspotScanNote.textContent = lm.scanNote;
-            var mcSig = lm.id + ':' + (activeLm.unitMatched ? 1 : 0) + ':' + (activeLm.modelMatched ? 1 : 0);
+            var mcSig = lm.id + ':' + (activeLm.modelMatched ? 1 : 0);
             if (mcSig !== lastMatchChipsSig && el.hotspotMatchChips) {
               lastMatchChipsSig = mcSig;
               el.hotspotMatchChips.innerHTML = '';
               var c1 = document.createElement('span');
-              c1.className = 'match-chip' + (activeLm.unitMatched ? ' is-matched' : '');
-              c1.textContent = (activeLm.unitMatched ? '✓ ' : '○ ') + 'Build: ' + lm.matchUnitLabel + ' (+40%)';
+              c1.className = 'match-chip is-matched';
+              c1.textContent = '✓ Bench Analysis (+40%)';
               var c2 = document.createElement('span');
               c2.className = 'match-chip' + (activeLm.modelMatched ? ' is-matched' : '');
-              c2.textContent = (activeLm.modelMatched ? '✓ ' : '○ ') + 'AI: ' + lm.matchModelLabel + ' (+40%)';
+              c2.textContent = (activeLm.modelMatched ? '✓ ' : '○ ') + 'AI Match: ' + lm.matchModelLabel + ' (+40%)';
               el.hotspotMatchChips.appendChild(c1);
               el.hotspotMatchChips.appendChild(c2);
             }
@@ -4112,14 +4164,6 @@
     };
     if (el.bezelValleyJump) el.bezelValleyJump.addEventListener('click', openValleyTab);
     if (el.bezelTrackJump) el.bezelTrackJump.addEventListener('click', openValleyTab);
-    if (el.btnDeliverBatch) el.btnDeliverBatch.addEventListener('click', function () {
-      var res = engine.startSiteDelivery();
-      if (res) {
-        Sunseed.audio.playScrub();
-        showToast('🥾 Carrying ' + res.cost + ' ' + res.cropIcon + ' down to ' + res.landmark.name + '…');
-        updateNumbers();
-      }
-    });
     if (el.btnScanHotspot) el.btnScanHotspot.addEventListener('click', function () {
       var res = engine.startHotspotScan();
       if (res) {
@@ -4514,14 +4558,7 @@
         if (!lm) return;
         lastMatchChipsSig = '';
         Sunseed.audio.playSunbeam();
-        showToast('🧪 Bench analysis done for ' + lm.name + ' — match ' + lm.matchUnitLabel + ' & ' + lm.matchModelLabel + ' for up to ×1.8 cleanup!');
-        renderJournal();
-        updateNumbers();
-      },
-      onSiteDeliveryComplete: function (info) {
-        if (!info || !info.landmark) return;
-        Sunseed.audio.playComplete();
-        showToast('🧺 Planted greenhouse ' + info.cropName.toLowerCase() + ' at ' + info.landmark.name + ' (+' + fmtNum(info.scrubGain) + ' cleared · +6 Eng XP)!');
+        showToast('🧪 Bench analysis done for ' + lm.name + ' (+40% cleanup · match ' + lm.matchModelLabel + ' for ×1.8)!');
         renderJournal();
         updateNumbers();
       },

@@ -149,8 +149,8 @@
       activeTraining: null,
       scannedLandmarks: {},
       restoredLandmarks: {},
+      installedSiteSteps: {},
       activeHotspotScan: null,
-      activeDelivery: null,
       claimedChapters: {},
       codesign: { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false },
       solvedTunings: {},
@@ -364,7 +364,8 @@
     var scrubbed = Math.max(0, (state && state.scrubbed) || 0);
     var scannedMap = (state && state.scannedLandmarks) || {};
     var restoredMap = (state && state.restoredLandmarks) || {};
-    var cfg = Sunseed.HOTSPOT_SCAN_CONFIG || { scanSec: 12, scanPowerDrawW: 1.0, unitMatchBonus: 0.40, modelMatchBonus: 0.40 };
+    var installedSteps = (state && state.installedSiteSteps) || {};
+    var cfg = Sunseed.HOTSPOT_SCAN_CONFIG || { scanSec: 12, scanPowerDrawW: 1.0, scanBonus: 0.40, modelMatchBonus: 0.40 };
 
     var cursor = 0;
     var activeItem = null;
@@ -376,19 +377,27 @@
       var endAt = cursor + siteGoal;
       cursor = endAt;
 
-      var siteDone = clamp(scrubbed - startAt, 0, siteGoal);
-      var pct = clamp((siteDone / Math.max(1, siteGoal)) * 100, 0, 100);
       var restored = Boolean(restoredMap[lm.id]);
       var scanned = Boolean(scannedMap[lm.id]);
-      var readyToRestore = !restored && scrubbed >= endAt - 0.5;
+      var rawSteps = lm.setupSteps || [];
+      var setupSteps = rawSteps.map(function (stDef) {
+        var k = lm.id + ':' + stDef.id;
+        var isDone = restored || Boolean(installedSteps[k]);
+        return {
+          step: stDef,
+          done: isDone,
+          canAfford: !isDone && canAfford(state, stDef.cost || {})
+        };
+      });
+      var setupDoneCount = setupSteps.filter(function (s) { return s.done; }).length;
+      var setupComplete = restored || setupSteps.length === 0 || setupDoneCount >= setupSteps.length;
+
+      var siteDone = restored ? siteGoal : clamp(scrubbed - startAt, 0, siteGoal);
+      var pct = clamp((siteDone / Math.max(1, siteGoal)) * 100, 0, 100);
+      var readyToRestore = !restored && setupComplete && scrubbed >= endAt - 0.5;
       if (restored) restoredCount += 1;
       if (readyToRestore) readyCount += 1;
 
-      var units = (state && state.units) || {};
-      var unitMatched = Boolean(
-        (lm.matchUnit && (units[lm.matchUnit] || 0) >= 1) ||
-        (lm.matchFallbackUnit && (units[lm.matchFallbackUnit] || 0) >= 1)
-      );
       var modelMatched = Boolean(
         isMatchModelActive(state, lm.matchModel) ||
         isMatchModelActive(state, lm.matchFallbackModel) ||
@@ -396,8 +405,8 @@
       );
       var synergyMult = 1.0;
       if (scanned) {
-        if (unitMatched) synergyMult += cfg.unitMatchBonus;
-        if (modelMatched) synergyMult += cfg.modelMatchBonus;
+        synergyMult += (cfg.scanBonus != null ? cfg.scanBonus : 0.40);
+        if (modelMatched) synergyMult += (cfg.modelMatchBonus != null ? cfg.modelMatchBonus : 0.40);
       }
 
       var item = {
@@ -410,8 +419,11 @@
         pct: pct,
         scanned: scanned,
         restored: restored,
+        setupSteps: setupSteps,
+        setupDoneCount: setupDoneCount,
+        setupTotalCount: setupSteps.length,
+        setupComplete: setupComplete,
         readyToRestore: readyToRestore,
-        unitMatched: unitMatched,
         modelMatched: modelMatched,
         synergyMult: synergyMult
       };
@@ -426,7 +438,9 @@
       restoredCount: restoredCount,
       readyCount: readyCount,
       totalCount: items.length,
-      activeSynergyMult: activeItem ? activeItem.synergyMult : 1.0
+      activeSynergyMult: activeItem ? activeItem.synergyMult : 1.0,
+      activeSetupComplete: activeItem ? activeItem.setupComplete : true,
+      activeBaseSiteScrub: (activeItem && activeItem.setupComplete) ? (activeItem.landmark.baseSiteScrub || 0) : 0
     };
   }
 
@@ -439,49 +453,7 @@
     if (trust >= 20 || coopsDone >= 1 || (units.repair_bench || 0) > 0) {
       return '🤝 You, Greenhouse Nursery & Valley Neighbors';
     }
-    return '🥾 You (carrying greenhouse trays down the ridge path)';
-  }
-
-  function getSiteDeliveryInfo(state, landmarkId) {
-    var status = getValleyLandmarksStatus(state);
-    var target = landmarkId
-      ? status.items.find(function (it) { return it.landmark.id === landmarkId; })
-      : status.active;
-    if (!target || target.restored || target.readyToRestore) {
-      return { available: false, canDeliver: false };
-    }
-    var lm = target.landmark;
-    var pref = lm.deliverCrop || 'sprouts';
-    var cropKey = pref;
-    if (cropKey === 'biochar' && !isCropUnlocked(state, 'mycelium')) cropKey = isCropUnlocked(state, 'algae') ? 'algae' : 'sprouts';
-    if (cropKey === 'algae' && !isCropUnlocked(state, 'algae')) cropKey = 'sprouts';
-    var cost = lm.deliverCost || 12;
-    if (cropKey === 'sprouts' && pref !== 'sprouts') cost = 14;
-    var stock = (state && state.resources && state.resources[cropKey]) || 0;
-    var engMult = 1 + Math.max(0, ((state && state.engLevel) || 1) - 1) * 0.08;
-    var pct = lm.deliverPct || 0.08;
-    var scrubGain = Math.max(25, Math.round(target.siteGoal * pct * engMult * (target.synergyMult || 1)));
-    var dur = (Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.deliverySec) || 6;
-    var busy = Boolean(state && state.activeDelivery);
-    var labels = {
-      sprouts: { icon: '☘', name: 'Sprouts' },
-      algae: { icon: '🧪', name: 'Algae' },
-      biochar: { icon: '🍄', name: 'Biochar' }
-    };
-    var meta = labels[cropKey] || labels.sprouts;
-    return {
-      available: true,
-      landmark: lm,
-      cropKey: cropKey,
-      cropIcon: meta.icon,
-      cropName: meta.name,
-      cost: cost,
-      stock: stock,
-      scrubGain: scrubGain,
-      duration: dur,
-      busy: busy,
-      canDeliver: !busy && stock >= cost
-    };
+    return '🥾 You (working from Elena’s hilltop greenhouse)';
   }
 
   function getElenaMissionStatus(state) {
@@ -1338,12 +1310,24 @@
       if (bc && bc.scrubPerSec > 0) scrub += bc.scrubPerSec;
     }
 
+    // Active Valley Site physical setup gates real site cleanup (installed site setup adds its own phytoremediation rate!)
+    var lmRateStat = getValleyLandmarksStatus(state);
+    var siteSetupReady = lmRateStat.activeSetupComplete;
+    var siteWaitingRestore = Boolean(lmRateStat.active && lmRateStat.active.readyToRestore);
+    if (siteSetupReady && !siteWaitingRestore) {
+      scrub += lmRateStat.activeBaseSiteScrub || 0;
+    } else if (lmRateStat.active) {
+      scrub = 0;
+    }
+
     return {
       solar: solarGen - solarUse,
       solarGen: solarGen,
       solarUse: solarUse,
       ecoActive: ecoActive,
       lowBattEco: Boolean(state && state.lowBattEco),
+      siteSetupRequired: Boolean(lmRateStat.active && !siteSetupReady),
+      siteWaitingRestore: siteWaitingRestore,
       ecoOutputMult: ecoOutputMult,
       loadBreakdown: {
         base: rawBaseLoad * m.powerUseMult,
@@ -2126,6 +2110,7 @@
       }
       base.scannedLandmarks = raw.scannedLandmarks && typeof raw.scannedLandmarks === 'object' ? Object.assign({}, raw.scannedLandmarks) : {};
       base.restoredLandmarks = raw.restoredLandmarks && typeof raw.restoredLandmarks === 'object' ? Object.assign({}, raw.restoredLandmarks) : {};
+      base.installedSiteSteps = raw.installedSiteSteps && typeof raw.installedSiteSteps === 'object' ? Object.assign({}, raw.installedSiteSteps) : {};
       base.claimedChapters = raw.claimedChapters && typeof raw.claimedChapters === 'object' ? Object.assign({}, raw.claimedChapters) : {};
       if (raw.activeHotspotScan && typeof raw.activeHotspotScan === 'object' && raw.activeHotspotScan.landmarkId && !base.scannedLandmarks[raw.activeHotspotScan.landmarkId]) {
         var hsDur = Math.max(1, Number(raw.activeHotspotScan.duration) || 12);
@@ -2136,20 +2121,6 @@
         };
       } else {
         base.activeHotspotScan = null;
-      }
-      if (raw.activeDelivery && typeof raw.activeDelivery === 'object' && raw.activeDelivery.landmarkId) {
-        var dlDur = Math.max(1, Number(raw.activeDelivery.duration) || 6);
-        base.activeDelivery = {
-          landmarkId: String(raw.activeDelivery.landmarkId),
-          cropKey: String(raw.activeDelivery.cropKey || 'sprouts'),
-          cropIcon: String(raw.activeDelivery.cropIcon || '☘'),
-          cropName: String(raw.activeDelivery.cropName || 'Sprouts'),
-          scrubGain: Math.max(1, Number(raw.activeDelivery.scrubGain) || 25),
-          elapsed: clamp(Number(raw.activeDelivery.elapsed) || 0, 0, dlDur),
-          duration: dlDur
-        };
-      } else {
-        base.activeDelivery = null;
       }
       var maxGoalForSave = Sunseed.getBiomeGoal(base.biomeIndex, base.season);
       base.scrubbed = clamp(Number(raw.scrubbed) || 0, 0, maxGoalForSave);
@@ -2608,8 +2579,10 @@
       state.resources.electronics = (state.resources.electronics || 0) + (rates.electronics || 0) * dt;
       state.resources.circuits = (state.resources.circuits || 0) + (rates.circuits || 0) * dt;
       state.resources.trust += rates.trust * dt;
-      if (state.scrubbed < goal) {
-        var added = Math.min(goal - state.scrubbed, rates.scrub * dt);
+      if (state.scrubbed < goal && rates.scrub > 0) {
+        var lmCapStat = getValleyLandmarksStatus(state);
+        var scrubCap = (lmCapStat.active && lmCapStat.active.endAt) ? Math.min(goal, lmCapStat.active.endAt) : goal;
+        var added = Math.min(Math.max(0, scrubCap - state.scrubbed), rates.scrub * dt);
         state.scrubbed += added;
         state.totalScrubbed += added;
       }
@@ -2859,28 +2832,6 @@
           }
           save();
           if (callbacks && callbacks.onHotspotScanned) callbacks.onHotspotScanned(scannedLm);
-        }
-      }
-
-      // Hand-delivery of greenhouse nursery batch down the ridge path (6s walk, works even in Eco Mode!)
-      if (state.activeDelivery) {
-        state.activeDelivery.elapsed += dt;
-        if (state.activeDelivery.elapsed >= state.activeDelivery.duration) {
-          var doneDel = state.activeDelivery;
-          state.activeDelivery = null;
-          var dGoal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-          var actualAdded = Math.min(Math.max(0, dGoal - state.scrubbed), doneDel.scrubGain);
-          state.scrubbed = Math.min(dGoal, state.scrubbed + actualAdded);
-          state.totalScrubbed += actualAdded;
-          addEngXp(state, 6, callbacks);
-          var delLm = (Sunseed.VALLEY_LANDMARKS || []).find(function (l) { return l.id === doneDel.landmarkId; }) || null;
-          if (delLm) {
-            addJournal(state, 'Valley Delivery', 'you', 'Carried a fresh batch of greenhouse ' + doneDel.cropName.toLowerCase() + ' down to ' + delLm.name + ' (+' + Math.round(actualAdded) + ' cleared).');
-          }
-          save();
-          if (callbacks && callbacks.onSiteDeliveryComplete) {
-            callbacks.onSiteDeliveryComplete({ landmark: delLm, cropName: doneDel.cropName, cropIcon: doneDel.cropIcon, scrubGain: Math.round(actualAdded) });
-          }
         }
       }
 
@@ -4077,22 +4028,30 @@
       return true;
     }
 
-    function startSiteDelivery(landmarkId) {
-      var info = getSiteDeliveryInfo(state, landmarkId);
-      if (!info.available || !info.canDeliver) return null;
-      state.resources[info.cropKey] = Math.max(0, (state.resources[info.cropKey] || 0) - info.cost);
-      state.activeDelivery = {
-        landmarkId: info.landmark.id,
-        cropKey: info.cropKey,
-        cropIcon: info.cropIcon,
-        cropName: info.cropName,
-        scrubGain: info.scrubGain,
-        elapsed: 0,
-        duration: info.duration
-      };
+    function installSiteSetupStep(landmarkId, stepId) {
+      var status = getValleyLandmarksStatus(state);
+      var target = landmarkId
+        ? status.items.find(function (it) { return it.landmark.id === landmarkId; })
+        : status.active;
+      if (!target || target.restored) return null;
+      var found = (target.setupSteps || []).find(function (s) { return s.step.id === stepId; });
+      if (!found || found.done || !found.canAfford) return null;
+      spend(state, found.step.cost || {});
+      if (!state.installedSiteSteps) state.installedSiteSteps = {};
+      state.installedSiteSteps[target.landmark.id + ':' + found.step.id] = true;
+      addEngXp(state, 8, callbacks);
+      var afterStatus = getValleyLandmarksStatus(state);
+      var afterItem = afterStatus.items.find(function (it) { return it.landmark.id === target.landmark.id; });
+      var nowComplete = Boolean(afterItem && afterItem.setupComplete);
+      addJournal(
+        state,
+        target.landmark.name,
+        'you',
+        'Installed ' + found.step.label + ' at ' + target.landmark.name + (nowComplete ? ' — ecological cleanup is now underway!' : '.')
+      );
       save();
-      if (callbacks.onChange) callbacks.onChange('site_delivery_start');
-      return info;
+      if (callbacks.onChange) callbacks.onChange('site_setup_step');
+      return { landmark: target.landmark, step: found.step, setupComplete: nowComplete };
     }
 
     function restoreLandmark(landmarkId) {
@@ -4209,9 +4168,9 @@
       state.activeTraining = null;
       state.activeCoding = null;
       state.activeHotspotScan = null;
-      state.activeDelivery = null;
       state.scannedLandmarks = {};
       state.restoredLandmarks = {};
+      state.installedSiteSteps = {};
       state.codesign = { phase: 'idle', sprintId: null, elapsed: 0, duration: 0, isRetune: false };
       state.activeTuning = null;
       trimLoadedModelsToCapacity(state);
@@ -4285,11 +4244,10 @@
       getClusterRamStatus: function () { return getClusterRamStatus(state); },
       getValleyLandmarksStatus: function () { return getValleyLandmarksStatus(state); },
       getValleyWhoIsHelping: function () { return getValleyWhoIsHelping(state); },
-      getSiteDeliveryInfo: function (id) { return getSiteDeliveryInfo(state, id); },
       getElenaMissionStatus: function () { return getElenaMissionStatus(state); },
       startHotspotScan: startHotspotScan,
       cancelHotspotScan: cancelHotspotScan,
-      startSiteDelivery: startSiteDelivery,
+      installSiteSetupStep: installSiteSetupStep,
       restoreLandmark: restoreLandmark,
       claimMissionChapter: claimMissionChapter,
       toggleModelLoaded: toggleModelLoaded,
