@@ -159,6 +159,7 @@
       quickWaterLabel: document.getElementById('quick-water-label'),
       quickWaterSub: document.getElementById('quick-water-sub'),
       stewardStrip: document.getElementById('steward-strip'),
+      btnStewardEco: document.getElementById('btn-steward-eco'),
       btnStewardDynamo: document.getElementById('btn-steward-dynamo'),
       btnStewardHarvestAll: document.getElementById('btn-steward-harvest-all'),
       btnStewardWaterAll: document.getElementById('btn-steward-water-all'),
@@ -285,6 +286,9 @@
       claritySub: document.getElementById('clarity-sub'),
       weatherForecastLine: document.getElementById('weather-forecast-line'),
       powerBalanceLine: document.getElementById('power-balance-line'),
+      powerLoadsLine: document.getElementById('power-loads-line'),
+      btnEcoMode: document.getElementById('btn-eco-mode'),
+      toggleAutoEcoNight: document.getElementById('toggle-auto-eco-night'),
       btnWipePanels: document.getElementById('btn-wipe-panels'),
       wipeBtnFill: document.getElementById('wipe-btn-fill'),
       wipeBtnLabel: document.getElementById('wipe-btn-label'),
@@ -1765,7 +1769,10 @@
       el.resSolarVal.textContent = curWh + '/' + maxWh + ' Wh';
       el.resSolarRate.textContent = battFull ? 'Full' : ((rates.solar >= -0.005 ? '+' : '−') + fmtNum(Math.abs(rates.solar)) + 'W');
       var solarPillEl = el.resSolarVal.closest('.r-solar');
-      if (solarPillEl) solarPillEl.classList.toggle('rate-deficit', rates.solar < -0.01 || rates.gridThrottle < 0.99);
+      if (solarPillEl) {
+        solarPillEl.classList.toggle('rate-deficit', rates.solar < -0.01 || rates.gridThrottle < 0.99);
+        solarPillEl.classList.toggle('is-eco', Boolean(rates.ecoActive));
+      }
       el.resWaterVal.textContent = curWater + '/' + maxWater + ' L';
       el.resWaterRate.textContent = curWater >= maxWater ? 'Full' : ('+' + Math.round(waterRateMin) + '/m');
       el.pillWater.classList.toggle('is-low', curWater < waterCost);
@@ -2148,16 +2155,44 @@
         el.weatherForecastLine.textContent = 'Tomorrow (Day ' + (weather.dayNumber + 1) + '): ' + weather.tomorrow.icon + ' ' + weather.tomorrow.label + ' (in ' + fmtDuration(weather.nextDayInSec || 0) + ')';
       }
       var isThrottled = rates.gridThrottle < 0.99;
+      var ecoPrefix = rates.ecoActive ? '🌙 Eco · ' : '';
       if (isThrottled) {
-        el.powerBalanceLine.textContent = 'Throttled ' + Math.round(rates.gridThrottle * 100) + '% · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+        el.powerBalanceLine.textContent = ecoPrefix + 'Throttled ' + Math.round(rates.gridThrottle * 100) + '% · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
       } else if (rates.solar < -0.01) {
-        el.powerBalanceLine.textContent = 'Discharging −' + fmtNum(Math.abs(rates.solar)) + 'W · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+        el.powerBalanceLine.textContent = ecoPrefix + 'Discharging −' + fmtNum(Math.abs(rates.solar)) + 'W · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
       } else if (battFull) {
-        el.powerBalanceLine.textContent = 'Full ✓ · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+        el.powerBalanceLine.textContent = ecoPrefix + 'Full ✓ · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
       } else {
-        el.powerBalanceLine.textContent = 'Charging +' + fmtNum(rates.solar) + 'W · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
+        el.powerBalanceLine.textContent = ecoPrefix + 'Charging +' + fmtNum(rates.solar) + 'W · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
       }
       el.powerBalanceLine.classList.toggle('is-throttled', isThrottled || rates.solar < -0.01);
+
+      // Clear live load breakdown so the player always knows what draws power
+      if (el.powerLoadsLine && rates.loadBreakdown) {
+        var lb = rates.loadBreakdown;
+        var lBits = [];
+        if (lb.base > 0.01) lBits.push('Greenhouse ' + lb.base.toFixed(2) + 'W');
+        if (lb.night > 0.01) lBits.push('Night Heat/Lamp ' + lb.night.toFixed(2) + 'W');
+        if (lb.rigs > 0.01) lBits.push('Rigs ' + lb.rigs.toFixed(2) + 'W');
+        if (lb.aiLab > 0.01) lBits.push('AI Lab ' + lb.aiLab.toFixed(2) + 'W');
+        if (lb.research > 0.01) lBits.push('Research ' + lb.research.toFixed(2) + 'W');
+        if (lb.printer > 0.01) lBits.push('3D Printer ' + lb.printer.toFixed(2) + 'W');
+        if (lb.coop > 0.01) lBits.push('Team Project ' + lb.coop.toFixed(2) + 'W');
+        el.powerLoadsLine.textContent = (rates.ecoActive ? 'Loads (Eco −60%): ' : 'Loads: ') + (lBits.length > 0 ? lBits.join(' · ') : '0W');
+      }
+      if (el.btnEcoMode) {
+        el.btnEcoMode.classList.toggle('is-on', Boolean(rates.ecoActive));
+        if (st.ecoMode) {
+          el.btnEcoMode.textContent = '🌙 Eco Mode: ON (−60% Load · 70% Speed)';
+        } else if (rates.ecoActive) {
+          el.btnEcoMode.textContent = '🌙 Auto-Eco Active Tonight (Tap to Lock ON)';
+        } else {
+          el.btnEcoMode.textContent = '🌙 Eco Mode: OFF (Save Night Power)';
+        }
+      }
+      if (el.toggleAutoEcoNight && el.toggleAutoEcoNight.checked !== Boolean(st.autoEcoNight)) {
+        el.toggleAutoEcoNight.checked = Boolean(st.autoEcoNight);
+      }
 
       // Rainwater Cistern card
       var waterPct = Math.round((curWater / Math.max(1, maxWater)) * 100);
@@ -2365,16 +2400,25 @@
         el.labReadyDot.hidden = !(cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
       }
 
-      // Smart Steward & Batch Action Strip (graduates with you: Dynamo / Harvest / Water All -> Tuning / Basket / Team Project)
+      // Smart Steward & Batch Action Strip (graduates with you: Eco / Dynamo / Harvest / Water All -> Tuning / Basket / Team Project)
       if (el.stewardStrip) {
         var battPctNow = rates.batteryPct || 0;
+        var showEcoShortcut = Boolean(st.ecoMode || rates.ecoActive || battPctNow < 35 || (weather.isNight && battPctNow < 85));
         var showDynamoShortcut = Boolean(dynamoBusy || (!battFull && (battPctNow < 25 || (weather.isNight && battPctNow < 80))));
         var showHarvestAll = manualRipeCount >= 2;
         var showWaterAll = manualThirstyCount >= 2 && curWater >= waterCost;
-        var showTuningShortcut = uStage >= 1 && (cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
+        var showTuningShortcut = uStage >= 1 && !rates.ecoActive && (cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
         var basketCheck = uStage >= 1 ? engine.canSharePorchBasket() : { ready: false };
         var showBasketShortcut = Boolean(basketCheck && basketCheck.ready);
         var showCoopShortcut = Boolean(uStage >= 2 && st.coop && st.coop.phase === 'ready');
+
+        if (el.btnStewardEco) {
+          el.btnStewardEco.hidden = !showEcoShortcut;
+          el.btnStewardEco.classList.toggle('is-on', Boolean(rates.ecoActive));
+          if (showEcoShortcut) {
+            el.btnStewardEco.textContent = st.ecoMode ? '☀ Exit Eco Mode' : (rates.ecoActive ? '🌙 Auto-Eco ON' : '🌙 Eco Mode (−60%W)');
+          }
+        }
 
         if (el.btnStewardDynamo) {
           el.btnStewardDynamo.hidden = !showDynamoShortcut;
@@ -2398,7 +2442,7 @@
 
         el.btnStewardCoop.hidden = !showCoopShortcut;
 
-        el.stewardStrip.hidden = !(showDynamoShortcut || showHarvestAll || showWaterAll || showTuningShortcut || showBasketShortcut || showCoopShortcut);
+        el.stewardStrip.hidden = !(showEcoShortcut || showDynamoShortcut || showHarvestAll || showWaterAll || showTuningShortcut || showBasketShortcut || showCoopShortcut);
       }
       if (el.codesignStatusChip) {
         if (cs.phase === 'simulating') {
@@ -2471,9 +2515,11 @@
         el.codesignSimPct.textContent = simPct + '%';
         el.codesignSimFill.style.width = simPct + '%';
         if (el.codesignSimDraw) {
-          el.codesignSimDraw.textContent = rates.aiLabPowerPaused
-            ? 'Battery empty — paused until power returns'
-            : ('Drawing −' + csDrawW.toFixed(1) + 'W live power');
+          el.codesignSimDraw.textContent = rates.ecoActive
+            ? 'Paused · Eco Mode ON (progress saved)'
+            : (rates.aiLabPowerPaused
+              ? 'Battery empty — paused until power returns'
+              : ('Drawing −' + csDrawW.toFixed(1) + 'W live power'));
         }
       } else if (cs.phase === 'review') {
         var revSp = engine.getCodesignSprintById(cs.sprintId);
@@ -2533,9 +2579,11 @@
           var trPct = Math.min(100, Math.round((activeTr.elapsed / Math.max(1, activeTr.duration)) * 100));
           var trLeft = Math.max(0, Math.ceil((activeTr.duration - activeTr.elapsed) / trainSpd));
           mr.fl.style.width = trPct + '%';
-          mr.sub.textContent = rates.aiLabPowerPaused
-            ? ('Paused · Battery empty (' + trPct + '%)')
-            : ('Training −' + trDrawW.toFixed(1) + 'W · ' + trPct + '% (' + trLeft + 's)');
+          mr.sub.textContent = rates.ecoActive
+            ? ('Paused · Eco Mode (' + trPct + '%)')
+            : (rates.aiLabPowerPaused
+              ? ('Paused · Battery empty (' + trPct + '%)')
+              : ('Training −' + trDrawW.toFixed(1) + 'W · ' + trPct + '% (' + trLeft + 's)'));
           mr.btn.disabled = false;
           mr.btn.textContent = '⏹ Stop';
         } else if (maxed) {
@@ -3333,6 +3381,26 @@
         Sunseed.audio.playScrub();
         updateNumbers();
       }
+    });
+    var toggleEcoHandler = function () {
+      var stNow = engine.getState();
+      var nextOn = !Boolean(stNow.ecoMode);
+      engine.setEcoMode(nextOn);
+      Sunseed.audio.playScrub();
+      showToast(nextOn
+        ? '🌙 Eco Mode ON — power draw cut −60% (bays & powered rigs at 70% cozy pace).'
+        : '☀ Eco Mode OFF — full greenhouse speed restored.');
+      updateNumbers();
+    };
+    if (el.btnEcoMode) el.btnEcoMode.addEventListener('click', toggleEcoHandler);
+    if (el.btnStewardEco) el.btnStewardEco.addEventListener('click', toggleEcoHandler);
+    if (el.toggleAutoEcoNight) el.toggleAutoEcoNight.addEventListener('change', function () {
+      engine.setAutoEcoNight(el.toggleAutoEcoNight.checked);
+      Sunseed.audio.playScrub();
+      showToast(el.toggleAutoEcoNight.checked
+        ? '🌙 Auto-Eco enabled — Lumen will automatically dim into Low-Power Mode at Cozy Night.'
+        : 'Auto-Eco at Night turned off.');
+      updateNumbers();
     });
     el.btnFilterWater.addEventListener('click', function () {
       if (engine.startChore('filter_water')) {

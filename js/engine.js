@@ -8,7 +8,7 @@
   var MAX_JOURNAL = 80;
   var BASE_SOLAR_STARTER = 0.60; // W calm starter trickle from Elena's rooftop glass
   var BASE_GREENHOUSE_LOAD = 0.45; // W baseline greenhouse lamp/pumps & Lumen standby draw
-  var NIGHT_CLIMATE_LOAD = 0.80; // W cozy night greenhouse lamp & seedling bench warmer
+  var NIGHT_CLIMATE_LOAD = 0.65; // W cozy night greenhouse lamp & seedling bench warmer
   var BASE_BATTERY_CAP = 120;    // Wh starter greenhouse battery bank
   var BASE_WATER_CAP = 100;      // L starter greenhouse rainwater cistern
   var DAY_LENGTH_SEC = 210;      // cozy 3.5-min Day: Morning 40s -> Day 95s -> Dusk 35s -> Cozy Night 40s
@@ -126,6 +126,8 @@
       autoProcessCrops: false,
       autoWaterEnabled: true,
       autoHarvestEnabled: true,
+      ecoMode: false,
+      autoEcoNight: false,
       printerUnlocked: false,
       printedCounts: {},
       activePrint: null,
@@ -823,12 +825,24 @@
     var m = computeModifiers(state);
     var weather = getWeatherInfo(state);
     var maxBattery = getMaxBattery(state);
+    var ecoActive = Boolean(state && (state.ecoMode || (state.autoEcoNight && weather.isNight)));
+    var ecoBaseMult = ecoActive ? 0.40 : 1.0;
+    var ecoRigPowerMult = ecoActive ? 0.50 : 1.0;
+    var ecoOutputMult = ecoActive ? 0.70 : 1.0;
     var rawSunGen = BASE_SOLAR_STARTER;
     var rawWindGen = 0;
     var rawHydroGen = 0;
-    var rawSolarUse = state && state.introComplete
-      ? (BASE_GREENHOUSE_LOAD + (state.lumenTier || 0) * 0.12 + (weather.isNight ? NIGHT_CLIMATE_LOAD : 0))
+    var rawBaseLoad = state && state.introComplete
+      ? (BASE_GREENHOUSE_LOAD + (state.lumenTier || 0) * 0.12) * ecoBaseMult
       : 0;
+    var rawNightLoad = (state && state.introComplete && weather.isNight)
+      ? (NIGHT_CLIMATE_LOAD * ecoBaseMult)
+      : 0;
+    var rawRigLoad = 0;
+    var rawPrinterLoad = 0;
+    var rawCoopLoad = 0;
+    var rawResearchLoad = 0;
+    var rawAiLabLoad = 0;
     var bio = 0;
     var sprouts = 0;
     var algae = 0;
@@ -856,33 +870,36 @@
         var hBase = weather.isRainy ? (u.rainHydroPerSec || u.hydroPerSec || 0) : (u.hydroPerSec || 0);
         rawHydroGen += hBase * count * uMult;
       }
-      if (u.powerUse > 0) rawSolarUse += u.powerUse * count;
+      if (u.powerUse > 0) rawRigLoad += u.powerUse * count * ecoRigPowerMult;
     }
-    if (state.printerUnlocked && state.activePrint) {
-      rawSolarUse += Sunseed.PRINTER_POWER_DRAW || 1.4;
-    }
-    if (state.coop && state.coop.phase === 'analyzing' && !state.lumenNapping) {
-      rawSolarUse += Sunseed.COOP_ANALYZE_POWER_DRAW || 0.9;
-    }
-    if (state.codesign && state.codesign.phase === 'simulating' && !state.lumenNapping) {
-      rawSolarUse += Sunseed.CODESIGN_POWER_DRAW || 1.6;
-    }
-    if (state.activeTraining && !state.lumenNapping) {
-      rawSolarUse += Sunseed.MODEL_TRAIN_POWER_DRAW || 1.8;
-    }
-    var rList = getActiveResearchList(state);
-    if (!state.lumenNapping) {
-      for (var ri = 0; ri < rList.length; ri++) {
-        if (rList[ri] && !rList[ri].paused) rawSolarUse += Sunseed.RESEARCH_POWER_DRAW || 1.1;
+    if (!ecoActive) {
+      if (state.printerUnlocked && state.activePrint) {
+        rawPrinterLoad += Sunseed.PRINTER_POWER_DRAW || 1.4;
+      }
+      if (state.coop && state.coop.phase === 'analyzing' && !state.lumenNapping) {
+        rawCoopLoad += Sunseed.COOP_ANALYZE_POWER_DRAW || 0.9;
+      }
+      if (state.codesign && state.codesign.phase === 'simulating' && !state.lumenNapping) {
+        rawAiLabLoad += Sunseed.CODESIGN_POWER_DRAW || 1.6;
+      }
+      if (state.activeTraining && !state.lumenNapping) {
+        rawAiLabLoad += Sunseed.MODEL_TRAIN_POWER_DRAW || 1.8;
+      }
+      var rList = getActiveResearchList(state);
+      if (!state.lumenNapping) {
+        for (var ri = 0; ri < rList.length; ri++) {
+          if (rList[ri] && !rList[ri].paused) rawResearchLoad += Sunseed.RESEARCH_POWER_DRAW || 1.1;
+        }
       }
     }
+    var rawSolarUse = rawBaseLoad + rawNightLoad + rawRigLoad + rawPrinterLoad + rawCoopLoad + rawResearchLoad + rawAiLabLoad;
 
     var sunGen = rawSunGen * m.solarMult * m.clarityMult * weather.sunMult * m.journeyBonus;
     var windGen = rawWindGen * m.solarMult * (weather.windMult || 1.0) * m.journeyBonus;
     var hydroGen = rawHydroGen * m.solarMult * m.journeyBonus;
     var solarGen = sunGen + windGen + hydroGen;
     var solarUse = rawSolarUse * m.powerUseMult;
-    var aiLabPowerPaused = Boolean((state.resources.solar || 0) <= 0.5 && solarGen < solarUse);
+    var aiLabPowerPaused = Boolean(ecoActive || ((state.resources.solar || 0) <= 0.5 && solarGen < solarUse));
     var gridThrottle = 1.0;
     if (solarUse > 0 && solarGen < solarUse && (state.resources.solar || 0) <= 0.5) {
       gridThrottle = clamp(solarGen / solarUse, 0.25, 1.0);
@@ -893,7 +910,7 @@
       var cnt = state.units[uk.id] || 0;
       if (cnt <= 0) continue;
       var ukMult = (m.unitMult[uk.id] || 1) * (uk.category === 'bot' ? m.botMult : 1);
-      var unitThrottle = (uk.powerUse > 0) ? gridThrottle : 1.0;
+      var unitThrottle = (uk.powerUse > 0) ? (gridThrottle * ecoOutputMult) : 1.0;
       bio += (uk.bioPerSec || 0) * cnt * ukMult * unitThrottle;
       sprouts += (uk.sproutsPerSec || 0) * cnt * ukMult * unitThrottle;
       algae += (uk.algaePerSec || 0) * cnt * ukMult * unitThrottle;
@@ -922,6 +939,17 @@
       solar: solarGen - solarUse,
       solarGen: solarGen,
       solarUse: solarUse,
+      ecoActive: ecoActive,
+      ecoOutputMult: ecoOutputMult,
+      loadBreakdown: {
+        base: rawBaseLoad * m.powerUseMult,
+        night: rawNightLoad * m.powerUseMult,
+        rigs: rawRigLoad * m.powerUseMult,
+        printer: rawPrinterLoad * m.powerUseMult,
+        coop: rawCoopLoad * m.powerUseMult,
+        research: rawResearchLoad * m.powerUseMult,
+        aiLab: rawAiLabLoad * m.powerUseMult
+      },
       aiLabPowerPaused: aiLabPowerPaused,
       sunGen: sunGen,
       windGen: windGen,
@@ -1528,6 +1556,8 @@
       base.autoProcessCrops = Boolean(raw.autoProcessCrops);
       base.autoWaterEnabled = raw.autoWaterEnabled != null ? Boolean(raw.autoWaterEnabled) : true;
       base.autoHarvestEnabled = raw.autoHarvestEnabled != null ? Boolean(raw.autoHarvestEnabled) : true;
+      base.ecoMode = Boolean(raw.ecoMode);
+      base.autoEcoNight = Boolean(raw.autoEcoNight);
       base.engLevel = Math.max(1, Math.floor(Number(raw.engLevel) || 1));
       base.engXp = Math.max(0, Number(raw.engXp) || 0);
       if (raw.coop && typeof raw.coop === 'object') {
@@ -2158,8 +2188,9 @@
         }
         if (p.moisture > 0 && p.growth < 100) {
           var sunLightFactor = getBayZone(i) === 'sun' ? (rates.mods.glassSunMult || 1) : 1;
-          p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * sunLightFactor * dt);
-          p.moisture = Math.max(0, p.moisture - crop.drainPerSec * dt);
+          var bayEcoMult = rates.ecoActive ? 0.70 : 1.0;
+          p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * sunLightFactor * bayEcoMult * dt);
+          p.moisture = Math.max(0, p.moisture - crop.drainPerSec * bayEcoMult * dt);
         }
         if ((state.lumenTier || 0) >= 2 && state.autoHarvestEnabled !== false && !state.lumenNapping && p.growth >= 100) {
           harvestSlotInternal(state, i, true, callbacks);
@@ -2199,7 +2230,7 @@
         if (state.coop.cooldown > 0) {
           state.coop.cooldown = Math.max(0, state.coop.cooldown - dt);
         }
-        if (state.coop.phase === 'analyzing' && !state.lumenNapping) {
+        if (state.coop.phase === 'analyzing' && !state.lumenNapping && !rates.ecoActive) {
           state.coop.elapsed += dt * rates.gridThrottle;
           if (state.coop.elapsed >= state.coop.duration) {
             state.coop.phase = 'ready';
@@ -2248,7 +2279,7 @@
       }
 
       // Solar 3D Printer active print progress (gently throttles with solar balance)
-      if (state.printerUnlocked && state.activePrint) {
+      if (state.printerUnlocked && state.activePrint && !rates.ecoActive) {
         state.activePrint.elapsed += dt * rates.gridThrottle;
         if (state.activePrint.elapsed >= state.activePrint.duration) {
           var pDesign = getPrinterDesignById(state.activePrint.designId);
@@ -2272,7 +2303,7 @@
 
       // Parallel Lumen + Green Compute Node Research progress
       var rListTick = getActiveResearchList(state);
-      if (rListTick.length > 0 && !state.lumenNapping) {
+      if (rListTick.length > 0 && !state.lumenNapping && !rates.ecoActive) {
         var rSpdTick = getLumenResearchSpeedMult(state);
         for (var rt = rListTick.length - 1; rt >= 0; rt--) {
           if (rListTick[rt] && !rListTick[rt].paused) {
@@ -2446,6 +2477,18 @@
       state.autoHarvestEnabled = Boolean(enabled);
       save();
       if (callbacks.onChange) callbacks.onChange('auto_harvest');
+    }
+
+    function setEcoMode(enabled) {
+      state.ecoMode = Boolean(enabled);
+      save();
+      if (callbacks.onChange) callbacks.onChange('eco_mode');
+    }
+
+    function setAutoEcoNight(enabled) {
+      state.autoEcoNight = Boolean(enabled);
+      save();
+      if (callbacks.onChange) callbacks.onChange('auto_eco_night');
     }
 
     function startCoopAnalyze(projectId) {
@@ -3421,6 +3464,8 @@
       startPrint: startPrint,
       setAutoWaterEnabled: setAutoWaterEnabled,
       setAutoHarvestEnabled: setAutoHarvestEnabled,
+      setEcoMode: setEcoMode,
+      setAutoEcoNight: setAutoEcoNight,
       getCurrentFinding: function () { return getCurrentFinding(state); },
       isAllSitesMapped: function () { return isAllSitesMapped(state); },
       isScanReady: function () { return !isAllSitesMapped(state) && state.scanProgress >= 100; },

@@ -494,6 +494,7 @@ html, body {
 .r-pill em { font-style: normal; font-size: 0.68rem; color: var(--ink-muted); }
 
 .r-solar { background: #fff6da; }
+.r-solar.is-eco { background: #e3f0f5; border-color: #2f6c80; color: #194554; }
 .r-solar.rate-deficit { background: #fbe3d5; border-color: #c96c44; color: #7c2d12; }
 .r-solar.rate-deficit em { color: #9a3412; font-weight: 800; }
 .r-water { background: #e1f3f8; }
@@ -1753,6 +1754,8 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .steward-pill[hidden] { display: none; }
 .steward-pill:hover { filter: brightness(1.04); }
 .steward-pill:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(28, 46, 38, 0.2); }
+.steward-pill.is-eco { background: linear-gradient(180deg, #e5f1f6 0%, #cde2ec 100%); color: #184454; border-color: #2c677d; }
+.steward-pill.is-eco.is-on { background: linear-gradient(180deg, #2d6c82 0%, #1f4f61 100%); color: #fffef5; border-color: #123340; }
 .steward-pill.is-solar { background: linear-gradient(180deg, #fff6d6 0%, #f7dfa0 100%); color: #5c3906; border-color: #a6711c; }
 .steward-pill.is-grow { background: linear-gradient(180deg, #359464 0%, #27734d 100%); color: #fffef7; border-color: #1c4c33; }
 .steward-pill.is-water { background: linear-gradient(180deg, #e5f6fb 0%, #cdeaf4 100%); color: #144959; border-color: #2b7d94; }
@@ -1989,6 +1992,50 @@ body.reduced-motion .tut-pulse { animation: none; }
 }
 
 .power-balance-line.is-throttled { color: #9a3412; font-weight: 800; }
+.power-loads-line {
+  font-size: 0.67rem;
+  color: #3f554a;
+  background: #f5efe0;
+  border: 1px solid #d4c8ae;
+  border-radius: 5px;
+  padding: 3px 6px;
+  line-height: 1.32;
+}
+.eco-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.eco-toggle-btn {
+  flex: 1 1 auto;
+  border: 2px solid #2d6b7f;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: linear-gradient(180deg, #eaf5f9 0%, #d4e9f2 100%);
+  color: #184454;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.71rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 0 rgba(24, 68, 84, 0.22);
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+.eco-toggle-btn:hover { filter: brightness(1.03); }
+.eco-toggle-btn:active { transform: translateY(1px); box-shadow: none; }
+.eco-toggle-btn.is-on {
+  background: linear-gradient(180deg, #2d6c82 0%, #1f4f61 100%);
+  border-color: #123340;
+  color: #fffef5;
+}
+.eco-auto-check {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #214e5e;
+  white-space: nowrap;
+}
 .lumen-batt-track { height: 8px; }
 .meter-fill.batt { background: linear-gradient(90deg, #32996a, #57c488); }
 .meter-fill.batt.low { background: #d48938; }

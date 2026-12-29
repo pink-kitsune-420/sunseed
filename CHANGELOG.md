@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Live Power Load Breakdown & Strategic `🌙 Eco / Low-Power Mode`**:
+  - Added a live itemized **`Loads:`** breakdown inside **Solar, Roof & Glass** (`Greenhouse`, `Night Heat/Lamp`, `Rigs`, `AI Lab`, `Research`, `3D Printer`, `Team Project`) so you always know exactly what is drawing battery power.
+  - Added **`🌙 Eco Mode`** (1-tap toggle in **Solar, Roof & Glass** + contextual **`🌙 Eco Mode`** pill on the Steward Strip at night/low battery, plus an **`Auto at Night`** checkbox): cuts baseline & night heat/lamp draw by **60%** (`1.10W → 0.44W`, only `~18 Wh` across a full Cozy Night!) and powered rig draw by **50%**, while running powered rigs & bays at a calm **70%** pace and safely pausing heavy AI Lab/Research/3D Print draws until sunrise or exit.
 - **Grounded Valley Standing (`♡`) & Earned AI Helper Bot Pacing**:
   - Removed passive `♡` from private greenhouse Sprout harvests — Valley Standing is now earned strictly through real community gestures (**Porch Harvest Baskets** `+3 ♡`, **Team Projects** `+6–12 ♡`, neighbor-friendly **Field Tunings** `+2–3 ♡`, Neighbor Drops, and shared outdoor projects).
   - Stretched the 5 Standing Tiers to **`Strangers (0) → Familiar (20) → Neighbors (50) → Partners (100) → Beloved (180)`**.
