@@ -53,6 +53,7 @@
     var lastFrame = 0;
     var rafId = null;
     var hoverTarget = null;
+    var lastTouchTs = 0;
     var sceneImageSrc = null;
     var introStage = 'awake'; // 'sleeping' | 'explore' | 'waking' | 'awake'
     var armMistTimer = 0;
@@ -1130,7 +1131,7 @@
       var workState = 'idle';
       if (!isSleeping && !isWaking) {
         if (isNapping) workState = 'napping';
-        else if (state && state.coop && state.coop.phase === 'crafting') workState = 'crafting';
+        else if ((state && state.coop && state.coop.phase === 'crafting') || (state && state.buildQueue && state.buildQueue[0] && state.buildQueue[0].kind === 'lumen_tier')) workState = 'crafting';
         else if (state && state.coop && state.coop.phase === 'analyzing') workState = 'analyzing';
         else if (state && state.activeResearch && !state.activeResearch.paused) workState = 'researching';
         else if (state && state.printerUnlocked && state.activePrint) workState = 'printing';
@@ -1541,6 +1542,7 @@
     }
 
     function updateHover(ev) {
+      if (Date.now() - lastTouchTs < 1200) return;
       if (sceneImageSrc) { hoverTarget = null; canvas.style.cursor = 'default'; return; }
       var pt = toCanvasCoords(ev);
       var prev = hoverTarget;
@@ -1565,6 +1567,14 @@
     function handleMouseLeave() {
       hoverTarget = null;
       if (opts.onHoverChange) opts.onHoverChange(null);
+    }
+
+    function handleTouchStart() {
+      lastTouchTs = Date.now();
+      if (hoverTarget !== null) {
+        hoverTarget = null;
+        if (opts.onHoverChange) opts.onHoverChange(null);
+      }
     }
 
     function handleClick(ev) {
@@ -1609,6 +1619,7 @@
 
     canvas.addEventListener('mousemove', updateHover);
     canvas.addEventListener('mouseleave', handleMouseLeave);
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: true });
     canvas.addEventListener('click', handleClick);
     rafId = window.requestAnimationFrame(loop);
 
@@ -1629,6 +1640,7 @@
         if (rafId) window.cancelAnimationFrame(rafId);
         canvas.removeEventListener('mousemove', updateHover);
         canvas.removeEventListener('mouseleave', handleMouseLeave);
+        canvas.removeEventListener('touchstart', handleTouchStart);
         canvas.removeEventListener('click', handleClick);
       }
     };

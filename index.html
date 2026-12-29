@@ -29,7 +29,7 @@
         <div class="r-pill r-solar" title="Greenhouse Battery Bank (Current / Max Wh) &amp; live charge/discharge rate">
           <span>⚡</span><strong id="res-solar-val">60/120 Wh</strong><em id="res-solar-rate">+0W</em>
         </div>
-        <div class="r-pill r-bio" title="Bio-Cultures grown in Greenhouse Planters">
+        <div class="r-pill r-bio" title="Bio-Cultures processed from Greenhouse Bays">
           <span>🌱</span><strong id="res-bio-val">0</strong><em id="res-bio-rate">+0/s</em>
         </div>
         <div class="r-pill r-parts" id="pill-parts" title="Recycled Parts for bays, Lumen upgrades &amp; outdoor rigs" hidden>
@@ -213,7 +213,7 @@
 
         <!-- TAB 1: BENCH (Strictly daily greenhouse care: Bays + Roof Solar + Valley Recycling) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
-          <div id="bench-hint-line" class="bench-hint">Harvest 🌱 from your greenhouse pots &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
+          <div id="bench-hint-line" class="bench-hint">Harvest crops from your greenhouse bays &amp; deploy outdoor filters in Build to clear Smog Valley.</div>
 
           <div class="bench-layout">
             <!-- Greenhouse Bays (Sunlit Sill 0..5 + Dedicated Shaded Mushroom Rack 6..11) -->
@@ -282,13 +282,23 @@
                     <strong>♻️ Valley Recycling</strong>
                     <span id="parts-inline-chip" class="tiny-chip">6 ⚙</span>
                   </div>
-                  <div class="station-explain">Sort mill e-waste into ⚙ Parts for bays, filters &amp; Lumen.</div>
+                  <div class="station-explain">Sort mill e-waste into ⚙ Parts, 🔌 Simple Electronics &amp; 💾 Circuit Boards.</div>
                   <div class="scrap-pile-row">
                     <span id="scrap-pile-status" class="scrap-pile-status">Scrap pile: 100/100 · Cluttered</span>
                     <span id="scrap-refill-rate" class="scrap-refill-rate">+10.0/m</span>
                   </div>
                   <div class="meter-track scrap-track">
                     <div id="scrap-pile-fill" class="meter-fill scrap" style="width: 100%;"></div>
+                  </div>
+                  <div id="recycle-bin-bar" class="recycle-bin-bar" hidden aria-label="Salvaged electronics and circuit boards">
+                    <div id="bin-electronics" class="pantry-chip" hidden>
+                      <span class="pantry-label">🔌 <strong id="bin-electronics-val">0</strong></span>
+                      <button id="btn-craft-elec" class="pantry-proc-btn" type="button" title="Strip 4 Scrap Parts into 1 Simple Electronics" disabled>4⚙→1🔌</button>
+                    </div>
+                    <div id="bin-circuits" class="pantry-chip" hidden>
+                      <span class="pantry-label">💾 <strong id="bin-circuits-val">0</strong></span>
+                      <button id="btn-craft-circ" class="pantry-proc-btn" type="button" title="Salvage 3 Simple Electronics into 1 Circuit Board" disabled>3🔌→1💾</button>
+                    </div>
                   </div>
                   <div id="salvage-sub" class="station-sub">Next sort yields +6 ⚙</div>
                   <button id="btn-salvage" class="chore-btn chore-salvage" type="button">
@@ -420,6 +430,15 @@
                   <span id="lumen-tier-eff" class="lumen-tier-eff"></span>
                 </div>
                 <div id="lumen-tier-desc" class="item-desc"></div>
+                <div id="lumen-tier-progress-wrap" class="coop-progress-wrap" hidden>
+                  <div class="scrap-pile-row">
+                    <span id="lumen-tier-progress-label">Installing upgrade…</span>
+                    <span id="lumen-tier-progress-pct">0%</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="lumen-tier-progress-fill" class="meter-fill build" style="width: 0%;"></div>
+                  </div>
+                </div>
                 <div class="item-bottom">
                   <div id="lumen-tier-costs" class="cost-pills"></div>
                   <button id="btn-lumen-tier" class="buy-btn" type="button">Build Upgrade</button>
@@ -447,8 +466,27 @@
           </div>
         </div>
 
-        <!-- TAB 3: BUILD (Units + Trust-Gated Community AI Bots) -->
+        <!-- TAB 3: BUILD (Active Queue + Units + Trust-Gated Community AI Bots) -->
         <div id="tab-build" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-build" hidden>
+          <div id="build-queue-card" class="build-queue-card" hidden>
+            <div class="ai-head">
+              <span class="bench-label">🛠 Active Build Queue</span>
+              <span id="build-queue-count" class="tiny-chip">0 queued</span>
+            </div>
+            <div class="build-queue-head-row">
+              <div class="build-queue-head-main">
+                <div class="scrap-pile-row">
+                  <span id="build-active-label">Building…</span>
+                  <span id="build-active-pct">0%</span>
+                </div>
+                <div class="meter-track">
+                  <div id="build-progress-fill" class="meter-fill build" style="width: 0%;"></div>
+                </div>
+              </div>
+              <button id="btn-cancel-head-build" class="btn btn-ghost btn-sm build-cancel-btn" type="button" title="Cancel &amp; refund remaining materials">✕</button>
+            </div>
+            <div id="build-queue-list" class="build-queue-list" hidden></div>
+          </div>
           <div class="pane-toolbar">
             <span class="muted-note">Human structures build anytime · AI helper bots wait for community Trust ♡.</span>
             <div class="qty-toggle" role="group" aria-label="Buy quantity">

@@ -100,8 +100,11 @@
         algae: 0,
         biochar: 0,
         parts: 6,
+        electronics: 0,
+        circuits: 0,
         trust: 0
       },
+      buildQueue: [],
       autoProcessCrops: false,
       autoWaterEnabled: true,
       autoHarvestEnabled: true,
@@ -220,22 +223,60 @@
   function getScrapHaulInfo(state) {
     var pool = clamp(state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL, 0, MAX_SCRAP_POOL);
     if (pool < 1) {
-      return { canSort: false, pool: pool, maxPool: MAX_SCRAP_POOL, poolCost: 0, partsGain: 0, statusLabel: 'Picked Clean' };
+      return { canSort: false, pool: pool, maxPool: MAX_SCRAP_POOL, poolCost: 0, partsGain: 0, electronicsGain: 0, circuitsGain: 0, statusLabel: 'Picked Clean' };
     }
     var baseParts = 1;
+    var baseElec = 0;
+    var baseCirc = 0;
     var poolCost = Math.min(pool, 2);
     var statusLabel = 'Nearly Clean';
     if (pool >= 65) {
-      baseParts = 6; poolCost = 8; statusLabel = 'Cluttered';
+      baseParts = 6; baseElec = 2; baseCirc = 1; poolCost = 8; statusLabel = 'Cluttered';
     } else if (pool >= 30) {
-      baseParts = 4; poolCost = 6; statusLabel = 'Thinning';
+      baseParts = 4; baseElec = 1; baseCirc = 1; poolCost = 6; statusLabel = 'Thinning';
     } else if (pool >= 10) {
-      baseParts = 2; poolCost = 4; statusLabel = 'Sparse';
+      baseParts = 2; baseElec = 1; baseCirc = 0; poolCost = 4; statusLabel = 'Sparse';
     }
     var rates = computeRates(state);
+    var stage = getUnlockStage(state);
+    var eng = state.engLevel || 1;
     var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 2) * rates.mods.salvageMult));
+    var tierScale = 0.65 + 0.35 * rates.mods.salvageMult;
+    var electronicsGain = (stage >= 2 || eng >= 2) && baseElec > 0 ? Math.max(1, Math.round(baseElec * tierScale)) : 0;
+    var circuitsGain = (stage >= 3 || eng >= 3) && baseCirc > 0 ? Math.max(1, Math.round(baseCirc * Math.min(2, tierScale))) : 0;
     poolCost = Math.min(pool, poolCost);
-    return { canSort: true, pool: pool, maxPool: MAX_SCRAP_POOL, poolCost: poolCost, partsGain: partsGain, statusLabel: statusLabel };
+    return {
+      canSort: true,
+      pool: pool,
+      maxPool: MAX_SCRAP_POOL,
+      poolCost: poolCost,
+      partsGain: partsGain,
+      electronicsGain: electronicsGain,
+      circuitsGain: circuitsGain,
+      statusLabel: statusLabel
+    };
+  }
+
+  function getBuildSpeedMult(state) {
+    var engBonus = Math.max(0, ((state && state.engLevel) || 1) - 1);
+    return 1 + Math.min(0.40, engBonus * 0.04);
+  }
+
+  function getQueuedUnitCount(state, unitId) {
+    var q = (state && state.buildQueue) || [];
+    var total = 0;
+    for (var i = 0; i < q.length; i++) {
+      if (q[i].kind === 'unit' && q[i].targetId === unitId) total += Math.max(0, q[i].remaining || 0);
+    }
+    return total;
+  }
+
+  function isBuildKindQueued(state, kind) {
+    var q = (state && state.buildQueue) || [];
+    for (var i = 0; i < q.length; i++) {
+      if (q[i].kind === kind) return q[i];
+    }
+    return null;
   }
 
   function getOutdoorUnitCount(state) {
@@ -523,6 +564,8 @@
     var algae = 0;
     var biochar = 0;
     var parts = 0;
+    var electronics = 0;
+    var circuits = 0;
     var trust = 0;
     var scrub = 0;
 
@@ -567,6 +610,8 @@
       algae += (uk.algaePerSec || 0) * cnt * ukMult * unitThrottle;
       biochar += (uk.biocharPerSec || 0) * cnt * ukMult * unitThrottle;
       parts += (uk.partsPerSec || 0) * cnt * ukMult * unitThrottle;
+      electronics += (uk.electronicsPerSec || 0) * cnt * ukMult * unitThrottle;
+      circuits += (uk.circuitsPerSec || 0) * cnt * ukMult * unitThrottle;
       trust += (uk.trustPerSec || 0) * cnt * ukMult * unitThrottle;
       scrub += (uk.scrubPerSec || 0) * cnt * ukMult * unitThrottle;
     }
@@ -595,6 +640,8 @@
       algae: algae * m.bioMult * m.journeyBonus,
       biochar: biochar * m.bioMult * m.journeyBonus,
       parts: parts * m.salvageMult * m.journeyBonus,
+      electronics: electronics * m.salvageMult * m.journeyBonus,
+      circuits: circuits * m.salvageMult * m.journeyBonus,
       trust: trust * m.trustMult,
       scrub: scrub * m.scrubMult * m.trustSynergy * m.journeyBonus,
       trustSynergy: m.trustSynergy,
@@ -602,21 +649,32 @@
     };
   }
 
-  function getUnitBulkCost(state, unitId, qty) {
+  function getUnitBulkCostBreakdown(state, unitId, qty) {
     var u = Sunseed.UNITS.find(function (x) { return x.id === unitId; });
-    if (!u || qty <= 0) return {};
+    if (!u || qty <= 0) return { total: {}, unitCosts: [] };
     var m = computeModifiers(state);
-    var owned = state.units[unitId] || 0;
+    var owned = (state.units[unitId] || 0) + getQueuedUnitCount(state, unitId);
     var r = u.costScale;
     var discount = 1 - m.costDiscount;
-    var sumFactor = (Math.pow(r, owned) * (Math.pow(r, qty) - 1)) / (r - 1);
-    var cost = {};
     var keys = Object.keys(u.baseCost);
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      cost[k] = Math.ceil(u.baseCost[k] * sumFactor * discount);
+    var total = {};
+    var unitCosts = [];
+    for (var n = 0; n < qty; n++) {
+      var factor = Math.pow(r, owned + n) * discount;
+      var single = {};
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var v = Math.ceil(u.baseCost[k] * factor);
+        single[k] = v;
+        total[k] = (total[k] || 0) + v;
+      }
+      unitCosts.push(single);
     }
-    return cost;
+    return { total: total, unitCosts: unitCosts };
+  }
+
+  function getUnitBulkCost(state, unitId, qty) {
+    return getUnitBulkCostBreakdown(state, unitId, qty).total;
   }
 
   function canAfford(state, costObj) {
@@ -785,8 +843,8 @@
       return 'Soot has dimmed the roof panels (' + Math.round(state.panelClarity) + '%). Wipe them back to 100% for ×1.5 ⚡.';
     }
     var nextTier = getNextLumenTier(state);
-    if (nextTier && (state.engLevel || 1) >= (nextTier.reqEngLevel || 1) && state.resources.parts >= nextTier.cost.parts) {
-      return 'Open the Lumen tab — you have enough skill & ⚙ Parts for ' + nextTier.name + '.';
+    if (nextTier && !isBuildKindQueued(state, 'lumen_tier') && (state.engLevel || 1) >= (nextTier.reqEngLevel || 1) && canAfford(state, nextTier.cost)) {
+      return 'Open the Lumen tab — you have enough skill & parts to install ' + nextTier.name + '.';
     }
     if (!state.welcomedUnits.lumen_sensor && state.scrubbed >= 250) {
       return 'Reach ♡ 12 Trust (Sprouts, Neighbor Trust focus, or chats) so neighbors welcome Dew-Drop Tender Bots!';
@@ -939,6 +997,7 @@
       onCoopComplete: null,
       onPrintComplete: null,
       onResearchComplete: null,
+      onBuildComplete: null,
       onSave: null,
       onChange: null
     };
@@ -1042,7 +1101,34 @@
         base.resources.algae = Math.max(0, Number(raw.resources.algae) || 0);
         base.resources.biochar = Math.max(0, Number(raw.resources.biochar) || 0);
         base.resources.parts = raw.resources.parts != null ? Math.max(0, Number(raw.resources.parts) || 0) : 6;
+        base.resources.electronics = Math.max(0, Number(raw.resources.electronics) || 0);
+        base.resources.circuits = Math.max(0, Number(raw.resources.circuits) || 0);
         base.resources.trust = Math.max(0, Number(raw.resources.trust) || 0);
+      }
+      base.buildQueue = [];
+      if (Array.isArray(raw.buildQueue)) {
+        for (var bqi = 0; bqi < raw.buildQueue.length; bqi++) {
+          var rq = raw.buildQueue[bqi];
+          if (!rq || typeof rq !== 'object') continue;
+          if (['unit', 'bay', 'shade_bay', 'lumen_tier'].indexOf(rq.kind) < 0) continue;
+          var remCnt = Math.max(1, Math.floor(Number(rq.remaining) || 1));
+          var dur = Math.max(1, Number(rq.duration) || 8);
+          var uCosts = Array.isArray(rq.unitCosts) ? rq.unitCosts.slice(0, remCnt).map(function (c) {
+            return c && typeof c === 'object' ? Object.assign({}, c) : {};
+          }) : [];
+          base.buildQueue.push({
+            id: String(rq.id || ('bq_' + bqi)),
+            kind: rq.kind,
+            targetId: String(rq.targetId || ''),
+            tier: rq.tier != null ? Math.floor(Number(rq.tier) || 0) : 0,
+            label: String(rq.label || rq.targetId || 'Build'),
+            remaining: remCnt,
+            totalQty: Math.max(remCnt, Math.floor(Number(rq.totalQty) || remCnt)),
+            elapsed: clamp(Number(rq.elapsed) || 0, 0, dur),
+            duration: dur,
+            unitCosts: uCosts
+          });
+        }
       }
       base.autoProcessCrops = Boolean(raw.autoProcessCrops);
       base.autoWaterEnabled = raw.autoWaterEnabled != null ? Boolean(raw.autoWaterEnabled) : true;
@@ -1156,6 +1242,8 @@
       var dAlgae = (rates.algae || 0) * clamped * eff;
       var dBiochar = (rates.biochar || 0) * clamped * eff;
       var dParts = rates.parts * clamped * eff;
+      var dElec = (rates.electronics || 0) * clamped * eff;
+      var dCirc = (rates.circuits || 0) * clamped * eff;
       var dTrust = rates.trust * clamped * eff;
       var dScrub = rates.scrub * clamped * eff;
 
@@ -1176,7 +1264,7 @@
         }
       }
 
-      if (Math.abs(dSolar) + dBio + dSprouts + dAlgae + dBiochar + dParts + dTrust + dScrub <= 0) return null;
+      if (Math.abs(dSolar) + dBio + dSprouts + dAlgae + dBiochar + dParts + dElec + dCirc + dTrust + dScrub <= 0 && !(state.buildQueue && state.buildQueue.length > 0)) return null;
 
       var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
       state.weatherTime = ((state.weatherTime || 0) + clamped) % WEATHER_CYCLE_SEC;
@@ -1188,6 +1276,8 @@
       state.resources.algae = (state.resources.algae || 0) + dAlgae;
       state.resources.biochar = (state.resources.biochar || 0) + dBiochar;
       state.resources.parts += dParts;
+      state.resources.electronics = (state.resources.electronics || 0) + dElec;
+      state.resources.circuits = (state.resources.circuits || 0) + dCirc;
       state.resources.trust += dTrust;
       state.scrubbed = Math.min(goal, state.scrubbed + dScrub);
       state.totalScrubbed += dScrub;
@@ -1204,6 +1294,7 @@
           researchCompleted = completeActiveResearch(true);
         }
       }
+      var buildsCompleted = advanceBuildQueue(clamped * eff * getBuildSpeedMult(state), true);
       checkStoryTriggers(state, callbacks);
 
       return {
@@ -1215,9 +1306,12 @@
         algae: dAlgae,
         biochar: dBiochar,
         parts: dParts,
+        electronics: dElec,
+        circuits: dCirc,
         trust: dTrust,
         scrub: dScrub,
-        researchCompleted: researchCompleted
+        researchCompleted: researchCompleted,
+        buildsCompleted: buildsCompleted
       };
     }
 
@@ -1329,6 +1423,77 @@
       return item ? { kind: res.kind, item: item } : null;
     }
 
+    function advanceBuildQueue(dtScaled, silent) {
+      var q = state.buildQueue;
+      if (!Array.isArray(q) || q.length === 0 || dtScaled <= 0) return [];
+      var remTime = dtScaled;
+      var completed = [];
+      var cb = silent ? null : callbacks;
+      while (q.length > 0 && remTime > 0) {
+        var job = q[0];
+        var dur = Math.max(1, Number(job.duration) || 8);
+        var need = Math.max(0, dur - (job.elapsed || 0));
+        if (remTime + 1e-9 >= need) {
+          remTime -= need;
+          job.elapsed = 0;
+          if (job.kind === 'unit') {
+            var u = Sunseed.UNITS.find(function (x) { return x.id === job.targetId; });
+            state.units[job.targetId] = (state.units[job.targetId] || 0) + 1;
+            if (u && u.trustGate) state.welcomedUnits[job.targetId] = true;
+            addEngXp(state, 10, cb);
+            job.remaining = Math.max(0, (job.remaining || 1) - 1);
+            if (Array.isArray(job.unitCosts) && job.unitCosts.length > 0) job.unitCosts.shift();
+            var doneJob = job.remaining <= 0;
+            completed.push({ kind: 'unit', targetId: job.targetId, label: job.label, finishedJob: doneJob });
+            if (doneJob) q.shift();
+          } else if (job.kind === 'bay') {
+            if ((state.planterCount || 2) < MAX_SUN_BAYS) {
+              state.planterCount = (state.planterCount || 2) + 1;
+              state.planters[state.planterCount - 1] = { cropId: 'clover', growth: 0, moisture: 100 };
+              addEngXp(state, 15, cb);
+              addJournal(state, 'Workbench', 'you', 'Built Sunlit Bay #' + state.planterCount + ' out of spare cedar & glass.');
+            }
+            completed.push({ kind: 'bay', targetId: job.targetId, label: job.label, finishedJob: true });
+            q.shift();
+          } else if (job.kind === 'shade_bay') {
+            if ((state.shadeBayCount || 0) < MAX_SHADE_BAYS) {
+              state.shadeBayCount = (state.shadeBayCount || 0) + 1;
+              var slotIdx = MAX_SUN_BAYS + state.shadeBayCount - 1;
+              state.planters[slotIdx] = { cropId: 'mycelium', growth: 0, moisture: 100 };
+              addEngXp(state, 15, cb);
+              addJournal(state, 'Workbench', 'you', 'Added Shaded Mushroom Rack #' + state.shadeBayCount + ' below the bench for cool oyster-mushroom trays.');
+            }
+            completed.push({ kind: 'shade_bay', targetId: job.targetId, label: job.label, finishedJob: true });
+            q.shift();
+          } else if (job.kind === 'lumen_tier') {
+            var tDef = Sunseed.LUMEN_TIERS.find(function (t) { return t.tier === job.tier; });
+            if ((state.lumenTier || 0) < job.tier) {
+              state.lumenTier = job.tier;
+              if (job.tier >= 3) state.panelClarity = 100;
+              addEngXp(state, 25, cb);
+              addJournal(state, 'Lumen Upgrade', 'lumen', 'Installed Tier ' + job.tier + ': ' + (tDef ? tDef.name + ' (' + tDef.effectLabel + ')' : job.label) + '.');
+            }
+            completed.push({ kind: 'lumen_tier', targetId: job.targetId, tier: job.tier, label: tDef ? tDef.name : job.label, finishedJob: true });
+            q.shift();
+          } else {
+            q.shift();
+          }
+        } else {
+          job.elapsed = (job.elapsed || 0) + remTime;
+          remTime = 0;
+        }
+      }
+      if (completed.length > 0) {
+        notifyUnlockStage();
+        checkStoryTriggers(state, cb);
+        if (!silent) {
+          save();
+          if (callbacks.onBuildComplete) callbacks.onBuildComplete(completed);
+        }
+      }
+      return completed;
+    }
+
     function completeActiveChore() {
       var chore = state.activeChore;
       if (!chore) return;
@@ -1350,14 +1515,27 @@
         var haul = getScrapHaulInfo(state);
         state.scrapPool = clamp((state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) - haul.poolCost, 0, MAX_SCRAP_POOL);
         var partsGain = haul.partsGain;
+        var elecGain = haul.electronicsGain || 0;
+        var circGain = haul.circuitsGain || 0;
         var wasteCleared = Math.max(2, Math.round(haul.poolCost * 0.8));
         state.resources.parts += partsGain;
+        state.resources.electronics = (state.resources.electronics || 0) + elecGain;
+        state.resources.circuits = (state.resources.circuits || 0) + circGain;
         state.scrubbed = Math.min(goal, state.scrubbed + wasteCleared);
         state.totalScrubbed += wasteCleared;
         state.stats.salvages = (state.stats.salvages || 0) + 1;
         addEngXp(state, 8, callbacks);
         notifyUnlockStage();
-        if (callbacks.onChoreComplete) callbacks.onChoreComplete({ type: 'salvage', parts: partsGain, waste: wasteCleared, poolLeft: state.scrapPool });
+        if (callbacks.onChoreComplete) {
+          callbacks.onChoreComplete({
+            type: 'salvage',
+            parts: partsGain,
+            electronics: elecGain,
+            circuits: circGain,
+            waste: wasteCleared,
+            poolLeft: state.scrapPool
+          });
+        }
       }
       checkStoryTriggers(state, callbacks);
     }
@@ -1374,6 +1552,8 @@
       state.resources.algae = (state.resources.algae || 0) + (rates.algae || 0) * dt;
       state.resources.biochar = (state.resources.biochar || 0) + (rates.biochar || 0) * dt;
       state.resources.parts += rates.parts * dt;
+      state.resources.electronics = (state.resources.electronics || 0) + (rates.electronics || 0) * dt;
+      state.resources.circuits = (state.resources.circuits || 0) + (rates.circuits || 0) * dt;
       state.resources.trust += rates.trust * dt;
       if (state.scrubbed < goal) {
         var added = Math.min(goal - state.scrubbed, rates.scrub * dt);
@@ -1423,6 +1603,11 @@
         if (state.activeChore.elapsed >= state.activeChore.duration) {
           completeActiveChore();
         }
+      }
+
+      // Unified Timed Construction & Hardware Installation Queue (Units, Bays, Lumen Tiers)
+      if (state.buildQueue && state.buildQueue.length > 0) {
+        advanceBuildQueue(dt * getBuildSpeedMult(state), false);
       }
 
       // Greenhouse Bays (Sunlit Sill 0..5 + Shaded Mushroom Rack 6..11)
@@ -1735,32 +1920,88 @@
     }
 
     function buyPlanterSlot() {
+      if (isBuildKindQueued(state, 'bay')) return false;
       var cost = getNextPlanterCost(state);
       if (cost == null || (state.resources.parts || 0) < cost) return false;
       state.resources.parts -= cost;
-      state.planterCount += 1;
-      state.planters[state.planterCount - 1] = { cropId: 'clover', growth: 0, moisture: 100 };
-      addEngXp(state, 15, callbacks);
-      addJournal(state, 'Workbench', 'you', 'Built Sunlit Bay #' + state.planterCount + ' out of spare cedar & glass.');
-      notifyUnlockStage();
+      var dur = Sunseed.BAY_BUILD_SEC || 8;
+      state.buildQueue.push({
+        id: 'bq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'bay',
+        targetId: 'sun_bay',
+        tier: 0,
+        label: 'Sunlit Bay #' + ((state.planterCount || 2) + 1),
+        remaining: 1,
+        totalQty: 1,
+        elapsed: 0,
+        duration: dur,
+        unitCosts: [{ parts: cost }]
+      });
       save();
-      if (callbacks.onChange) callbacks.onChange('planter');
+      if (callbacks.onChange) callbacks.onChange('planter_queue');
       return true;
     }
 
     function buyShadeBay() {
+      if (isBuildKindQueued(state, 'shade_bay')) return false;
       var cost = getNextShadeBayCost(state);
       if (cost == null || (state.resources.parts || 0) < cost) return false;
       state.resources.parts -= cost;
-      state.shadeBayCount = (state.shadeBayCount || 0) + 1;
-      var slotIdx = MAX_SUN_BAYS + state.shadeBayCount - 1;
-      state.planters[slotIdx] = { cropId: 'mycelium', growth: 0, moisture: 100 };
-      addEngXp(state, 15, callbacks);
-      addJournal(state, 'Workbench', 'you', 'Added Shaded Mushroom Rack #' + state.shadeBayCount + ' below the bench for cool oyster-mushroom trays.');
-      notifyUnlockStage();
+      var dur = Sunseed.SHADE_BAY_BUILD_SEC || 10;
+      state.buildQueue.push({
+        id: 'bq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'shade_bay',
+        targetId: 'shade_bay',
+        tier: 0,
+        label: 'Shaded Rack #' + ((state.shadeBayCount || 0) + 1),
+        remaining: 1,
+        totalQty: 1,
+        elapsed: 0,
+        duration: dur,
+        unitCosts: [{ parts: cost }]
+      });
       save();
-      if (callbacks.onChange) callbacks.onChange('shade_bay');
+      if (callbacks.onChange) callbacks.onChange('shade_bay_queue');
       return true;
+    }
+
+    function craftRecycleMaterial(targetKey, countOpt) {
+      var recipes = Sunseed.RECYCLE_RECIPES || {};
+      var rec = recipes[targetKey];
+      if (!rec) return null;
+      var stage = getUnlockStage(state);
+      var eng = state.engLevel || 1;
+      if (stage < rec.unlockStage && eng < rec.unlockStage) return null;
+      var avail = Math.floor(state.resources[rec.from] || 0);
+      var maxCraft = Math.floor(avail / rec.ratio);
+      if (maxCraft < 1) return null;
+      var count = countOpt != null ? Math.min(maxCraft, Math.max(1, Math.floor(countOpt))) : 1;
+      var spent = count * rec.ratio;
+      state.resources[rec.from] = Math.max(0, (state.resources[rec.from] || 0) - spent);
+      state.resources[targetKey] = (state.resources[targetKey] || 0) + count;
+      addEngXp(state, 2 * count, callbacks);
+      save();
+      if (callbacks.onChange) callbacks.onChange('craft_recycle');
+      return { from: rec.from, spent: spent, target: targetKey, gained: count };
+    }
+
+    function cancelBuildQueueItem(index) {
+      if (!Array.isArray(state.buildQueue) || index < 0 || index >= state.buildQueue.length) return null;
+      var job = state.buildQueue.splice(index, 1)[0];
+      var refunded = {};
+      var uCosts = Array.isArray(job.unitCosts) ? job.unitCosts : [];
+      for (var i = 0; i < uCosts.length; i++) {
+        var c = uCosts[i] || {};
+        var ks = Object.keys(c);
+        for (var j = 0; j < ks.length; j++) {
+          var k = ks[j];
+          state.resources[k] = (state.resources[k] || 0) + c[k];
+          refunded[k] = (refunded[k] || 0) + c[k];
+        }
+      }
+      save();
+      if (callbacks.onChange) callbacks.onChange('build_cancel');
+      return { ok: true, label: job.label, refunded: refunded };
     }
 
     function startChore(type) {
@@ -1773,16 +2014,25 @@
     }
 
     function buyLumenTier() {
+      if (isBuildKindQueued(state, 'lumen_tier')) return null;
       var next = getNextLumenTier(state);
       if (!next || (state.engLevel || 1) < (next.reqEngLevel || 1) || !canAfford(state, next.cost)) return null;
       spend(state, next.cost);
-      state.lumenTier = next.tier;
-      if (next.tier >= 3) state.panelClarity = 100;
-      addEngXp(state, 25, callbacks);
-      addJournal(state, 'Lumen Upgrade', 'lumen', 'Installed Tier ' + next.tier + ': ' + next.name + ' (' + next.effectLabel + ').');
-      notifyUnlockStage();
+      var dur = next.buildSec || 25;
+      state.buildQueue.push({
+        id: 'bq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'lumen_tier',
+        targetId: next.id,
+        tier: next.tier,
+        label: 'Lumen Tier ' + next.tier + ': ' + next.name,
+        remaining: 1,
+        totalQty: 1,
+        elapsed: 0,
+        duration: dur,
+        unitCosts: [Object.assign({}, next.cost)]
+      });
       save();
-      if (callbacks.onChange) callbacks.onChange('lumen_tier');
+      if (callbacks.onChange) callbacks.onChange('lumen_tier_queue');
       return next;
     }
 
@@ -1837,17 +2087,26 @@
       } else {
         qty = Math.max(1, parseInt(qtyMode, 10) || 1);
       }
-      var cost = getUnitBulkCost(state, unitId, qty);
-      if (!canAfford(state, cost)) return { ok: false, qty: 0 };
+      var breakdown = getUnitBulkCostBreakdown(state, unitId, qty);
+      if (!canAfford(state, breakdown.total)) return { ok: false, qty: 0 };
 
-      spend(state, cost);
-      state.units[unitId] = (state.units[unitId] || 0) + qty;
-      if (u.trustGate) state.welcomedUnits[unitId] = true;
-      addEngXp(state, 10, callbacks);
-      notifyUnlockStage();
+      spend(state, breakdown.total);
+      var dur = u.buildSec || 8;
+      state.buildQueue.push({
+        id: 'bq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'unit',
+        targetId: unitId,
+        tier: 0,
+        label: u.name,
+        remaining: qty,
+        totalQty: qty,
+        elapsed: 0,
+        duration: dur,
+        unitCosts: breakdown.unitCosts
+      });
       save();
-      if (callbacks.onChange) callbacks.onChange('buy');
-      return { ok: true, qty: qty };
+      if (callbacks.onChange) callbacks.onChange('buy_queue');
+      return { ok: true, qty: qty, queued: true, duration: dur };
     }
 
     function buyUpgrade(upgradeId) {
@@ -1967,8 +2226,11 @@
         algae: 0,
         biochar: 0,
         parts: 6 + memLvl * 12,
+        electronics: 0,
+        circuits: 0,
         trust: 0
       };
+      state.buildQueue = [];
       state.resources.solar = clamp(state.resources.solar, 0, getMaxBattery(state));
       state.lumenBattery = 100;
       state.lumenNapping = false;
@@ -2028,6 +2290,11 @@
       getSootRatePerMin: function () { return getSootRatePerSec(state) * 60; },
       getScrapHaulInfo: function () { return getScrapHaulInfo(state); },
       getScrapRefillPerMin: function () { return getScrapRefillPerSec(state) * 60; },
+      getBuildSpeedMult: function () { return getBuildSpeedMult(state); },
+      getQueuedUnitCount: function (unitId) { return getQueuedUnitCount(state, unitId); },
+      isBuildKindQueued: function (kind) { return isBuildKindQueued(state, kind); },
+      craftRecycleMaterial: craftRecycleMaterial,
+      cancelBuildQueueItem: cancelBuildQueueItem,
       getLumenBatteryRates: function () { return getLumenBatteryRates(state); },
       getLumenTaskCapacity: function () { return getLumenTaskCapacity(state); },
       getLumenActiveTaskCount: function () { return getLumenActiveTaskCount(state); },

@@ -95,7 +95,7 @@
         accentStrong: '#285252',
         accentSoft: '#d5eae9'
       },
-      blurb: 'Downtown across the valley bridge, tired neighbors are wary of extractive corporate AI. Lumen stays transparent, community-led, and open on a porch chalkboard.'
+      blurb: 'Downtown across the valley bridge, tired neighbors are wary of extractive corporate AI. Lumen stays transparent, community-led, and open on the porch e-ink display.'
     }
   ];
 
@@ -163,7 +163,7 @@
       scrubPerSec: 0,
       unlockStage: 3,
       researchSec: 150,
-      unlockCost: { bio: 85, parts: 26 },
+      unlockCost: { bio: 85, parts: 20, electronics: 4 },
       unlockTitle: '🍄 Mycelium Biochar Blueprint',
       unlockDesc: 'Opens your first 2 cool, shaded Mushroom Rack bays growing 🍄 Biochar (+26 🍄 · 1→3 🌱 — oyster mushrooms thrive in shade, never direct sun!). Also unlocks the Solar Biochar & Mycelium Scrubber in Build!',
       guideLabel: '🍄 Biochar: +26 🍄 (~3m) · 1→3 🌱',
@@ -177,7 +177,16 @@
   // Cost in Salvaged Parts (⚙) for shaded lower-rack mushroom bays 6..11 (first 2 open with Biochar)
   var SHADE_SLOT_COSTS = [0, 0, 18, 36, 70, 120];
 
-  // 3 Visible Milestone Hardware Upgrades for Lumen (built right on the Bench!)
+  var BAY_BUILD_SEC = 8;
+  var SHADE_BAY_BUILD_SEC = 10;
+
+  // 3-Tier Valley Recycling strip/refine recipes (prevents any RNG deadlock)
+  var RECYCLE_RECIPES = {
+    electronics: { from: 'parts', ratio: 4, unlockStage: 2, label: '4⚙→1🔌' },
+    circuits: { from: 'electronics', ratio: 3, unlockStage: 3, label: '3🔌→1💾' }
+  };
+
+  // 3 Visible Milestone Hardware Upgrades for Lumen (installed on the Bench!)
   var LUMEN_TIERS = [
     {
       tier: 1,
@@ -186,7 +195,8 @@
       shortName: 'Wired Bus',
       stepLabel: '1. Auto-Water',
       reqEngLevel: 2,
-      cost: { parts: 14 },
+      buildSec: 20,
+      cost: { parts: 10, electronics: 3 },
       effectLabel: '2 Lumen tasks · Auto-waters bays · −15% ⚡ draw · Auto-Process',
       desc: 'Wires Lumen into drip valves, pantry composter & a second compute channel—auto-waters bays, lets Lumen run 2 tasks at once, and trims draw by 15%.'
     },
@@ -197,7 +207,8 @@
       shortName: 'Brass Arm',
       stepLabel: '2. Brass Arm',
       reqEngLevel: 3,
-      cost: { bio: 90, parts: 38 },
+      buildSec: 35,
+      cost: { bio: 90, parts: 28, electronics: 8, circuits: 2 },
       effectLabel: 'Auto-harvests bays · ×1.6 yield · +30% Research speed',
       desc: 'Mounts a delicate brass tending arm and faster co-processor—auto-harvests ripe bays (×1.6 yield) and speeds up Deep Research by 30%.'
     },
@@ -208,7 +219,8 @@
       shortName: 'Mesh Relay',
       stepLabel: '3. Auto-Wash & Bots',
       reqEngLevel: 5,
-      cost: { bio: 380, parts: 110, trust: 20 },
+      buildSec: 55,
+      cost: { bio: 380, parts: 85, electronics: 22, circuits: 8, trust: 20 },
       effectLabel: 'Auto-washes roof panels (100%) · ×1.5 Bots & ×1.35 ♡',
       desc: 'Automates rainwater roof-panel washing (stays 100%) and boosts all invited community bots & Trust.'
     }
@@ -273,7 +285,7 @@
       lumenFinding: '“Fourteen cells still hold a rock-steady charge. Matching their voltages inside a vented steel enclosure with a BMS and thermal fuse gives us a safe, repeatable blueprint whenever we need extra storage.”',
       assembleLabel: 'Wire Prototype Battery Bank',
       craftLabel: 'Wiring matched cells & thermal fuse',
-      craftCost: { parts: 12 },
+      craftCost: { parts: 10, electronics: 2 },
       rewardText: 'Unlocks Salvaged Battery Bank (+1 built · +150 Wh) · +36 Eng XP · −5% ⚡ draw',
       engXp: 36,
       unlocksUnit: 'battery_bank',
@@ -296,7 +308,7 @@
       lumenFinding: '“The controller board is still healthy—swapping two salvaged steppers and leveling the heated bed will have it printing custom brackets and shells on recycled plastic.”',
       assembleLabel: 'Refurbish 3D Printer',
       craftLabel: 'Swapping belt motors & leveling heated bed',
-      craftCost: { parts: 20 },
+      craftCost: { parts: 16, electronics: 4 },
       rewardText: 'Unlocks Solar 3D Printer · +40 Eng XP · +10 ♡ Trust',
       engXp: 40,
       rewards: { trust: 10 },
@@ -319,7 +331,7 @@
       lumenFinding: '“Algae thrive with short rests between flashes, so blinking scrap LEDs beside angled reflectors grows denser batches on less battery.”',
       assembleLabel: 'Mount Reflectors & Timer',
       craftLabel: 'Shaping tin reflectors & wiring blink timer',
-      craftCost: { parts: 14, algae: 8 },
+      craftCost: { parts: 10, electronics: 3, algae: 8 },
       rewardText: '+40 Eng XP · +20 🌱 Bio · +30 Wh ⚡ · +10% Bay yield · −4% ⚡ draw',
       engXp: 40,
       rewards: { bio: 20, solar: 30 },
@@ -340,7 +352,7 @@
       lumenFinding: '“A tiny light sensor inside a hollow bamboo float reads silt depth and tips a bright wooden flag visible right from the bank.”',
       assembleLabel: 'Launch Bamboo Float',
       craftLabel: 'Sealing bamboo float & painted warning flag',
-      craftCost: { parts: 18, bio: 15 },
+      craftCost: { parts: 14, electronics: 3, bio: 15 },
       rewardText: '+44 Eng XP · +22 ♡ Trust · +16 ⚙ Parts (dock salvage gift)',
       engXp: 44,
       rewards: { trust: 22, parts: 16 },
@@ -361,7 +373,7 @@
       lumenFinding: '“Grouping screwdrivers, tape, and a tester by repair job cuts hunting time in half and leaves room for tea mugs.”',
       assembleLabel: 'Set Up Tool Table',
       craftLabel: 'Setting up shared pegboard & repair guides',
-      craftCost: { parts: 28 },
+      craftCost: { parts: 22, electronics: 4, circuits: 1 },
       rewardText: 'Unlocks Repair Bench recipe · +46 Eng XP · +14 ♡ Trust · +10% Scrap haul',
       engXp: 46,
       unlocksUnit: 'repair_bench',
@@ -404,7 +416,7 @@
       lumenFinding: '“Two thin cork rings under the top collar cut the evening hum nearly in half and let the blades spin much more smoothly.”',
       assembleLabel: 'Fit Cork Shims',
       craftLabel: 'Cutting recycled cork shims & fitting collar',
-      craftCost: { parts: 30, bio: 30 },
+      craftCost: { parts: 24, electronics: 6, circuits: 2, bio: 30 },
       rewardText: '+58 Eng XP · +80 Wh ⚡ · +8% Wind/Solar · −5% ⚡ draw',
       engXp: 58,
       rewards: { solar: 80 },
@@ -468,7 +480,7 @@
       icon: '🌬',
       maxPrints: 3,
       printSec: 65,
-      baseCost: { parts: 26 },
+      baseCost: { parts: 22, electronics: 3 },
       costScale: 1.6,
       engXp: 32,
       effectLabel: '+10% All Smog clearing per set',
@@ -482,7 +494,7 @@
       maxPrints: 3,
       minTier: 1,
       printSec: 80,
-      baseCost: { parts: 36, bio: 25 },
+      baseCost: { parts: 28, electronics: 6, circuits: 2, bio: 25 },
       costScale: 1.6,
       engXp: 38,
       effectLabel: '+15% Bot output & −4% ⚡ draw per set',
@@ -557,10 +569,10 @@
         summary: '“I finished mapping the air currents around the north culvert. Soot settles in one quiet pocket before reaching the road—how would you like to use this?”',
         choices: [
           {
-            label: 'Shift extra mycelium crates into the wind-trap',
-            rewardText: '×1.35 Mycelium Air Filters & +10% Smog clear',
+            label: 'Shift extra bio-strips into the wind-trap',
+            rewardText: '×1.35 Bio-Strips & +10% Smog clear',
             buff: { scrubMult: 1.1, unitMult: { mycelium_filter: 1.35 } },
-            journal: 'Positioned mycelium crates in the north culvert eddy for faster ash capture.'
+            journal: 'Positioned clover & sunflower bio-strips along the north culvert eddy for faster ash capture.'
           },
           {
             label: 'Pin the wind map openly on the valley porch board',
@@ -603,10 +615,10 @@
             journal: 'Put the pruned power margin toward better overcast solar harvesting.'
           },
           {
-            label: 'Route extra battery steadiness to valley reed beds',
-            rewardText: '×1.35 Rainwater Reed Beds & +12% Smog clear',
+            label: 'Route extra battery steadiness to algae bio-basins',
+            rewardText: '×1.35 Algae & Reed Bio-Basins & +12% Smog clear',
             buff: { scrubMult: 1.12, unitMult: { reed_bed: 1.35 } },
-            journal: 'Shared spare low-watt capacity with the valley reed-bed pumps.'
+            journal: 'Shared spare low-watt capacity with the valley algae & reed bio-basins.'
           }
         ]
       },
@@ -887,6 +899,7 @@
       category: 'human',
       desc: 'Salvaged glass cells mounted on the glasshouse roof to generate ⚡ power in daylight (affected by soot & clouds).',
       flavor: 'First thing Lumen’s solar panel helped you angle.',
+      buildSec: 6,
       baseCost: { parts: 8 },
       costScale: 1.24,
       solarPerSec: 1.6,
@@ -895,7 +908,7 @@
       partsPerSec: 0,
       trustPerSec: 0,
       scrubPerSec: 0,
-      unlockAt: { coopId: 'salvage_battery_pack' }
+      unlockAt: { scrubbed: 0 }
     },
     {
       id: 'battery_bank',
@@ -903,7 +916,8 @@
       category: 'human',
       desc: 'Tested depot cells wired into a vented steel enclosure with a thermal fuse to safely store surplus daylight ⚡ for clouds, dusk & 3D prints.',
       flavor: 'Warm to the touch on sunny afternoons, steady all evening.',
-      baseCost: { parts: 10 },
+      buildSec: 8,
+      baseCost: { parts: 8, electronics: 2 },
       costScale: 1.28,
       batteryCap: 150,
       solarPerSec: 0,
@@ -920,6 +934,7 @@
       category: 'human',
       desc: 'Hardy outdoor clover & sunflower strips seeded from your bench sprouts to pull soot and heavy metals out of valley soil.',
       flavor: 'Bright yellow heads turn toward the breaks in the haze.',
+      buildSec: 6,
       baseCost: { sprouts: 18, parts: 6 },
       costScale: 1.24,
       solarPerSec: 0,
@@ -937,7 +952,8 @@
       category: 'human',
       desc: 'Sunlit outdoor algae ponds and gravel reed beds filtering heavy runoff & capturing CO₂.',
       flavor: 'Neighbors stop to listen once the tree frogs move in.',
-      baseCost: { algae: 18, parts: 18 },
+      buildSec: 10,
+      baseCost: { algae: 18, parts: 14, electronics: 3 },
       costScale: 1.24,
       solarPerSec: 0,
       powerUse: 0.35,
@@ -954,7 +970,8 @@
       category: 'human',
       desc: 'Solar-powered outdoor scrubber pulling heavy valley smog & CO₂ through bench-grown biochar & oyster-mycelium cartridges.',
       flavor: 'Smells pleasantly like wet cedar after rain.',
-      baseCost: { biochar: 18, parts: 34 },
+      buildSec: 12,
+      baseCost: { biochar: 18, parts: 26, electronics: 6, circuits: 2 },
       costScale: 1.24,
       solarPerSec: 0,
       powerUse: 0.85,
@@ -972,14 +989,16 @@
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach ♡ 12 Trust so neighbors welcome roaming garden bots.',
       welcomeText: 'The valley reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers small scrap for recycling.',
+      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers small hardware & electronics for recycling.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
-      baseCost: { bio: 95, parts: 42, trust: 4 },
+      buildSec: 14,
+      baseCost: { bio: 95, parts: 30, electronics: 8, circuits: 2, trust: 4 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 0.45,
       bioPerSec: 1.2,
       partsPerSec: 0.18,
+      electronicsPerSec: 0.04,
       trustPerSec: 0.24,
       scrubPerSec: 11.0,
       unlockAt: { scrubbed: 250 }
@@ -988,14 +1007,17 @@
       id: 'repair_bench',
       name: 'Community Recycling & Repair Bench',
       category: 'human',
-      desc: 'Neighbors bring broken electronics & scrap to sort together—passively producing ⚙ Recycled Parts, ♡ Trust & clearing valley waste.',
+      desc: 'Neighbors bring broken electronics & scrap to sort together—passively producing ⚙ Parts, 🔌 Electronics, 💾 Circuits & ♡ Trust.',
       flavor: 'Two cups of herbal tea usually sit beside the soldering iron.',
-      baseCost: { bio: 240, parts: 85, trust: 14 },
+      buildSec: 16,
+      baseCost: { bio: 240, parts: 65, electronics: 14, circuits: 4, trust: 14 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 0.75,
       bioPerSec: 1.8,
       partsPerSec: 0.55,
+      electronicsPerSec: 0.14,
+      circuitsPerSec: 0.05,
       trustPerSec: 0.58,
       scrubPerSec: 22.0,
       unlockAt: { coopId: 'tool_library_bench' }
@@ -1009,13 +1031,16 @@
       welcomeText: 'The neighborhood reached ♡ 45 Trust and invited Micro-Grid Wind Looms to share surplus clean power across local porches.',
       desc: 'Quiet quilted turbines generating steady clean power even through clouds & dusk while clearing valley haze.',
       flavor: 'Hums a low soft note when the afternoon breeze rolls in.',
-      baseCost: { bio: 850, parts: 220, trust: 36 },
+      buildSec: 18,
+      baseCost: { bio: 850, parts: 165, electronics: 30, circuits: 10, trust: 36 },
       costScale: 1.25,
       solarPerSec: 7.5,
       sunIndependent: true,
       powerUse: 0,
       bioPerSec: 4.5,
       partsPerSec: 0.9,
+      electronicsPerSec: 0.22,
+      circuitsPerSec: 0.09,
       trustPerSec: 1.05,
       scrubPerSec: 52.0,
       unlockAt: { scrubbed: 8000 }
@@ -1029,26 +1054,29 @@
       welcomeText: 'At ♡ 110 Trust, the community voted unanimously to welcome Civic Pollinator & Canopy Bots onto every trellis and roof.',
       desc: 'A gentle milliwatt guild of plant-tending bots & canopy towers balancing shade, moisture & wildflowers.',
       flavor: 'Beloved by elders, kids, and sleepy owls alike.',
-      baseCost: { bio: 2600, parts: 580, trust: 90 },
+      buildSec: 22,
+      baseCost: { bio: 2600, parts: 420, electronics: 70, circuits: 22, trust: 90 },
       costScale: 1.25,
       solarPerSec: 14.0,
       powerUse: 0,
       bioPerSec: 14.0,
       partsPerSec: 1.5,
+      electronicsPerSec: 0.36,
+      circuitsPerSec: 0.16,
       trustPerSec: 2.1,
       scrubPerSec: 125.0,
       unlockAt: { scrubbed: 40000 }
     }
   ];
 
-  // 14 Run Upgrades — focused on greenhouse planters, solar tuning, parts salvage & local-AI efficiency
+  // 14 Run Upgrades — focused on greenhouse bays, solar tuning, parts salvage & local-AI efficiency
   var RESEARCH_POWER_DRAW = 0.5;
   var UPGRADES = [
     {
       id: 'clean_glass',
       name: 'Rainwater Deck Polish',
       desc: 'Wipe baked soot off Lumen’s top solar panel and polish roof glass edges.',
-      effectLabel: '×1.5 ⚡ Solar & +25% Planter speed',
+      effectLabel: '×1.5 ⚡ Solar & +25% Bay speed',
       researchSec: 45,
       cost: { parts: 12 },
       unlockAt: { unitId: 'solar_panel', count: 1 },
@@ -1060,7 +1088,7 @@
       desc: 'Tiny open algorithm angles roof panels toward cloud gaps to raise power input.',
       effectLabel: '×1.8 Roof Solar output · −10% ⚡ draw',
       researchSec: 60,
-      cost: { bio: 25, parts: 16 },
+      cost: { bio: 25, parts: 12, electronics: 2 },
       unlockAt: { unitId: 'solar_panel', count: 2 },
       effect: { unitMult: { solar_panel: 1.8 }, powerUseMult: 0.90 }
     },
@@ -1076,8 +1104,8 @@
     },
     {
       id: 'chalk_diagrams',
-      name: 'Porch Chalkboard Logs',
-      desc: 'Show exact wattage, pH & open schematics right on the greenhouse gate chalkboard.',
+      name: 'Open Neighborhood Logbook',
+      desc: 'Keep printed wattage, pH & open schematics in a weatherproof binder right beneath the porch e-ink display.',
       effectLabel: '+25% Trust gain & +15% Smog clear',
       researchSec: 75,
       cost: { bio: 95, parts: 20 },
@@ -1090,7 +1118,7 @@
       desc: 'Distills frontier ecological models down to compact 8-bit local weights—faster bay growth & cleanup on tiny watts.',
       effectLabel: '+30% Bay speed · +20% Smog clear · −18% ⚡ draw',
       researchSec: 110,
-      cost: { bio: 160, parts: 35, trust: 5 },
+      cost: { bio: 160, parts: 26, electronics: 6, circuits: 2, trust: 5 },
       unlockAt: { scrubbed: 400 },
       effect: { planterSpeedMult: 1.3, scrubMult: 1.2, powerUseMult: 0.82 }
     },
@@ -1098,9 +1126,9 @@
       id: 'reed_guild',
       name: 'Watershed Pollinator Strips',
       desc: 'Native milkweed & mint around every reed basin calm runoff and welcome bees.',
-      effectLabel: '×1.85 Reed Bed output',
+      effectLabel: '×1.85 Bio-Basin output',
       researchSec: 95,
-      cost: { bio: 260, parts: 48, trust: 10 },
+      cost: { bio: 260, parts: 42, electronics: 6, trust: 10 },
       unlockAt: { unitId: 'reed_bed', count: 2 },
       effect: { unitMult: { reed_bed: 1.85 } }
     },
@@ -1110,7 +1138,7 @@
       desc: 'Dew-Drop Tender Bots nap between mistings, trimming energy use down to scraps.',
       effectLabel: '×1.85 Tender Bots · +15% ♡ · −20% ⚡ draw',
       researchSec: 120,
-      cost: { bio: 420, parts: 72, trust: 18 },
+      cost: { bio: 420, parts: 54, electronics: 12, circuits: 4, trust: 18 },
       unlockAt: { unitId: 'lumen_sensor', count: 2 },
       effect: { unitMult: { lumen_sensor: 1.85 }, trustMult: 1.15, powerUseMult: 0.80 }
     },
@@ -1120,7 +1148,7 @@
       desc: 'When people actually get to inspect and guide the tools, valley healing moves faster.',
       effectLabel: 'Stronger Trust → Smog clear bonus (+0.15)',
       researchSec: 120,
-      cost: { bio: 620, parts: 90, trust: 30 },
+      cost: { bio: 620, parts: 76, electronics: 12, trust: 30 },
       unlockAt: { trust: 25 },
       effect: { trustSynergyBonus: 0.15 }
     },
@@ -1130,7 +1158,7 @@
       desc: 'Distilled local vision model spots copper, glass & reusable boards in scrap piles—boosting automated recycling & parts.',
       effectLabel: '×1.6 ⚡ Solar, 🌱 Bio & ⚙ Recycling',
       researchSec: 150,
-      cost: { bio: 1100, parts: 120, trust: 45 },
+      cost: { bio: 1100, parts: 90, electronics: 20, circuits: 6, trust: 45 },
       unlockAt: { unitId: 'repair_bench', count: 2 },
       effect: { solarMult: 1.6, bioMult: 1.6, salvageMult: 1.6 }
     },
@@ -1140,7 +1168,7 @@
       desc: 'Neighbors bring kettles, old boards & warm bread—learning to sort e-waste and build small bots together.',
       effectLabel: '×2 Recycling Bench output',
       researchSec: 150,
-      cost: { bio: 1750, parts: 180, trust: 70 },
+      cost: { bio: 1750, parts: 145, electronics: 28, circuits: 8, trust: 70 },
       unlockAt: { unitId: 'repair_bench', count: 3 },
       effect: { unitMult: { repair_bench: 2.0 } }
     },
@@ -1150,7 +1178,7 @@
       desc: 'Lumen routes midday wind surplus straight to trickle chargers so nothing goes unused.',
       effectLabel: '×1.9 Wind Looms · −22% ⚡ draw',
       researchSec: 180,
-      cost: { bio: 3100, parts: 280, trust: 105 },
+      cost: { bio: 3100, parts: 210, electronics: 42, circuits: 14, trust: 105 },
       unlockAt: { unitId: 'wind_loom', count: 2 },
       effect: { unitMult: { wind_loom: 1.9 }, powerUseMult: 0.78 }
     },
@@ -1158,9 +1186,9 @@
       id: 'lumen_chime_net',
       name: 'Gentle Gripper & Dew Nozzles',
       desc: 'Better fine nozzles let plant-tending bots save water while keeping every sprout lush.',
-      effectLabel: '×1.5 Smog clearing & ×1.5 Planter yield',
+      effectLabel: '×1.5 Smog clearing & ×1.5 Bay yield',
       researchSec: 180,
-      cost: { bio: 5200, parts: 420, trust: 160 },
+      cost: { bio: 5200, parts: 320, electronics: 64, circuits: 20, trust: 160 },
       unlockAt: { scrubbed: 60000 },
       effect: { scrubMult: 1.5, planterYieldMult: 1.5 }
     },
@@ -1170,7 +1198,7 @@
       desc: 'Kids paint daisies and names on every rooftop bot—turns machines into neighbors.',
       effectLabel: '×2 Civic Pollinator Bot output',
       researchSec: 210,
-      cost: { bio: 9000, parts: 680, trust: 240 },
+      cost: { bio: 9000, parts: 520, electronics: 105, circuits: 32, trust: 240 },
       unlockAt: { unitId: 'canopy_spire', count: 2 },
       effect: { unitMult: { canopy_spire: 2.0 } }
     },
@@ -1180,7 +1208,7 @@
       desc: 'Publish every distilled weight, circuit & clean-grid plan free so big and small research alike stay open and green.',
       effectLabel: '×1.5 Smog clearing & ×1.4 Trust',
       researchSec: 240,
-      cost: { bio: 14500, parts: 980, trust: 340 },
+      cost: { bio: 14500, parts: 740, electronics: 150, circuits: 48, trust: 340 },
       unlockAt: { scrubbed: 180000 },
       effect: { scrubMult: 1.5, trustMult: 1.4 }
     }
@@ -1302,6 +1330,9 @@
   Sunseed.CROPS = CROPS;
   Sunseed.PLANTER_SLOT_COSTS = PLANTER_SLOT_COSTS;
   Sunseed.SHADE_SLOT_COSTS = SHADE_SLOT_COSTS;
+  Sunseed.BAY_BUILD_SEC = BAY_BUILD_SEC;
+  Sunseed.SHADE_BAY_BUILD_SEC = SHADE_BAY_BUILD_SEC;
+  Sunseed.RECYCLE_RECIPES = RECYCLE_RECIPES;
   Sunseed.LUMEN_TIERS = LUMEN_TIERS;
   Sunseed.COOP_ANALYZE_POWER_DRAW = COOP_ANALYZE_POWER_DRAW;
   Sunseed.COOP_PROJECTS = COOP_PROJECTS;
