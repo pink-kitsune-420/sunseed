@@ -412,6 +412,7 @@
       startMilestone: startMilestone,
       advance: advance,
       setTemporaryLine: setTemporaryLine,
+      skip: finish,
       close: finish
     };
   }

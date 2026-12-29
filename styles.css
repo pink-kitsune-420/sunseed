@@ -470,6 +470,25 @@ html, body {
   border-radius: 5px;
 }
 
+.dlg-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dlg-skip-btn {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1.5px solid #a89f8b;
+  background: rgba(255, 253, 247, 0.85);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.dlg-skip-btn:hover { background: var(--bg-card-soft); color: var(--ink); border-color: var(--border); }
+
 .dlg-next-btn {
   font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 0.78rem;
@@ -1402,7 +1421,7 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 
   .chore-btn, .buy-btn, .mode-btn { min-height: 40px; }
   .dlg-choice-btn { padding: 12px 14px; }
-  .dlg-next-btn { min-height: 36px; padding: 6px 14px; }
+  .dlg-next-btn, .dlg-skip-btn { min-height: 36px; padding: 6px 12px; }
   .station-row { grid-template-columns: 1fr 1fr; gap: 6px; }
   .station-card { padding: 6px 7px; gap: 4px; }
   .station-explain { font-size: 0.65rem; }

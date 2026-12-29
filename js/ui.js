@@ -116,6 +116,7 @@
       dlgSpeaker: document.getElementById('dlg-speaker'),
       dlgBodyArea: document.getElementById('dlg-body-area'),
       dlgTag: document.getElementById('dlg-tag'),
+      dlgSkipBtn: document.getElementById('dlg-skip-btn'),
       dlgNextBtn: document.getElementById('dlg-next-btn'),
       dlgText: document.getElementById('dlg-text'),
       dlgChoices: document.getElementById('dlg-choices'),
@@ -444,6 +445,7 @@
       },
       onStepChange: function (step, activeQueue) {
         syncPrologueClass(activeQueue);
+        el.dlgSkipBtn.hidden = !Boolean(step && activeQueue && activeQueue.mode === 'intro');
         if (!step) {
           horizon.setSceneImage(null);
           horizon.setIntroStage('awake');
@@ -650,6 +652,19 @@
         updateInlinePreview();
       });
       inp.addEventListener('click', function (e) { e.stopPropagation(); });
+    });
+    el.dlgSkipBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (!el.dlgInlineIdentity.hidden) {
+        engine.updateProfile({
+          name: el.inName.value,
+          gender: inDraftGender,
+          pronounKey: inDraftPronoun,
+          customPronouns: readSubPronouns(inFields)
+        });
+      }
+      Sunseed.audio.playBuy();
+      dialogue.skip();
     });
     el.dlgInlineIdentity.addEventListener('submit', function (ev) {
       ev.preventDefault();
