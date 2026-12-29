@@ -96,24 +96,20 @@
       </div>
     </section>
 
-      <!-- Mobile Room-First Quick-Care Card (visible only on phones when tablet is minimized) -->
+      <!-- Ultra-Compact Mobile Quick-Care Strip (zero-scroll on phones) -->
       <section id="mobile-quick-card" class="mobile-quick-card" aria-label="Quick greenhouse care">
         <div id="mob-hint-line" class="mob-hint-line">Tend your greenhouse bays or open the Field Tablet below.</div>
-        <div class="mob-status-row">
-          <span id="mob-weather-chip" class="mob-status-pill">☀ Bright Sun (100%)</span>
-          <span id="mob-activity-chip" class="mob-status-pill">⚡ 60/120 Wh</span>
-        </div>
         <div class="mob-quick-actions">
           <button id="btn-mob-wipe" class="chore-btn mob-quick-btn" type="button">
             <span id="mob-wipe-fill" class="chore-fill" style="width: 0%;"></span>
-            <span id="mob-wipe-label" class="chore-label">🧹 Wipe Roof (20%)</span>
+            <span id="mob-wipe-label" class="chore-label">🧹 Roof 20%</span>
           </button>
           <button id="btn-mob-salvage" class="chore-btn chore-salvage mob-quick-btn" type="button" hidden>
             <span id="mob-salvage-fill" class="chore-fill" style="width: 0%;"></span>
-            <span id="mob-salvage-label" class="chore-label">♻️ Sort Scrap</span>
+            <span id="mob-salvage-label" class="chore-label">♻️ Scrap</span>
           </button>
-          <button id="btn-mob-chat" class="btn-bezel-chat mob-quick-btn mob-chat-btn" type="button">
-            💬 Talk with Lumen <span id="mob-chat-dot" class="chat-dot" hidden></span>
+          <button id="btn-mob-chat" class="btn-bezel-chat mob-quick-btn" type="button">
+            💬 Lumen <span id="mob-chat-dot" class="chat-dot" hidden></span>
           </button>
         </div>
       </section>
@@ -251,20 +247,24 @@
                 <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Sun Bay (⚙ 10)</button>
               </div>
               <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
-              <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry and bio-processor">
+              <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry, bio-processor and co-op barter">
                 <div class="pantry-chips">
                   <div id="pantry-sprouts" class="pantry-chip">
                     <span class="pantry-label">☘ <strong id="pantry-sprouts-val">0</strong></span>
-                    <button id="btn-proc-sprouts" class="pantry-proc-btn" type="button" title="Process Sprouts into Bio-Cultures (1→1 🌱)" disabled>→ 1🌱</button>
+                    <button id="btn-proc-sprouts" class="pantry-proc-btn" type="button" title="Process Sprouts into Bio-Cultures (1→1 🌱)" disabled>→🌱</button>
+                    <button id="btn-barter-sprouts" class="pantry-barter-btn" type="button" title="Barter Sprouts at Co-Op (1→1 🪙)" hidden disabled>→🪙</button>
                   </div>
                   <div id="pantry-algae" class="pantry-chip" hidden>
                     <span class="pantry-label">🧪 <strong id="pantry-algae-val">0</strong></span>
-                    <button id="btn-proc-algae" class="pantry-proc-btn" type="button" title="Process Algae into Bio-Cultures (1→2 🌱)" disabled>→ 2🌱</button>
+                    <button id="btn-proc-algae" class="pantry-proc-btn" type="button" title="Process Algae into Bio-Cultures (1→2 🌱)" disabled>→2🌱</button>
+                    <button id="btn-barter-algae" class="pantry-barter-btn" type="button" title="Barter Algae at Co-Op (1→2 🪙)" hidden disabled>→2🪙</button>
                   </div>
                   <div id="pantry-biochar" class="pantry-chip" hidden>
                     <span class="pantry-label">🍄 <strong id="pantry-biochar-val">0</strong></span>
-                    <button id="btn-proc-biochar" class="pantry-proc-btn" type="button" title="Process Biochar into Bio-Cultures (1→3 🌱)" disabled>→ 3🌱</button>
+                    <button id="btn-proc-biochar" class="pantry-proc-btn" type="button" title="Process Biochar into Bio-Cultures (1→3 🌱)" disabled>→3🌱</button>
+                    <button id="btn-barter-biochar" class="pantry-barter-btn" type="button" title="Barter Biochar at Co-Op (1→3 🪙)" hidden disabled>→3🪙</button>
                   </div>
+                  <span id="pantry-credits-chip" class="tiny-chip chip-credits" hidden title="Community Co-Op Barter Credits">🪙 <strong id="pantry-credits-val">0</strong></span>
                 </div>
                 <label class="inline-check pantry-auto-check" id="pantry-auto-wrap" hidden>
                   <input type="checkbox" id="toggle-auto-process"> Auto-process surplus
@@ -307,10 +307,10 @@
                 </div>
                 <div id="station-salvage" class="station-card" hidden>
                   <div class="station-head">
-                    <strong>♻️ Valley Recycling</strong>
-                    <span id="parts-inline-chip" class="tiny-chip">6 ⚙</span>
+                    <strong>♻️ Recycling &amp; Co-Op</strong>
+                    <span id="coop-credits-chip" class="tiny-chip chip-credits">0 🪙</span>
                   </div>
-                  <div class="station-explain">Sort mill e-waste into ⚙ Parts, 🔌 Simple Electronics &amp; 💾 Circuit Boards.</div>
+                  <div class="station-explain">Sort mill salvage or trade 🪙 Co-Op Credits for specific building materials.</div>
                   <div class="scrap-pile-row">
                     <span id="scrap-pile-status" class="scrap-pile-status">Scrap pile: 100/100 · Cluttered</span>
                     <span id="scrap-refill-rate" class="scrap-refill-rate">+10.0/m</span>
@@ -318,17 +318,35 @@
                   <div class="meter-track scrap-track">
                     <div id="scrap-pile-fill" class="meter-fill scrap" style="width: 100%;"></div>
                   </div>
-                  <div id="recycle-bin-bar" class="recycle-bin-bar" hidden aria-label="Salvaged electronics and circuit boards">
-                    <div id="bin-electronics" class="pantry-chip" hidden>
-                      <span class="pantry-label">🔌 <strong id="bin-electronics-val">0</strong></span>
-                      <button id="btn-craft-elec" class="pantry-proc-btn" type="button" title="Strip 4 Scrap Parts into 1 Simple Electronics" disabled>4⚙→1🔌</button>
+                  <div id="recycle-bin-bar" class="recycle-bin-bar" aria-label="Specific building materials and Valley Co-Op barter">
+                    <div id="bin-timber" class="mat-row">
+                      <span class="pantry-label">🪵 Wood/Glass <strong id="bin-timber-val">6</strong></span>
+                      <span class="mat-btns">
+                        <button id="btn-buy-timber" class="pantry-barter-btn" type="button" title="Trade 6 Co-Op Credits for +3 Wood &amp; Glass" disabled>6🪙→+3🪵</button>
+                      </span>
                     </div>
-                    <div id="bin-circuits" class="pantry-chip" hidden>
-                      <span class="pantry-label">💾 <strong id="bin-circuits-val">0</strong></span>
-                      <button id="btn-craft-circ" class="pantry-proc-btn" type="button" title="Salvage 3 Simple Electronics into 1 Circuit Board" disabled>3🔌→1💾</button>
+                    <div id="bin-parts" class="mat-row">
+                      <span class="pantry-label">⚙ Hardware <strong id="bin-parts-val">6</strong></span>
+                      <span class="mat-btns">
+                        <button id="btn-buy-parts" class="pantry-barter-btn" type="button" title="Trade 6 Co-Op Credits for +3 Hardware" disabled>6🪙→+3⚙</button>
+                      </span>
+                    </div>
+                    <div id="bin-electronics" class="mat-row" hidden>
+                      <span class="pantry-label">🔌 Electronics <strong id="bin-electronics-val">0</strong></span>
+                      <span class="mat-btns">
+                        <button id="btn-craft-elec" class="pantry-proc-btn" type="button" title="Strip 4 Hardware into 1 Simple Electronics" disabled>4⚙→1🔌</button>
+                        <button id="btn-buy-elec" class="pantry-barter-btn" type="button" title="Trade 10 Co-Op Credits for +2 Simple Electronics" disabled>10🪙→+2🔌</button>
+                      </span>
+                    </div>
+                    <div id="bin-circuits" class="mat-row" hidden>
+                      <span class="pantry-label">💾 Circuits <strong id="bin-circuits-val">0</strong></span>
+                      <span class="mat-btns">
+                        <button id="btn-craft-circ" class="pantry-proc-btn" type="button" title="Salvage 3 Simple Electronics into 1 Circuit Board" disabled>3🔌→1💾</button>
+                        <button id="btn-buy-circ" class="pantry-barter-btn" type="button" title="Trade 18 Co-Op Credits for +1 Circuit Board" disabled>18🪙→+1💾</button>
+                      </span>
                     </div>
                   </div>
-                  <div id="salvage-sub" class="station-sub">Next sort yields +6 ⚙</div>
+                  <div id="salvage-sub" class="station-sub">Next sort yields +5🪵 +5⚙</div>
                   <button id="btn-salvage" class="chore-btn chore-salvage" type="button">
                     <span id="salvage-btn-fill" class="chore-fill" style="width: 0%;"></span>
                     <span id="salvage-btn-label" class="chore-label">♻️ Collect &amp; Sort Scrap</span>
@@ -601,14 +619,10 @@
     </main>
     </div>
 
-    <!-- Mobile Docked Matte-Black Quick Tab Bar (slides Field Tablet up on tap) -->
+    <!-- Compact 1-Row Mobile Docked Matte-Black Quick Tab Bar -->
     <nav id="mobile-tablet-dock" class="mobile-tablet-dock" aria-label="Field Tablet quick tabs">
       <button id="mobile-dock-handle" class="mobile-dock-handle" type="button" aria-label="Open Field Tablet">
         <span class="dock-pill" aria-hidden="true"></span>
-        <span class="dock-handle-row">
-          <span class="dock-brand"><span id="mob-dock-led" class="term-led"></span><span id="mob-dock-status">LUMEN-OS · TASKS 0/1</span></span>
-          <span class="dock-caret">▴ Open</span>
-        </span>
       </button>
       <div class="mobile-dock-tabs" role="group" aria-label="Open Field Tablet to tab">
         <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Bench</button>

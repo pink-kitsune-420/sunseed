@@ -39,10 +39,19 @@
       : (key === 'sprouts' ? '☘ Sprouts'
       : (key === 'algae' ? '🧪 Algae'
       : (key === 'biochar' ? '🍄 Biochar'
-      : (key === 'parts' ? '⚙ Parts'
+      : (key === 'timber' ? '🪵 Wood/Glass'
+      : (key === 'parts' ? '⚙ Hardware'
       : (key === 'electronics' ? '🔌 Elec'
-      : (key === 'circuits' ? '💾 Circuits' : '♡ Trust')))))));
+      : (key === 'circuits' ? '💾 Circuits'
+      : (key === 'credits' ? '🪙 Credits' : '♡ Trust')))))))));
     return fmtNum(val) + ' ' + label;
+  }
+
+  function formatCompactCost(costObj) {
+    var icons = { timber: '🪵', parts: '⚙', electronics: '🔌', circuits: '💾', bio: '🌱', credits: '🪙' };
+    return Object.keys(costObj || {}).map(function (k) {
+      return (icons[k] || '') + fmtNum(costObj[k]);
+    }).join(' ');
   }
 
   function describeUnitOutput(u) {
@@ -54,6 +63,7 @@
     if (u.algaePerSec > 0) parts.push('+' + u.algaePerSec + '🧪/s');
     if (u.biocharPerSec > 0) parts.push('+' + u.biocharPerSec + '🍄/s');
     if (u.bioPerSec > 0) parts.push('+' + u.bioPerSec + '🌱/s');
+    if (u.timberPerSec > 0) parts.push('+' + u.timberPerSec + '🪵/s');
     if (u.partsPerSec > 0) parts.push('+' + u.partsPerSec + '⚙/s');
     if (u.electronicsPerSec > 0) parts.push('+' + u.electronicsPerSec + '🔌/s');
     if (u.circuitsPerSec > 0) parts.push('+' + u.circuitsPerSec + '💾/s');
@@ -112,8 +122,6 @@
       hoverHint: document.getElementById('hover-hint'),
       mobileQuickCard: document.getElementById('mobile-quick-card'),
       mobHintLine: document.getElementById('mob-hint-line'),
-      mobWeatherChip: document.getElementById('mob-weather-chip'),
-      mobActivityChip: document.getElementById('mob-activity-chip'),
       btnMobWipe: document.getElementById('btn-mob-wipe'),
       mobWipeFill: document.getElementById('mob-wipe-fill'),
       mobWipeLabel: document.getElementById('mob-wipe-label'),
@@ -127,8 +135,6 @@
       btnTabletMinimize: document.getElementById('btn-tablet-minimize'),
       mobileTabletDock: document.getElementById('mobile-tablet-dock'),
       mobileDockHandle: document.getElementById('mobile-dock-handle'),
-      mobDockLed: document.getElementById('mob-dock-led'),
-      mobDockStatus: document.getElementById('mob-dock-status'),
       dockBtnBench: document.getElementById('dock-btn-bench'),
       dockBtnLumen: document.getElementById('dock-btn-lumen'),
       dockBtnBuild: document.getElementById('dock-btn-build'),
@@ -183,12 +189,17 @@
       pantrySprouts: document.getElementById('pantry-sprouts'),
       pantrySproutsVal: document.getElementById('pantry-sprouts-val'),
       btnProcSprouts: document.getElementById('btn-proc-sprouts'),
+      btnBarterSprouts: document.getElementById('btn-barter-sprouts'),
       pantryAlgae: document.getElementById('pantry-algae'),
       pantryAlgaeVal: document.getElementById('pantry-algae-val'),
       btnProcAlgae: document.getElementById('btn-proc-algae'),
+      btnBarterAlgae: document.getElementById('btn-barter-algae'),
       pantryBiochar: document.getElementById('pantry-biochar'),
       pantryBiocharVal: document.getElementById('pantry-biochar-val'),
       btnProcBiochar: document.getElementById('btn-proc-biochar'),
+      btnBarterBiochar: document.getElementById('btn-barter-biochar'),
+      pantryCreditsChip: document.getElementById('pantry-credits-chip'),
+      pantryCreditsVal: document.getElementById('pantry-credits-val'),
       pantryAutoWrap: document.getElementById('pantry-auto-wrap'),
       toggleAutoProcess: document.getElementById('toggle-auto-process'),
       cropUnlockCard: document.getElementById('crop-unlock-card'),
@@ -210,18 +221,26 @@
       btnWipePanels: document.getElementById('btn-wipe-panels'),
       wipeBtnFill: document.getElementById('wipe-btn-fill'),
       wipeBtnLabel: document.getElementById('wipe-btn-label'),
-      partsInlineChip: document.getElementById('parts-inline-chip'),
+      coopCreditsChip: document.getElementById('coop-credits-chip'),
       stationSalvage: document.getElementById('station-salvage'),
       scrapPileStatus: document.getElementById('scrap-pile-status'),
       scrapRefillRate: document.getElementById('scrap-refill-rate'),
       scrapPileFill: document.getElementById('scrap-pile-fill'),
       recycleBinBar: document.getElementById('recycle-bin-bar'),
+      binTimber: document.getElementById('bin-timber'),
+      binTimberVal: document.getElementById('bin-timber-val'),
+      btnBuyTimber: document.getElementById('btn-buy-timber'),
+      binParts: document.getElementById('bin-parts'),
+      binPartsVal: document.getElementById('bin-parts-val'),
+      btnBuyParts: document.getElementById('btn-buy-parts'),
       binElectronics: document.getElementById('bin-electronics'),
       binElectronicsVal: document.getElementById('bin-electronics-val'),
       btnCraftElec: document.getElementById('btn-craft-elec'),
+      btnBuyElec: document.getElementById('btn-buy-elec'),
       binCircuits: document.getElementById('bin-circuits'),
       binCircuitsVal: document.getElementById('bin-circuits-val'),
       btnCraftCirc: document.getElementById('btn-craft-circ'),
+      btnBuyCirc: document.getElementById('btn-buy-circ'),
       salvageSub: document.getElementById('salvage-sub'),
       btnSalvage: document.getElementById('btn-salvage'),
       salvageBtnFill: document.getElementById('salvage-btn-fill'),
@@ -1443,18 +1462,28 @@
       }
       var unlockedCropCount = unlockedCropsList.length;
 
-      // Bench Crop Pantry & 1-click Bio-Processor
+      // Bench Crop Pantry, Bio-Processor & Co-Op Barter
       var spVal = Math.floor(st.resources.sprouts || 0);
       var alVal = Math.floor(st.resources.algae || 0);
       var biVal = Math.floor(st.resources.biochar || 0);
+      var credVal = Math.floor(st.resources.credits || 0);
+      var showBarter = uStage >= 1 || credVal > 0;
       el.pantrySproutsVal.textContent = String(spVal);
       el.btnProcSprouts.disabled = spVal < 1;
+      el.btnBarterSprouts.hidden = !showBarter;
+      el.btnBarterSprouts.disabled = spVal < 1;
       el.pantryAlgae.hidden = !engine.isCropUnlocked('algae');
       el.pantryAlgaeVal.textContent = String(alVal);
       el.btnProcAlgae.disabled = alVal < 1;
+      el.btnBarterAlgae.hidden = !showBarter;
+      el.btnBarterAlgae.disabled = alVal < 1;
       el.pantryBiochar.hidden = !engine.isCropUnlocked('mycelium');
       el.pantryBiocharVal.textContent = String(biVal);
       el.btnProcBiochar.disabled = biVal < 1;
+      el.btnBarterBiochar.hidden = !showBarter;
+      el.btnBarterBiochar.disabled = biVal < 1;
+      el.pantryCreditsChip.hidden = !showBarter;
+      el.pantryCreditsVal.textContent = fmtNum(credVal);
       el.pantryAutoWrap.hidden = (st.lumenTier || 0) < 1;
       if (el.toggleAutoProcess.checked !== Boolean(st.autoProcessCrops)) {
         el.toggleAutoProcess.checked = Boolean(st.autoProcessCrops);
@@ -1516,12 +1545,12 @@
         var bLeft = Math.max(1, Math.ceil((queuedBay.duration - queuedBay.elapsed) / buildSpd));
         el.btnAddPlanter.disabled = true;
         el.btnAddPlanter.textContent = '🔨 Building… ' + bLeft + 's';
-      } else if (nextPotCost == null) {
+      } else if (!nextPotCost) {
         el.btnAddPlanter.disabled = true;
         el.btnAddPlanter.textContent = 'All 6 Sun Bays Built';
       } else {
-        el.btnAddPlanter.disabled = st.resources.parts < nextPotCost;
-        el.btnAddPlanter.textContent = '+ Add Sun Bay (⚙ ' + nextPotCost + ' · ' + Math.ceil((Sunseed.BAY_BUILD_SEC || 8) / buildSpd) + 's)';
+        el.btnAddPlanter.disabled = !engine.canAfford(nextPotCost);
+        el.btnAddPlanter.textContent = '+ Sun Bay (' + formatCompactCost(nextPotCost) + ' · ' + Math.ceil((Sunseed.BAY_BUILD_SEC || 8) / buildSpd) + 's)';
       }
 
       var hasMycelium = engine.isCropUnlocked('mycelium');
@@ -1533,12 +1562,12 @@
           var sLeft = Math.max(1, Math.ceil((queuedShade.duration - queuedShade.elapsed) / buildSpd));
           el.btnAddShadeBay.disabled = true;
           el.btnAddShadeBay.textContent = '🔨 Building… ' + sLeft + 's';
-        } else if (nextShadeCost == null) {
+        } else if (!nextShadeCost) {
           el.btnAddShadeBay.disabled = true;
           el.btnAddShadeBay.textContent = 'All 6 Shade Bays Built';
         } else {
-          el.btnAddShadeBay.disabled = st.resources.parts < nextShadeCost;
-          el.btnAddShadeBay.textContent = '+ Add Shade Bay (⚙ ' + nextShadeCost + ' · ' + Math.ceil((Sunseed.SHADE_BAY_BUILD_SEC || 10) / buildSpd) + 's)';
+          el.btnAddShadeBay.disabled = !engine.canAfford(nextShadeCost);
+          el.btnAddShadeBay.textContent = '+ Shade Bay (' + formatCompactCost(nextShadeCost) + ' · ' + Math.ceil((Sunseed.SHADE_BAY_BUILD_SEC || 10) / buildSpd) + 's)';
         }
       }
 
@@ -1613,7 +1642,7 @@
         el.powerBalanceLine.textContent = 'Charging +' + fmtNum(rates.solar) + 'W · Gen +' + fmtNum(rates.solarGen) + ' / Load −' + fmtNum(rates.solarUse) + 'W';
       }
       el.powerBalanceLine.classList.toggle('is-throttled', isThrottled || rates.solar < -0.01);
-      el.partsInlineChip.textContent = fmtNum(st.resources.parts) + ' ⚙';
+      el.coopCreditsChip.textContent = fmtNum(credVal) + ' 🪙';
       var haul = engine.getScrapHaulInfo();
       var refillMin = engine.getScrapRefillPerMin();
       el.scrapPileStatus.textContent = 'Scrap pile: ' + Math.floor(haul.pool) + '/' + haul.maxPool + ' · ' + haul.statusLabel;
@@ -1621,26 +1650,35 @@
       el.scrapPileFill.style.width = ((haul.pool / haul.maxPool) * 100).toFixed(1) + '%';
       el.scrapPileFill.classList.toggle('low', haul.pool < 30);
 
-      // 3-Tier Recycling Bin inside Valley Recycling card
+      // 4-Material Recycling & Valley Co-Op Barter rack
       var engLvNow = st.engLevel || 1;
       var showElec = uStage >= 2 || engLvNow >= 2 || (st.resources.electronics || 0) > 0;
       var showCirc = uStage >= 3 || engLvNow >= 3 || (st.resources.circuits || 0) > 0;
-      el.recycleBinBar.hidden = !showElec && !showCirc;
-      el.binElectronics.hidden = !showElec;
-      el.binCircuits.hidden = !showCirc;
+      var timbVal = Math.floor(st.resources.timber || 0);
+      var partVal = Math.floor(st.resources.parts || 0);
       var elecVal = Math.floor(st.resources.electronics || 0);
       var circVal = Math.floor(st.resources.circuits || 0);
+      el.binTimberVal.textContent = String(timbVal);
+      el.binPartsVal.textContent = String(partVal);
+      el.btnBuyTimber.disabled = credVal < 6;
+      el.btnBuyParts.disabled = credVal < 6;
+      el.binElectronics.hidden = !showElec;
+      el.binCircuits.hidden = !showCirc;
       el.binElectronicsVal.textContent = String(elecVal);
       el.binCircuitsVal.textContent = String(circVal);
-      el.btnCraftElec.disabled = !showElec || Math.floor(st.resources.parts || 0) < 4;
+      el.btnCraftElec.disabled = !showElec || partVal < 4;
+      el.btnBuyElec.disabled = !showElec || credVal < 10;
       el.btnCraftCirc.disabled = !showCirc || elecVal < 3;
+      el.btnBuyCirc.disabled = !showCirc || credVal < 18;
 
-      var haulPieces = ['+' + haul.partsGain + '⚙'];
+      var haulPieces = ['+' + (haul.timberGain || 0) + '🪵', '+' + haul.partsGain + '⚙'];
       if (haul.electronicsGain > 0) haulPieces.push('+' + haul.electronicsGain + '🔌');
       if (haul.circuitsGain > 0) haulPieces.push('+' + haul.circuitsGain + '💾');
       var haulSummary = haulPieces.join(' ');
-      if (rates.parts > 0 || rates.electronics > 0 || rates.circuits > 0) {
-        var rParts = ['+' + fmtNum(rates.parts) + '⚙/s'];
+      if (rates.timber > 0 || rates.parts > 0 || rates.electronics > 0 || rates.circuits > 0) {
+        var rParts = [];
+        if (rates.timber > 0) rParts.push('+' + fmtNum(rates.timber) + '🪵/s');
+        if (rates.parts > 0) rParts.push('+' + fmtNum(rates.parts) + '⚙/s');
         if (rates.electronics > 0) rParts.push('+' + fmtNum(rates.electronics) + '🔌/s');
         if (rates.circuits > 0) rParts.push('+' + fmtNum(rates.circuits) + '💾/s');
         el.salvageSub.textContent = rParts.join(' · ') + ' passive';
@@ -2002,38 +2040,18 @@
         ? '5W LOCAL · THROTTLED'
         : ('5W LOCAL · TASKS ' + activeTasks + '/' + maxTasks);
 
-      // Mobile Quick-Care Card & Docked Matte-Black Quick Tab Bar
-      var nextStepStr = engine.getNextStepHint();
-      el.mobHintLine.textContent = nextStepStr;
-      el.mobWeatherChip.textContent = weather.icon + ' ' + weather.label + ' (' + Math.round(weather.sunMult * 100) + '%)';
-      var mobBq = st.buildQueue || [];
-      if (mobBq.length > 0) {
-        var mqLeft = Math.max(1, Math.ceil((mobBq[0].duration - mobBq[0].elapsed) / buildSpd));
-        el.mobActivityChip.textContent = '🛠 ' + mobBq[0].label.split(' ')[0] + ' · ' + fmtDuration(mqLeft);
-      } else if (ar && !ar.paused) {
-        var mrRate = Math.max(0.25, rates.gridThrottle) * researchSpd;
-        var mrLeft = Math.max(0, Math.ceil((ar.duration - ar.elapsed) / mrRate));
-        el.mobActivityChip.textContent = '🔬 Research · ' + fmtDuration(mrLeft);
-      } else if (st.coop && (st.coop.phase === 'analyzing' || st.coop.phase === 'crafting')) {
-        el.mobActivityChip.textContent = '🤝 Co-Op Active';
-      } else {
-        el.mobActivityChip.textContent = '⚡ ' + curWh + '/' + maxWh + ' Wh (' + (battFull ? 'Full' : ((rates.solar >= -0.005 ? '+' : '−') + fmtNum(Math.abs(rates.solar)) + 'W')) + ')';
-      }
+      // Ultra-Compact Mobile Quick-Care Strip & 1-Row Quick Tab Dock
+      el.mobHintLine.textContent = engine.getNextStepHint();
       el.btnMobWipe.disabled = el.btnWipePanels.disabled;
       el.mobWipeFill.style.width = el.wipeBtnFill.style.width;
-      el.mobWipeLabel.textContent = wipeBusy ? 'Wiping roof…' : (st.lumenTier >= 3 ? 'Roof Clean ✓' : ('🧹 Wipe Roof (' + Math.round(clarity) + '%)'));
+      el.mobWipeLabel.textContent = wipeBusy ? 'Wiping…' : (st.lumenTier >= 3 ? 'Roof ✓' : ('🧹 Roof ' + Math.round(clarity) + '%'));
       el.btnMobSalvage.hidden = uStage < 1;
-      el.btnMobWipe.style.gridColumn = uStage < 1 ? '1 / -1' : '';
+      var mobActRow = el.btnMobWipe.parentNode;
+      if (mobActRow) mobActRow.classList.toggle('two-col', uStage < 1);
       el.btnMobSalvage.disabled = el.btnSalvage.disabled;
       el.mobSalvageFill.style.width = el.salvageBtnFill.style.width;
-      el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? ('♻️ Sort (' + haulSummary + ')') : 'Scrap Empty…');
+      el.mobSalvageLabel.textContent = salvBusy ? 'Sorting…' : (haul.canSort ? '♻️ Sort' : 'Empty');
       el.mobChatDot.hidden = !hasUnread;
-
-      el.mobDockLed.classList.toggle('is-warn', Boolean(st.lumenNapping || rates.gridThrottle < 0.99));
-      var dockStatusBits = ['TASKS ' + activeTasks + '/' + maxTasks];
-      if (mobBq.length > 0) dockStatusBits.push('🛠 ' + mobBq.length + ' BUILD');
-      else if (ar && !ar.paused) dockStatusBits.push('🔬 RESEARCH');
-      el.mobDockStatus.textContent = 'LUMEN-OS · ' + dockStatusBits.join(' · ');
 
       el.dockBtnLumen.hidden = el.tabBtnLumen.hidden;
       el.dockBtnBuild.hidden = el.tabBtnBuild.hidden;
@@ -2203,7 +2221,7 @@
       if (res) {
         Sunseed.audio.playScrub();
         updateNumbers();
-        showToast('Stripped 4 ⚙ Parts → +1 🔌 Simple Electronics!');
+        showToast('Stripped 4 ⚙ Hardware → +1 🔌 Simple Electronics!');
       }
     });
     el.btnCraftCirc.addEventListener('click', function () {
@@ -2214,6 +2232,33 @@
         showToast('Salvaged 3 🔌 Electronics → +1 💾 Circuit Board!');
       }
     });
+    function wireCoopBuy(btn, key) {
+      btn.addEventListener('click', function () {
+        var res = engine.buyCoopMaterial(key, 1);
+        if (res) {
+          Sunseed.audio.playBuy();
+          updateNumbers();
+          showToast('Traded ' + res.spent + ' 🪙 → +' + res.gained + ' ' + res.icon + ' ' + res.name + '!');
+        }
+      });
+    }
+    wireCoopBuy(el.btnBuyTimber, 'timber');
+    wireCoopBuy(el.btnBuyParts, 'parts');
+    wireCoopBuy(el.btnBuyElec, 'electronics');
+    wireCoopBuy(el.btnBuyCirc, 'circuits');
+    function wireBarterBtn(btn, key, icon) {
+      btn.addEventListener('click', function () {
+        var res = engine.barterCropForCredits(key);
+        if (res) {
+          Sunseed.audio.playSunbeam();
+          updateNumbers();
+          showToast('Bartered ' + res.used + ' ' + icon + ' → +' + res.credits + ' 🪙 Co-Op Credits!');
+        }
+      });
+    }
+    wireBarterBtn(el.btnBarterSprouts, 'sprouts', '☘');
+    wireBarterBtn(el.btnBarterAlgae, 'algae', '🧪');
+    wireBarterBtn(el.btnBarterBiochar, 'biochar', '🍄');
     el.btnCancelHeadBuild.addEventListener('click', function () {
       var cRes = engine.cancelBuildQueueItem(0);
       if (cRes && cRes.ok) {
@@ -2588,7 +2633,9 @@
           if (horizon) horizon.spawnFloatingText(580, 62, '✨ Roof panels 100%!', '#ffe384');
           showToast(res.solar > 0 ? ('Roof panels wiped to 100%! (+' + res.solar + ' Wh)') : 'Roof panels wiped to 100%! (Battery full)');
         } else if (res.type === 'salvage') {
-          var sBits = ['+' + res.parts + ' ⚙'];
+          var sBits = [];
+          if (res.timber > 0) sBits.push('+' + res.timber + ' 🪵');
+          sBits.push('+' + res.parts + ' ⚙');
           if (res.electronics > 0) sBits.push('+' + res.electronics + ' 🔌');
           if (res.circuits > 0) sBits.push('+' + res.circuits + ' 💾');
           showToast('Recycled ' + sBits.join(' ') + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
@@ -2762,7 +2809,10 @@
         var offChips =
           '<div class="offline-gain-chip"><strong>' + offSolarStr + '</strong><span>⚡ Battery (Wh)</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.bio) + '</strong><span>🌱 Bio</span></div>' +
-          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.parts) + '</strong><span>⚙ Parts</span></div>';
+          '<div class="offline-gain-chip"><strong>+' + fmtNum(off.parts) + '</strong><span>⚙ Hardware</span></div>';
+        if (off.timber > 0.05) {
+          offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.timber) + '</strong><span>🪵 Wood/Glass</span></div>';
+        }
         if (off.electronics > 0.05) {
           offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.electronics) + '</strong><span>🔌 Elec</span></div>';
         }

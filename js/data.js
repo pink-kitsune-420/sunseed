@@ -140,7 +140,7 @@
       scrubPerSec: 0.35,
       unlockStage: 2,
       researchSec: 90,
-      unlockCost: { bio: 30, parts: 12 },
+      unlockCost: { bio: 30, timber: 8, parts: 6 },
       unlockTitle: '🧪 Algae Photobioreactor Blueprint',
       unlockDesc: 'Bubbling glass algae tube that scrubs CO₂ live while growing 🧪 Algae (1→2 🌱). Also unlocks the Algae & Reed Bio-Basin in Build!',
       guideLabel: '🧪 Algae: +24 🧪 & clears CO₂ (~2.5m) · 1→2 🌱',
@@ -163,7 +163,7 @@
       scrubPerSec: 0,
       unlockStage: 3,
       researchSec: 150,
-      unlockCost: { bio: 85, parts: 20, electronics: 4 },
+      unlockCost: { bio: 85, timber: 14, parts: 12, electronics: 4 },
       unlockTitle: '🍄 Mycelium Biochar Blueprint',
       unlockDesc: 'Opens your first 2 cool, shaded Mushroom Rack bays growing 🍄 Biochar (+26 🍄 · 1→3 🌱 — oyster mushrooms thrive in shade, never direct sun!). Also unlocks the Solar Biochar & Mycelium Scrubber in Build!',
       guideLabel: '🍄 Biochar: +26 🍄 (~3m) · 1→3 🌱',
@@ -171,19 +171,40 @@
     }
   ];
 
-  // Cost in Salvaged Parts (⚙) for sunlit bench bays 0..5 (bays 0..1 start unlocked)
-  var PLANTER_SLOT_COSTS = [0, 0, 10, 22, 46, 85];
+  // Physical material costs for sunlit bench bays 0..5 (bays 0..1 start unlocked)
+  var PLANTER_SLOT_COSTS = [
+    null,
+    null,
+    { timber: 6, parts: 4 },
+    { timber: 14, parts: 8 },
+    { timber: 28, parts: 16 },
+    { timber: 50, parts: 28 }
+  ];
 
-  // Cost in Salvaged Parts (⚙) for shaded lower-rack mushroom bays 6..11 (first 2 open with Biochar)
-  var SHADE_SLOT_COSTS = [0, 0, 18, 36, 70, 120];
+  // Physical material costs for shaded lower-rack mushroom bays 6..11 (first 2 open with Biochar)
+  var SHADE_SLOT_COSTS = [
+    null,
+    null,
+    { timber: 10, electronics: 2 },
+    { timber: 20, electronics: 4 },
+    { timber: 38, electronics: 8 },
+    { timber: 64, electronics: 14 }
+  ];
 
   var BAY_BUILD_SEC = 8;
   var SHADE_BAY_BUILD_SEC = 10;
 
-  // 3-Tier Valley Recycling strip/refine recipes (prevents any RNG deadlock)
+  // 4-Material Valley Recycling strip/refine & Community Co-Op Barter prices
   var RECYCLE_RECIPES = {
     electronics: { from: 'parts', ratio: 4, unlockStage: 2, label: '4⚙→1🔌' },
     circuits: { from: 'electronics', ratio: 3, unlockStage: 3, label: '3🔌→1💾' }
+  };
+
+  var COOP_BARTER_SHOP = {
+    timber: { creditCost: 6, yield: 3, unlockStage: 1, icon: '🪵', name: 'Wood & Glass' },
+    parts: { creditCost: 6, yield: 3, unlockStage: 1, icon: '⚙', name: 'Hardware' },
+    electronics: { creditCost: 10, yield: 2, unlockStage: 2, icon: '🔌', name: 'Simple Electronics' },
+    circuits: { creditCost: 18, yield: 1, unlockStage: 3, icon: '💾', name: 'Circuit Boards' }
   };
 
   // 3 Visible Milestone Hardware Upgrades for Lumen (installed on the Bench!)
@@ -243,10 +264,10 @@
       lumenFinding: '“If the mesh is too fine, a heavy downpour overflows the gutter. Pairing a slanted leaf screen above a pop-out charcoal-and-mesh cartridge catches fine ash cleanly—here are the exact cut lengths for your scrap pipe.”',
       assembleLabel: 'Build & Fit Filter',
       craftLabel: 'Cutting pipe & assembling filter from Lumen’s sketch',
-      craftCost: { parts: 4, sprouts: 6 },
-      rewardText: '+30 Eng XP · +14 ♡ Trust · +12 🌱 Bio (compost gift)',
+      craftCost: { timber: 3, parts: 3, sprouts: 6 },
+      rewardText: '+30 Eng XP · +14 ♡ Trust · +12 🌱 Bio · +18 🪙 Credits',
       engXp: 30,
-      rewards: { trust: 14, bio: 12 },
+      rewards: { trust: 14, bio: 12, credits: 18 },
       permBuff: null,
       journal: 'Designed and built a rinseable downspout filter with Lumen for Mrs. Chen’s rain barrel—she sent us home with a jar of her rich compost starter and asked for the sketch to share down the lane.'
     },
@@ -264,7 +285,7 @@
       lumenFinding: '“E-ink only draws power when the screen updates—if I refresh it every fifteen minutes as the wind shifts, one tiny scrap solar cell runs it all week.”',
       assembleLabel: 'Mount Solar E-Ink Display',
       craftLabel: 'Wiring e-ink screen & mounting porch frame',
-      craftCost: { parts: 8 },
+      craftCost: { timber: 5, parts: 4 },
       rewardText: '+32 Eng XP · +12 ♡ Trust · +10% Trust gain',
       engXp: 32,
       rewards: { trust: 12 },
@@ -352,10 +373,10 @@
       lumenFinding: '“A tiny light sensor inside a hollow bamboo float reads silt depth and tips a bright wooden flag visible right from the bank.”',
       assembleLabel: 'Launch Bamboo Float',
       craftLabel: 'Sealing bamboo float & painted warning flag',
-      craftCost: { parts: 14, electronics: 3, bio: 15 },
-      rewardText: '+44 Eng XP · +22 ♡ Trust · +16 ⚙ Parts (dock salvage gift)',
+      craftCost: { timber: 8, parts: 8, electronics: 3, bio: 15 },
+      rewardText: '+44 Eng XP · +22 ♡ Trust · +16 ⚙ · +28 🪙 Credits',
       engXp: 44,
-      rewards: { trust: 22, parts: 16 },
+      rewards: { trust: 22, parts: 16, credits: 28 },
       permBuff: null,
       journal: 'Set a bamboo silt float upstream of the creek reeds with the lock-keeper—he insisted we take a crate of salvaged brass fittings from the boathouse in return.'
     },
@@ -373,7 +394,7 @@
       lumenFinding: '“Grouping screwdrivers, tape, and a tester by repair job cuts hunting time in half and leaves room for tea mugs.”',
       assembleLabel: 'Set Up Tool Table',
       craftLabel: 'Setting up shared pegboard & repair guides',
-      craftCost: { parts: 22, electronics: 4, circuits: 1 },
+      craftCost: { timber: 14, parts: 14, electronics: 4, circuits: 1 },
       rewardText: 'Unlocks Repair Bench recipe · +46 Eng XP · +14 ♡ Trust · +10% Scrap haul',
       engXp: 46,
       unlocksUnit: 'repair_bench',
@@ -395,10 +416,10 @@
       lumenFinding: '“Dwarf sunflowers and clover shade each other nicely, and a painted wooden stick dipped in the pot shows dry soil at a glance.”',
       assembleLabel: 'Pack Classroom Seed Kits',
       craftLabel: 'Packing cedar window boxes & soil-check sticks',
-      craftCost: { parts: 22, sprouts: 20 },
-      rewardText: '+52 Eng XP · +28 ♡ Trust · +35 🌱 Bio (heirloom seed basket)',
+      craftCost: { timber: 16, parts: 8, sprouts: 20 },
+      rewardText: '+52 Eng XP · +28 ♡ Trust · +35 🌱 Bio · +40 🪙 Credits',
       engXp: 52,
-      rewards: { trust: 28, bio: 35 },
+      rewards: { trust: 28, bio: 35, credits: 40 },
       permBuff: null,
       journal: 'Brought cedar window planters, heirloom seed envelopes, and painted wooden moisture sticks over to the schoolhouse—the class sent back a thank-you basket of heirloom seeds and compost.'
     },
@@ -438,9 +459,9 @@
     lumenFinding: '“Just two corroded wires and a dusty glass lens—a few calm minutes at the bench will have it shining like new.”',
     assembleLabel: 'Fix at the Bench',
     craftLabel: 'Repairing & testing at the bench',
-    rewardText: '+24 Eng XP · +6 ♡ · +12 ⚙ · +8 🌱',
+    rewardText: '+24 Eng XP · +6 ♡ · +10 ⚙ · +8 🪵 · +16 🪙',
     engXp: 24,
-    rewards: { trust: 6, parts: 12, bio: 8 },
+    rewards: { trust: 6, parts: 10, timber: 8, bio: 8, credits: 16 },
     permBuff: null,
     journal: 'Spent a quiet few minutes at the bench with Lumen fixing up a neighbor’s porch lamp over tea.'
   };
@@ -510,9 +531,9 @@
       baseCost: { parts: 10 },
       costScale: 1.0,
       engXp: 24,
-      effectLabel: '+10 ♡ Trust & +24 Eng XP each print',
+      effectLabel: '+18 🪙 Credits · +10 ♡ Trust · +24 Eng XP each print',
       desc: 'Print custom kettle knobs, tool clips, and garden hose fittings for folks down the lane.',
-      repeatableReward: { trust: 10 }
+      repeatableReward: { trust: 10, credits: 18 }
     }
   ];
 
@@ -900,7 +921,7 @@
       desc: 'Salvaged glass cells mounted on the glasshouse roof to generate ⚡ power in daylight (affected by soot & clouds).',
       flavor: 'First thing Lumen’s solar panel helped you angle.',
       buildSec: 6,
-      baseCost: { parts: 8 },
+      baseCost: { timber: 5, parts: 4 },
       costScale: 1.24,
       solarPerSec: 1.6,
       powerUse: 0,
@@ -935,7 +956,7 @@
       desc: 'Hardy outdoor clover & sunflower strips seeded from your bench sprouts to pull soot and heavy metals out of valley soil.',
       flavor: 'Bright yellow heads turn toward the breaks in the haze.',
       buildSec: 6,
-      baseCost: { sprouts: 18, parts: 6 },
+      baseCost: { sprouts: 18, timber: 5 },
       costScale: 1.24,
       solarPerSec: 0,
       powerUse: 0,
@@ -953,7 +974,7 @@
       desc: 'Sunlit outdoor algae ponds and gravel reed beds filtering heavy runoff & capturing CO₂.',
       flavor: 'Neighbors stop to listen once the tree frogs move in.',
       buildSec: 10,
-      baseCost: { algae: 18, parts: 14, electronics: 3 },
+      baseCost: { algae: 18, timber: 10, parts: 6, electronics: 3 },
       costScale: 1.24,
       solarPerSec: 0,
       powerUse: 0.35,
@@ -971,7 +992,7 @@
       desc: 'Solar-powered outdoor scrubber pulling heavy valley smog & CO₂ through bench-grown biochar & oyster-mycelium cartridges.',
       flavor: 'Smells pleasantly like wet cedar after rain.',
       buildSec: 12,
-      baseCost: { biochar: 18, parts: 26, electronics: 6, circuits: 2 },
+      baseCost: { biochar: 18, timber: 12, parts: 18, electronics: 6, circuits: 2 },
       costScale: 1.24,
       solarPerSec: 0,
       powerUse: 0.85,
@@ -989,14 +1010,15 @@
       trustGate: 12,
       trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach ♡ 12 Trust so neighbors welcome roaming garden bots.',
       welcomeText: 'The valley reached ♡ 12 Trust! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers small hardware & electronics for recycling.',
+      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers reclaimed wood, hardware & electronics.',
       flavor: 'Once welcomed, a mini-bot joins your workbench!',
       buildSec: 14,
-      baseCost: { bio: 95, parts: 30, electronics: 8, circuits: 2, trust: 4 },
+      baseCost: { bio: 95, parts: 26, electronics: 8, circuits: 2, trust: 4 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 0.45,
       bioPerSec: 1.2,
+      timberPerSec: 0.14,
       partsPerSec: 0.18,
       electronicsPerSec: 0.04,
       trustPerSec: 0.24,
@@ -1007,14 +1029,15 @@
       id: 'repair_bench',
       name: 'Community Recycling & Repair Bench',
       category: 'human',
-      desc: 'Neighbors bring broken electronics & scrap to sort together—passively producing ⚙ Parts, 🔌 Electronics, 💾 Circuits & ♡ Trust.',
+      desc: 'Neighbors bring broken electronics, timber & scrap to sort together—passively producing 🪵 Wood/Glass, ⚙ Hardware, 🔌 Electronics, 💾 Circuits & ♡ Trust.',
       flavor: 'Two cups of herbal tea usually sit beside the soldering iron.',
       buildSec: 16,
-      baseCost: { bio: 240, parts: 65, electronics: 14, circuits: 4, trust: 14 },
+      baseCost: { bio: 240, timber: 32, parts: 45, electronics: 14, circuits: 4, trust: 14 },
       costScale: 1.25,
       solarPerSec: 0,
       powerUse: 0.75,
       bioPerSec: 1.8,
+      timberPerSec: 0.45,
       partsPerSec: 0.55,
       electronicsPerSec: 0.14,
       circuitsPerSec: 0.05,
@@ -1032,12 +1055,13 @@
       desc: 'Quiet quilted turbines generating steady clean power even through clouds & dusk while clearing valley haze.',
       flavor: 'Hums a low soft note when the afternoon breeze rolls in.',
       buildSec: 18,
-      baseCost: { bio: 850, parts: 165, electronics: 30, circuits: 10, trust: 36 },
+      baseCost: { bio: 850, timber: 65, parts: 130, electronics: 30, circuits: 10, trust: 36 },
       costScale: 1.25,
       solarPerSec: 7.5,
       sunIndependent: true,
       powerUse: 0,
       bioPerSec: 4.5,
+      timberPerSec: 0.70,
       partsPerSec: 0.9,
       electronicsPerSec: 0.22,
       circuitsPerSec: 0.09,
@@ -1055,11 +1079,12 @@
       desc: 'A gentle milliwatt guild of plant-tending bots & canopy towers balancing shade, moisture & wildflowers.',
       flavor: 'Beloved by elders, kids, and sleepy owls alike.',
       buildSec: 22,
-      baseCost: { bio: 2600, parts: 420, electronics: 70, circuits: 22, trust: 90 },
+      baseCost: { bio: 2600, timber: 160, parts: 340, electronics: 70, circuits: 22, trust: 90 },
       costScale: 1.25,
       solarPerSec: 14.0,
       powerUse: 0,
       bioPerSec: 14.0,
+      timberPerSec: 1.2,
       partsPerSec: 1.5,
       electronicsPerSec: 0.36,
       circuitsPerSec: 0.16,
@@ -1078,7 +1103,7 @@
       desc: 'Wipe baked soot off Lumen’s top solar panel and polish roof glass edges.',
       effectLabel: '×1.5 ⚡ Solar & +25% Bay speed',
       researchSec: 45,
-      cost: { parts: 12 },
+      cost: { timber: 6, parts: 6 },
       unlockAt: { unitId: 'solar_panel', count: 1 },
       effect: { solarMult: 1.5, planterSpeedMult: 1.25 }
     },
@@ -1098,7 +1123,7 @@
       desc: 'Warm brewed compost tea helps greenhouse trays and outdoor Clover & Sunflower Bio-Strips thrive.',
       effectLabel: '×1.8 Bio-Strip output & ×1.35 Harvest yield',
       researchSec: 70,
-      cost: { bio: 65, parts: 18 },
+      cost: { bio: 65, timber: 10, parts: 10 },
       unlockAt: { unitId: 'mycelium_filter', count: 2 },
       effect: { unitMult: { mycelium_filter: 1.8 }, planterYieldMult: 1.35 }
     },
@@ -1108,7 +1133,7 @@
       desc: 'Keep printed wattage, pH & open schematics in a weatherproof binder right beneath the porch e-ink display.',
       effectLabel: '+25% Trust gain & +15% Smog clear',
       researchSec: 75,
-      cost: { bio: 95, parts: 20 },
+      cost: { bio: 95, timber: 12, parts: 10 },
       unlockAt: { unitId: 'reed_bed', count: 1 },
       effect: { trustMult: 1.25, scrubMult: 1.15 }
     },
@@ -1128,7 +1153,7 @@
       desc: 'Native milkweed & mint around every reed basin calm runoff and welcome bees.',
       effectLabel: '×1.85 Bio-Basin output',
       researchSec: 95,
-      cost: { bio: 260, parts: 42, electronics: 6, trust: 10 },
+      cost: { bio: 260, timber: 22, parts: 26, electronics: 6, trust: 10 },
       unlockAt: { unitId: 'reed_bed', count: 2 },
       effect: { unitMult: { reed_bed: 1.85 } }
     },
@@ -1333,6 +1358,7 @@
   Sunseed.BAY_BUILD_SEC = BAY_BUILD_SEC;
   Sunseed.SHADE_BAY_BUILD_SEC = SHADE_BAY_BUILD_SEC;
   Sunseed.RECYCLE_RECIPES = RECYCLE_RECIPES;
+  Sunseed.COOP_BARTER_SHOP = COOP_BARTER_SHOP;
   Sunseed.LUMEN_TIERS = LUMEN_TIERS;
   Sunseed.COOP_ANALYZE_POWER_DRAW = COOP_ANALYZE_POWER_DRAW;
   Sunseed.COOP_PROJECTS = COOP_PROJECTS;

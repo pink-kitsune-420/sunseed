@@ -9,11 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - **Native `640×360` Interactive HD Pixel-Art Greenhouse** with 12 two-zone bays (`6` sunlit sill + `6` shaded mushroom rack), audited Left Power Corner (wall-mounted Solar Charge Controller + stacking Salvaged Battery Banks), exterior porch-post Solar E-Ink Air Display, hinged Roof Access Hatch & ladder, and live Lumen LED work expressions.
 - **Matte-Black Portrait Field Tablet (`LUMEN-OS`)** hosting both the 6-tab Workshop Deck and in-game Lumen dialogues/milestones without shifting the greenhouse.
-- **3-Tier Valley Recycling Bin**: Sort scrap into `⚙ Parts`, `🔌 Simple Electronics` (Stage 2+), and `💾 Circuit Boards` (Stage 3+), with 1-click `4⚙→1🔌` and `3🔌→1💾` strip/refine buttons and passive multi-tier yields on mid/late rigs.
+- **4 Physical Materials & Valley Co-Op Barter (`🪙 Co-Op Credits`)**: Added `🪵 Wood & Glass` alongside `⚙ Hardware`, `🔌 Simple Electronics`, and `💾 Circuit Boards` across specific bay, unit, Lumen, Co-Op, and upgrade recipes. Earn `🪙 Co-Op Credits` from Bench Pantry crop barter (`→ 🪙`), Neighbor Requests, and 3D-printed spares, and trade them 1-click in **♻️ Recycling & Co-Op** for exact parts (plus `4⚙→1🔌` / `3🔌→1💾` strip/refine).
 - **Unified Timed Workshop Build Queue**: Outdoor units (`6–22s` each, ticking 1 at a time), Sunlit/Shaded Bay expansions (`8s` / `10s`), and Lumen’s 3 hardware tiers (`20s` / `35s` / `55s`) queue cleanly with live progress, Engineering assembly speed boost (`+4%/lvl`), offline completion, and 100%-refund `✕` cancellation.
 
 ### Fixed
-- **Mobile layout & touch polish**: Added a room-first mobile layout with a **Quick-Care Card** below the uncropped `16:9` greenhouse, a docked matte-black **Quick Tab Bar**, and a native-style **Slide-Up Field Tablet Sheet** (`▾ Minimize`, backdrop tap, or swipe-down handle); flex-ordered `.top-bar` into 2 rows, hid synthetic hover tooltips (`#hover-hint`) on touchscreens, and compacted the mobile `Build` toolbar.
+- **Ultra-compact zero-scroll mobile layout & touch polish**: Tightened the room-first mobile screen (`~440px` total height: 2-row top bar + uncropped `16:9` room + compact 1-line Quick-Care Strip + slim 1-row matte-black Quick Tab Dock) so it fits cleanly on every phone without scrolling, paired with a native-style edge-to-edge **Slide-Up Field Tablet Sheet** (`▾ Minimize`, backdrop tap, or swipe-down handle) and hidden synthetic hover tooltips on touchscreens.
 - **Consistency audit**: Unlocked `Roof Solar Panel` at Stage 1 (`scrubbed: 0`), renamed `Porch Chalkboard Logs` to `Open Neighborhood Logbook`, and standardized bay/unit terminology across UI and docs.
 
 ## [0.1.0-alpha] - 2026-12-28
