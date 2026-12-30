@@ -189,40 +189,40 @@
       id: 'sv_smelter_yard',
       biomeId: 'smog_valley',
       order: 4,
-      icon: '🛠',
-      name: 'Abandoned Smelter Yard',
+      icon: '🏭',
+      name: 'North Mill Yard & Vent Stacks',
       goal: 160000,
       baseSiteScrub: 14.0,
       sampleMode: 'radio',
-      pollutionNote: 'Compacted cinder and rusted slag bake under afternoon glare beside the old factory gate.',
-      scanNote: '“Neighbor sensor logs by the factory gate show heavy metal dust in the cinder. Oyster mycelium and biochar bind the toxins while a shaded canopy lets locals tend the beds.”',
+      pollutionNote: 'Forty-year-old mill furnaces still belch heavy soot across the basin—the floor crew wants cleaner air too, if someone can prove a retrofit works without cutting shifts.',
+      scanNote: '“Mara walked our plain-paper sensor logs straight into the shift office—the foreman actually agreed to test biochar stack scrubbers and solar waste-heat recovery on Stack Two.”',
       setupSteps: [
-        { id: 'biochar_beds', icon: '🍄', label: 'Lay Biochar & Mycelium Beds', desc: 'Mycoremediation & biochar bind heavy metals right inside the smelter cinder.', cost: { biochar: 14, timber: 12 } },
-        { id: 'repair_canopy', icon: '🛠', label: 'Build Shared Shade & Repair Canopy', desc: 'Gives neighbors a cool solar porch to swap filter packs together.', cost: { parts: 12, electronics: 4 } }
+        { id: 'biochar_beds', icon: '🍄', label: 'Fit Biochar & Mycelium Stack Scrubbers', desc: 'Traps heavy soot and particulate right inside the mill’s active exhaust stacks.', cost: { biochar: 14, timber: 12 } },
+        { id: 'repair_canopy', icon: '⚡', label: 'Wire Mill-Yard Solar & Heat Recovery', desc: 'Cuts the mill’s dirty fuel burn while keeping every mechanic’s shift running.', cost: { parts: 12, electronics: 4 } }
       ],
       matchModel: 'sw_grid_forecaster',
       matchModelLabel: 'Grid Forecaster (or Grid Sense)',
       matchFallbackModel: 'grid',
-      restoreLabel: '🛠 Open the Smelter Pocket Park',
-      perkLabel: '+20% valley scrubbing · −10% power draw',
-      perk: { scrubMult: 1.20, powerUseMult: 0.90 },
+      restoreLabel: '🏭 Switch Stack Two to Clean Scrubbing',
+      perkLabel: '−40% roof soot · +20% valley scrubbing · −10% power draw',
+      perk: { sootMult: 0.60, scrubMult: 1.20, powerUseMult: 0.90 },
       reward: { trust: 16, credits: 28 },
-      celebrate: 'Dark cinder turns into rich biochar planters beside a shaded community repair bench—locals bring out folding chairs at dusk.'
+      celebrate: 'Thick black plumes soften to clean white steam over the North Mill Yard—the tired foreman shakes Mara’s hand while mechanics pore over your open schematics.'
     },
     {
       id: 'sv_basin_meadow',
       biomeId: 'smog_valley',
       order: 5,
       icon: '☀',
-      name: 'Mill Basin Sky & Meadow',
+      name: 'Mill Basin Clean Retrofit & Meadow',
       goal: 450000,
       baseSiteScrub: 30.0,
       sampleMode: 'radio',
-      pollutionNote: 'One last thermal pocket of stubborn high haze lingers across the heart of Mill Basin.',
-      scanNote: '“Valley radio sensors show one final thermal inversion sitting over the basin floor. Meadow wind-breaks and your off-grid cluster will break it open for good.”',
+      pollutionNote: 'With Stack Two proving the math, the rest of the mill is ready to convert alongside blooming wildflower meadows across the basin floor.',
+      scanNote: '“Valley radio sensors show the remaining mill lines shifting onto clean wind and solar—paired with living meadow wind-breaks, the basin haze can lift for good.”',
       setupSteps: [
-        { id: 'meadow_strips', icon: '🪁', label: 'Anchor Meadow Wind-Breaks & Seed Strips', desc: 'Turns the dusty basin floor into cool, blooming wildflower meadow.', cost: { timber: 20, sprouts: 24, biochar: 12 } },
-        { id: 'cluster_sync', icon: '💻', label: 'Sync Basin Air Mesh to Green Cluster', desc: 'Links every valley filter, kiln, and invited bot on your clean local models.', cost: { parts: 12, circuits: 4 } }
+        { id: 'meadow_strips', icon: '🪁', label: 'Plant Basin Meadow Wind-Breaks', desc: 'Turns the dusty basin edge into cool, blooming wildflower meadow.', cost: { timber: 20, sprouts: 24, biochar: 12 } },
+        { id: 'cluster_sync', icon: '💻', label: 'Link Mill Micro-Grid to Green Cluster', desc: 'Balances the mill’s clean machinery on solar, wind, and local models—zero shifts lost.', cost: { parts: 12, circuits: 4 } }
       ],
       matchModel: 'sw_valley_reasoner',
       matchModelLabel: 'Sparse-MoE Reasoner (or Local Coder)',
@@ -231,7 +231,7 @@
       perkLabel: '+25% valley scrubbing · Mill Basin Restored!',
       perk: { scrubMult: 1.25 },
       reward: { trust: 22, credits: 45 },
-      celebrate: 'The last ribbon of gray lifts off Mill Basin! Swallows wheel through clean blue air right above Elena’s glasshouse.'
+      celebrate: 'Clean white steam curls quietly from the retrofitted mill stacks while wildflowers ripple across Mill Basin—not one worker lost a shift, and the sky is bright blue.'
     },
 
     /* ERA II: CREEK LOCKS (Total = 1,600,000) */
@@ -576,8 +576,8 @@
       journal: 'Chapter IV Complete (Blue Sky Over Smog Valley): Sunflowers and clear sky stretch across Mill Basin—Elena is coming home!',
       objectives: [
         { id: 'trust100', label: 'Reach Lv.4 Community Standing (100 ♡)' },
-        { id: 'site4', label: 'Restore Site #4: Abandoned Smelter Yard' },
-        { id: 'site5', label: 'Restore Site #5: Mill Basin Sky & Meadow' }
+        { id: 'site4', label: 'Restore Site #4: North Mill Yard & Vent Stacks' },
+        { id: 'site5', label: 'Restore Site #5: Mill Basin Clean Retrofit & Meadow' }
       ]
     }
   ];

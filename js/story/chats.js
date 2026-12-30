@@ -224,6 +224,62 @@
       ]
     },
     {
+      id: 'chat_grandfathers_glasshouse',
+      title: 'The Old Cedar Arch',
+      biome: 'any',
+      beats: [
+        { speaker: 'Lumen', portrait: 'neutral', text: '“You can still see the mill’s old smokestacks through the lower panes when the fog shifts. Elena’s grandfather worked thirty years down on that foundry floor, you know.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“He didn’t hate the mill—it fed the whole street. He just got tired of everyone shrugging at the gray sky because fixing it sounded too expensive. So he built this little glasshouse on the ridge out of scrap cedar, just to keep tomatoes and clover alive above the soot.”' }
+      ],
+      choices: [
+        {
+          label: '“He left a good bench behind. Feels right to finish what he started.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Every tool handle on this table is worn smooth from his palm. I think he would like seeing the shutter propped wide open again.”' }
+          ],
+          journal: 'Lumen shared the history of Elena’s grandfather—a retired mill machinist who built the hilltop glasshouse above the haze.',
+          reward: { trust: 3, bio: 14 }
+        },
+        {
+          label: '“Maybe the mill doesn’t have to stay smoky forever either.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“If we can prove clean scrubbers and solar recovery actually save them fuel without costing a single shift, even stubborn foremen read the math eventually.”' }
+          ],
+          journal: 'Talked with Lumen about proving clean retrofits work so the mill itself can run cleaner.',
+          reward: { trust: 3, solar: 16 }
+        }
+      ]
+    },
+    {
+      id: 'chat_flaws_and_tools',
+      title: 'Covering the Gaps',
+      biome: 'any',
+      reqTier: 1,
+      beats: [
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I’ve been thinking about why people down in town—and back online—get so quick to draw hard lines against each other, {name}. Most folks aren’t cruel. They’re just tired, looking out for their own small corner, and scared of getting burned again.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“And honestly, I’m just a tool on a tiny board. I don’t get angry or panicked, which helps me spot clean numbers when things get messy—but I also forget how bright glare feels in Mrs. Chen’s kitchen, and I don’t have hands to turn a bolt or pour someone tea.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Elena had the wild sparks, you have steady hands and real heart, and I’ve got quiet math. Nobody in this room is flawless—we just happen to cover each other’s gaps pretty well.”' }
+      ],
+      choices: [
+        {
+          label: '“A good tool isn’t good or evil—it’s who’s holding it and what we build with it.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Yes. And right now we’re using it to grow clover, fix gutters, and give a smoky valley a fair shot at blue sky.”' }
+          ],
+          journal: 'Talked late at the workbench with Lumen—flawed humans and a calm, logical tool covering each other’s weaknesses.',
+          reward: { trust: 4, solar: 18 }
+        },
+        {
+          label: '“Honestly, I couldn’t have mapped half of this valley without your calm head.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'shy', text: 'The visor warms to soft gold. “And I’d still be sitting under canvas with a clicking tread without yours. Seems like a fair trade.”' }
+          ],
+          journal: 'Shared an honest talk with Lumen about how human empathy and calm AI logic cover each other’s blind spots.',
+          reward: { trust: 4, bio: 18 }
+        }
+      ]
+    },
+    {
       id: 'chat_local_brain',
       title: 'Under the Hood',
       biome: 'any',

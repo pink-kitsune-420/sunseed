@@ -17,11 +17,22 @@ All game dialogue lives in small, focused modules under `js/story/`:
 
 ---
 
-## 2. Character Voice Cards & Canon Backstory
+## 2. World, Theme & Character Voice Cards
 
+### The World & The Mill
+- **Smog Valley & The Mill**: The mill down in the basin is **still active** — a 40-year-old local foundry and workshop run by tired, stubborn shift mechanics and a thin-margin foreman, *not* a cartoon evil megacorp. Its smoke and scrap represent ordinary human short-sightedness, self-interest, and apathy (*"it's always been this way, cleaning up costs too much"*).
+- **The Hope Arc**: Rather than tearing the mill down or putting people out of work, `{name}`, Lumen, and neighbors like Mara prove cheap, open-source scrubbing and clean power work in the real world — until Mara walks your plain-paper numbers straight into the mill's shift office and the crew retrofits their own stacks cleanly without losing a single shift.
+- **Elena's Grandfather & The Glasshouse**: A retired mill machinist and stubborn gardener who worked the valley for thirty years, built the arched cedar glasshouse on the ridge above the soot to keep growing tomatoes and clover, and left Elena his workbench and tools.
+
+### Core Theme (Show, Never Preach)
+- Humans naturally protect their own corner, fall into bias, and split into fabricated *"us vs. them"* sides.
+- AI is simply a **tool** — calmer and more logical than humans, yet missing steady hands, lived warmth, and human judgment. What matters is who holds it and how it is used.
+- Everyone has flaws — humans and AI alike. When people drop the fabricated sides and **cover each other's weaknesses**, they become capable of what none of them could pull off alone.
+
+### Character Voices
 - **Prologue / Field Narrator**: Spare, sensory, unhurried. Rain on glass, cold tea, cedar, brass keys. Show small lived-in details instead of explaining the theme.
 - **Elena**: Fast-thinking, creative ADHD mind who lives in software and code (assembled Lumen's prototype with AI guidance rather than hardware experience). Built Lumen to help catch her racing thoughts and keep her ideas organized. Currently offline at her aunt's coastal cabin with her friend **Priya** writing up the clean-room proof. Warm, casual, never corporate.
-- **Lumen**: Gentle, modest, slightly literal (*Mosscap / Baymax* warmth). Runs on a 5-watt board (Elena's code + `{name}`'s power-routing notes). Works great on a quiet desk, a bit too delicate for travel—stayed on the bench and loves teaming up with `{name}` on repairs and valley builds.
+- **Lumen**: Gentle, modest, slightly literal (*Mosscap / Baymax* warmth). Runs on a 5-watt board (Elena's code + `{name}`'s power-routing notes). Calm, logical, never preachy — aware of its own blind spots and glad to team up with `{name}` on repairs and valley builds.
 - **Player (`{name}`)**: Quiet, steady-handed hardware maker who stopped posting schematics online after getting tired of strangers picking fights. Short, natural replies — never thesis statements.
 
 ---

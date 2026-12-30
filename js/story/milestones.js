@@ -112,8 +112,8 @@
       title: 'Warm Tomatoes',
       beats: [
         { speaker: 'Mara', portrait: 'neighbor', text: 'Evening sun hits the valley like poured apricot juice. Mara steps inside without knocking this time, balancing a wooden crate of warm heirloom tomatoes.' },
-        { speaker: 'Mara', portrait: 'neighbor', text: 'Resting on top is a small hand-knit yellow mat far too fancy for a workbench.' },
-        { speaker: 'Lumen', portrait: 'happy', text: '“For my treads? I will do my very best not to track mud on it.”' }
+        { speaker: 'Mara', portrait: 'neighbor', text: '“Also—thought you two should know,” she adds, setting a hand-knit yellow mat on top for Lumen’s treads. “I walked your plain-paper scrubber numbers into the mill foreman’s shift office this morning. Stubborn old crew finally signed off on retrofitting the stacks—and nobody’s losing a shift.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Wait—they’re really converting the stacks?! And a mat for my treads too? I will do my very best not to track mud on it.”' }
       ],
       choices: [
         {
