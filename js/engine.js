@@ -1890,7 +1890,7 @@
         targetTab: 'harmony',
         subPhase: site1.scanned ? 'setup' : 'scan',
         text: !site1.scanned
-          ? '“See that ash-choked ridge ditch right outside? Open Valley so I can analyze a soil sample jar—we’ll design a Clover & Sunflower Bio-Strip recipe and plan what to build!”'
+          ? '“See that ash-choked ridge ditch right outside? Click the arched window glass (or open Valley) so I can analyze a soil sample jar—we’ll design a Clover & Sunflower Bio-Strip recipe and plan what to build!”'
           : '“That sample jar gave us our Clover & Sunflower Bio-Strip recipe! Install the Silt Trap & Root Mats in Valley to start healing the yard.”'
       };
     }
