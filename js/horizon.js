@@ -1661,7 +1661,114 @@
         drawSpareBenchProps();
       }
 
-      // 8. Cozy Greenhouse Care Moment Beacon & Crisp Pixel Corner Hover Brackets
+      // 8. Cozy Diegetic Station Pins, Active Hands Progress Bar & Pixel Hover Brackets
+      if (state && state.introComplete) {
+        var drawDiegeticPin = function (cx, cy, icon, bg, border) {
+          var py = Math.round(cy + (reduced ? 0 : Math.sin(time * 3.6 + cx * 0.05) * 2));
+          ctx.fillStyle = border || '#264336';
+          ctx.fillRect(cx - 10, py - 10, 20, 20);
+          ctx.fillStyle = bg || '#fff8e1';
+          ctx.fillRect(cx - 8, py - 8, 16, 16);
+          ctx.save();
+          ctx.font = '11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(icon, cx, py + 1);
+          ctx.restore();
+        };
+
+        var drawStationProgress = function (cx, cy, pct, fillCol, icon) {
+          var bw = 48, bh = 9;
+          var bx = Math.round(clamp(cx - bw / 2, 8, W - bw - 8));
+          var by = Math.round(clamp(cy - bh / 2, 8, H - bh - 8));
+          ctx.fillStyle = '#1f3329';
+          ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+          ctx.fillStyle = '#f3ebd4';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = fillCol || '#43b37a';
+          ctx.fillRect(bx, by, Math.round(bw * clamp(pct, 0, 1)), bh);
+          if (icon) {
+            ctx.save();
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(icon, bx + bw / 2, by - 8);
+            ctx.restore();
+          }
+        };
+
+        var activeChoreNow = state.activeChore || null;
+        var autoWaterOn = Boolean((state.lumenTier || 0) >= 1 && state.autoWaterEnabled !== false && !state.lumenNapping && !ecoActiveNow);
+        var autoHarvestOn = Boolean((state.lumenTier || 0) >= 2 && state.autoHarvestEnabled !== false && !state.lumenNapping && !ecoActiveNow);
+        var hasMagSorter = Boolean(state.printedCounts && state.printedCounts.magnetic_sorter >= 1 && state.autoSortEnabled !== false && !ecoActiveNow);
+
+        // Bay attention pins (ripe harvest or thirsty water)
+        var maxSun = state.planterCount || 2;
+        var maxShade = (state.unlockedCrops && state.unlockedCrops.mycelium) ? (state.shadeBayCount || 0) : 0;
+        for (var bi = 0; bi < 12; bi++) {
+          if (bi < 6 && bi >= maxSun) continue;
+          if (bi >= 6 && (bi - 6) >= maxShade) continue;
+          var bp = state.planters && state.planters[bi];
+          if (!bp || !bp.cropId) continue;
+          var br = getBayRect(bi);
+          var isChoringBay = activeChoreNow && (
+            ((activeChoreNow.type === 'water_bay' || activeChoreNow.type === 'harvest_bay') && activeChoreNow.slotIdx === bi) ||
+            ((activeChoreNow.type === 'water_all' || activeChoreNow.type === 'harvest_all') && Array.isArray(activeChoreNow.slots) && activeChoreNow.slots[activeChoreNow.doneCount || 0] === bi)
+          );
+          if (isChoringBay) continue;
+          if (bp.growth >= 100 && !autoHarvestOn) {
+            drawDiegeticPin(br.cx, br.y - 6, '🌿', '#fff4cc', '#2e6b48');
+          } else if (bp.moisture <= 55 && bp.growth < 100 && !autoWaterOn) {
+            drawDiegeticPin(br.cx, br.y - 6, '💧', '#e3f7fc', '#246b82');
+          }
+        }
+
+        // Glass arch pin when dusty (<75%)
+        if ((state.lumenTier || 0) < 3 && (state.panelClarity != null ? state.panelClarity : 100) < 75 && !(activeChoreNow && activeChoreNow.type === 'wipe_panels')) {
+          drawDiegeticPin(320, 62, '🧹', '#fff8e2', '#7a5c28');
+        }
+        // Scrap crate glint when pile is plentiful & Stage >= 1
+        var stageDone = Boolean((state.stats && ((state.stats.wipes || 0) >= 1 || (state.stats.harvests || 0) >= 1)) || (state.engLevel || 1) >= 2);
+        if (stageDone && !hasMagSorter && (state.scrapPool != null ? state.scrapPool : 100) >= 75 && !(activeChoreNow && activeChoreNow.type === 'salvage')) {
+          drawDiegeticPin(140, 276, '♻️', '#f9efd8', '#7a5424');
+        }
+        // Low battery spark on left power wall
+        var maxBattNow = Sunseed.getMaxBattery ? Sunseed.getMaxBattery(state) : 120;
+        var battPctRoom = ((state.resources && state.resources.solar) || 0) / Math.max(1, maxBattNow);
+        if (battPctRoom <= 0.35 && !(activeChoreNow && activeChoreNow.type === 'crank_dynamo')) {
+          drawDiegeticPin(49, 158, '⚡', '#fff3c4', '#9e6816');
+        }
+        // Low rain barrel droplet
+        var curWaterRoom = (state.resources && state.resources.water) || 0;
+        if (curWaterRoom < 25 && !(activeChoreNow && activeChoreNow.type === 'filter_water')) {
+          drawDiegeticPin(510, 112, '💧', '#dff6fc', '#1f6a82');
+        }
+
+        // Floating progress bar right over the active station Your Hands are tending!
+        if (activeChoreNow) {
+          var cFrac = clamp((activeChoreNow.elapsed || 0) / Math.max(0.1, activeChoreNow.duration || 1), 0, 1);
+          if (activeChoreNow.type === 'wipe_panels') {
+            drawStationProgress(320, 74, cFrac, '#f0be4a', '🧹');
+          } else if (activeChoreNow.type === 'salvage') {
+            drawStationProgress(140, 278, cFrac, '#c9883c', '♻️');
+          } else if (activeChoreNow.type === 'filter_water') {
+            drawStationProgress(510, 112, cFrac, '#43b3cf', '💧');
+          } else if (activeChoreNow.type === 'crank_dynamo') {
+            drawStationProgress(49, 158, cFrac, '#f2b738', '⚡');
+          } else if (activeChoreNow.type === 'water_bay' && activeChoreNow.slotIdx != null) {
+            var wbr = getBayRect(activeChoreNow.slotIdx);
+            drawStationProgress(wbr.cx, wbr.y - 8, cFrac, '#43b3cf', '💧');
+          } else if (activeChoreNow.type === 'harvest_bay' && activeChoreNow.slotIdx != null) {
+            var hbr = getBayRect(activeChoreNow.slotIdx);
+            drawStationProgress(hbr.cx, hbr.y - 8, cFrac, '#43b37a', '🌿');
+          } else if ((activeChoreNow.type === 'water_all' || activeChoreNow.type === 'harvest_all') && Array.isArray(activeChoreNow.slots)) {
+            var curSlot = activeChoreNow.slots[Math.min(activeChoreNow.slots.length - 1, activeChoreNow.doneCount || 0)];
+            var abr = getBayRect(curSlot != null ? curSlot : 0);
+            drawStationProgress(abr.cx, abr.y - 8, cFrac, activeChoreNow.type === 'water_all' ? '#43b3cf' : '#43b37a', activeChoreNow.type === 'water_all' ? '💧' : '🌿');
+          }
+        }
+      }
+
       if (state && state.introComplete && state.activeMoment && state.activeMoment.id && Sunseed.CARE_MOMENTS) {
         var amDef = Sunseed.CARE_MOMENTS.find(function (m) { return m.id === state.activeMoment.id; });
         if (amDef && amDef.canvasPos) {
@@ -1688,6 +1795,7 @@
         else if (hoverTarget === 'battery') drawHoverBrackets(BATTERY_RECT.x, BATTERY_RECT.y, BATTERY_RECT.w, BATTERY_RECT.h, '#9ef5cb');
         else if (hoverTarget === 'rain_barrel') drawHoverBrackets(RAIN_BARREL_RECT.x, RAIN_BARREL_RECT.y, RAIN_BARREL_RECT.w, RAIN_BARREL_RECT.h, '#8ceee2');
         else if (hoverTarget === 'ladder') drawHoverBrackets(LADDER_RECT.x, LADDER_RECT.y, LADDER_RECT.w, LADDER_RECT.h, '#ffe89c');
+        else if (hoverTarget === 'window') drawHoverBrackets(WINDOW_RECT.x + 12, WINDOW_RECT.y + 8, WINDOW_RECT.w - 24, WINDOW_RECT.h - 16, '#ffe89c');
         else if (hoverTarget === 'tools') drawHoverBrackets(TOOLS_RECT.x, TOOLS_RECT.y, TOOLS_RECT.w, TOOLS_RECT.h, '#ffe89c');
         else if (hoverTarget === 'shelf_upg') drawHoverBrackets(SHELF_RECT.x, SHELF_RECT.y, SHELF_RECT.w, SHELF_RECT.h, '#ffe89c');
         else if (hoverTarget.indexOf('bay_') === 0) {
@@ -1737,7 +1845,7 @@
       }
       if (inRect(pt, LUMEN_RECT)) return 'lumen';
       if (state.printerUnlocked && inRect(pt, PRINTER_RECT)) return 'printer';
-      if ((!opts.canOpenTab || opts.canOpenTab('build')) && inRect(pt, BATTERY_RECT)) return 'battery';
+      if (inRect(pt, BATTERY_RECT)) return 'battery';
       if (inRect(pt, RAIN_BARREL_RECT)) return 'rain_barrel';
       if (state.unlockedCrops && state.unlockedCrops.mycelium) {
         for (var j = 0; j < (state.shadeBayCount || 0); j++) {
@@ -1748,7 +1856,7 @@
         if (inRect(pt, getBayRect(i))) return 'bay_' + i;
       }
       if (inRect(pt, LADDER_RECT)) return 'ladder';
-      if ((!opts.canOpenTab || opts.canOpenTab('build')) && inRect(pt, TOOLS_RECT)) return 'tools';
+      if (inRect(pt, TOOLS_RECT)) return 'tools';
       if ((!opts.canOpenTab || opts.canOpenTab('upgrades')) && inRect(pt, SHELF_RECT)) return 'shelf_upg';
       if (inRect(pt, WINDOW_RECT)) return 'window';
       return null;
@@ -1817,9 +1925,17 @@
       } else if (hit === 'lumen') {
         spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 16, '#ffe89c', 8);
         if (opts.onLumenClick) opts.onLumenClick();
-      } else if (hit === 'ladder') {
-        spawnBurst(595, 54, '#ffe89c', 8);
+      } else if (hit === 'ladder' || hit === 'window') {
+        spawnBurst(hit === 'ladder' ? 595 : 320, hit === 'ladder' ? 54 : 74, '#ffe89c', 8);
         if (opts.onLadderClick) opts.onLadderClick();
+      } else if (hit === 'tools') {
+        spawnBurst(140, 290, '#e8d09c', 8);
+        if (opts.onScrapClick) opts.onScrapClick();
+        else if (opts.onSceneSpotClick) opts.onSceneSpotClick('tools');
+      } else if (hit === 'battery') {
+        spawnBurst(49, 195, '#ffe384', 8);
+        if (opts.onBatteryClick) opts.onBatteryClick();
+        else if (opts.onSceneSpotClick) opts.onSceneSpotClick('battery');
       } else if (hit && hit.indexOf('bay_') === 0) {
         if (opts.onBayClick) opts.onBayClick(parseInt(hit.slice(4), 10));
       } else if (hit) {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229aq">
+  <link rel="stylesheet" href="styles.css?v=20261229ar">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -26,9 +26,9 @@
       </div>
 
       <div class="resource-strip" aria-label="Resources">
-        <div class="r-pill r-solar" title="Greenhouse Battery Bank (Current / Max Wh) &amp; live charge/discharge rate">
+        <button type="button" class="r-pill r-solar r-solar-btn" id="pill-solar" title="Click for Power &amp; Weather Diagnostics (Gen vs. Load breakdown, Forecast &amp; Eco settings)">
           <span>⚡</span><strong id="res-solar-val">60/120 Wh</strong><em id="res-solar-rate">+0W</em>
-        </div>
+        </button>
         <div class="r-pill r-water" id="pill-water" title="Greenhouse Rain Barrel (Current / Max L) — rain fills it naturally, or pump the yard well anytime">
           <span>💧</span><strong id="res-water-val">80/100 L</strong><em id="res-water-rate">+10/m</em>
         </div>
@@ -82,6 +82,24 @@
           <span id="care-moment-icon">🍂</span>
           <span id="care-moment-text">Gutter Leaf Screen · Clear (+28L 💧)</span>
         </button>
+        <!-- Floating Room Bottom Overlays (Guide on bottom-left · Ready shortcuts on bottom-right — zero layout push!) -->
+        <div class="room-bottom-overlays">
+          <div id="lumen-guide-strip" class="lumen-guide-strip" hidden>
+            <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
+            <div class="tut-hint-body">
+              <div class="tut-speaker-row">
+                <span id="lumen-guide-speaker" class="tut-speaker-tag">LUMEN · 1/7</span>
+                <button id="btn-skip-tut" class="tut-skip-btn" type="button" hidden>Skip</button>
+              </div>
+              <span id="lumen-guide-text" class="tut-hint-text"></span>
+            </div>
+          </div>
+          <div id="steward-strip" class="room-ready-pills" hidden aria-label="Ready workshop alerts">
+            <button id="btn-steward-tuning" class="room-alert-pill is-lab" type="button" hidden>🧪 Tuning Ready</button>
+            <button id="btn-steward-basket" class="room-alert-pill is-trust" type="button" hidden>🎁 Basket +3♡</button>
+            <button id="btn-steward-coop" class="room-alert-pill is-craft" type="button" hidden>🤝 Project Ready</button>
+          </div>
+        </div>
       </div>
 
       <!-- Integrated Slim Progress Bezel (shows Active Hotspot & clickable Landmark pips) -->
@@ -111,21 +129,50 @@
       </div>
     </section>
 
-      <!-- Unified Greenhouse Care & Live Bays Tray (visible on BOTH Desktop & Mobile below the room) -->
-      <section id="greenhouse-bench-tray" class="greenhouse-bench-tray" aria-label="Greenhouse care and bays">
-        <div id="lumen-guide-strip" class="lumen-guide-strip" hidden>
-          <img src="assets/lumen-neutral.png" alt="Lumen" class="tut-lumen-avatar">
-          <div class="tut-hint-body">
-            <div class="tut-speaker-row">
-              <span id="lumen-guide-speaker" class="tut-speaker-tag">LUMEN · 1/6</span>
-              <button id="btn-skip-tut" class="tut-skip-btn" type="button" hidden>Skip Guide</button>
-            </div>
-            <span id="lumen-guide-text" class="tut-hint-text"></span>
+      <!-- Slim Fixed 2-Row Greenhouse Dock (Row 1: Rim Care & Hands/AI · Row 2: Compact Mini-Bays & Pantry) -->
+      <section id="greenhouse-bench-tray" class="greenhouse-bench-tray" aria-label="Greenhouse dock and mini-bays">
+        <!-- Row 1: Fixed 5-Button Care Rim + Compact Hands/AI Status Pill -->
+        <div class="rim-toolbar-row">
+          <div id="quick-care-actions" class="quick-care-actions" aria-label="Fixed greenhouse care switchboard">
+            <button id="btn-quick-wipe" class="chore-btn quick-care-btn" type="button" title="Rinse Roof &amp; Glass (or click the glass arch in the room)">
+              <span id="quick-wipe-fill" class="chore-fill" style="width: 0%;"></span>
+              <span class="chore-label quick-btn-inline">
+                <span id="quick-wipe-label">🧹 Glass</span>
+                <small id="quick-wipe-sub">20%</small>
+              </span>
+            </button>
+            <button id="btn-quick-salvage" class="chore-btn chore-salvage quick-care-btn" type="button" title="Sort Valley Scrap (or click the scrap crate on the workbench)">
+              <span id="quick-salvage-fill" class="chore-fill" style="width: 0%;"></span>
+              <span class="chore-label quick-btn-inline">
+                <span id="quick-salvage-label">♻️ Sort</span>
+                <small id="quick-salvage-sub">Soon</small>
+              </span>
+            </button>
+            <button id="btn-quick-water" class="chore-btn chore-water quick-care-btn" type="button" title="Pump Yard Well Water (or click the rain barrel)">
+              <span id="quick-water-fill" class="chore-fill" style="width: 0%;"></span>
+              <span class="chore-label quick-btn-inline">
+                <span id="quick-water-label">💧 Pump</span>
+                <small id="quick-water-sub">80L</small>
+              </span>
+            </button>
+            <button id="btn-quick-dynamo" class="chore-btn chore-dynamo quick-care-btn" type="button" title="Crank Backup Dynamo (+15 Wh) — or click the left battery wall">
+              <span id="quick-dynamo-fill" class="chore-fill" style="width: 0%;"></span>
+              <span class="chore-label quick-btn-inline">
+                <span id="quick-dynamo-label">⚡ Crank</span>
+                <small id="quick-dynamo-sub">+15</small>
+              </span>
+            </button>
+            <button id="btn-quick-eco" class="chore-btn chore-eco quick-care-btn" type="button" title="Toggle Low-Power Eco Mode (−60%W)">
+              <span class="chore-label quick-btn-inline">
+                <span id="quick-eco-label">🌙 Eco</span>
+                <small id="quick-eco-sub">OFF</small>
+              </span>
+            </button>
           </div>
-        </div>
-        <div id="workshop-activity-bar" class="activity-bar" aria-label="Hands and AI workshop activity">
-          <button id="act-pill-hands" class="act-pill is-hands" type="button" title="Your Hands &amp; Assembly Bots (tap to open Active Jobs)">🧑‍🔧 Hands: Idle</button>
-          <button id="act-pill-ai" class="act-pill is-ai" type="button" title="Lumen AI Compute &amp; Auto-Chores (tap to open Active Jobs)">🧠 AI 0/1: Idle</button>
+          <div id="workshop-activity-bar" class="activity-bar" aria-label="Hands and AI workshop activity">
+            <button id="act-pill-hands" class="act-pill is-hands" type="button" title="Your Hands &amp; Assembly Bots (tap to open Active Jobs)">🧑‍🔧 Idle</button>
+            <button id="act-pill-ai" class="act-pill is-ai" type="button" title="Lumen AI Compute &amp; Auto-Chores (tap to open Active Jobs)">🧠 0/1</button>
+          </div>
         </div>
         <div id="workshop-activity-drawer" class="activity-drawer" hidden aria-live="polite">
           <div class="activity-drawer-head">
@@ -134,91 +181,50 @@
           </div>
           <div id="activity-drawer-body" class="activity-drawer-body"></div>
         </div>
-        <div id="quick-care-actions" class="quick-care-actions" aria-label="Fixed greenhouse care switchboard">
-          <button id="btn-quick-wipe" class="chore-btn quick-care-btn" type="button">
-            <span id="quick-wipe-fill" class="chore-fill" style="width: 0%;"></span>
-            <span class="chore-label quick-btn-stack">
-              <span id="quick-wipe-label">🧹 Glass</span>
-              <small id="quick-wipe-sub">20% · Rinse</small>
-            </span>
-          </button>
-          <button id="btn-quick-salvage" class="chore-btn chore-salvage quick-care-btn" type="button">
-            <span id="quick-salvage-fill" class="chore-fill" style="width: 0%;"></span>
-            <span class="chore-label quick-btn-stack">
-              <span id="quick-salvage-label">♻️ Sort</span>
-              <small id="quick-salvage-sub">Stage 1</small>
-            </span>
-          </button>
-          <button id="btn-quick-water" class="chore-btn chore-water quick-care-btn" type="button">
-            <span id="quick-water-fill" class="chore-fill" style="width: 0%;"></span>
-            <span class="chore-label quick-btn-stack">
-              <span id="quick-water-label">💧 Pump</span>
-              <small id="quick-water-sub">80/100 L</small>
-            </span>
-          </button>
-          <button id="btn-quick-dynamo" class="chore-btn chore-dynamo quick-care-btn" type="button">
-            <span id="quick-dynamo-fill" class="chore-fill" style="width: 0%;"></span>
-            <span class="chore-label quick-btn-stack">
-              <span id="quick-dynamo-label">⚡ Crank</span>
-              <small id="quick-dynamo-sub">+15 Wh</small>
-            </span>
-          </button>
-          <button id="btn-quick-eco" class="chore-btn chore-eco quick-care-btn" type="button" title="Toggle Low-Power Eco Mode (−60%W)">
-            <span class="chore-label quick-btn-stack">
-              <span id="quick-eco-label">🌙 Eco</span>
-              <small id="quick-eco-sub">OFF</small>
-            </span>
-          </button>
-        </div>
-        <div id="steward-strip" class="steward-strip" hidden aria-label="Fixed workshop shortcuts">
-          <button id="btn-steward-tuning" class="steward-pill is-lab is-idle" type="button">🧪 Tuning</button>
-          <button id="btn-steward-basket" class="steward-pill is-trust is-idle" type="button">🎁 Basket</button>
-          <button id="btn-steward-coop" class="steward-pill is-craft is-idle" type="button">🤝 Project</button>
-        </div>
-        <!-- Greenhouse Bays (Sunlit Sill 0..5 + Dedicated Shaded Mushroom Rack 6..11) -->
+
+        <!-- Row 2: Compact Mini-Bays & Inline Pantry Strip -->
         <div id="bench-bays-col" class="bench-col bench-planters-col">
-          <div class="ai-head">
-            <span class="bench-label">☀ Sunlit Bays (<span id="planter-count-label">2/6</span>)</span>
-            <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Sun Bay (⚙ 10)</button>
-          </div>
-          <div class="bay-batch-bar" aria-label="Fixed greenhouse bay batch controls">
-            <button id="btn-steward-harvest-all" class="steward-pill is-grow is-idle" type="button">🌿 Harvest All (0)</button>
-            <button id="btn-steward-water-all" class="steward-pill is-water is-idle" type="button">💧 Water All (0)</button>
-          </div>
-          <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
-          <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry, bio-processor and co-op barter">
-            <div class="pantry-chips">
-              <div id="pantry-sprouts" class="pantry-chip">
-                <span class="pantry-label">☘ <strong id="pantry-sprouts-val">0</strong></span>
-                <button id="btn-proc-sprouts" class="pantry-proc-btn" type="button" title="Process Sprouts into Bio-Cultures (1→1 🌱)" disabled>+🌱 Bio</button>
-                <button id="btn-barter-sprouts" class="pantry-barter-btn" type="button" title="Barter Sprouts at Co-Op (1→1 🪙)" hidden disabled>+🪙 Co-Op</button>
-              </div>
-              <div id="pantry-algae" class="pantry-chip" hidden>
-                <span class="pantry-label">🧪 <strong id="pantry-algae-val">0</strong></span>
-                <button id="btn-proc-algae" class="pantry-proc-btn" type="button" title="Process Algae into Bio-Cultures (1→2 🌱)" disabled>+2🌱 Bio</button>
-                <button id="btn-barter-algae" class="pantry-barter-btn" type="button" title="Barter Algae at Co-Op (1→2 🪙)" hidden disabled>+2🪙 Co-Op</button>
-              </div>
-              <div id="pantry-biochar" class="pantry-chip" hidden>
-                <span class="pantry-label">🍄 <strong id="pantry-biochar-val">0</strong></span>
-                <button id="btn-proc-biochar" class="pantry-proc-btn" type="button" title="Process Biochar into Bio-Cultures (1→3 🌱)" disabled>+3🌱 Bio</button>
-                <button id="btn-barter-biochar" class="pantry-barter-btn" type="button" title="Barter Biochar at Co-Op (1→3 🪙)" hidden disabled>+3🪙 Co-Op</button>
-              </div>
-              <span id="pantry-credits-chip" class="tiny-chip chip-credits" hidden title="Community Co-Op Barter Credits">🪙 <strong id="pantry-credits-val">0</strong></span>
+          <div class="mini-bays-head">
+            <div class="mini-bays-left">
+              <span class="bench-label">☀ Bays <span id="planter-count-label">2/6</span></span>
+              <button id="btn-steward-harvest-all" class="mini-batch-btn is-grow is-idle" type="button">🌿 All (0)</button>
+              <button id="btn-steward-water-all" class="mini-batch-btn is-water is-idle" type="button">💧 All (0)</button>
+              <button id="btn-add-planter" class="mini-add-bay-btn" type="button" hidden>+ Bay</button>
             </div>
-            <label class="inline-check pantry-auto-check" id="pantry-auto-wrap" hidden>
-              <input type="checkbox" id="toggle-auto-process"> 🤖 Auto-process
-            </label>
+            <div id="pantry-bar" class="pantry-bar is-inline" aria-label="Crop pantry, bio-processor and co-op barter">
+              <div class="pantry-chips">
+                <div id="pantry-sprouts" class="pantry-chip">
+                  <span class="pantry-label">☘ <strong id="pantry-sprouts-val">0</strong></span>
+                  <button id="btn-proc-sprouts" class="pantry-proc-btn" type="button" title="Process Sprouts into Bio-Cultures (1→1 🌱)" disabled>+🌱</button>
+                  <button id="btn-barter-sprouts" class="pantry-barter-btn" type="button" title="Barter Sprouts at Co-Op (1→1 🪙)" hidden disabled>+🪙</button>
+                </div>
+                <div id="pantry-algae" class="pantry-chip" hidden>
+                  <span class="pantry-label">🧪 <strong id="pantry-algae-val">0</strong></span>
+                  <button id="btn-proc-algae" class="pantry-proc-btn" type="button" title="Process Algae into Bio-Cultures (1→2 🌱)" disabled>+2🌱</button>
+                  <button id="btn-barter-algae" class="pantry-barter-btn" type="button" title="Barter Algae at Co-Op (1→2 🪙)" hidden disabled>+2🪙</button>
+                </div>
+                <div id="pantry-biochar" class="pantry-chip" hidden>
+                  <span class="pantry-label">🍄 <strong id="pantry-biochar-val">0</strong></span>
+                  <button id="btn-proc-biochar" class="pantry-proc-btn" type="button" title="Process Biochar into Bio-Cultures (1→3 🌱)" disabled>+3🌱</button>
+                  <button id="btn-barter-biochar" class="pantry-barter-btn" type="button" title="Barter Biochar at Co-Op (1→3 🪙)" hidden disabled>+3🪙</button>
+                </div>
+                <span id="pantry-credits-chip" class="tiny-chip chip-credits" hidden title="Community Co-Op Barter Credits">🪙 <strong id="pantry-credits-val">0</strong></span>
+              </div>
+              <label class="inline-check pantry-auto-check" id="pantry-auto-wrap" hidden>
+                <input type="checkbox" id="toggle-auto-process"> 🤖 Auto
+              </label>
+            </div>
           </div>
-          <div id="planters-grid" class="planter-grid" data-count="2"></div>
+          <div id="bay-guide-bar" class="bay-guide-bar" hidden aria-label="Unlocked greenhouse bay guide"></div>
+          <div id="planters-grid" class="planter-grid is-compact" data-count="2"></div>
           <div id="shade-rack-section" class="shade-rack-section" hidden>
             <div class="ai-head">
-              <span class="bench-label">🍄 Shaded Mushroom Rack (<span id="shade-count-label">0/6</span>)</span>
-              <button id="btn-add-shade-bay" class="buy-btn" type="button">+ Add Shade Bay (⚙ 18)</button>
+              <span class="bench-label">🍄 Shade Rack (<span id="shade-count-label">0/6</span>)</span>
+              <button id="btn-add-shade-bay" class="mini-add-bay-btn" type="button">+ Shade Bay</button>
             </div>
-            <div class="shade-rack-note">Cool cedar rack beneath the bench — oyster mushrooms thrive in shade, never direct sun.</div>
-            <div id="shade-planters-grid" class="planter-grid" data-count="0"></div>
+            <div id="shade-planters-grid" class="planter-grid is-compact" data-count="0"></div>
           </div>
-          <div id="bench-no-death-hint" class="muted-note tiny-hint">Zero plant or algae death — dry/unbalanced bays pause until tended.</div>
+          <div id="bench-no-death-hint" class="muted-note tiny-hint" hidden>Zero plant death — dry bays pause safely until tended.</div>
         </div>
       </section>
 
@@ -311,7 +317,7 @@
         <section id="workshop-deck" class="workshop-deck">
         <div class="tab-bar" role="tablist" aria-label="Workshop tabs">
           <button class="tab-btn active" role="tab" aria-selected="true" data-tab="bench" id="tab-btn-bench" type="button">
-            Supplies <span id="supply-alert-dot" class="chat-dot" hidden></span>
+            Market <span id="supply-alert-dot" class="chat-dot" hidden></span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="lumen" id="tab-btn-lumen" type="button" hidden>
             Lumen <span id="lumen-new-dot" class="tab-new-dot" hidden>NEW</span>
@@ -346,68 +352,17 @@
           </div>
         </div>
 
-        <!-- TAB 1: SUPPLIES (Roof Solar, Rainwater Cistern & Valley Recycling/Co-Op) -->
+        <!-- TAB 1: MARKET (Recycling Bench, Co-Op Barter & Greenhouse Automation — zero duplicate room buttons!) -->
         <div id="tab-bench" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-bench">
           <div id="bench-layout" class="bench-layout">
-            <!-- Roof Solar, Rainwater Cistern & Valley Recycling/Co-Op -->
             <div id="bench-supply-col" class="bench-col bench-side-col">
               <div class="station-row">
-                <div class="station-card">
+                <div id="station-salvage" class="station-card">
                   <div class="station-head">
-                    <strong>☀ Solar, Roof &amp; Glass</strong>
-                    <span id="clarity-pct-chip" class="tiny-chip soot-warn">20%</span>
-                  </div>
-                  <div class="station-explain">Soot dims both roof solar power &amp; sunlit bay growth; rinse to clear both.</div>
-                  <div class="scrap-pile-row">
-                    <span id="weather-status" class="weather-status">☀ Bright Sun (100%)</span>
-                    <span id="battery-wh-label" class="battery-wh-label">60/120 Wh</span>
-                  </div>
-                  <div class="meter-track">
-                    <div id="battery-bank-fill" class="meter-fill solar-batt" style="width: 50%;"></div>
-                  </div>
-                  <div id="clarity-sub" class="station-sub">Solar ×0.50 · Glass ×0.75 · Soot -2%/m</div>
-                  <div id="weather-forecast-line" class="station-sub weather-forecast-line">Tomorrow: ⛅ Partly Cloudy</div>
-                  <div id="power-balance-line" class="station-sub power-balance-line">Charging +0.4W · Gen +0.4 / Load −0.0W</div>
-                  <div id="power-loads-line" class="station-sub power-loads-line">Loads: Greenhouse 0.45W</div>
-                  <div class="eco-mode-row">
-                    <button id="btn-eco-mode" class="eco-toggle-btn" type="button">🌙 Eco Mode: OFF</button>
-                    <label class="inline-check eco-auto-check" title="Automatically switch into Low-Power Eco Mode during Cozy Night">
-                      <input type="checkbox" id="toggle-auto-eco-night"> Auto at Night
-                    </label>
-                  </div>
-                  <button id="btn-wipe-panels" class="chore-btn" type="button">
-                    <span id="wipe-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="wipe-btn-label" class="chore-label">🧹 Rinse Roof &amp; Glass</span>
-                  </button>
-                  <button id="btn-crank-dynamo" class="chore-btn chore-dynamo" type="button">
-                    <span id="dynamo-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="dynamo-btn-label" class="chore-label">⚡ Crank Backup Dynamo (+15 Wh)</span>
-                  </button>
-                </div>
-                <div id="station-water" class="station-card">
-                  <div class="station-head">
-                    <strong>💧 Rain Barrel &amp; Yard Well</strong>
-                    <span id="water-cap-chip" class="tiny-chip">80/100 L</span>
-                  </div>
-                  <div class="station-explain">Stores water for your bays. Rain refills the barrel naturally; pump the yard hand-well anytime it runs low.</div>
-                  <div class="scrap-pile-row">
-                    <span id="water-cost-sub" class="scrap-pile-status">Bay tend: 12 L</span>
-                    <span id="water-refill-rate" class="scrap-refill-rate">+3.0 L/m</span>
-                  </div>
-                  <div class="meter-track">
-                    <div id="water-cistern-fill" class="meter-fill water" style="width: 80%;"></div>
-                  </div>
-                  <button id="btn-filter-water" class="chore-btn chore-water" type="button">
-                    <span id="water-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="water-btn-label" class="chore-label">💧 Pump Well (+18 L)</span>
-                  </button>
-                </div>
-                <div id="station-salvage" class="station-card" hidden>
-                  <div class="station-head">
-                    <strong>♻️ Recycling &amp; Market</strong>
+                    <strong>♻️ Recycling &amp; Co-Op Market</strong>
                     <span id="coop-credits-chip" class="tiny-chip chip-credits">0 🪙</span>
                   </div>
-                  <div class="station-explain">Sort mill salvage or barter 🪙 Credits for specific building materials.</div>
+                  <div class="station-explain">Refine salvaged parts or trade 🪙 Credits from your Crop Pantry for specific materials. Sort scrap directly from the room or rim bar.</div>
                   <div class="scrap-pile-row">
                     <span id="scrap-pile-status" class="scrap-pile-status">Scrap pile: 100/100 · Cluttered</span>
                     <span id="scrap-refill-rate" class="scrap-refill-rate">+10.0/m</span>
@@ -467,10 +422,32 @@
                   <label class="inline-check eco-auto-check" id="auto-sort-toggle-wrap" hidden title="Magnetic Scrap Sorter automatically sorts scrap whenever pile is ≥45% full (−0.5W)">
                     <input type="checkbox" id="toggle-auto-sort" checked> 🧲 Magnetic Auto-Sort (−0.5W)
                   </label>
-                  <button id="btn-salvage" class="chore-btn chore-salvage" type="button">
-                    <span id="salvage-btn-fill" class="chore-fill" style="width: 0%;"></span>
-                    <span id="salvage-btn-label" class="chore-label">♻️ Collect &amp; Sort Scrap</span>
-                  </button>
+                </div>
+
+                <!-- Compact Forecast & Automation Card (full Power Diagnostics also available anytime by clicking ⚡ Wh in the top bar!) -->
+                <div class="station-card">
+                  <div class="station-head">
+                    <strong>🌤 Weather, Grid &amp; Automation</strong>
+                    <button id="btn-open-power-diag" class="tut-skip-btn" type="button">⚡ Power Details</button>
+                  </div>
+                  <div class="scrap-pile-row">
+                    <span id="market-weather-line" class="weather-status">☀ Sunny (100%)</span>
+                    <span id="water-cap-chip" class="tiny-chip">80/100 L</span>
+                  </div>
+                  <div id="market-forecast-line" class="station-sub">Tomorrow: ⛅ Partly Cloudy</div>
+                  <div class="scrap-pile-row">
+                    <span id="water-cost-sub" class="scrap-pile-status">Bay tend: 12 L</span>
+                    <span id="water-refill-rate" class="scrap-refill-rate">+3.0 L/m</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="water-cistern-fill" class="meter-fill water" style="width: 80%;"></div>
+                  </div>
+                  <div class="eco-mode-row">
+                    <button id="btn-eco-mode" class="eco-toggle-btn" type="button">🌙 Eco Mode: OFF</button>
+                    <label class="inline-check eco-auto-check" title="Automatically switch into Low-Power Eco Mode during Cozy Night">
+                      <input type="checkbox" id="toggle-auto-eco-night"> Auto at Night
+                    </label>
+                  </div>
                 </div>
               </div>
             </div>
@@ -946,7 +923,7 @@
     <!-- Persistent Matte-Black Mobile App Bottom Nav Bar (1-tap open/switch/minimize) -->
     <nav id="mobile-tablet-dock" class="mobile-tablet-dock" aria-label="Field Tablet navigation">
       <div class="mobile-dock-tabs" role="group" aria-label="Open Field Tablet section">
-        <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Supplies<span id="dock-dot-supply" class="dock-badge" hidden></span></button>
+        <button class="dock-tab-btn" data-dock-tab="bench" id="dock-btn-bench" type="button">Market<span id="dock-dot-supply" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="lumen" id="dock-btn-lumen" type="button" hidden>Lumen<span id="dock-dot-lumen" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="build" id="dock-btn-build" type="button" hidden>Build<span id="dock-dot-build" class="dock-badge" hidden></span></button>
         <button class="dock-tab-btn" data-dock-tab="upgrades" id="dock-btn-upgrades" type="button" hidden>Upgr<span id="dock-dot-upgrades" class="dock-badge" hidden></span></button>
@@ -963,6 +940,37 @@
 
   <!-- Toast -->
   <div id="toast-box" class="toast-box" aria-live="polite"></div>
+
+  <!-- Modal: Power & Weather Diagnostics (click ⚡ Wh in top bar anytime!) -->
+  <div id="modal-power" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="power-modal-title">
+    <div class="modal-card">
+      <div class="station-head">
+        <span class="modal-kicker">Greenhouse Microgrid</span>
+        <span id="clarity-pct-chip" class="tiny-chip soot-warn">20%</span>
+      </div>
+      <h2 id="power-modal-title">⚡ Power &amp; Weather Diagnostics</h2>
+      <div class="scrap-pile-row">
+        <span id="weather-status" class="weather-status">☀ Bright Sun (100%)</span>
+        <span id="battery-wh-label" class="battery-wh-label">60/120 Wh</span>
+      </div>
+      <div class="meter-track">
+        <div id="battery-bank-fill" class="meter-fill solar-batt" style="width: 50%;"></div>
+      </div>
+      <div id="clarity-sub" class="station-sub">Solar ×0.50 · Glass ×0.75 · Soot -2%/m</div>
+      <div id="weather-forecast-line" class="station-sub weather-forecast-line">Tomorrow: ⛅ Partly Cloudy</div>
+      <div id="power-balance-line" class="station-sub power-balance-line">Charging +0.4W · Gen +0.4 / Load −0.0W</div>
+      <div id="power-loads-line" class="station-sub power-loads-line">Loads: Greenhouse 0.45W</div>
+      <div class="eco-mode-row">
+        <button id="btn-modal-eco" class="eco-toggle-btn" type="button">🌙 Eco Mode: OFF</button>
+        <label class="inline-check eco-auto-check" title="Automatically switch into Low-Power Eco Mode during Cozy Night">
+          <input type="checkbox" id="toggle-modal-auto-eco"> Auto at Night
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-power-close">Done</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Edit Identity -->
   <div id="modal-identity" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="identity-modal-title">
@@ -1115,17 +1123,17 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229aq"></script>
-  <script defer src="js/data.js?v=20261229aq"></script>
-  <script defer src="js/story/prologue.js?v=20261229aq"></script>
-  <script defer src="js/story/chats.js?v=20261229aq"></script>
-  <script defer src="js/story/milestones.js?v=20261229aq"></script>
-  <script defer src="js/story/letters.js?v=20261229aq"></script>
-  <script defer src="js/story.js?v=20261229aq"></script>
-  <script defer src="js/dialogue.js?v=20261229aq"></script>
-  <script defer src="js/audio.js?v=20261229aq"></script>
-  <script defer src="js/engine.js?v=20261229aq"></script>
-  <script defer src="js/horizon.js?v=20261229aq"></script>
-  <script defer src="js/ui.js?v=20261229aq"></script>
+  <script defer src="js/pronouns.js?v=20261229ar"></script>
+  <script defer src="js/data.js?v=20261229ar"></script>
+  <script defer src="js/story/prologue.js?v=20261229ar"></script>
+  <script defer src="js/story/chats.js?v=20261229ar"></script>
+  <script defer src="js/story/milestones.js?v=20261229ar"></script>
+  <script defer src="js/story/letters.js?v=20261229ar"></script>
+  <script defer src="js/story.js?v=20261229ar"></script>
+  <script defer src="js/dialogue.js?v=20261229ar"></script>
+  <script defer src="js/audio.js?v=20261229ar"></script>
+  <script defer src="js/engine.js?v=20261229ar"></script>
+  <script defer src="js/horizon.js?v=20261229ar"></script>
+  <script defer src="js/ui.js?v=20261229ar"></script>
 </body>
 </html>

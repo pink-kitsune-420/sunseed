@@ -113,6 +113,14 @@
       seasonBadge: document.getElementById('season-badge'),
       resSolarVal: document.getElementById('res-solar-val'),
       resSolarRate: document.getElementById('res-solar-rate'),
+      pillSolar: document.getElementById('pill-solar'),
+      modalPower: document.getElementById('modal-power'),
+      btnOpenPowerDiag: document.getElementById('btn-open-power-diag'),
+      btnPowerClose: document.getElementById('btn-power-close'),
+      btnModalEco: document.getElementById('btn-modal-eco'),
+      toggleModalAutoEco: document.getElementById('toggle-modal-auto-eco'),
+      marketWeatherLine: document.getElementById('market-weather-line'),
+      marketForecastLine: document.getElementById('market-forecast-line'),
       pillWater: document.getElementById('pill-water'),
       resWaterVal: document.getElementById('res-water-val'),
       resWaterRate: document.getElementById('res-water-rate'),
@@ -329,19 +337,10 @@
       powerLoadsLine: document.getElementById('power-loads-line'),
       btnEcoMode: document.getElementById('btn-eco-mode'),
       toggleAutoEcoNight: document.getElementById('toggle-auto-eco-night'),
-      btnWipePanels: document.getElementById('btn-wipe-panels'),
-      wipeBtnFill: document.getElementById('wipe-btn-fill'),
-      wipeBtnLabel: document.getElementById('wipe-btn-label'),
-      btnCrankDynamo: document.getElementById('btn-crank-dynamo'),
-      dynamoBtnFill: document.getElementById('dynamo-btn-fill'),
-      dynamoBtnLabel: document.getElementById('dynamo-btn-label'),
       waterCapChip: document.getElementById('water-cap-chip'),
       waterCostSub: document.getElementById('water-cost-sub'),
       waterRefillRate: document.getElementById('water-refill-rate'),
       waterCisternFill: document.getElementById('water-cistern-fill'),
-      btnFilterWater: document.getElementById('btn-filter-water'),
-      waterBtnFill: document.getElementById('water-btn-fill'),
-      waterBtnLabel: document.getElementById('water-btn-label'),
       coopCreditsChip: document.getElementById('coop-credits-chip'),
       stationSalvage: document.getElementById('station-salvage'),
       scrapPileStatus: document.getElementById('scrap-pile-status'),
@@ -374,9 +373,6 @@
       btnBuyCirc: document.getElementById('btn-buy-circ'),
       salvageHaulLine: document.getElementById('salvage-haul-line'),
       salvageSub: document.getElementById('salvage-sub'),
-      btnSalvage: document.getElementById('btn-salvage'),
-      salvageBtnFill: document.getElementById('salvage-btn-fill'),
-      salvageBtnLabel: document.getElementById('salvage-btn-label'),
 
       lumenTierSection: document.getElementById('lumen-tier-section'),
       lumenModesSection: document.getElementById('lumen-modes-section'),
@@ -1027,17 +1023,47 @@
       onLadderClick: function () {
         var stS = engine.getState();
         if (stS.lumenTier >= 3) {
-          if (horizon) horizon.spawnFloatingText(580, 62, '✨ Auto-Rinse Active!', '#9ef5cb');
+          if (horizon) horizon.spawnFloatingText(320, 72, '✨ Auto-Rinse Active!', '#9ef5cb');
           return;
         }
         if (engine.startChore('wipe_panels')) {
           Sunseed.audio.playScrub();
-          if (horizon) horizon.spawnFloatingText(580, 62, '🪜 Rinsing roof & glass…', '#ffe89c');
+          if (horizon) horizon.spawnFloatingText(320, 72, '🧹 Rinsing roof & glass…', '#ffe89c');
           updateNumbers();
         } else if (stS.activeChore && stS.activeChore.type === 'wipe_panels') {
-          if (horizon) horizon.spawnFloatingText(580, 62, 'Rinsing glass…', '#fff8dc');
+          if (horizon) horizon.spawnFloatingText(320, 72, 'Rinsing glass…', '#fff8dc');
         } else if ((stS.panelClarity || 0) >= 99) {
-          if (horizon) horizon.spawnFloatingText(580, 62, '✨ Glass Already Clean!', '#9ef5cb');
+          if (horizon) horizon.spawnFloatingText(320, 72, '✨ Glass Already Clean!', '#9ef5cb');
+        }
+      },
+      onScrapClick: function () {
+        var uStg = engine.getUnlockStage();
+        if (uStg < 1) {
+          showToast('Complete your first harvest or glass rinse to start sorting scrap!');
+          return;
+        }
+        if (engine.startChore('salvage')) {
+          Sunseed.audio.playScrub();
+          if (horizon) horizon.spawnFloatingText(140, 276, '♻️ Sorting scrap…', '#f7dfb0');
+          updateNumbers();
+        } else {
+          var haulNow = engine.getScrapHaulInfo();
+          if (!haulNow.canSort) {
+            if (horizon) horizon.spawnFloatingText(140, 276, 'Scrap refilling…', '#e8d8b4');
+          }
+        }
+      },
+      onBatteryClick: function () {
+        var stB2 = engine.getState();
+        var maxB2 = Sunseed.getMaxBattery ? Sunseed.getMaxBattery(stB2) : 120;
+        if ((stB2.resources.solar || 0) < maxB2 - 1 && engine.startChore('crank_dynamo')) {
+          Sunseed.audio.playScrub();
+          if (horizon) horizon.spawnFloatingText(52, 168, '⚡ Cranking +15 Wh…', '#ffe384');
+          updateNumbers();
+        } else if (el.modalPower) {
+          Sunseed.audio.playScrub();
+          el.modalPower.hidden = false;
+          updateNumbers();
         }
       },
       onSceneSpotClick: function (spotId) {
@@ -1992,7 +2018,7 @@
       updateTabletStockStrip(st, uStage);
       el.pillParts.hidden = uStage < 1;
       el.pillTrust.hidden = uStage < 1 && (st.resources.trust || 0) <= 0;
-      el.stationSalvage.hidden = uStage < 1;
+      if (el.stationSalvage) el.stationSalvage.hidden = false;
       el.btnAddPlanter.hidden = uStage < 1;
       el.tabBtnBuild.hidden = uStage < 1;
       el.tabBtnLumen.hidden = uStage < 1;
@@ -2337,9 +2363,7 @@
 
       // Gentle non-blocking golden pulse on the exact single target tutorial action
       var tid = tutStep ? tutStep.id : '';
-      el.btnWipePanels.classList.toggle('tut-pulse', tid === 'rinse');
       if (el.btnQuickWipe) el.btnQuickWipe.classList.toggle('tut-pulse', tid === 'rinse');
-      el.btnSalvage.classList.toggle('tut-pulse', tid === 'sort');
       if (el.btnQuickSalvage) el.btnQuickSalvage.classList.toggle('tut-pulse', tid === 'sort');
       el.tabBtnBuild.classList.toggle('tut-pulse', tid === 'build' && activeTab !== 'build');
       el.dockBtnBuild.classList.toggle('tut-pulse', tid === 'build' && !mobileTabletOpen);
@@ -2637,6 +2661,21 @@
       if (el.weatherForecastLine && weather.tomorrow) {
         el.weatherForecastLine.textContent = 'Tomorrow (Day ' + (weather.dayNumber + 1) + '): ' + weather.tomorrow.icon + ' ' + weather.tomorrow.label + ' (in ' + fmtDuration(weather.nextDayInSec || 0) + ')';
       }
+      if (el.marketWeatherLine) {
+        el.marketWeatherLine.textContent = 'Day ' + weather.dayNumber + ' · ' + weather.phaseIcon + ' ' + weather.phaseLabel + ' · ' + weather.weatherIcon + ' ' + weather.label + ' (' + Math.round(weather.sunMult * 100) + '%)';
+      }
+      if (el.marketForecastLine && weather.tomorrow) {
+        el.marketForecastLine.textContent = 'Tomorrow (Day ' + (weather.dayNumber + 1) + '): ' + weather.tomorrow.icon + ' ' + weather.tomorrow.label + ' (in ' + fmtDuration(weather.nextDayInSec || 0) + ') · Glass ' + Math.round(clarity) + '%';
+      }
+      if (el.btnModalEco) {
+        el.btnModalEco.classList.toggle('is-on', Boolean(rates.ecoActive));
+        el.btnModalEco.textContent = st.ecoMode
+          ? '☀ Exit Eco Mode (Manual)'
+          : (st.lowBattEco
+            ? '🔋 Low-Batt Eco (≤20%) · Tap to Wake'
+            : (rates.ecoActive ? '🌙 Auto-Eco ON (Night)' : '🌙 Eco Mode: OFF (Auto at ≤20% Batt)'));
+      }
+      if (el.toggleModalAutoEco) el.toggleModalAutoEco.checked = Boolean(st.autoEcoNight);
       var isThrottled = rates.gridThrottle < 0.99;
       var ecoPrefix = st.lowBattEco ? '🔋 Low-Batt Eco · ' : (rates.ecoActive ? '🌙 Eco · ' : '');
       if (isThrottled) {
@@ -2795,26 +2834,6 @@
       var waterFull = curWater >= maxWater;
       var chorePct = chore ? Math.min(100, Math.round((chore.elapsed / Math.max(0.1, chore.duration)) * 100)) : 0;
 
-      el.btnWipePanels.disabled = Boolean(chore) || glassClean;
-      el.btnWipePanels.classList.toggle('is-running', Boolean(wipeBusy));
-      el.btnWipePanels.classList.toggle('is-auto', Boolean(glassAuto && !wipeBusy));
-      el.btnWipePanels.classList.toggle('is-clean', Boolean(!glassAuto && glassClean && !wipeBusy));
-
-      if (el.btnCrankDynamo) {
-        el.btnCrankDynamo.disabled = Boolean(chore) || battFull;
-        el.btnCrankDynamo.classList.toggle('is-running', Boolean(dynamoBusy));
-        el.btnCrankDynamo.classList.toggle('is-clean', Boolean(battFull && !dynamoBusy));
-        el.dynamoBtnFill.style.width = dynamoBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-        el.dynamoBtnLabel.textContent = dynamoBusy ? ('Cranking dynamo… ' + chorePct + '%') : (battFull ? '⚡ Battery Full ✓' : '⚡ Crank Backup Dynamo (+15 Wh)');
-      }
-
-      el.btnFilterWater.disabled = Boolean(chore) || waterFull;
-      el.btnFilterWater.classList.toggle('is-running', Boolean(waterBusy));
-      el.btnFilterWater.classList.toggle('is-clean', Boolean(waterFull && !waterBusy));
-
-      el.btnSalvage.disabled = Boolean(chore) || !haul.canSort;
-      el.btnSalvage.classList.toggle('is-running', Boolean(salvBusy));
-      el.btnSalvage.classList.toggle('is-auto', Boolean(!haul.canSort && !salvBusy && (rates.parts > 0 || rates.timber > 0 || engine.hasMagneticSorter())));
       if (el.autoSortToggleWrap && el.toggleAutoSort) {
         var hasMagSorter = engine.hasMagneticSorter();
         el.autoSortToggleWrap.hidden = !hasMagSorter;
@@ -2967,48 +2986,44 @@
         }
       }
 
-      el.wipeBtnFill.style.width = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-      el.waterBtnFill.style.width = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-      el.salvageBtnFill.style.width = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-      el.wipeBtnLabel.textContent = wipeBusy ? ('Rinsing roof & glass… ' + chorePct + '%') : (glassAuto ? '🌧 Rainwash AUTO ✓' : (glassClean ? '✨ Glass Clean ✓' : '🧹 Rinse Roof & Glass'));
-      el.waterBtnLabel.textContent = waterBusy ? ('Pumping well water… ' + chorePct + '%') : (waterFull ? '💧 Rain Barrel Full ✓' : '💧 Pump Well (+18 L)');
-      el.salvageBtnLabel.textContent = salvBusy ? ('Sorting scrap… ' + chorePct + '%') : (haul.canSort ? ('♻️ Sort Scrap (' + haulSummary + ')') : 'Valley Picked Clean…');
-
-      // Fixed 5-Slot Greenhouse Switchboard (Glass · Sort · Pump · Crank · Eco — NEVER shifts position!)
+      // Fixed 5-Slot Rim Switchboard (Glass · Sort · Pump · Crank · Eco — NEVER shifts position!)
       var pilePct = Math.round((haul.pool / haul.maxPool) * 100);
+      var wipeFillW = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
+      var waterFillW = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
+      var salvFillW = salvBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       if (el.quickCareActions) {
-        el.btnQuickWipe.disabled = el.btnWipePanels.disabled;
+        el.btnQuickWipe.disabled = Boolean(chore) || glassClean;
         el.btnQuickWipe.classList.toggle('is-running', Boolean(wipeBusy));
         el.btnQuickWipe.classList.toggle('is-auto', Boolean(glassAuto && !wipeBusy));
         el.btnQuickWipe.classList.toggle('is-clean', Boolean(!glassAuto && glassClean && !wipeBusy));
-        el.quickWipeFill.style.width = el.wipeBtnFill.style.width;
-        el.quickWipeLabel.textContent = wipeBusy ? '🧹 Rinsing' : (glassAuto ? '🌧 Glass' : '🧹 Glass');
+        el.quickWipeFill.style.width = wipeFillW;
+        el.quickWipeLabel.textContent = wipeBusy ? '🧹' : (glassAuto ? '🌧 Glass' : '🧹 Glass');
         if (el.quickWipeSub) {
           el.quickWipeSub.textContent = wipeBusy
             ? (chorePct + '%')
-            : (glassAuto ? 'AUTO ✓' : (glassClean ? '100% ✓' : (Math.round(clarity) + '%')));
+            : (glassAuto ? 'AUTO' : (glassClean ? '100%' : (Math.round(clarity) + '%')));
         }
 
-        el.btnQuickSalvage.disabled = uStage < 1 || el.btnSalvage.disabled;
+        el.btnQuickSalvage.disabled = uStage < 1 || Boolean(chore) || !haul.canSort;
         el.btnQuickSalvage.classList.toggle('is-running', Boolean(salvBusy));
         el.btnQuickSalvage.classList.toggle('is-auto', Boolean(uStage >= 1 && !haul.canSort && !salvBusy && (rates.parts > 0 || rates.timber > 0 || engine.hasMagneticSorter())));
-        el.quickSalvageFill.style.width = el.salvageBtnFill.style.width;
-        el.quickSalvageLabel.textContent = salvBusy ? '♻️ Sorting' : (engine.hasMagneticSorter() && st.autoSortEnabled !== false ? '🧲 Sort' : '♻️ Sort');
+        el.quickSalvageFill.style.width = salvFillW;
+        el.quickSalvageLabel.textContent = salvBusy ? '♻️' : (engine.hasMagneticSorter() && st.autoSortEnabled !== false ? '🧲 Sort' : '♻️ Sort');
         el.quickSalvageSub.textContent = uStage < 1
           ? 'Soon'
           : (salvBusy
             ? (chorePct + '%')
             : (haul.canSort ? (pilePct + '%') : ('+' + refillMin.toFixed(0) + '/m')));
 
-        el.btnQuickWater.disabled = el.btnFilterWater.disabled;
+        el.btnQuickWater.disabled = Boolean(chore) || waterFull;
         el.btnQuickWater.classList.toggle('is-running', Boolean(waterBusy));
         el.btnQuickWater.classList.toggle('is-clean', Boolean(waterFull && !waterBusy));
-        el.quickWaterFill.style.width = el.waterBtnFill.style.width;
-        el.quickWaterLabel.textContent = waterBusy ? '💧 Pumping' : '💧 Pump';
+        el.quickWaterFill.style.width = waterFillW;
+        el.quickWaterLabel.textContent = waterBusy ? '💧' : '💧 Pump';
         if (el.quickWaterSub) {
           el.quickWaterSub.textContent = waterBusy
             ? (chorePct + '%')
-            : (waterFull ? 'Full ✓' : (curWater + '/' + maxWater + ' L'));
+            : (waterFull ? 'Full' : (curWater + 'L'));
         }
 
         if (el.btnQuickDynamo) {
@@ -3016,17 +3031,17 @@
           el.btnQuickDynamo.classList.toggle('is-running', Boolean(dynamoBusy));
           el.btnQuickDynamo.classList.toggle('is-clean', Boolean(battFull && !dynamoBusy));
           if (el.quickDynamoFill) el.quickDynamoFill.style.width = dynamoBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
-          if (el.quickDynamoLabel) el.quickDynamoLabel.textContent = dynamoBusy ? '⚡ Cranking' : '⚡ Crank';
-          if (el.quickDynamoSub) el.quickDynamoSub.textContent = dynamoBusy ? (chorePct + '%') : (battFull ? 'Full ✓' : '+15 Wh');
+          if (el.quickDynamoLabel) el.quickDynamoLabel.textContent = dynamoBusy ? '⚡' : '⚡ Crank';
+          if (el.quickDynamoSub) el.quickDynamoSub.textContent = dynamoBusy ? (chorePct + '%') : (battFull ? 'Full' : '+15');
         }
 
         if (el.btnQuickEco) {
           el.btnQuickEco.classList.toggle('is-on', Boolean(rates.ecoActive));
-          if (el.quickEcoLabel) el.quickEcoLabel.textContent = rates.ecoActive ? '🌙 Eco ON' : '🌙 Eco';
+          if (el.quickEcoLabel) el.quickEcoLabel.textContent = '🌙 Eco';
           if (el.quickEcoSub) {
             el.quickEcoSub.textContent = st.ecoMode
-              ? 'Manual'
-              : (st.lowBattEco ? 'Low Batt' : (rates.ecoActive ? 'Night' : 'OFF'));
+              ? 'ON'
+              : (st.lowBattEco ? 'LOW' : (rates.ecoActive ? 'AUTO' : 'OFF'));
           }
         }
       }
@@ -3057,7 +3072,7 @@
         el.labReadyDot.hidden = !(codingReviewReady || cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
       }
 
-      // Fixed Bay Batch Bar (Harvest All & Water All — permanent home above Bays!) + Fixed 3-Slot Workshop Shortcuts
+      // Compact Mini-Bay Batch Buttons + Floating Room Corner Ready Alerts (zero layout shift!)
       var harvestAllBusy = Boolean(chore && chore.type === 'harvest_all');
       var waterAllBusy = Boolean(chore && chore.type === 'water_all');
       if (el.btnStewardHarvestAll) {
@@ -3066,10 +3081,10 @@
         el.btnStewardHarvestAll.classList.toggle('is-auto', Boolean(autoHarvestOn && manualRipeCount === 0 && !harvestAllBusy));
         el.btnStewardHarvestAll.classList.toggle('is-idle', !harvestAllBusy && !canHarvestBatch && !autoHarvestOn);
         el.btnStewardHarvestAll.textContent = harvestAllBusy
-          ? ('🌿 Harvesting… ' + chorePct + '%')
+          ? ('🌿 ' + chorePct + '%')
           : (autoHarvestOn && manualRipeCount === 0
-            ? '🤖 Auto-Harvest ✓'
-            : ('🌿 Harvest All (' + manualRipeCount + ')'));
+            ? '🤖 Auto 🌿'
+            : ('🌿 All (' + manualRipeCount + ')'));
       }
       if (el.btnStewardWaterAll) {
         var canWaterBatch = manualThirstyCount >= 1 && curWater >= waterCost && !chore;
@@ -3077,38 +3092,25 @@
         el.btnStewardWaterAll.classList.toggle('is-auto', Boolean(autoWaterOn && manualThirstyCount === 0 && !waterAllBusy));
         el.btnStewardWaterAll.classList.toggle('is-idle', !waterAllBusy && !canWaterBatch && !autoWaterOn);
         el.btnStewardWaterAll.textContent = waterAllBusy
-          ? ('💧 Watering… ' + chorePct + '%')
+          ? ('💧 ' + chorePct + '%')
           : (autoWaterOn && manualThirstyCount === 0
-            ? '🤖 Auto-Water ✓'
-            : ('💧 Water All (' + manualThirstyCount + ')'));
+            ? '🤖 Auto 💧'
+            : ('💧 All (' + manualThirstyCount + ')'));
       }
 
       if (el.stewardStrip) {
-        el.stewardStrip.hidden = uStage < 1;
-        if (uStage >= 1) {
-          var tuningReady = Boolean(!rates.ecoActive && (cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && aiSlotFreeNow && engine.canPowerAiLabDraw(csDrawW))));
-          var basketCheck = engine.canSharePorchBasket();
-          var basketReady = Boolean(basketCheck && basketCheck.ready);
-          var coopUnlocked = uStage >= 2;
-          var coopReady = Boolean(coopUnlocked && st.coop && st.coop.phase === 'ready');
+        var tuningReady = Boolean(uStage >= 1 && !rates.ecoActive && (cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && aiSlotFreeNow && engine.canPowerAiLabDraw(csDrawW))));
+        var basketCheck = uStage >= 1 ? engine.canSharePorchBasket() : { ready: false };
+        var basketReady = Boolean(basketCheck && basketCheck.ready);
+        var coopReady = Boolean(uStage >= 2 && st.coop && st.coop.phase === 'ready');
 
-          el.btnStewardTuning.classList.toggle('is-idle', !tuningReady);
-          el.btnStewardTuning.textContent = cs.phase === 'review'
-            ? '🧪 Pick Fix!'
-            : (tuningReady ? '🧪 Tuning Ready' : (cs.phase === 'simulating' ? '🧪 Simulating…' : '🧪 Tuning ✓'));
-
-          el.btnStewardBasket.disabled = !basketReady;
-          el.btnStewardBasket.classList.toggle('is-idle', !basketReady);
-          el.btnStewardBasket.textContent = basketReady
-            ? '🎁 Basket (+3 ♡)'
-            : (basketCheck && basketCheck.reason === 'done_today' ? '🎁 Shared ✓' : '🎁 Basket');
-
-          el.btnStewardCoop.disabled = !coopUnlocked;
-          el.btnStewardCoop.classList.toggle('is-idle', !coopReady);
-          el.btnStewardCoop.textContent = !coopUnlocked
-            ? '🤝 Projects (S2)'
-            : (coopReady ? '🤝 Build Ready!' : (st.coop && st.coop.phase === 'analyzing' ? '🤝 Analyzing…' : '🤝 Projects'));
-        }
+        el.btnStewardTuning.hidden = !tuningReady;
+        if (tuningReady) el.btnStewardTuning.textContent = cs.phase === 'review' ? '🧪 Pick Fix!' : '🧪 Tuning Ready';
+        el.btnStewardBasket.hidden = !basketReady;
+        if (basketReady) el.btnStewardBasket.textContent = '🎁 Basket +3♡';
+        el.btnStewardCoop.hidden = !coopReady;
+        if (coopReady) el.btnStewardCoop.textContent = '🤝 Build Ready!';
+        el.stewardStrip.hidden = !(tuningReady || basketReady || coopReady);
       }
       if (el.codesignStatusChip) {
         if (cs.phase === 'simulating') {
@@ -4327,18 +4329,6 @@
         showToast('🔬 Lumen started researching ' + started.icon + ' ' + started.name + ' (~' + fmtDuration(started.researchSec || 90) + ')');
       }
     });
-    el.btnWipePanels.addEventListener('click', function () {
-      if (engine.startChore('wipe_panels')) {
-        Sunseed.audio.playScrub();
-        updateNumbers();
-      }
-    });
-    if (el.btnCrankDynamo) el.btnCrankDynamo.addEventListener('click', function () {
-      if (engine.startChore('crank_dynamo')) {
-        Sunseed.audio.playScrub();
-        updateNumbers();
-      }
-    });
     var toggleEcoHandler = function () {
       var stNow = engine.getState();
       var currentlyOn = Boolean(stNow.ecoMode || stNow.lowBattEco);
@@ -4351,20 +4341,35 @@
       updateNumbers();
     };
     if (el.btnEcoMode) el.btnEcoMode.addEventListener('click', toggleEcoHandler);
+    if (el.btnModalEco) el.btnModalEco.addEventListener('click', toggleEcoHandler);
     if (el.btnQuickEco) el.btnQuickEco.addEventListener('click', toggleEcoHandler);
-    if (el.toggleAutoEcoNight) el.toggleAutoEcoNight.addEventListener('change', function () {
-      engine.setAutoEcoNight(el.toggleAutoEcoNight.checked);
+    var toggleAutoEcoNightHandler = function (checked) {
+      engine.setAutoEcoNight(Boolean(checked));
       Sunseed.audio.playScrub();
-      showToast(el.toggleAutoEcoNight.checked
+      showToast(checked
         ? '🌙 Auto-Eco enabled — Lumen will automatically dim into Low-Power Mode at Cozy Night.'
         : 'Auto-Eco at Night turned off.');
       updateNumbers();
+    };
+    if (el.toggleAutoEcoNight) el.toggleAutoEcoNight.addEventListener('change', function () {
+      toggleAutoEcoNightHandler(el.toggleAutoEcoNight.checked);
     });
-    el.btnFilterWater.addEventListener('click', function () {
-      if (engine.startChore('filter_water')) {
-        Sunseed.audio.playScrub();
-        updateNumbers();
-      }
+    if (el.toggleModalAutoEco) el.toggleModalAutoEco.addEventListener('change', function () {
+      toggleAutoEcoNightHandler(el.toggleModalAutoEco.checked);
+    });
+    var openPowerModal = function () {
+      if (!el.modalPower) return;
+      Sunseed.audio.playScrub();
+      el.modalPower.hidden = false;
+      updateNumbers();
+    };
+    if (el.pillSolar) el.pillSolar.addEventListener('click', openPowerModal);
+    if (el.btnOpenPowerDiag) el.btnOpenPowerDiag.addEventListener('click', openPowerModal);
+    if (el.btnPowerClose) el.btnPowerClose.addEventListener('click', function () {
+      if (el.modalPower) el.modalPower.hidden = true;
+    });
+    if (el.modalPower) el.modalPower.addEventListener('click', function (ev) {
+      if (ev.target === el.modalPower) el.modalPower.hidden = true;
     });
     el.btnCareMoment.addEventListener('click', handleCareMomentTrigger);
     el.btnElenaLetter.addEventListener('click', openElenaLetter);
@@ -4570,12 +4575,6 @@
     el.terminalDrawerHandle.addEventListener('touchend', finishDrawerDrag, { passive: true });
     el.terminalDrawerHandle.addEventListener('touchcancel', finishDrawerDrag, { passive: true });
 
-    el.btnSalvage.addEventListener('click', function () {
-      if (engine.startChore('salvage')) {
-        Sunseed.audio.playScrub();
-        updateNumbers();
-      }
-    });
     el.btnLumenTier.addEventListener('click', function () {
       var queued = engine.buyLumenTier();
       if (queued) {

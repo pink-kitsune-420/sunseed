@@ -85,14 +85,14 @@ html, body {
 }
 
 .cabinet {
-  max-width: 1680px;
+  max-width: 1920px;
   width: 100%;
   height: 100dvh;
   margin: 0 auto;
-  padding: 8px 14px 8px;
+  padding: 6px 10px 6px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   overflow: hidden;
 }
 .cabinet.mode-dialogue {
@@ -341,7 +341,7 @@ html, body {
   }
   .cabinet:not(.mode-dialogue) .screen-frame {
     flex: 1 1 0;
-    min-height: 240px;
+    min-height: 280px;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -359,37 +359,31 @@ html, body {
     container-type: size;
   }
   .cabinet:not(.mode-dialogue) #horizon-canvas {
-    width: min(100cqw, calc(100cqh * 16 / 9));
-    height: min(100cqh, calc(100cqw * 9 / 16));
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
   }
   .cabinet:not(.mode-dialogue) .bezel-progress {
     flex: 0 0 auto;
   }
   .cabinet:not(.mode-dialogue) .greenhouse-bench-tray {
-    flex: 0 1 auto;
-    max-height: 48%;
+    flex: 0 0 auto;
+    max-height: 30%;
     min-height: 0;
+    padding: 6px 8px;
+    gap: 5px;
   }
   .cabinet:not(.mode-dialogue) .bench-layout {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-  }
-  .cabinet:not(.mode-dialogue) .greenhouse-bench-tray .planter-visual {
-    height: 30px;
-    font-size: 1.15rem;
-  }
-  .cabinet:not(.mode-dialogue) .greenhouse-bench-tray .planter-card {
-    padding: 6px 7px;
-    gap: 4px;
+    gap: 8px;
   }
 }
 
 @media (min-width: 1180px) {
   .cabinet:not(.mode-dialogue) .stage-grid {
-    grid-template-columns: minmax(0, 1.65fr) clamp(410px, 34vw, 540px);
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) clamp(385px, 29vw, 480px);
+    gap: 10px;
   }
 }
 
@@ -1675,17 +1669,77 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   color: #4f3309;
 }
 .lumen-guide-strip[hidden] { display: none; }
+/* Floating Bottom-Corner Room Overlays (Lumen Guide + Ready Shortcuts — zero layout push!) */
+.room-bottom-overlays {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+.room-bottom-overlays > * {
+  pointer-events: auto;
+}
+.room-bottom-overlays .lumen-guide-strip {
+  max-width: min(500px, 68%);
+  background: rgba(255, 250, 232, 0.94);
+  backdrop-filter: blur(2px);
+  box-shadow: 0 2px 8px rgba(18, 30, 24, 0.35);
+  padding: 5px 8px;
+}
+.room-ready-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-left: auto;
+}
+.room-ready-pills[hidden] { display: none; }
+.room-alert-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 2px solid #20372d;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.67rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(16, 28, 22, 0.35);
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+.room-alert-pill[hidden] { display: none; }
+.room-alert-pill:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.room-alert-pill.is-lab { background: #e1f1ff; color: #16446b; border-color: #2b6799; }
+.room-alert-pill.is-trust { background: #ffeaf0; color: #7a213d; border-color: #b84b6e; }
+.room-alert-pill.is-craft { background: #fff3d2; color: #5c3c09; border-color: #a6741e; }
+
+/* Slim Row 1 Rim Toolbar (5 fixed care buttons + 2 fixed activity pills side-by-side) */
+.rim-toolbar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+  flex: 0 0 auto;
+}
 .quick-care-actions {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
   flex: 0 0 auto;
 }
 .quick-care-btn {
-  min-height: 42px;
-  padding: 4px 5px;
-  border-radius: 8px;
-  font-size: 0.72rem;
+  min-height: 30px;
+  padding: 3px 5px;
+  border-radius: 7px;
+  font-size: 0.68rem;
   justify-content: center;
   text-align: center;
   white-space: nowrap;
@@ -1693,24 +1747,121 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   text-overflow: ellipsis;
 }
 .quick-care-btn[hidden] { display: none; }
+.quick-btn-inline {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.1;
+}
+.quick-btn-inline > span {
+  font-weight: 900;
+  font-size: 0.68rem;
+}
+.quick-btn-inline small {
+  font-size: 0.6rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
 .chore-btn.chore-dynamo {
   background: linear-gradient(180deg, #fff6d6 0%, #f5dfa2 100%);
   border-color: #9e6c1c;
   color: #573607;
 }
-.chore-btn.chore-dynamo .quick-btn-stack small { color: #6e460b; }
 .chore-btn.chore-eco {
   background: linear-gradient(180deg, #e7f1f5 0%, #d1e3ec 100%);
   border-color: #36697d;
   color: #164050;
 }
-.chore-btn.chore-eco .quick-btn-stack small { color: #255567; }
 .chore-btn.chore-eco.is-on {
   background: linear-gradient(180deg, #2b687e 0%, #1d4c5d 100%);
   border-color: #11313d;
   color: #fffef5;
 }
-.chore-btn.chore-eco.is-on .quick-btn-stack small { color: #cfeef7; }
+
+/* Row 2: Compact Mini-Bays Header + Inline Pantry + Sleek Single-Row Mini-Bay Cards */
+.mini-bays-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mini-bays-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.mini-batch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  min-height: 23px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.64rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mini-batch-btn.is-grow { background: #2f8a5b; color: #fffef7; border-color: #1c5738; }
+.mini-batch-btn.is-water { background: #2c7f99; color: #fffef7; border-color: #195163; }
+.mini-batch-btn.is-idle { background: #f2ecdc; color: #757164; border-color: #c5bea9; cursor: default; }
+.mini-batch-btn.is-auto { background: #e1f4e8; color: #1c5b3a; border-color: #7ab894; cursor: default; }
+.mini-add-bay-btn {
+  padding: 2px 7px;
+  min-height: 23px;
+  border-radius: 6px;
+  border: 1.5px solid #2d6f4e;
+  background: #dff3e6;
+  color: #164b31;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.64rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mini-add-bay-btn[hidden] { display: none; }
+.pantry-bar.is-inline {
+  padding: 2px 6px;
+  background: #f5efe0;
+  border-width: 1.5px;
+  gap: 5px;
+}
+.planter-grid.is-compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 5px;
+}
+.planter-grid.is-compact .planter-card {
+  min-width: 0;
+  padding: 5px 6px;
+  gap: 3px;
+  border-radius: 7px;
+}
+.planter-grid.is-compact .planter-visual {
+  display: none;
+}
+.planter-grid.is-compact .planter-head {
+  font-size: 0.66rem;
+}
+.planter-grid.is-compact .planter-meters {
+  gap: 2px;
+}
+.planter-grid.is-compact .planter-act-btn {
+  min-height: 22px;
+  padding: 2px 5px;
+  font-size: 0.64rem;
+}
+.r-solar-btn {
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+.r-solar-btn:hover { filter: brightness(0.97); transform: translateY(-1px); }
 .quick-btn-stack {
   display: flex;
   flex-direction: column;
@@ -3338,23 +3489,28 @@ body.reduced-motion .tut-pulse { animation: none; }
     border-radius: 11px;
     padding: 7px 8px 9px;
   }
+  .rim-toolbar-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
   .quick-care-actions {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
   }
-  .quick-care-actions > :nth-child(1),
-  .quick-care-actions > :nth-child(2),
-  .quick-care-actions > :nth-child(3) { grid-column: span 2; }
-  .quick-care-actions > :nth-child(4),
-  .quick-care-actions > :nth-child(5) { grid-column: span 3; }
   .quick-care-btn {
-    min-height: 40px;
-    font-size: 0.68rem;
-    padding: 4px 4px;
+    min-height: 32px;
+    font-size: 0.63rem;
+    padding: 3px 2px;
   }
-  .quick-btn-stack > span { font-size: 0.68rem; }
-  .quick-btn-stack small { font-size: 0.56rem; }
-  .steward-pill { font-size: 0.63rem; padding: 3px 5px; min-height: 27px; }
+  .quick-btn-inline {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .quick-btn-inline > span { font-size: 0.63rem; }
+  .quick-btn-inline small { font-size: 0.54rem; }
+  .room-bottom-overlays .lumen-guide-strip { max-width: 100%; }
+  .room-alert-pill { font-size: 0.6rem; padding: 3px 7px; }
 
   /* Persistent Matte-Black Bottom App Nav Bar (always visible & tappable!) */
   .cabinet:not(.mode-dialogue):not(.mode-prologue) .mobile-tablet-dock {
