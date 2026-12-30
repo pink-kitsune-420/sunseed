@@ -500,18 +500,21 @@
       var rect = canvas.getBoundingClientRect();
       var rw = rect.width || W;
       var rh = rect.height || H;
-      var targetRatio = W / H;
-      var boxRatio = rw / rh;
+      var fit = window.getComputedStyle ? window.getComputedStyle(canvas).objectFit : '';
       var drawW = rw;
       var drawH = rh;
       var offX = 0;
       var offY = 0;
-      if (boxRatio > targetRatio + 0.001) {
-        drawW = rh * targetRatio;
-        offX = (rw - drawW) / 2;
-      } else if (boxRatio < targetRatio - 0.001) {
-        drawH = rw / targetRatio;
-        offY = (rh - drawH) / 2;
+      if (fit === 'contain') {
+        var targetRatio = W / H;
+        var boxRatio = rw / rh;
+        if (boxRatio > targetRatio + 0.001) {
+          drawW = rh * targetRatio;
+          offX = (rw - drawW) / 2;
+        } else if (boxRatio < targetRatio - 0.001) {
+          drawH = rw / targetRatio;
+          offY = (rh - drawH) / 2;
+        }
       }
       return {
         x: ((ev.clientX - rect.left - offX) / drawW) * W,
