@@ -545,7 +545,7 @@
       reward: { trust: 10, credits: 20, engXp: 25 },
       journal: 'Chapter II Complete (Steady Hands): Hardware Lane glows with solar lanterns and neighbors are stopping by the porch.',
       objectives: [
-        { id: 'tier1', label: 'Upgrade Lumen to Tier 1 (Wired Greenhouse Bus)' },
+        { id: 'tier1', label: 'Repair Lumen to Stage 2 (Seal Visor & Wired Bus)' },
         { id: 'sw1', label: 'Ship your first Elena Software Design (AI Lab)' },
         { id: 'coop1', label: 'Complete a Neighbor Request or Team Project' },
         { id: 'site2', label: 'Restore Site #2: Hardware Lane & Bus Stop' }
@@ -1308,7 +1308,7 @@
       icon: '🍂',
       title: 'Gutter Leaf Screen',
       actionLabel: 'Clear Gutter (+15L 💧)',
-      autoHandledAtTier: 2,
+      autoHandledAtTier: 3,
       canvasPos: { x: 508, y: 118 },
       desc: 'Dry leaves collected on the rain-gutter screen—clearing them refills your rain barrel.'
     },
@@ -1317,7 +1317,7 @@
       icon: '🌬',
       title: 'Warm Vent Steam',
       actionLabel: 'Open Vent (+10% Growth)',
-      autoHandledAtTier: 2,
+      autoHandledAtTier: 3,
       canvasPos: { x: 320, y: 58 },
       desc: 'Warm humid air pooled under the arched glass—cracking the vent gives sunlit bays a gentle boost.'
     },
@@ -1421,7 +1421,7 @@
       barterDiscount: 0.10,
       dropMult: 1.40,
       scrubBonus: 0.16,
-      perkSummary: 'Dew-Drop Tender Bots invited (with 3D Printer) · −10% Co-Op Barter · +16% Smog clear'
+      perkSummary: 'Porch Delivery Cart welcomed at ♡50 (or ♡35 w/ Warm E-Ink Face) · −10% Co-Op Barter · +16% Smog clear'
     },
     {
       level: 4,
@@ -1431,7 +1431,7 @@
       barterDiscount: 0.15,
       dropMult: 1.75,
       scrubBonus: 0.25,
-      perkSummary: 'Micro-Grid Wind Looms invited (with 3D Printer) · −15% Co-Op Barter · +25% Smog clear'
+      perkSummary: 'Valley Soil Scout (♡90 / ♡63) & Micro-Grid Wind Loom (♡100) welcomed · −15% Co-Op Barter · +25% Smog clear'
     },
     {
       level: 5,
@@ -1441,53 +1441,72 @@
       barterDiscount: 0.20,
       dropMult: 2.00,
       scrubBonus: 0.40,
-      perkSummary: 'Civic Canopy Bots invited · −20% Co-Op Barter · ×2 Neighbor Drops · +40% Smog clear'
+      perkSummary: 'Civic Canopy Glider welcomed (♡160 / ♡112) · −20% Co-Op Barter · ×2 Neighbor Drops · +40% Smog clear'
     }
   ];
 
   // Daily Porch Harvest Basket (1/day human community gift for Standing!)
   var PORCH_BASKET_COSTS = { sprouts: 10, algae: 6, biochar: 5 };
 
-  // 3 Visible Milestone Hardware Upgrades for Lumen (installed on the Bench!)
+  // 4 Sequential Physical Repair & Upgrade Stages for Lumen (one-of-a-kind companion!)
   var LUMEN_TIERS = [
     {
       tier: 1,
-      id: 'wired_bus',
-      name: 'Wired Greenhouse Bus',
-      shortName: 'Wired Bus',
-      stepLabel: '1. Auto-Water',
-      reqEngLevel: 2,
-      buildSec: 35,
-      cost: { parts: 10, cells: 2, electronics: 3 },
-      elenaSketch: '“Hook Lumen straight into the drip valves so the sprouts don’t dry out whenever I forget my timer. Note to self: ask {name} how to bend copper without kinking it.”',
-      effectLabel: '2 Lumen tasks · +4 GB RAM · Smart drip (−35% 💧) · −15% ⚡ · Auto-Process',
-      desc: 'Wires Lumen into smart moisture drip valves, adds +4 GB unified RAM & a second compute channel—auto-waters bays with 35% less water, runs 2 tasks at once, and trims draw by 15%.'
+      id: 'stabilize_chassis',
+      name: 'Stabilize Chassis & Battery Pack',
+      shortName: 'Chassis & Battery',
+      stepLabel: '1. Chassis',
+      reqEngLevel: 1,
+      buildSec: 22,
+      cost: { timber: 6, parts: 8, cells: 2 },
+      batteryBonus: 30,
+      ramBonusGb: 2,
+      elenaSketch: '“Taped the battery tray twice so it stops rattling when I laugh too hard near the desk. Note to self: ask {name} for proper cedar braces before a wheel drops off.”',
+      effectLabel: '+30 Wh battery buffer · +2 GB RAM · −10% Lumen draw',
+      desc: 'Tightens Elena’s wobbly DIY joints with braced cedar & brass screws, and seats the sagging taped battery cells into a vented pack (+30 Wh buffer, +2 GB RAM, −10% draw).'
     },
     {
       tier: 2,
-      id: 'brass_arm',
-      name: 'Articulated Brass Tending Arm',
-      shortName: 'Brass Arm',
-      stepLabel: '2. Brass Arm',
-      reqEngLevel: 3,
-      buildSec: 55,
-      cost: { bio: 90, parts: 24, cells: 5, electronics: 8, circuits: 2 },
-      elenaSketch: '“A light brass arm so Lumen can tend the bench too! Attempt #3 snapped a gear—definitely leaving this one for steadier hands than mine.”',
-      effectLabel: '+4 GB RAM · Auto-harvests (×1.6) · Auto-Gutter/Vent · +30% Research',
-      desc: 'Mounts a delicate brass tending arm and +4 GB faster unified RAM—auto-harvests ripe bays (×1.6 yield), auto-handles routine gutter & vent checks, and speeds up Deep Research by 30%.'
+      id: 'wired_bus',
+      name: 'Seal Visor Screen & Wire Greenhouse Bus',
+      shortName: 'Visor & Bus',
+      stepLabel: '2. Visor & Bus',
+      reqEngLevel: 2,
+      buildSec: 38,
+      cost: { glass: 4, parts: 12, cells: 2, electronics: 4 },
+      ramBonusGb: 4,
+      elenaSketch: '“Hook Lumen straight into the drip valves so the sprouts don’t dry out whenever I forget my timer. Note to self: ask {name} how to bend copper without kinking it.”',
+      effectLabel: '2 AI tasks · +4 GB RAM · Auto-Water (−35% 💧) · −15% ⚡ · Auto-Process',
+      desc: 'Replaces the flickering visor gasket and loose harness with clean copper bus wiring—auto-waters bays with 35% less water, runs 2 AI tasks at once, adds +4 GB RAM, and trims draw by 15%.'
     },
     {
       tier: 3,
+      id: 'brass_arm',
+      name: 'Mount Brass Tending Arm & Optical Camera',
+      shortName: 'Arm & Camera',
+      stepLabel: '3. Arm & Cam',
+      reqEngLevel: 3,
+      reqRestoredSites: 1,
+      buildSec: 58,
+      cost: { bio: 90, parts: 26, cells: 5, electronics: 8, circuits: 2 },
+      ramBonusGb: 4,
+      elenaSketch: '“A light brass arm and leaf camera so Lumen can tend the bench too! Attempt #3 snapped a gear—definitely leaving this one for steadier hands than mine.”',
+      effectLabel: '+4 GB RAM · Auto-Harvest (×1.6) · Auto-Gutter/Vent · +30% Research · Unlocks Bot Workshop',
+      desc: 'Mounts a delicate brass tending arm, inspection camera, and +4 GB faster RAM—auto-harvests ripe bays (×1.6 yield), speeds Deep Research by 30%, and unlocks custom Bot Workshop assembly (with 3D Printer).'
+    },
+    {
+      tier: 4,
       id: 'mesh_relay',
-      name: 'Community Mesh Relay',
-      shortName: 'Mesh Relay',
-      stepLabel: '3. Auto-Wash & Bots',
+      name: 'Weatherproof Shell & Community Mesh Radio',
+      shortName: 'Mesh Radio',
+      stepLabel: '4. Mesh Radio',
       reqEngLevel: 5,
       buildSec: 85,
       cost: { bio: 380, parts: 75, cells: 14, electronics: 20, circuits: 8, credits: 25 },
+      ramBonusGb: 4,
       elenaSketch: '“Maybe someday, once the street trusts us, we link the rain rinse and helper bots on one tiny open radio. Worth dreaming about.”',
-      effectLabel: '+4 GB RAM · Auto-rinses roof & glass (100%) · ×1.5 Bots & ×1.35 ♡',
-      desc: 'Adds +4 GB RAM, automates rainwater roof & glass rinsing (stays 100%), and boosts all invited community bots & Trust.'
+      effectLabel: '+4 GB RAM · Auto-Rinse Glass (100%) · ×1.4 Bots & ×1.3 ♡',
+      desc: 'Weatherproofs Lumen for rough valley air, adds +4 GB RAM, automates rainwater roof & glass rinsing (stays 100%), and boosts all Workshop & Welcomed Community Bots plus Standing.'
     }
   ];
 
@@ -1589,7 +1608,7 @@
       title: 'Cloudy-Day Algae Lights',
       prompt: 'Gray overcast mornings slow down the bubbling algae tubes on the bench, and steady grow lights drain too much battery. Work with Lumen to find a low-watt way to keep them thriving.',
       minEng: 2,
-      minTier: 1,
+      minTier: 2,
       reqCrop: 'algae',
       analyzeSec: 32,
       craftSec: 14,
@@ -1611,7 +1630,7 @@
       title: 'Creek Mud Float',
       prompt: 'A fisherman down by the locks noticed muddy runoff sneaking into the creek after short rains, long before anyone spots it from the bank. Brainstorm a simple early-warning marker with Lumen.',
       minEng: 3,
-      minTier: 1,
+      minTier: 2,
       analyzeSec: 35,
       craftSec: 16,
       lumenEnergyCost: 6,
@@ -1633,7 +1652,7 @@
       prompt: 'One compact board can only juggle so many blueprints and soil models at once. Design a passive-cooled wall rack with Lumen so salvaged low-watt boards can run side by side on clean solar, wind, and rain power.',
       elenaSketch: '“If one five-watt board can tend a greenhouse, a row of quiet salvaged boards on clean wind and rain can model the whole valley without ever touching a dirty grid.”',
       minEng: 3,
-      minTier: 1,
+      minTier: 2,
       analyzeSec: 36,
       craftSec: 16,
       lumenEnergyCost: 6,
@@ -1656,7 +1675,7 @@
       title: 'Porch Tool Table',
       prompt: 'Neighbors keep mentioning broken kettles and loose lamp switches with nowhere easy to fix them—and spare tools keep getting misplaced. Plan a tidy shared repair corner with Lumen.',
       minEng: 3,
-      minTier: 1,
+      minTier: 2,
       analyzeSec: 38,
       craftSec: 16,
       lumenEnergyCost: 6,
@@ -1678,7 +1697,7 @@
       title: 'Schoolhouse Window Planters',
       prompt: 'A teacher across the bridge asked for tough, easy windowsill planters her students can tend by hand alongside Lumen’s shared valley rain charts.',
       minEng: 4,
-      minTier: 2,
+      minTier: 3,
       analyzeSec: 42,
       craftSec: 18,
       lumenEnergyCost: 6,
@@ -1699,7 +1718,7 @@
       title: 'Quiet Wind-Loom Shims',
       prompt: 'Evening gusts make the quilted turbines hum louder than they need to, vibrating down the mast. Have Lumen trace where the rattle is coming from so you can quiet it down.',
       minEng: 4,
-      minTier: 2,
+      minTier: 3,
       analyzeSec: 45,
       craftSec: 20,
       lumenEnergyCost: 6,
@@ -1783,40 +1802,14 @@
       name: 'Precision Bot Shells',
       icon: '🤖',
       maxPrints: 3,
-      minTier: 1,
+      minTier: 3,
       printSec: 80,
       baseCost: { parts: 28, electronics: 6, circuits: 2, bio: 25 },
       costScale: 1.6,
       engXp: 38,
       effectLabel: '+15% Bot output & −4% ⚡ draw per set',
-      desc: 'Weatherproof curved shells & clips for welcomed neighborhood helper bots.',
+      desc: 'Weatherproof curved shells & clips printed for your modular Workshop & Community helper bots.',
       effectPerLevel: { botPct: 0.15, powerCutPct: 0.04 }
-    },
-    {
-      id: 'magnetic_sorter',
-      name: 'Magnetic Scrap Sorter',
-      icon: '🧲',
-      maxPrints: 1,
-      minTier: 1,
-      printSec: 55,
-      baseCost: { parts: 20, electronics: 4 },
-      costScale: 1.0,
-      engXp: 28,
-      effectLabel: 'Auto-Sorts scrap pile when ≥45% full (−0.5W active · toggleable)',
-      desc: 'A quiet tabletop magnet & optical belt that separates salvaged wood, hardware, and rare parts automatically so your hands stay free.'
-    },
-    {
-      id: 'field_builder_bot',
-      name: 'Field Assembly Bot',
-      icon: '🦾',
-      maxPrints: 2,
-      minTier: 1,
-      printSec: 75,
-      baseCost: { parts: 30, electronics: 8, circuits: 2, cells: 3 },
-      costScale: 1.75,
-      engXp: 42,
-      effectLabel: '+1 autonomous Build / Valley Setup slot (−1.2W while building)',
-      desc: 'A sturdy solar-charged assembly rover that builds queued greenhouse rigs & Valley site steps on its own—never interrupted when you tend chores.'
     },
     {
       id: 'neighbor_spares',
@@ -2014,10 +2007,10 @@
             journal: 'Saved foggy-morning charge across the creek solar network.'
           },
           {
-            label: 'Share spare charge with nearby Dew-Drop Tender Bots',
-            rewardText: '×1.35 Tender Bots & +12% Smog clear',
-            buff: { scrubMult: 1.12, unitMult: { lumen_sensor: 1.35 } },
-            journal: 'Kept the dockside garden bots misty through three gray days.'
+            label: 'Share spare charge with nearby Valley Soil Scouts',
+            rewardText: '+25% Standing gain & +12% Smog clear',
+            buff: { scrubMult: 1.12, trustMult: 1.25 },
+            journal: 'Kept the dockside scouts running smoothly through three gray days.'
           }
         ]
       },
@@ -2193,8 +2186,8 @@
         choices: [
           {
             label: 'Deploy extra canopy & moss boxes along safe beams',
-            rewardText: '×1.40 Canopy Bots & +18% Smog clear',
-            buff: { scrubMult: 1.18, unitMult: { canopy_spire: 1.4 } },
+            rewardText: '+20% Standing gain & +22% Smog clear',
+            buff: { scrubMult: 1.22, trustMult: 1.2 },
             journal: 'Placed lightweight moss boxes cleanly along structural tower beams.'
           },
           {
@@ -2390,32 +2383,6 @@
       unlockAt: { cropId: 'mycelium' }
     },
     {
-      id: 'lumen_sensor',
-      name: 'Dew-Drop Tender Bot',
-      category: 'bot',
-      zone: 'bot',
-      trustGate: 50,
-      trustGateNote: 'Townsfolk want to see Lumen’s open wiring & logs first — reach Neighbors standing (♡ 50) so neighbors welcome roaming garden bots.',
-      welcomeText: 'The valley reached Neighbors standing (♡ 50)! Neighbors painted tiny clovers on the frame and welcomed Dew-Drop Tender Bots into the gardens.',
-      desc: 'A tiny solar-powered bot that mists seedlings at dawn, checks leaf health, and gathers reclaimed wood, glass, hardware & solar cells.',
-      flavor: 'Once welcomed, a mini-bot joins your workbench!',
-      buildSec: 28,
-      baseCost: { bio: 95, solarCells: 2, parts: 20, cells: 4, electronics: 8, circuits: 2, credits: 12 },
-      costScale: 1.25,
-      solarPerSec: 0,
-      powerUse: 0.85,
-      bioPerSec: 1.2,
-      timberPerSec: 0.14,
-      glassPerSec: 0.12,
-      partsPerSec: 0.18,
-      solarCellsPerSec: 0.02,
-      cellsPerSec: 0.03,
-      electronicsPerSec: 0.04,
-      trustPerSec: 0.05,
-      scrubPerSec: 11.0,
-      unlockAt: { coopId: 'refurb_3d_printer', scrubbed: 3500 }
-    },
-    {
       id: 'repair_bench',
       name: 'Community Recycling & Repair Bench',
       category: 'human',
@@ -2443,11 +2410,11 @@
     {
       id: 'wind_loom',
       name: 'Micro-Grid Wind Loom',
-      category: 'bot',
-      zone: 'bot',
+      category: 'human',
+      zone: 'greenhouse',
       trustGate: 100,
-      trustGateNote: 'Shared power grids need community consent — reach Partners standing (♡ 100) so neighbors welcome Lumen’s automated load-balancer.',
-      welcomeText: 'The neighborhood reached Partners standing (♡ 100) and invited Micro-Grid Wind Looms to share surplus clean power across local porches.',
+      trustGateNote: 'Shared power grids need community consent — reach Partners standing (♡ 100) so neighbors welcome rooftop wind looms sharing surplus power.',
+      welcomeText: 'The neighborhood reached Partners standing (♡ 100) and welcomed Micro-Grid Wind Looms sharing surplus clean power across local porches.',
       desc: 'Quiet quilted turbines generating steady clean power through rain, clouds & night (extra +55% on Breezy days) while clearing valley haze.',
       flavor: 'Hums a low soft note when the afternoon breeze rolls in.',
       buildSec: 38,
@@ -2467,33 +2434,6 @@
       trustPerSec: 0.14,
       scrubPerSec: 52.0,
       unlockAt: { coopId: 'refurb_3d_printer', scrubbed: 20000 }
-    },
-    {
-      id: 'canopy_spire',
-      name: 'Civic Pollinator & Canopy Bot',
-      category: 'bot',
-      zone: 'bot',
-      trustGate: 180,
-      trustGateNote: 'Roaming rooftop helpers only launch by invitation — reach Beloved standing (♡ 180) to earn a full community welcome.',
-      welcomeText: 'At Beloved standing (♡ 180), the community voted unanimously to welcome Civic Pollinator & Canopy Bots onto every trellis and roof.',
-      desc: 'A gentle milliwatt guild of plant-tending bots & canopy towers balancing shade, moisture & wildflowers.',
-      flavor: 'Beloved by elders, kids, and sleepy owls alike.',
-      buildSec: 45,
-      baseCost: { bio: 2600, timber: 140, glass: 60, solarCells: 8, parts: 300, cells: 32, electronics: 70, circuits: 22, credits: 80 },
-      costScale: 1.25,
-      solarPerSec: 14.0,
-      powerUse: 0,
-      bioPerSec: 14.0,
-      timberPerSec: 1.1,
-      glassPerSec: 0.9,
-      partsPerSec: 1.5,
-      solarCellsPerSec: 0.14,
-      cellsPerSec: 0.28,
-      electronicsPerSec: 0.36,
-      circuitsPerSec: 0.16,
-      trustPerSec: 0.25,
-      scrubPerSec: 125.0,
-      unlockAt: { coopId: 'refurb_3d_printer', scrubbed: 90000 }
     }
   ];
 
@@ -2563,12 +2503,12 @@
     {
       id: 'offline_readme',
       name: 'Milliwatt Sleep Cycles',
-      desc: 'Dew-Drop Tender Bots nap between mistings, trimming energy use down to scraps.',
-      effectLabel: '×1.85 Tender Bots · +15% ♡ · −20% ⚡ draw',
+      desc: 'Modular helper bots enter deep sleep between sweeps, trimming energy draw down to scraps.',
+      effectLabel: '×1.35 Helper Bots · +15% ♡ · −15% ⚡ draw',
       researchSec: 120,
       cost: { bio: 420, parts: 54, electronics: 12, circuits: 4, credits: 16 },
-      unlockAt: { unitId: 'lumen_sensor', count: 2 },
-      effect: { unitMult: { lumen_sensor: 1.85 }, trustMult: 1.15, powerUseMult: 0.80 }
+      unlockAt: { anyBotBuilt: true },
+      effect: { botMult: 1.35, trustMult: 1.15, powerUseMult: 0.85 }
     },
     {
       id: 'trust_resonance',
@@ -2623,12 +2563,12 @@
     {
       id: 'heirloom_grafts',
       name: 'Community Bot Paint Day',
-      desc: 'Kids paint daisies and names on every rooftop bot—turns machines into neighbors.',
-      effectLabel: '×2 Civic Pollinator Bot output',
+      desc: 'Kids paint daisies and names on every welcomed helper bot—turns small machines into neighbors.',
+      effectLabel: '×1.5 All Helper Bots · +20% ♡',
       researchSec: 210,
       cost: { bio: 9000, parts: 520, electronics: 105, circuits: 32, credits: 95 },
-      unlockAt: { unitId: 'canopy_spire', count: 2 },
-      effect: { unitMult: { canopy_spire: 2.0 } }
+      unlockAt: { anyCommunityBotWelcomed: true },
+      effect: { botMult: 1.5, trustMult: 1.2 }
     },
     {
       id: 'open_horizon',
@@ -2791,6 +2731,215 @@
   Sunseed.PRINTER_DESIGNS = PRINTER_DESIGNS;
   Sunseed.LUMEN_MODES = LUMEN_MODES;
   Sunseed.SCAN_FINDINGS = SCAN_FINDINGS;
+  // Modular Helper Bot Workshop (5 hot-swappable hardware slots, 3 tiers each)
+  var BOT_MODULE_SLOTS = [
+    {
+      id: 'chassis',
+      icon: '🧱',
+      name: 'Chassis',
+      tiers: [
+        { tier: 1, name: 'Recycled Plastic', short: 'Plastic', perk: 'Base speed', speedMult: 1.0, outputMult: 1.0 },
+        { tier: 2, name: 'Braced Timber-Alloy', short: 'Timber-Alloy', perk: '+25% speed · +20% output', speedMult: 1.25, outputMult: 1.20, buildSec: 16, cost: { timber: 14, parts: 18 } },
+        { tier: 3, name: 'Weatherproof Brass-Carbon', short: 'Brass-Carbon', perk: '+55% speed · +45% output', speedMult: 1.55, outputMult: 1.45, buildSec: 26, cost: { timber: 26, parts: 40, electronics: 8, credits: 14 } }
+      ]
+    },
+    {
+      id: 'battery',
+      icon: '🔋',
+      name: 'Battery',
+      tiers: [
+        { tier: 1, name: 'Salvaged Cell', short: 'Salvaged', perk: 'Pauses Eco & low-batt night', drawMult: 1.0, nightSafe: false, ecoSafe: false },
+        { tier: 2, name: 'Matched Li-Ion Pack', short: 'Li-Ion Pack', perk: '−30% W · runs overnight', drawMult: 0.70, nightSafe: true, ecoSafe: false, buildSec: 16, cost: { parts: 12, cells: 5, electronics: 4 } },
+        { tier: 3, name: 'Solar-Trickle Pack', short: 'Solar-Trickle', perk: '−60% W · Eco & night safe', drawMult: 0.40, nightSafe: true, ecoSafe: true, buildSec: 26, cost: { parts: 20, cells: 10, solarCells: 3, electronics: 8, circuits: 2 } }
+      ]
+    },
+    {
+      id: 'compute',
+      icon: '🧠',
+      name: 'CPU + RAM',
+      tiers: [
+        { tier: 1, name: 'Basic Controller', short: 'Controller', perk: '0 GB RAM · base logic', ramGb: 0, outputMult: 1.0, speedMult: 1.0 },
+        { tier: 2, name: 'Local 2 GB NPU', short: '2 GB NPU', perk: '2 GB RAM · +30% out · +15% spd', ramGb: 2, outputMult: 1.30, speedMult: 1.15, buildSec: 18, cost: { parts: 12, electronics: 8, circuits: 3 } },
+        { tier: 3, name: 'Linked Cluster Core', short: '4 GB Cluster', perk: '4 GB RAM · +70% out · +35% spd', ramGb: 4, outputMult: 1.70, speedMult: 1.35, buildSec: 28, cost: { parts: 22, electronics: 16, circuits: 8, credits: 18 } }
+      ]
+    },
+    {
+      id: 'sensor',
+      icon: '📷',
+      name: 'Camera',
+      tiers: [
+        { tier: 1, name: 'Bump & Limit Switch', short: 'Bump Switch', perk: 'Base sensing', outputMult: 1.0, rareBonus: 0, scrubMult: 1.0 },
+        { tier: 2, name: 'Optical Line Camera', short: 'Line Cam', perk: '+15% out · +20% rares · +25% scrub', outputMult: 1.15, rareBonus: 0.20, scrubMult: 1.25, buildSec: 16, cost: { glass: 6, parts: 12, electronics: 6 } },
+        { tier: 3, name: 'Multispectral Cam', short: 'Multi-Spec', perk: '+35% out · +45% rares · +60% scrub', outputMult: 1.35, rareBonus: 0.45, scrubMult: 1.60, buildSec: 26, cost: { glass: 12, parts: 22, electronics: 14, circuits: 5 } }
+      ]
+    },
+    {
+      id: 'screen',
+      icon: '🖥',
+      name: 'Screen',
+      tiers: [
+        { tier: 1, name: 'Status LED', short: 'Status LED', perk: 'No text · baseline', synergyMult: 1.0, trustGateMult: 1.0, pushbackMult: 1.0, trustBonusMult: 1.0, openText: '' },
+        { tier: 2, name: 'Plain E-Ink Badge', short: 'E-Ink Badge', perk: '+10% bench · −15% ♡ gate · −35% pushback', synergyMult: 1.10, trustGateMult: 0.85, pushbackMult: 0.65, trustBonusMult: 1.10, openText: '“Open-source helper · No cloud”', buildSec: 14, cost: { glass: 5, solarCells: 1, parts: 10, electronics: 4 } },
+        { tier: 3, name: 'Warm E-Ink Face & Open-Log', short: 'Warm Face', perk: '+20% bench · −30% ♡ gate · −60% pushback · +25% ♡', synergyMult: 1.20, trustGateMult: 0.70, pushbackMult: 0.40, trustBonusMult: 1.25, openText: '“Delivering sprouts · No camera recording”', buildSec: 24, cost: { glass: 10, solarCells: 2, parts: 18, electronics: 10, circuits: 3, credits: 12 } }
+      ]
+    }
+  ];
+
+  // 6 Curated Single-Purpose Helper Bots (simple task controllers — NOT cloned Lumens!)
+  var BOT_ROSTER = [
+    {
+      id: 'scrap_sorter',
+      icon: '🧲',
+      name: 'Magnetic Scrap Sorter',
+      scope: 'workshop',
+      role: 'sorter',
+      trustGate: 0,
+      earlyPushbackPerSec: 0,
+      reqRestored: 0,
+      buildSec: 34,
+      buildCost: { timber: 8, parts: 22, electronics: 5, cells: 2 },
+      basePowerW: 0.50,
+      desc: 'Quiet tabletop magnet & optical belt that auto-sorts scrap when ≥45% full. Stays indoors—zero neighbor friction.',
+      effectSummary: 'Auto-sorts scrap pile · links Scrap Vision · Camera & CPU boost rare finds & speed'
+    },
+    {
+      id: 'greenhouse_tender',
+      icon: '🪴',
+      name: 'Greenhouse Tender Bot',
+      scope: 'workshop',
+      role: 'tender',
+      trustGate: 0,
+      earlyPushbackPerSec: 0,
+      reqRestored: 0,
+      buildSec: 38,
+      buildCost: { timber: 12, glass: 6, parts: 24, cells: 3, electronics: 6, sprouts: 20 },
+      basePowerW: 0.65,
+      baySpeedBonus: 0.15,
+      sproutsPerSec: 0.35,
+      bioPerSec: 0.80,
+      desc: 'Compact rail helper that gently trims dry leaves and checks soil across your bays. Stays strictly inside the glasshouse.',
+      effectSummary: '+15% bay growth speed · +0.35 ☘/s · +0.80 🌱/s (scales w/ modules)'
+    },
+    {
+      id: 'field_builder',
+      icon: '🦾',
+      name: 'Field Assembly Rover',
+      scope: 'workshop',
+      role: 'builder',
+      trustGate: 0,
+      earlyPushbackPerSec: 0,
+      reqRestored: 0,
+      buildSec: 46,
+      buildCost: { timber: 14, parts: 34, cells: 4, electronics: 9, circuits: 2 },
+      basePowerW: 1.10,
+      buildSlots: 1,
+      desc: 'Sturdy yard assembly rover that builds queued greenhouse rigs & Valley steps autonomously—never interrupted by chores.',
+      effectSummary: '+1 autonomous Build slot · Chassis & CPU boost build speed (draws W only while building)'
+    },
+    {
+      id: 'porch_courier',
+      icon: '🧺',
+      name: 'Porch Delivery & Share Cart',
+      scope: 'community',
+      role: 'community',
+      trustGate: 50,
+      earlyPushbackPerSec: 0.035,
+      reqRestored: 1,
+      buildSec: 40,
+      buildCost: { timber: 16, parts: 26, cells: 4, electronics: 8, circuits: 2, bio: 60 },
+      basePowerW: 0.75,
+      creditsPerSec: 0.14,
+      partsPerSec: 0.12,
+      timberPerSec: 0.10,
+      trustPerSec: 0.06,
+      scrubPerSec: 4.5,
+      openScreenLine: '“Dropping off porch spares · No recording”',
+      welcomeText: 'Neighbors warmed up to the Porch Delivery & Share Cart—kids leave chalk clovers on the lid while folks trade spares for credits.',
+      desc: 'A slow wooden-slat cart that drops off surplus sprouts and neighbor spares along the lane.',
+      effectSummary: '+0.14 🪙/s · +0.12 ⚙/s · +0.10 🪵/s · clears 4.5 smog/s · +0.06 ♡/s when welcomed'
+    },
+    {
+      id: 'soil_scout',
+      icon: '🌱',
+      name: 'Valley Soil & Dew Scout',
+      scope: 'community',
+      role: 'community',
+      trustGate: 90,
+      earlyPushbackPerSec: 0.05,
+      reqRestored: 1,
+      buildSec: 48,
+      buildCost: { bio: 110, solarCells: 2, parts: 34, cells: 6, electronics: 12, circuits: 4, credits: 14 },
+      basePowerW: 0.85,
+      scrubPerSec: 12.5,
+      bioPerSec: 1.4,
+      timberPerSec: 0.16,
+      glassPerSec: 0.14,
+      partsPerSec: 0.22,
+      solarCellsPerSec: 0.025,
+      cellsPerSec: 0.035,
+      electronicsPerSec: 0.045,
+      trustPerSec: 0.08,
+      openScreenLine: '“Checking soil pH & misting roots”',
+      welcomeText: 'Folks along the ridge painted tiny clover marks on the Valley Soil & Dew Scout and welcomed it onto the footpaths.',
+      desc: 'A nimble four-wheel scout that tests damp ditches, mists young root mats, and brings back discarded parts.',
+      effectSummary: 'clears 12.5 smog/s · +1.4 🌱/s · salvages wood, glass, parts & rare cells · +0.08 ♡/s when welcomed'
+    },
+    {
+      id: 'canopy_glider',
+      icon: '🦋',
+      name: 'Civic Pollinator & Canopy Glider',
+      scope: 'community',
+      role: 'community',
+      trustGate: 160,
+      earlyPushbackPerSec: 0.075,
+      reqRestored: 2,
+      buildSec: 60,
+      buildCost: { bio: 950, timber: 65, glass: 30, solarCells: 5, parts: 140, cells: 16, electronics: 36, circuits: 12, credits: 45 },
+      basePowerW: 1.00,
+      scrubPerSec: 48.0,
+      bioPerSec: 5.0,
+      timberPerSec: 0.35,
+      glassPerSec: 0.30,
+      partsPerSec: 0.45,
+      solarCellsPerSec: 0.05,
+      cellsPerSec: 0.08,
+      electronicsPerSec: 0.12,
+      circuitsPerSec: 0.04,
+      trustPerSec: 0.18,
+      openScreenLine: '“Tending rooftop vines · Quiet flight”',
+      welcomeText: 'The valley cheered the first rooftop pass of the Civic Pollinator & Canopy Glider—sunlit trellises are humming across the basin.',
+      desc: 'Gentle rooftop & trellis pollinator glider balancing shade, moisture, and wildflower beds across Smog Valley.',
+      effectSummary: 'clears 48 smog/s · +5.0 🌱/s · full salvage sweep · +0.18 ♡/s when welcomed'
+    }
+  ];
+
+  var BOT_PUSHBACK_LINES = [
+    'A neighbor squinted at our roaming helper down the lane and shut their gate early—maybe dock it or fit an E-Ink Screen.',
+    'Someone pinned a polite note on the porch post: “We don’t mind Lumen, we just don’t know whose little machine is rolling past our fence.”',
+    'Two folks near the bus stop stepped wide around the wandering bot. Earning trust first—or giving it a Warm E-Ink Face—will help.',
+    'Word drifted up the ridge that a few residents feel uneasy seeing uninvited bots outside before they’ve seen open status logs.'
+  ];
+
+  function getBotById(botId) {
+    return BOT_ROSTER.find(function (b) { return b.id === botId; }) || null;
+  }
+
+  function getBotModuleSlot(slotId) {
+    return BOT_MODULE_SLOTS.find(function (s) { return s.id === slotId; }) || null;
+  }
+
+  function getBotModuleTier(slotId, tierNum) {
+    var slot = getBotModuleSlot(slotId);
+    if (!slot) return null;
+    return slot.tiers.find(function (t) { return t.tier === tierNum; }) || slot.tiers[0] || null;
+  }
+
+  Sunseed.BOT_MODULE_SLOTS = BOT_MODULE_SLOTS;
+  Sunseed.BOT_ROSTER = BOT_ROSTER;
+  Sunseed.BOT_PUSHBACK_LINES = BOT_PUSHBACK_LINES;
+  Sunseed.getBotById = getBotById;
+  Sunseed.getBotModuleSlot = getBotModuleSlot;
+  Sunseed.getBotModuleTier = getBotModuleTier;
   Sunseed.UNITS = UNITS;
   Sunseed.RESEARCH_POWER_DRAW = RESEARCH_POWER_DRAW;
   Sunseed.UPGRADES = UPGRADES;

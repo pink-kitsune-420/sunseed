@@ -95,6 +95,10 @@
       lumenMode: 'soil_model',
       idleWorkerPolicy: 'soil',
       lumenTier: 0,
+      lumenTierV2: true,
+      bots: {},
+      botPushbackTimer: 25,
+      botPushbackIdx: 0,
       panelClarity: 20,
       dayNumber: 1,
       weatherTime: 0,
@@ -481,12 +485,180 @@
     };
   }
 
+  function getTotalRestoredLandmarks(state) {
+    if (!state) return 0;
+    if ((state.biomeIndex || 0) > 0 || (state.season || 1) > 1) return 5;
+    var r = state.restoredLandmarks || {};
+    var keys = Object.keys(r);
+    var count = 0;
+    for (var i = 0; i < keys.length; i++) {
+      if (r[keys[i]]) count += 1;
+    }
+    return count;
+  }
+
+  function getLumenTierRamBonus(tier) {
+    var t = Math.max(0, Math.floor(Number(tier) || 0));
+    if (t >= 4) return 14;
+    if (t === 3) return 10;
+    if (t === 2) return 6;
+    if (t === 1) return 2;
+    return 0;
+  }
+
+  function defaultBotModules() {
+    return { chassis: 1, battery: 1, compute: 1, sensor: 1, screen: 1 };
+  }
+
+  function hasAnyBuiltBot(state) {
+    var bots = (state && state.bots) || {};
+    var keys = Object.keys(bots);
+    for (var i = 0; i < keys.length; i++) {
+      if (bots[keys[i]] && bots[keys[i]].built) return true;
+    }
+    return false;
+  }
+
+  function hasAnyCommunityBotWelcomed(state) {
+    var roster = Sunseed.BOT_ROSTER || [];
+    for (var i = 0; i < roster.length; i++) {
+      var b = roster[i];
+      if (b.scope !== 'community') continue;
+      if (isBotWelcomed(state, b.id)) return true;
+    }
+    return false;
+  }
+
+  function getBotEffectiveTrustGate(botDef, botState) {
+    if (!botDef || !botDef.trustGate) return 0;
+    var mods = (botState && botState.modules) || defaultBotModules();
+    var screenTier = Sunseed.getBotModuleTier ? Sunseed.getBotModuleTier('screen', mods.screen || 1) : null;
+    var mult = (screenTier && screenTier.trustGateMult) || 1.0;
+    return Math.round(botDef.trustGate * mult);
+  }
+
+  function isBotWelcomed(state, botId) {
+    var def = Sunseed.getBotById ? Sunseed.getBotById(botId) : null;
+    if (!def) return false;
+    if (def.scope !== 'community' || !def.trustGate) return true;
+    var bs = state && state.bots && state.bots[botId];
+    if (bs && bs.welcomed) return true;
+    return ((state && state.resources && state.resources.trust) || 0) >= getBotEffectiveTrustGate(def, bs);
+  }
+
+  function isBotWorkshopUnlocked(state) {
+    if (!state) return false;
+    if (hasAnyBuiltBot(state)) return true;
+    return Boolean(state.printerUnlocked && (state.lumenTier || 0) >= 3 && getTotalRestoredLandmarks(state) >= 1);
+  }
+
+  function getBotWorkshopStatus(state) {
+    var hasPrinter = Boolean(state && state.printerUnlocked);
+    var tier = (state && state.lumenTier) || 0;
+    var restored = getTotalRestoredLandmarks(state);
+    var unlocked = isBotWorkshopUnlocked(state);
+    return {
+      unlocked: unlocked,
+      hasPrinter: hasPrinter,
+      tier: tier,
+      hasArmTier: tier >= 3,
+      restoredSites: restored,
+      hasRestoredSite: restored >= 1
+    };
+  }
+
+  function getBotRamUsedGb(state) {
+    var bots = (state && state.bots) || {};
+    var roster = Sunseed.BOT_ROSTER || [];
+    var ecoActive = isEcoModeActive(state);
+    var used = 0;
+    for (var i = 0; i < roster.length; i++) {
+      var def = roster[i];
+      var bs = bots[def.id];
+      if (!bs || !bs.built || bs.active === false) continue;
+      var mods = bs.modules || defaultBotModules();
+      var battTier = Sunseed.getBotModuleTier ? Sunseed.getBotModuleTier('battery', mods.battery || 1) : null;
+      if (ecoActive && !(battTier && battTier.ecoSafe)) continue;
+      var compTier = Sunseed.getBotModuleTier ? Sunseed.getBotModuleTier('compute', mods.compute || 1) : null;
+      used += (compTier && compTier.ramGb) || 0;
+    }
+    return used;
+  }
+
+  function getBotStats(state, botId) {
+    var def = Sunseed.getBotById ? Sunseed.getBotById(botId) : null;
+    if (!def) return null;
+    var bs = (state && state.bots && state.bots[botId]) || { built: false, active: false, welcomed: false, modules: defaultBotModules() };
+    var mods = Object.assign(defaultBotModules(), bs.modules || {});
+    var built = Boolean(bs.built);
+    var active = built && bs.active !== false;
+    var chT = Sunseed.getBotModuleTier('chassis', mods.chassis || 1);
+    var baT = Sunseed.getBotModuleTier('battery', mods.battery || 1);
+    var coT = Sunseed.getBotModuleTier('compute', mods.compute || 1);
+    var seT = Sunseed.getBotModuleTier('sensor', mods.sensor || 1);
+    var scT = Sunseed.getBotModuleTier('screen', mods.screen || 1);
+
+    var ecoActive = isEcoModeActive(state);
+    var weather = getWeatherInfo(state);
+    var battPct = (((state && state.resources && state.resources.solar) || 0) / Math.max(1, getMaxBattery(state))) * 100;
+    var nightSafe = Boolean(baT && baT.nightSafe);
+    var ecoSafe = Boolean(baT && baT.ecoSafe);
+    var pausedByEco = Boolean(ecoActive && !ecoSafe);
+    var pausedByNight = Boolean(!nightSafe && weather.isNight && battPct < 25);
+    var pausedByNightEco = active && (pausedByEco || pausedByNight);
+
+    var effectiveTrustGate = getBotEffectiveTrustGate(def, bs);
+    var welcomed = isBotWelcomed(state, botId);
+    var uneasy = Boolean(def.scope === 'community' && built && active && !welcomed);
+
+    var speedMult = ((chT && chT.speedMult) || 1) * ((coT && coT.speedMult) || 1);
+    var screenSynergy = def.scope === 'workshop' ? ((scT && scT.synergyMult) || 1) : 1;
+    var outputMult = ((chT && chT.outputMult) || 1) * ((coT && coT.outputMult) || 1) * ((seT && seT.outputMult) || 1) * screenSynergy;
+    var scrubMult = (seT && seT.scrubMult) || 1;
+    var rareBonus = (seT && seT.rareBonus) || 0;
+    var powerW = (def.basePowerW || 0.6) * ((baT && baT.drawMult) || 1);
+    var ramGb = (coT && coT.ramGb) || 0;
+    var pushbackPerSec = uneasy && !pausedByNightEco
+      ? (def.earlyPushbackPerSec || 0) * ((scT && scT.pushbackMult) || 1)
+      : 0;
+    var trustBonusMult = (scT && scT.trustBonusMult) || 1;
+    var screenText = (scT && scT.tier >= 2) ? (def.openScreenLine || scT.openText || '') : '';
+
+    return {
+      def: def,
+      state: bs,
+      modules: mods,
+      built: built,
+      active: active,
+      welcomed: welcomed,
+      uneasy: uneasy,
+      effectiveTrustGate: effectiveTrustGate,
+      speedMult: speedMult,
+      outputMult: outputMult,
+      scrubMult: scrubMult,
+      rareBonus: rareBonus,
+      powerW: powerW,
+      ramGb: ramGb,
+      nightSafe: nightSafe,
+      ecoSafe: ecoSafe,
+      pausedByEco: pausedByEco,
+      pausedByNight: pausedByNight,
+      pausedByNightEco: pausedByNightEco,
+      pushbackPerSec: pushbackPerSec,
+      trustBonusMult: trustBonusMult,
+      screenText: screenText
+    };
+  }
+
   function getValleyWhoIsHelping(state) {
-    var units = (state && state.units) || {};
-    var hasBots = ((units.lumen_sensor || 0) + (units.wind_loom || 0) + (units.canopy_spire || 0)) > 0;
-    if (hasBots) return '🤖 You, Valley Neighbors & Invited Outdoor Bots';
+    var bots = (state && state.bots) || {};
+    var hasCommBot = ['porch_courier', 'soil_scout', 'canopy_glider'].some(function (id) {
+      return Boolean(bots[id] && bots[id].built && bots[id].active !== false);
+    });
+    if (hasCommBot) return '🤖 You, Valley Neighbors & Deployed Helper Bots';
     var trust = (state && state.resources && state.resources.trust) || 0;
     var coopsDone = Object.keys((state && state.completedCoopIds) || {}).filter(function (k) { return Boolean(state.completedCoopIds[k]); }).length;
+    var units = (state && state.units) || {};
     if (trust >= 20 || coopsDone >= 1 || (units.repair_bench || 0) > 0) {
       return '🤝 You, Greenhouse Nursery & Valley Neighbors';
     }
@@ -510,7 +682,7 @@
       if (id === 'care') return (stats.harvests || 0) >= 1 && (stats.wipes || 0) >= 1;
       if (id === 'strip') return (units.mycelium_filter || 0) >= 1;
       if (id === 'site1') return Boolean(restored.sv_culvert || (state && (state.biomeIndex || 0) > 0) || (state && (state.season || 1) > 1));
-      if (id === 'tier1') return (state && state.lumenTier || 0) >= 1;
+      if (id === 'tier1') return (state && state.lumenTier || 0) >= 2;
       if (id === 'sw1') return swCount >= 1;
       if (id === 'coop1') return coopCount >= 1;
       if (id === 'site2') return Boolean(restored.sv_soot_lane || (state && (state.biomeIndex || 0) > 0) || (state && (state.season || 1) > 1));
@@ -572,7 +744,7 @@
   }
 
   function getWaterCostPerTend(state) {
-    var base = (state && state.lumenTier || 0) >= 1 ? 8 : 12; // Tier 1 smart drip valves cut water use by ~35%
+    var base = (state && state.lumenTier || 0) >= 2 ? 8 : 12; // Stage 2 smart drip valves cut water use by ~35%
     if (state && state.shippedSoftware && state.shippedSoftware.sw_adaptive_drip) {
       base = Math.max(4, Math.round(base * 0.85));
     }
@@ -631,6 +803,7 @@
         maxWh += cp.batteryCapBonus;
       }
     }
+    if ((state && state.lumenTier || 0) >= 1) maxWh += 30;
     maxWh += getPerkLevel(state || {}, 'memory_core') * 60;
     return Math.max(BASE_BATTERY_CAP, maxWh);
   }
@@ -641,7 +814,7 @@
   }
 
   function getSootRatePerSec(state) {
-    if ((state.lumenTier || 0) >= 3) return 0; // Mesh Relay rainwater self-wash
+    if ((state.lumenTier || 0) >= 4) return 0; // Stage 4 Mesh Radio rainwater self-wash
     var lmPerks = getLandmarkPerks(state);
     return 0.033333 * getRemainingPollution(state) * (lmPerks.sootMult || 1);
   }
@@ -692,7 +865,12 @@
     var timberGain = baseTimber > 0 ? Math.max(1, Math.round(baseTimber * scale)) : 0;
     var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 0.5) * scale));
     var visionAutoBoost = isAutoSort ? (rates.mods.autoScrapRareMult || 1) : 1;
-    var luckBoost = (0.90 + 0.10 * rates.mods.salvageMult) * (rates.mods.rareScrapMult || 1) * visionAutoBoost;
+    var sorterBonus = 1;
+    if (isAutoSort && state.bots && state.bots.scrap_sorter && state.bots.scrap_sorter.built) {
+      var sSt = getBotStats(state, 'scrap_sorter');
+      if (sSt) sorterBonus = 1 + (sSt.rareBonus || 0);
+    }
+    var luckBoost = (0.90 + 0.10 * rates.mods.salvageMult) * (rates.mods.rareScrapMult || 1) * visionAutoBoost * sorterBonus;
     var glassChance = clamp(baseGlassChance * luckBoost, 0, 0.85);
     var solarCellChance = clamp(baseSolarChance * luckBoost, 0, 0.65);
     var cellChance = (stage >= 2 || eng >= 2) ? clamp(baseCellChance * luckBoost, 0, 0.70) : 0;
@@ -724,7 +902,17 @@
 
   function getBuildSpeedMult(state) {
     var engBonus = Math.max(0, ((state && state.engLevel) || 1) - 1);
-    return 1 + Math.min(0.40, engBonus * 0.04);
+    var mult = 1 + Math.min(0.40, engBonus * 0.04);
+    var fb = state && state.bots && state.bots.field_builder;
+    if (fb && fb.built && fb.active !== false) {
+      var fbSt = getBotStats(state, 'field_builder');
+      if (fbSt && !fbSt.pausedByNightEco) {
+        var ch = (fbSt.modules.chassis || 1) - 1;
+        var co = (fbSt.modules.compute || 1) - 1;
+        mult *= 1 + ch * 0.12 + co * 0.12;
+      }
+    }
+    return mult;
   }
 
   function getQueuedUnitCount(state, unitId) {
@@ -832,8 +1020,8 @@
     var coopDone = (stats.coopCompleted || 0);
     var hasAlgae = Boolean(state.unlockedCrops && state.unlockedCrops.algae);
     var progressedEra = (state.season || 1) > 1 || (state.biomeIndex || 0) > 0;
-    if (eng >= 4 || hasAlgae || coopDone >= 2 || tier >= 2 || progressedEra) return 4;
-    if (eng >= 3 || coopDone >= 1 || tier >= 1 || progressedEra) return 3;
+    if (eng >= 4 || hasAlgae || coopDone >= 2 || tier >= 3 || progressedEra) return 4;
+    if (eng >= 3 || coopDone >= 1 || tier >= 2 || progressedEra) return 3;
     if (eng >= 2 || (state.planterCount || 2) >= 3 || progressedEra) return 2;
     if ((stats.harvests || 0) >= 1 || (stats.wipes || 0) >= 1 || outdoor >= 1) return 1;
     return 0;
@@ -857,7 +1045,9 @@
 
   function getLumenPowerEffScale(state) {
     var scale = 1;
-    if ((state.lumenTier || 0) >= 1) scale *= 0.85;
+    var lt = (state.lumenTier || 0);
+    if (lt >= 1) scale *= 0.90;
+    if (lt >= 2) scale *= 0.85;
     for (var i = 0; i < Sunseed.UPGRADES.length; i++) {
       var up = Sunseed.UPGRADES[i];
       if (!state.upgrades || !state.upgrades[up.id]) continue;
@@ -870,7 +1060,13 @@
     if (!state) return false;
     if (hasMagneticSorter(state)) return true;
     var u = state.units || {};
-    return (u.repair_bench || 0) > 0 || (u.lumen_sensor || 0) > 0 || (u.wind_loom || 0) > 0 || (u.canopy_spire || 0) > 0;
+    if ((u.repair_bench || 0) > 0 || (u.wind_loom || 0) > 0) return true;
+    var b = state.bots || {};
+    return Boolean(
+      (b.porch_courier && b.porch_courier.built && b.porch_courier.active !== false) ||
+      (b.soil_scout && b.soil_scout.built && b.soil_scout.active !== false) ||
+      (b.canopy_glider && b.canopy_glider.built && b.canopy_glider.active !== false)
+    );
   }
 
   function getMiniModelHardwareStatus(state) {
@@ -881,8 +1077,8 @@
     var bLv = (loaded.botany !== false && mm.botany && mm.botany.lv) || 0;
     var gLv = (loaded.grid !== false && mm.grid && mm.grid.lv) || 0;
     var autoSalv = hasAutoSalvageHardware(state);
-    var wiredBus = tier >= 1;
-    var brassArm = tier >= 2;
+    var wiredBus = tier >= 2;
+    var brassArm = tier >= 3;
     return {
       vision: {
         activeLv: vLv,
@@ -890,8 +1086,8 @@
         badge: autoSalv ? '🧲 Linked: Salvage ✓' : '🧪 Desk · Scans',
         liveSummary: autoSalv
           ? ('+' + (vLv * 6) + '% Valley scans · +' + (vLv * 12) + '% auto-salvage rares')
-          : ('+' + (vLv * 6) + '% Valley scans · Print Magnetic Sorter / salvage gear to link sorting'),
-        nextHook: autoSalv ? '' : 'Print Magnetic Sorter or build Salvage Gear to boost automated sorting'
+          : ('+' + (vLv * 6) + '% Valley scans · Build Magnetic Sorter / salvage gear to link sorting'),
+        nextHook: autoSalv ? '' : 'Build Magnetic Sorter or Salvage Gear to boost automated sorting'
       },
       botany: {
         activeLv: bLv,
@@ -902,9 +1098,9 @@
         liveSummary: brassArm
           ? ('+' + (bLv * 4) + '% bio-gear · +' + (bLv * 6) + '% auto-bay speed & harvest yield')
           : (wiredBus
-            ? ('+' + (bLv * 4) + '% bio-gear · +' + (bLv * 6) + '% auto-drip speed (Tier 2 Arm adds yield)')
-            : ('+' + (bLv * 4) + '% bio-gear · Wire Lumen Tier 1 Bus to control bay growth')),
-        nextHook: !wiredBus ? 'Install Lumen Tier 1 Wired Bus to guide automated drip bays' : (!brassArm ? 'Install Lumen Tier 2 Brass Arm to boost automated harvest yield' : '')
+            ? ('+' + (bLv * 4) + '% bio-gear · +' + (bLv * 6) + '% auto-drip speed (Stage 3 Arm adds yield)')
+            : ('+' + (bLv * 4) + '% bio-gear · Repair Lumen Stage 2 Bus to control bay growth')),
+        nextHook: !wiredBus ? 'Install Lumen Stage 2 Visor & Bus to guide automated drip bays' : (!brassArm ? 'Install Lumen Stage 3 Arm & Camera to boost automated harvest yield' : '')
       },
       grid: {
         activeLv: gLv,
@@ -912,24 +1108,28 @@
         badge: wiredBus ? '🔌 Wired Grid ✓' : '🧠 Lumen AI',
         liveSummary: wiredBus
           ? ('−' + (gLv * 3) + '% AI & grid draw · +' + (gLv * 4) + '% Solar/Wind/Hydro MPPT')
-          : ('−' + (gLv * 3) + '% Lumen AI draw · Wire Lumen Tier 1 Bus for MPPT & grid savings'),
-        nextHook: wiredBus ? '' : 'Install Lumen Tier 1 Wired Bus to optimize Solar/Wind MPPT & rig draw'
+          : ('−' + (gLv * 3) + '% Lumen AI draw · Repair Lumen Stage 2 Bus for MPPT & grid savings'),
+        nextHook: wiredBus ? '' : 'Install Lumen Stage 2 Visor & Bus to optimize Solar/Wind MPPT & rig draw'
       }
     };
   }
 
   function getLumenTaskCapacity(state) {
-    var base = ((state && state.lumenTier) || 0) >= 1 ? 2 : 1;
+    var base = ((state && state.lumenTier) || 0) >= 2 ? 2 : 1;
     var nodes = (state && state.units && state.units.compute_node) || 0;
     return base + nodes;
   }
 
   function getBuilderBotCount(state) {
-    return (state && state.printedCounts && state.printedCounts.field_builder_bot) || 0;
+    if (!state || !state.bots || !state.bots.field_builder) return 0;
+    var fb = state.bots.field_builder;
+    return (fb.built && fb.active !== false) ? 1 : 0;
   }
 
   function hasMagneticSorter(state) {
-    return ((state && state.printedCounts && state.printedCounts.magnetic_sorter) || 0) >= 1;
+    if (!state || !state.bots || !state.bots.scrap_sorter) return false;
+    var ss = state.bots.scrap_sorter;
+    return Boolean(ss.built && ss.active !== false);
   }
 
   function getPhysicalBuildSlotCount(state) {
@@ -951,7 +1151,7 @@
     var cfg = Sunseed.CLUSTER_RAM_CONFIG || { baseRamGb: 8, osRamGb: 2, ramPerLumenTier: 4, ramPerComputeNode: 8, codingPowerDrawW: 2.0 };
     var tier = (state && state.lumenTier) || 0;
     var nodes = (state && state.units && state.units.compute_node) || 0;
-    var totalGb = cfg.baseRamGb + tier * cfg.ramPerLumenTier + nodes * cfg.ramPerComputeNode;
+    var totalGb = cfg.baseRamGb + getLumenTierRamBonus(tier) + nodes * cfg.ramPerComputeNode;
     var osGb = cfg.osRamGb;
     var loadedMap = (state && state.loadedModels) || {};
     var mm = (state && state.miniModels) || {};
@@ -1009,13 +1209,15 @@
       if (activeCodingSpec) codingGb = activeCodingSpec.codeRamGb || 2;
     }
 
-    var usedGb = osGb + modelsGb + codingGb;
+    var botsGb = getBotRamUsedGb(state);
+    var usedGb = osGb + modelsGb + codingGb + botsGb;
     var freeGb = Math.max(0, totalGb - usedGb);
     return {
       totalGb: totalGb,
       osGb: osGb,
       modelsGb: modelsGb,
       codingGb: codingGb,
+      botsGb: botsGb,
       usedGb: usedGb,
       freeGb: freeGb,
       tier: tier,
@@ -1052,7 +1254,7 @@
   }
 
   function getLumenResearchSpeedMult(state) {
-    var mult = (state && state.lumenTier || 0) >= 2 ? 1.3 : 1.0;
+    var mult = (state && state.lumenTier || 0) >= 3 ? 1.3 : 1.0;
     if (isWorkerModelRunning(state, 'sw_coder_worker')) {
       mult *= 1.40;
     }
@@ -1170,15 +1372,15 @@
   }
 
   function getLumenBatteryRates(state) {
-    var clarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
+    var clarity = (state.lumenTier || 0) >= 4 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
     var clarityFactor = 0.45 + 0.55 * (clarity / 100);
     var weatherFactor = 0.65 + 0.35 * getWeatherInfo(state).sunMult;
     var isSunBoost = Boolean(state.lumenNapping) || state.lumenMode === 'sun_track';
     var rechargePerSec = 0.55 * clarityFactor * weatherFactor * (isSunBoost ? 1.9 : 1.0);
     var rawDrain = 0;
     if (!state.lumenNapping) {
-      if ((state.lumenTier || 0) >= 1) rawDrain += 0.28;
-      if ((state.lumenTier || 0) >= 2) rawDrain += 0.22;
+      if ((state.lumenTier || 0) >= 2) rawDrain += 0.28;
+      if ((state.lumenTier || 0) >= 3) rawDrain += 0.22;
       if (getUnlockStage(state) >= 4 && state.lumenMode !== 'sun_track') rawDrain += 0.25;
     }
     var drainPerSec = rawDrain * getLumenPowerEffScale(state);
@@ -1220,18 +1422,29 @@
       }
     }
 
-    // Lumen 3-Tier visible hardware bonuses
+    // Lumen 4-Stage physical repair & upgrade bonuses
     var lt = state.lumenTier || 0;
     if (lt >= 1) {
-      m.powerUseMult *= 0.85;
+      m.powerUseMult *= 0.95;
     }
     if (lt >= 2) {
+      m.powerUseMult *= 0.85;
+    }
+    if (lt >= 3) {
       m.planterYieldMult *= 1.6;
       m.bioMult *= 1.25;
     }
-    if (lt >= 3) {
-      m.botMult *= 1.5;
-      m.trustMult *= 1.35;
+    if (lt >= 4) {
+      m.botMult *= 1.4;
+      m.trustMult *= 1.3;
+    }
+
+    // Greenhouse Tender Bot passive bay-speed assist (strictly indoor!)
+    if (state.bots && state.bots.greenhouse_tender && state.bots.greenhouse_tender.built && state.bots.greenhouse_tender.active !== false) {
+      var gtSt = getBotStats(state, 'greenhouse_tender');
+      if (gtSt && !gtSt.pausedByNightEco) {
+        m.planterSpeedMult *= (1 + ((gtSt.def.baySpeedBonus || 0.15) * gtSt.speedMult));
+      }
     }
 
     // Upgrades
@@ -1247,6 +1460,7 @@
       if (ef.planterSpeedMult) m.planterSpeedMult *= ef.planterSpeedMult;
       if (ef.planterYieldMult) m.planterYieldMult *= ef.planterYieldMult;
       if (ef.salvageMult) m.salvageMult *= ef.salvageMult;
+      if (ef.botMult) m.botMult *= ef.botMult;
       if (ef.powerUseMult) m.powerUseMult *= ef.powerUseMult;
       if (ef.trustSynergyBonus) m.trustSynergySlope += ef.trustSynergyBonus;
       if (ef.unitMult) {
@@ -1379,7 +1593,7 @@
     m.trustSynergy = (1 + Math.log10(1 + trust) * m.trustSynergySlope) * (1 + (standing.scrubBonus || 0));
     m.standing = standing;
     m.journeyBonus = 1 + Math.min((state.stats.journeys || 0) * 0.08, 0.8);
-    var effClarity = (state.lumenTier || 0) >= 3 ? 100 : state.panelClarity;
+    var effClarity = (state.lumenTier || 0) >= 4 ? 100 : state.panelClarity;
     m.clarityMult = getClarityMult(effClarity);
     m.glassSunMult = getGlassSunMult(effClarity);
 
@@ -1404,6 +1618,7 @@
       ? (NIGHT_CLIMATE_LOAD * ecoBaseMult)
       : 0;
     var rawRigLoad = 0;
+    var rawBotsLoad = 0;
     var rawPrinterLoad = 0;
     var rawCoopLoad = 0;
     var rawResearchLoad = 0;
@@ -1421,7 +1636,10 @@
     var cells = 0;
     var electronics = 0;
     var circuits = 0;
+    var credits = 0;
     var trust = (state && state.completedCoopIds && state.completedCoopIds.porch_chalkboard) ? 0.025 : 0;
+    var botPushbackPerSec = 0;
+    var uneasyBotsCount = 0;
     var scrub = 0;
 
     for (var i = 0; i < Sunseed.UNITS.length; i++) {
@@ -1439,14 +1657,19 @@
       }
       if (u.powerUse > 0) rawRigLoad += u.powerUse * count * ecoRigPowerMult;
     }
+    var activeBuilderCount = getActiveBuilderBotCount(state);
+    var botRoster = Sunseed.BOT_ROSTER || [];
+    for (var bi0 = 0; bi0 < botRoster.length; bi0++) {
+      var bDef0 = botRoster[bi0];
+      var bSt0 = getBotStats(state, bDef0.id);
+      if (!bSt0 || !bSt0.built || !bSt0.active || bSt0.pausedByNightEco) continue;
+      if (bDef0.role === 'builder') {
+        if (activeBuilderCount > 0) rawBotsLoad += bSt0.powerW;
+      } else {
+        rawBotsLoad += bSt0.powerW;
+      }
+    }
     if (!ecoActive) {
-      var activeBotJobs = getActiveBuilderBotCount(state);
-      if (activeBotJobs > 0) {
-        rawRigLoad += activeBotJobs * BUILDER_BOT_POWER_DRAW;
-      }
-      if (hasMagneticSorter(state) && state.autoSortEnabled !== false && !state.lumenNapping) {
-        rawRigLoad += AUTO_SORTER_POWER_DRAW;
-      }
       if (state.printerUnlocked && state.activePrint) {
         rawPrinterLoad += Sunseed.PRINTER_POWER_DRAW || 1.4;
       }
@@ -1476,7 +1699,7 @@
       }
     }
     var rawAiOnlyLoad = (rawCoopLoad + rawResearchLoad + rawAiLabLoad + rawModelsLoad) * (m.aiComputePowerMult || 1.0);
-    var rawNonAiLoad = rawBaseLoad + rawNightLoad + rawRigLoad + rawPrinterLoad;
+    var rawNonAiLoad = rawBaseLoad + rawNightLoad + rawRigLoad + rawBotsLoad + rawPrinterLoad;
     var rawSolarUse = rawNonAiLoad + rawAiOnlyLoad;
 
     var sunGen = rawSunGen * m.solarMult * m.clarityMult * weather.sunMult * m.journeyBonus;
@@ -1513,6 +1736,35 @@
       scrub += (uk.scrubPerSec || 0) * cnt * ukMult * unitThrottle * bioBotanyMult;
     }
 
+    // Modular Workshop & Community Helper Bots
+    for (var mb = 0; mb < botRoster.length; mb++) {
+      var bDef = botRoster[mb];
+      var bSt = getBotStats(state, bDef.id);
+      if (!bSt || !bSt.built || !bSt.active || bSt.pausedByNightEco) continue;
+      if (bDef.role === 'sorter' || bDef.role === 'builder') continue;
+      var bOut = bSt.outputMult * m.botMult * gridThrottle;
+      var bSalv = m.autoSalvageUnitMult || 1;
+      bio += (bDef.bioPerSec || 0) * bOut;
+      sprouts += (bDef.sproutsPerSec || 0) * bOut;
+      timber += (bDef.timberPerSec || 0) * bOut * bSalv;
+      glass += (bDef.glassPerSec || 0) * bOut * bSalv;
+      parts += (bDef.partsPerSec || 0) * bOut * bSalv;
+      solarCells += (bDef.solarCellsPerSec || 0) * bOut * bSalv;
+      cells += (bDef.cellsPerSec || 0) * bOut * bSalv;
+      electronics += (bDef.electronicsPerSec || 0) * bOut * bSalv;
+      circuits += (bDef.circuitsPerSec || 0) * bOut * bSalv;
+      credits += (bDef.creditsPerSec || 0) * bOut;
+      scrub += (bDef.scrubPerSec || 0) * bOut * bSt.scrubMult;
+      if (bDef.scope === 'community') {
+        if (bSt.welcomed) {
+          trust += (bDef.trustPerSec || 0) * bOut * bSt.trustBonusMult;
+        } else {
+          uneasyBotsCount += 1;
+          botPushbackPerSec += bSt.pushbackPerSec || 0;
+        }
+      }
+    }
+
     // Live CO2 scrubbing from active Algae Photobioreactor tubes on the bench
     for (var bi = 0; bi < MAX_PLANTERS; bi++) {
       if (!isBayUnlocked(state, bi)) continue;
@@ -1545,6 +1797,7 @@
         base: rawBaseLoad * m.powerUseMult,
         night: rawNightLoad * m.powerUseMult,
         rigs: rawRigLoad * m.powerUseMult,
+        bots: rawBotsLoad * m.powerUseMult,
         printer: rawPrinterLoad * m.powerUseMult,
         coop: rawCoopLoad * m.powerUseMult,
         research: rawResearchLoad * m.powerUseMult,
@@ -1570,9 +1823,12 @@
       cells: cells * m.salvageMult * m.journeyBonus,
       electronics: electronics * m.salvageMult * m.journeyBonus,
       circuits: circuits * m.salvageMult * m.journeyBonus,
+      credits: credits * m.journeyBonus,
       water: getWaterRefillPerSec(state),
       maxWater: getMaxWater(state),
-      trust: trust * m.trustMult,
+      trust: (trust * m.trustMult) - botPushbackPerSec,
+      botPushbackPerSec: botPushbackPerSec,
+      uneasyBotsCount: uneasyBotsCount,
       scrub: scrub * m.scrubMult * m.trustSynergy * (weather.scrubMult || 1.0) * m.journeyBonus,
       trustSynergy: m.trustSynergy,
       mods: m
@@ -1592,10 +1848,11 @@
     var lb = rates.loadBreakdown || {};
     var weather = rates.weather || getWeatherInfo(state);
     var battPct = rates.batteryPct || 0;
-    var clarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 100, 0, 100);
+    var clarity = (state.lumenTier || 0) >= 4 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 100, 0, 100);
     var loads = [
       { key: 'aiLab', label: 'AI Lab', watts: lb.aiLab || 0 },
       { key: 'rigs', label: 'Outdoor Rigs', watts: lb.rigs || 0 },
+      { key: 'bots', label: 'Helper Bots', watts: lb.bots || 0 },
       { key: 'research', label: 'Research', watts: lb.research || 0 },
       { key: 'printer', label: '3D Printer', watts: lb.printer || 0 },
       { key: 'coop', label: 'Team Project', watts: lb.coop || 0 },
@@ -1620,7 +1877,7 @@
       };
     }
 
-    if (!weather.isNight && (state.lumenTier || 0) < 3 && clarity < 65) {
+    if (!weather.isNight && (state.lumenTier || 0) < 4 && clarity < 65) {
       return {
         severity: severity, code: 'dirty_glass', shouldBanner: true,
         message: '“Soot on the roof glass (' + Math.round(clarity) + '%) is cutting solar output (−' + Math.abs(rates.solar).toFixed(1) + 'W net). Rinse 🧹 Glass to bounce back!”',
@@ -1828,6 +2085,8 @@
     if (state.upgrades[up.id]) return true;
     var cond = up.unlockAt || {};
     if (cond.unitId && (state.units[cond.unitId] || 0) >= (cond.count || 1)) return true;
+    if (cond.anyBotBuilt && hasAnyBuiltBot(state)) return true;
+    if (cond.anyCommunityBotWelcomed && hasAnyCommunityBotWelcomed(state)) return true;
     if (cond.scrubbed != null && state.scrubbed >= cond.scrubbed) return true;
     if (cond.trust != null && (state.resources.trust || 0) >= cond.trust) return true;
     return false;
@@ -1858,7 +2117,7 @@
     if (!state || !state.introComplete || state.tutorialDone) return null;
     var stats = state.stats || {};
     var res = state.resources || {};
-    if ((stats.wipes || 0) < 1 && (state.lumenTier || 0) < 3) {
+    if ((stats.wipes || 0) < 1 && (state.lumenTier || 0) < 4) {
       return {
         num: 1, total: 7, id: 'rinse',
         text: '“The roof glass is pretty dusty from the mill haze. If you give 🧹 Glass a quick rinse, both my panel and the sprouts will wake right up.”'
@@ -1969,10 +2228,10 @@
     if ((state.resources.water || 0) < getWaterCostPerTend(state) && dryIdx >= 0) {
       return 'Rain barrel is low (' + Math.floor(state.resources.water || 0) + ' L) — click 💧 Pump Well to top it up!';
     }
-    if (ripeIdx >= 0 && state.lumenTier < 2) {
+    if (ripeIdx >= 0 && state.lumenTier < 3) {
       return bayLabel(ripeIdx) + ' is ready! Click 🌿 Harvest to collect its batch.';
     }
-    if (dryIdx >= 0 && state.lumenTier < 1) {
+    if (dryIdx >= 0 && state.lumenTier < 2) {
       var dc = Sunseed.getCrop(state.planters[dryIdx].cropId);
       return bayLabel(dryIdx) + ' paused (' + dc.meterLabel + ' low). Click ' + dc.actionVerb + ' to keep it going.';
     }
@@ -1995,15 +2254,15 @@
     if (stage === 3) {
       return 'Open Upgrades to unlock 🧪 Algae Photobioreactor bays and early tech upgrades.';
     }
-    if (state.panelClarity < 65 && state.lumenTier < 3) {
+    if (state.panelClarity < 65 && state.lumenTier < 4) {
       return 'Soot has dimmed the roof panels (' + Math.round(state.panelClarity) + '%). Wipe them back to 100% for ×1.5 ⚡.';
     }
     var nextTier = getNextLumenTier(state);
-    if (nextTier && !isBuildKindQueued(state, 'lumen_tier') && (state.engLevel || 1) >= (nextTier.reqEngLevel || 1) && canAfford(state, nextTier.cost)) {
+    if (nextTier && !isBuildKindQueued(state, 'lumen_tier') && (state.engLevel || 1) >= (nextTier.reqEngLevel || 1) && getTotalRestoredLandmarks(state) >= (nextTier.reqRestoredSites || 0) && canAfford(state, nextTier.cost)) {
       return 'Open the Lumen tab — you have enough skill & parts to install ' + nextTier.name + '.';
     }
-    if (!state.welcomedUnits.lumen_sensor && state.completedCoopIds && state.completedCoopIds.refurb_3d_printer && state.scrubbed >= 3500) {
-      return 'Reach Neighbors standing (♡ 50 via Porch Baskets, Team Projects & Field Tunings) so neighbors welcome Dew-Drop Tender Bots!';
+    if (isBotWorkshopUnlocked(state) && !hasAnyBuiltBot(state)) {
+      return 'Bot Workshop unlocked in Build! Assemble your first single-purpose Workshop helper bot.';
     }
     if ((state.units.repair_bench || 0) === 0 && state.scrubbed >= 1500) {
       if (state.completedCoopIds && state.completedCoopIds.tool_library_bench) {
@@ -2185,7 +2444,38 @@
       base.readLetters = raw.readLetters && typeof raw.readLetters === 'object' ? Object.assign({}, raw.readLetters) : {};
       base.lumenMode = ['sun_track', 'soil_model', 'telemetry'].indexOf(raw.lumenMode) >= 0 ? raw.lumenMode : 'soil_model';
       base.idleWorkerPolicy = ['grid', 'soil', 'telemetry'].indexOf(raw.idleWorkerPolicy) >= 0 ? raw.idleWorkerPolicy : 'soil';
-      base.lumenTier = Math.max(0, Math.min(3, Math.floor(Number(raw.lumenTier) || 0)));
+      var rawTier = Math.floor(Number(raw.lumenTier) || 0);
+      if (!raw.lumenTierV2 && rawTier >= 1) {
+        base.lumenTier = Math.min(4, rawTier + 1);
+      } else {
+        base.lumenTier = Math.max(0, Math.min(4, rawTier));
+      }
+      base.lumenTierV2 = true;
+      base.bots = {};
+      if (raw.bots && typeof raw.bots === 'object') {
+        var rBotKeys = Object.keys(raw.bots);
+        for (var rbi = 0; rbi < rBotKeys.length; rbi++) {
+          var rbk = rBotKeys[rbi];
+          if (!Sunseed.getBotById || !Sunseed.getBotById(rbk)) continue;
+          var rbe = raw.bots[rbk];
+          if (!rbe || typeof rbe !== 'object') continue;
+          var rm = rbe.modules || {};
+          base.bots[rbk] = {
+            built: Boolean(rbe.built),
+            active: rbe.active !== false,
+            welcomed: Boolean(rbe.welcomed),
+            modules: {
+              chassis: clamp(Math.floor(Number(rm.chassis) || 1), 1, 3),
+              battery: clamp(Math.floor(Number(rm.battery) || 1), 1, 3),
+              compute: clamp(Math.floor(Number(rm.compute) || 1), 1, 3),
+              sensor: clamp(Math.floor(Number(rm.sensor) || 1), 1, 3),
+              screen: clamp(Math.floor(Number(rm.screen) || 1), 1, 3)
+            }
+          };
+        }
+      }
+      base.botPushbackTimer = raw.botPushbackTimer != null ? clamp(Number(raw.botPushbackTimer), 5, 60) : 25;
+      base.botPushbackIdx = Math.max(0, Math.floor(Number(raw.botPushbackIdx) || 0));
       base.panelClarity = raw.panelClarity != null ? clamp(Number(raw.panelClarity), 0, 100) : 20;
       base.dayNumber = Math.max(1, Math.floor(Number(raw.dayNumber) || 1));
       base.weatherTime = ((Number(raw.weatherTime) || 0) % DAY_LENGTH_SEC + DAY_LENGTH_SEC) % DAY_LENGTH_SEC;
@@ -2293,7 +2583,7 @@
         for (var bqi = 0; bqi < raw.buildQueue.length; bqi++) {
           var rq = raw.buildQueue[bqi];
           if (!rq || typeof rq !== 'object') continue;
-          if (['unit', 'bay', 'shade_bay', 'lumen_tier', 'site_setup', 'coop_craft'].indexOf(rq.kind) < 0) continue;
+          if (['unit', 'bay', 'shade_bay', 'lumen_tier', 'site_setup', 'coop_craft', 'bot_build', 'bot_module'].indexOf(rq.kind) < 0) continue;
           var remCnt = Math.max(1, Math.floor(Number(rq.remaining) || 1));
           var dur = Math.max(1, Number(rq.duration) || 8);
           var uCosts = Array.isArray(rq.unitCosts) ? rq.unitCosts.slice(0, remCnt).map(function (c) {
@@ -2318,6 +2608,10 @@
           } else if (rq.kind === 'coop_craft') {
             qEntry.projectId = String(rq.projectId || rq.targetId || '');
             qEntry.icon = String(rq.icon || '🤝');
+          } else if (rq.kind === 'bot_module') {
+            qEntry.botId = String(rq.botId || '');
+            qEntry.slotId = String(rq.slotId || '');
+            qEntry.nextTier = clamp(Math.floor(Number(rq.nextTier) || 2), 2, 3);
           }
           base.buildQueue.push(qEntry);
         }
@@ -2561,6 +2855,20 @@
           base.units[uid] = Math.max(0, Math.floor(Number(raw.units[uid]) || 0));
           if (base.units[uid] > 0 && Sunseed.UNITS[i].trustGate) base.welcomedUnits[uid] = true;
         }
+        // Migrate legacy stackable unit bots to curated modular roster
+        if ((Number(raw.units.lumen_sensor) || 0) >= 1 && !base.bots.soil_scout) {
+          base.bots.soil_scout = { built: true, active: true, welcomed: true, modules: defaultBotModules() };
+        }
+        if ((Number(raw.units.canopy_spire) || 0) >= 1 && !base.bots.canopy_glider) {
+          base.bots.canopy_glider = { built: true, active: true, welcomed: true, modules: defaultBotModules() };
+        }
+      }
+      // Migrate legacy printed bots to curated modular roster
+      if (base.printedCounts && (base.printedCounts.magnetic_sorter || 0) >= 1 && !base.bots.scrap_sorter) {
+        base.bots.scrap_sorter = { built: true, active: base.autoSortEnabled !== false, welcomed: true, modules: defaultBotModules() };
+      }
+      if (base.printedCounts && (base.printedCounts.field_builder_bot || 0) >= 1 && !base.bots.field_builder) {
+        base.bots.field_builder = { built: true, active: true, welcomed: true, modules: defaultBotModules() };
       }
       base.upgrades = raw.upgrades && typeof raw.upgrades === 'object' ? Object.assign({}, raw.upgrades) : {};
       base.perks = raw.perks && typeof raw.perks === 'object' ? Object.assign({}, raw.perks) : {};
@@ -2611,8 +2919,8 @@
       var dTrust = rates.trust * clamped * eff;
       var dScrub = rates.scrub * clamped * eff;
 
-      // If Lumen has the Articulated Brass Tending Arm (Tier 2+), planters auto-harvest while away!
-      if ((state.lumenTier || 0) >= 2) {
+      // If Lumen has the Articulated Brass Tending Arm (Stage 3+), planters auto-harvest while away!
+      if ((state.lumenTier || 0) >= 3) {
         for (var i = 0; i < MAX_PLANTERS; i++) {
           if (!isBayUnlocked(state, i)) continue;
           var p = state.planters[i];
@@ -2654,7 +2962,7 @@
       state.totalScrubbed += dScrub;
       state.lumenBattery = Math.min(100, (state.lumenBattery != null ? state.lumenBattery : 100) + 15);
       if (state.lumenBattery >= 45) state.lumenNapping = false;
-      if ((state.lumenTier || 0) < 3) {
+      if ((state.lumenTier || 0) < 4) {
         state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
       }
       state.scrapPool = Math.min(MAX_SCRAP_POOL, (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) + getScrapRefillPerSec(state) * clamped * 0.6);
@@ -2916,11 +3224,48 @@
           var tDef = Sunseed.LUMEN_TIERS.find(function (t) { return t.tier === job.tier; });
           if ((state.lumenTier || 0) < job.tier) {
             state.lumenTier = job.tier;
-            if (job.tier >= 3) state.panelClarity = 100;
+            if (job.tier >= 4) state.panelClarity = 100;
             addEngXp(state, 25, cb);
-            addJournal(state, 'Lumen Upgrade', 'lumen', 'Installed Tier ' + job.tier + ': ' + (tDef ? tDef.name + ' (' + tDef.effectLabel + ')' : job.label) + '.');
+            addJournal(state, 'Lumen Care', 'lumen', 'Completed Stage ' + job.tier + ': ' + (tDef ? tDef.name + ' (' + tDef.effectLabel + ')' : job.label) + '.');
           }
           completed.push({ kind: 'lumen_tier', targetId: job.targetId, tier: job.tier, label: tDef ? tDef.name : job.label, finishedJob: true });
+          q.splice(slotIdx, 1);
+        } else if (job.kind === 'bot_build') {
+          var bDef = Sunseed.getBotById ? Sunseed.getBotById(job.targetId) : null;
+          if (bDef) {
+            if (!state.bots) state.bots = {};
+            var startActive = bDef.scope === 'workshop';
+            var startWelcomed = bDef.scope !== 'community' || (state.resources.trust || 0) >= (bDef.trustGate || 0);
+            state.bots[bDef.id] = {
+              built: true,
+              active: startActive,
+              welcomed: startWelcomed,
+              modules: defaultBotModules()
+            };
+            if (bDef.id === 'scrap_sorter') state.autoSortEnabled = true;
+            addEngXp(state, 30, cb);
+            addJournal(
+              state,
+              'Bot Workshop',
+              'you',
+              'Assembled ' + bDef.icon + ' ' + bDef.name + (bDef.scope === 'community' ? ' (docked on the porch — ready whenever you choose to deploy).' : ' (online inside the workshop).')
+            );
+            if (!silent) checkStoryTriggers(state, cb);
+          }
+          completed.push({ kind: 'bot_build', targetId: job.targetId, label: bDef ? bDef.name : job.label, scope: bDef ? bDef.scope : 'workshop', finishedJob: true });
+          q.splice(slotIdx, 1);
+        } else if (job.kind === 'bot_module') {
+          var mBot = Sunseed.getBotById ? Sunseed.getBotById(job.botId) : null;
+          var mSlot = Sunseed.getBotModuleSlot ? Sunseed.getBotModuleSlot(job.slotId) : null;
+          var mTier = Sunseed.getBotModuleTier ? Sunseed.getBotModuleTier(job.slotId, job.nextTier) : null;
+          if (mBot && state.bots && state.bots[mBot.id]) {
+            if (!state.bots[mBot.id].modules) state.bots[mBot.id].modules = defaultBotModules();
+            state.bots[mBot.id].modules[job.slotId] = Math.max(state.bots[mBot.id].modules[job.slotId] || 1, job.nextTier || 2);
+            trimLoadedModelsToCapacity(state);
+            addEngXp(state, 15, cb);
+            addJournal(state, 'Bot Workshop', 'you', 'Upgraded ' + mBot.name + ' ' + (mSlot ? mSlot.name : job.slotId) + ' → T' + job.nextTier + ' (' + (mTier ? mTier.name : '') + ').');
+          }
+          completed.push({ kind: 'bot_module', targetId: job.targetId, botId: job.botId, slotId: job.slotId, nextTier: job.nextTier, label: mBot && mTier ? (mBot.name + ' · ' + mTier.short) : job.label, finishedJob: true });
           q.splice(slotIdx, 1);
         } else if (job.kind === 'site_setup') {
           q.splice(slotIdx, 1);
@@ -3151,7 +3496,37 @@
       state.resources.cells = (state.resources.cells || 0) + (rates.cells || 0) * dt;
       state.resources.electronics = (state.resources.electronics || 0) + (rates.electronics || 0) * dt;
       state.resources.circuits = (state.resources.circuits || 0) + (rates.circuits || 0) * dt;
-      state.resources.trust += rates.trust * dt;
+      state.resources.credits = (state.resources.credits || 0) + (rates.credits || 0) * dt;
+      state.resources.trust = Math.max(0, (state.resources.trust || 0) + rates.trust * dt);
+
+      // Auto-welcome community bots once trust hits effective threshold; gentle reaction log while uneasy
+      var rosterTick = Sunseed.BOT_ROSTER || [];
+      for (var bt = 0; bt < rosterTick.length; bt++) {
+        var tb = rosterTick[bt];
+        if (tb.scope !== 'community') continue;
+        var tbs = state.bots && state.bots[tb.id];
+        if (!tbs || !tbs.built || tbs.welcomed) continue;
+        if ((state.resources.trust || 0) >= getBotEffectiveTrustGate(tb, tbs)) {
+          tbs.welcomed = true;
+          if (tb.welcomeText) addJournal(state, 'Community Welcome', 'neighbor', tb.welcomeText);
+          if (callbacks && callbacks.onBotWelcomed) callbacks.onBotWelcomed(tb);
+          if (callbacks && callbacks.onJournal) callbacks.onJournal();
+        }
+      }
+      if ((rates.uneasyBotsCount || 0) > 0) {
+        state.botPushbackTimer = (state.botPushbackTimer != null ? state.botPushbackTimer : 25) - dt;
+        if (state.botPushbackTimer <= 0) {
+          state.botPushbackTimer = 48;
+          var lines = Sunseed.BOT_PUSHBACK_LINES || [];
+          if (lines.length > 0) {
+            var pIdx = (state.botPushbackIdx || 0) % lines.length;
+            state.botPushbackIdx = pIdx + 1;
+            addJournal(state, 'Down the Lane', 'neighbor', lines[pIdx]);
+            if (callbacks && callbacks.onBotUneasy) callbacks.onBotUneasy(lines[pIdx]);
+            if (callbacks && callbacks.onJournal) callbacks.onJournal();
+          }
+        }
+      }
       if (state.scrubbed < goal && rates.scrub > 0) {
         var lmCapStat = getValleyLandmarksStatus(state);
         var scrubCap = (lmCapStat.active && lmCapStat.active.endAt) ? Math.min(goal, lmCapStat.active.endAt) : goal;
@@ -3166,8 +3541,8 @@
       if (!state.lumenNapping && state.lumenBattery <= 15) state.lumenNapping = true;
       else if (state.lumenNapping && state.lumenBattery >= 45) state.lumenNapping = false;
 
-      // Auto-Process Pantry surplus into Bio-Cultures (Tier 1+; pauses during Eco Mode!)
-      if ((state.lumenTier || 0) >= 1 && state.autoProcessCrops && !state.lumenNapping && !rates.ecoActive) {
+      // Auto-Process Pantry surplus into Bio-Cultures (Stage 2+; pauses during Eco Mode!)
+      if ((state.lumenTier || 0) >= 2 && state.autoProcessCrops && !state.lumenNapping && !rates.ecoActive) {
         var procMap = [
           { key: 'sprouts', ratio: 1, unitId: 'mycelium_filter' },
           { key: 'algae', ratio: 2, unitId: 'reed_bed' },
@@ -3186,22 +3561,25 @@
         }
       }
 
-      // Pollution-scaled roof solar soot (or auto-wash at Lumen Tier 3; Rainy Days gently rinse roof soot!)
-      if ((state.lumenTier || 0) >= 3) {
+      // Pollution-scaled roof solar soot (or auto-wash at Lumen Stage 4; Rainy Days gently rinse roof soot!)
+      if ((state.lumenTier || 0) >= 4) {
         state.panelClarity = 100;
       } else {
         var rainWash = ((rates.weather && rates.weather.rainWashPerMin) || 0) / 60;
         state.panelClarity = clamp(state.panelClarity + (rainWash - getSootRatePerSec(state)) * dt, 0, 100);
       }
 
-      // Regenerating valley scrap pile + Printed Magnetic Scrap Sorter auto-sort!
+      // Regenerating valley scrap pile + Modular Magnetic Scrap Sorter auto-sort!
       state.scrapPool = Math.min(MAX_SCRAP_POOL, (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) + getScrapRefillPerSec(state) * dt);
       if (state.autoSortCooldown > 0) state.autoSortCooldown = Math.max(0, state.autoSortCooldown - dt);
-      if (hasMagneticSorter(state) && state.autoSortEnabled !== false && !state.lumenNapping && !rates.ecoActive && (state.autoSortCooldown || 0) <= 0) {
-        var autoHaul = getScrapHaulInfo(state);
-        if (autoHaul.canSort && autoHaul.pool >= Math.max(autoHaul.poolCost, 45)) {
-          performScrapSort(true);
-          state.autoSortCooldown = 4.5;
+      if (hasMagneticSorter(state) && state.autoSortEnabled !== false && !state.lumenNapping) {
+        var sorterSt = getBotStats(state, 'scrap_sorter');
+        if (sorterSt && !sorterSt.pausedByNightEco && (state.autoSortCooldown || 0) <= 0) {
+          var autoHaul = getScrapHaulInfo(state, true);
+          if (autoHaul.canSort && autoHaul.pool >= Math.max(autoHaul.poolCost, 45)) {
+            performScrapSort(true);
+            state.autoSortCooldown = Math.max(1.8, 4.5 / (sorterSt.speedMult || 1));
+          }
         }
       }
 
@@ -3247,19 +3625,19 @@
         var p = state.planters[i];
         if (!p || !p.cropId) continue;
         var crop = Sunseed.getCrop(p.cropId);
-        if ((state.lumenTier || 0) >= 1 && state.autoWaterEnabled !== false && !state.lumenNapping && !rates.ecoActive && p.moisture <= 35 && (state.resources.water || 0) >= tendWaterCost) {
+        if ((state.lumenTier || 0) >= 2 && state.autoWaterEnabled !== false && !state.lumenNapping && !rates.ecoActive && p.moisture <= 35 && (state.resources.water || 0) >= tendWaterCost) {
           state.resources.water = Math.max(0, (state.resources.water || 0) - tendWaterCost);
           p.moisture = 100;
           if (callbacks.onAutoTend) callbacks.onAutoTend('water', i);
         }
         if (p.moisture > 0 && p.growth < 100) {
           var sunLightFactor = getBayZone(i) === 'sun' ? (rates.mods.glassSunMult || 1) : 1;
-          var wiredAutoDripActive = Boolean((state.lumenTier || 0) >= 1 && state.autoWaterEnabled !== false && !state.lumenNapping && !rates.ecoActive);
+          var wiredAutoDripActive = Boolean((state.lumenTier || 0) >= 2 && state.autoWaterEnabled !== false && !state.lumenNapping && !rates.ecoActive);
           var botanyBaySpeed = wiredAutoDripActive ? (rates.mods.autoBaySpeedMult || 1) : 1;
           p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * botanyBaySpeed * sunLightFactor * dt);
           p.moisture = Math.max(0, p.moisture - crop.drainPerSec * dt);
         }
-        if ((state.lumenTier || 0) >= 2 && state.autoHarvestEnabled !== false && !state.lumenNapping && !rates.ecoActive && p.growth >= 100) {
+        if ((state.lumenTier || 0) >= 3 && state.autoHarvestEnabled !== false && !state.lumenNapping && !rates.ecoActive && p.growth >= 100) {
           harvestSlotInternal(state, i, true, callbacks);
         }
       }
@@ -3274,7 +3652,7 @@
           if ((state.resources.water || 0) < getMaxWater(state) * 0.55) {
             pick = candidates.find(function (md) { return md.id === 'gutter_leaves'; }) || null;
           }
-          if (!pick && state.panelClarity < 65 && (state.lumenTier || 0) < 3) {
+          if (!pick && state.panelClarity < 65 && (state.lumenTier || 0) < 4) {
             pick = candidates.find(function (md) { return md.id === 'sunbeam_peak'; }) || null;
           }
           if (!pick) {
@@ -3425,7 +3803,7 @@
       var p = state.planters[slotIdx];
       p.cropId = cropId;
       p.growth = 0;
-      p.moisture = (state.lumenTier || 0) >= 1 ? 100 : 40;
+      p.moisture = (state.lumenTier || 0) >= 2 ? 100 : 40;
       save();
       if (callbacks.onChange) callbacks.onChange('plant');
       return true;
@@ -3843,7 +4221,7 @@
       if (req.minTierOrModel) {
         var mm = state.miniModels || {};
         var anyModel = ((mm.vision && mm.vision.lv) || 0) >= 1 || ((mm.botany && mm.botany.lv) || 0) >= 1 || ((mm.grid && mm.grid.lv) || 0) >= 1;
-        if ((state.lumenTier || 0) < 1 && !anyModel) return false;
+        if ((state.lumenTier || 0) < 2 && !anyModel) return false;
       }
       if (req.computeNodes && ((state.units && state.units.compute_node) || 0) < req.computeNodes) return false;
       return true;
@@ -3852,7 +4230,7 @@
     function getSoftwareSpecLockReason(spec) {
       var req = (spec && spec.requires) || {};
       if (req.computeNodes) return 'Requires ' + req.computeNodes + ' Green Compute Node' + (req.computeNodes > 1 ? 's' : '') + ' (Build tab)';
-      if (req.minTierOrModel) return 'Train any Mini-Model to Lv.1 or upgrade Lumen to Tier 1';
+      if (req.minTierOrModel) return 'Train any Mini-Model to Lv.1 or repair Lumen to Stage 2';
       if (req.minStage) return 'Complete your first greenhouse harvest or glass rinse';
       return '';
     }
@@ -4385,7 +4763,7 @@
       if (state.activeChore) return false;
       var dur = CHORE_DURATIONS[type] || CHORE_DURATION;
       if (type === 'wipe_panels') {
-        if ((state.lumenTier || 0) >= 3 || (state.panelClarity || 0) >= 99) return false;
+        if ((state.lumenTier || 0) >= 4 || (state.panelClarity || 0) >= 99) return false;
         state.activeChore = { type: type, label: 'Rinsing Glass', icon: '🧹', elapsed: 0, duration: dur };
       } else if (type === 'crank_dynamo') {
         if ((state.resources.solar || 0) >= getMaxBattery(state) - 0.5) return false;
@@ -4481,7 +4859,7 @@
     function buyLumenTier() {
       if (isBuildKindQueued(state, 'lumen_tier')) return null;
       var next = getNextLumenTier(state);
-      if (!next || (state.engLevel || 1) < (next.reqEngLevel || 1) || !canAfford(state, next.cost)) return null;
+      if (!next || (state.engLevel || 1) < (next.reqEngLevel || 1) || getTotalRestoredLandmarks(state) < (next.reqRestoredSites || 0) || !canAfford(state, next.cost)) return null;
       spend(state, next.cost);
       var dur = next.buildSec || 25;
       state.buildQueue.push({
@@ -4489,7 +4867,7 @@
         kind: 'lumen_tier',
         targetId: next.id,
         tier: next.tier,
-        label: 'Lumen Tier ' + next.tier + ': ' + next.name,
+        label: 'Lumen Stage ' + next.tier + ': ' + next.name,
         remaining: 1,
         totalQty: 1,
         elapsed: 0,
@@ -4499,6 +4877,96 @@
       save();
       if (callbacks.onChange) callbacks.onChange('lumen_tier_queue');
       return next;
+    }
+
+    function queueBuildBot(botId) {
+      if (!isBotWorkshopUnlocked(state)) return { ok: false, reason: 'locked' };
+      var def = Sunseed.getBotById ? Sunseed.getBotById(botId) : null;
+      if (!def) return { ok: false, reason: 'unknown' };
+      if (state.bots && state.bots[botId] && state.bots[botId].built) return { ok: false, reason: 'built' };
+      if (def.reqRestored && getTotalRestoredLandmarks(state) < def.reqRestored) return { ok: false, reason: 'sites' };
+      var already = (state.buildQueue || []).some(function (q) { return q.kind === 'bot_build' && q.targetId === botId; });
+      if (already) return { ok: false, reason: 'queued' };
+      var cost = def.buildCost || {};
+      if (!canAfford(state, cost)) return { ok: false, reason: 'cost' };
+      spend(state, cost);
+      var dur = def.buildSec || 40;
+      state.buildQueue.push({
+        id: 'bq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'bot_build',
+        targetId: botId,
+        label: def.icon + ' Assemble ' + def.name,
+        remaining: 1,
+        totalQty: 1,
+        elapsed: 0,
+        duration: dur,
+        unitCosts: [Object.assign({}, cost)]
+      });
+      save();
+      if (callbacks.onChange) callbacks.onChange('bot_build_queue');
+      return { ok: true, bot: def, duration: dur };
+    }
+
+    function queueUpgradeBotModule(botId, slotId) {
+      var def = Sunseed.getBotById ? Sunseed.getBotById(botId) : null;
+      var bs = state.bots && state.bots[botId];
+      if (!def || !bs || !bs.built) return { ok: false, reason: 'not_built' };
+      var slot = Sunseed.getBotModuleSlot ? Sunseed.getBotModuleSlot(slotId) : null;
+      if (!slot) return { ok: false, reason: 'slot' };
+      var curTierNum = (bs.modules && bs.modules[slotId]) || 1;
+      if (curTierNum >= 3) return { ok: false, reason: 'maxed' };
+      var nextTierNum = curTierNum + 1;
+      var curDef = Sunseed.getBotModuleTier(slotId, curTierNum);
+      var nextDef = Sunseed.getBotModuleTier(slotId, nextTierNum);
+      if (!nextDef) return { ok: false, reason: 'missing' };
+      var targetKey = botId + ':' + slotId;
+      var already = (state.buildQueue || []).some(function (q) { return q.kind === 'bot_module' && q.targetId === targetKey; });
+      if (already) return { ok: false, reason: 'queued' };
+      if (slotId === 'compute') {
+        var deltaRam = (nextDef.ramGb || 0) - (curDef ? (curDef.ramGb || 0) : 0);
+        var ram = getClusterRamStatus(state);
+        if (deltaRam > 0 && bs.active !== false && ram.freeGb < deltaRam) {
+          return { ok: false, reason: 'ram', needGb: deltaRam, freeGb: ram.freeGb };
+        }
+      }
+      var cost = nextDef.cost || {};
+      if (!canAfford(state, cost)) return { ok: false, reason: 'cost' };
+      spend(state, cost);
+      var dur = nextDef.buildSec || 18;
+      state.buildQueue.push({
+        id: 'bq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'bot_module',
+        targetId: targetKey,
+        botId: botId,
+        slotId: slotId,
+        nextTier: nextTierNum,
+        label: def.icon + ' ' + def.name + ' · ' + slot.name + ' T' + nextTierNum,
+        remaining: 1,
+        totalQty: 1,
+        elapsed: 0,
+        duration: dur,
+        unitCosts: [Object.assign({}, cost)]
+      });
+      save();
+      if (callbacks.onChange) callbacks.onChange('bot_module_queue');
+      return { ok: true, bot: def, slot: slot, tier: nextDef, duration: dur };
+    }
+
+    function setBotActive(botId, active) {
+      var def = Sunseed.getBotById ? Sunseed.getBotById(botId) : null;
+      var bs = state.bots && state.bots[botId];
+      if (!def || !bs || !bs.built) return false;
+      bs.active = Boolean(active);
+      if (botId === 'scrap_sorter') state.autoSortEnabled = Boolean(active);
+      if (bs.active && def.scope === 'community' && !isBotWelcomed(state, botId)) {
+        addJournal(state, 'Down the Lane', 'lumen', 'Sent ' + def.name + ' out before neighbors fully warmed up—keeping an eye on Standing (♡).');
+        state.botPushbackTimer = Math.min(state.botPushbackTimer || 25, 22);
+      } else if (!bs.active && def.scope === 'community') {
+        addJournal(state, 'Bot Workshop', 'you', 'Recalled ' + def.name + ' back to Elena’s yard.');
+      }
+      save();
+      if (callbacks.onChange) callbacks.onChange('bot_toggle');
+      return true;
     }
 
     function setLumenMode(modeId) {
@@ -4841,10 +5309,10 @@
       var tier = state.lumenTier || 0;
       var hasSorter = hasMagneticSorter(state);
       var autoItems = [
-        { id: 'water', icon: '💧', label: 'Water', unlocked: tier >= 1, active: tier >= 1 && state.autoWaterEnabled !== false && !rates.ecoActive && !state.lumenNapping },
-        { id: 'harvest', icon: '🌿', label: 'Harvest', unlocked: tier >= 2, active: tier >= 2 && state.autoHarvestEnabled !== false && !rates.ecoActive && !state.lumenNapping },
+        { id: 'water', icon: '💧', label: 'Water', unlocked: tier >= 2, active: tier >= 2 && state.autoWaterEnabled !== false && !rates.ecoActive && !state.lumenNapping },
+        { id: 'harvest', icon: '🌿', label: 'Harvest', unlocked: tier >= 3, active: tier >= 3 && state.autoHarvestEnabled !== false && !rates.ecoActive && !state.lumenNapping },
         { id: 'sort', icon: '🧲', label: 'Sort', unlocked: hasSorter, active: hasSorter && state.autoSortEnabled !== false && !rates.ecoActive && !state.lumenNapping },
-        { id: 'glass', icon: '🌧', label: 'Glass', unlocked: tier >= 3, active: tier >= 3 }
+        { id: 'glass', icon: '🌧', label: 'Glass', unlocked: tier >= 4, active: tier >= 4 }
       ];
       var unlockedAuto = autoItems.filter(function (a) { return a.unlocked; }).length;
       var activeAuto = autoItems.filter(function (a) { return a.active; }).length;
@@ -4991,6 +5459,9 @@
       state.panelClarity = 20;
       state.scrapPool = MAX_SCRAP_POOL;
       state.lumenTier = 0;
+      state.lumenTierV2 = true;
+      state.bots = {};
+      state.botPushbackTimer = 25;
       state.planterCount = 2;
       state.shadeBayCount = isCropUnlocked(state, 'mycelium') ? 2 : 0;
       state.planters = createStarterPlanters();
@@ -5047,8 +5518,8 @@
       canAfford: function (costObj) { return canAfford(state, costObj); },
       getPerkLevel: function (perkId) { return getPerkLevel(state, perkId); },
       getPerkCost: function (perkId) { return getPerkCost(state, perkId); },
-      getClarityMult: function () { return getClarityMult((state.lumenTier || 0) >= 3 ? 100 : state.panelClarity); },
-      getGlassSunMult: function () { return getGlassSunMult((state.lumenTier || 0) >= 3 ? 100 : state.panelClarity); },
+      getClarityMult: function () { return getClarityMult((state.lumenTier || 0) >= 4 ? 100 : state.panelClarity); },
+      getGlassSunMult: function () { return getGlassSunMult((state.lumenTier || 0) >= 4 ? 100 : state.panelClarity); },
       getMaxBattery: function () { return getMaxBattery(state); },
       getMaxWater: function () { return getMaxWater(state); },
       getWaterRefillPerMin: function () { return getWaterRefillPerSec(state) * 60; },
@@ -5174,6 +5645,13 @@
       buyShadeBay: buyShadeBay,
       startChore: startChore,
       buyLumenTier: buyLumenTier,
+      getTotalRestoredLandmarks: function () { return getTotalRestoredLandmarks(state); },
+      isBotWorkshopUnlocked: function () { return isBotWorkshopUnlocked(state); },
+      getBotWorkshopStatus: function () { return getBotWorkshopStatus(state); },
+      getBotStats: function (botId) { return getBotStats(state, botId); },
+      queueBuildBot: queueBuildBot,
+      queueUpgradeBotModule: queueUpgradeBotModule,
+      setBotActive: setBotActive,
       setLumenMode: setLumenMode,
       resolveSiteFinding: resolveSiteFinding,
       buyUnit: buyUnit,

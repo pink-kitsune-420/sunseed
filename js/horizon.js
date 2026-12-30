@@ -809,9 +809,9 @@
           ctx.fillStyle = '#c49442'; ctx.fillRect(lx - 3, ly - 3, 6, 6);
         }
       }
-      if ((units.canopy_spire || 0) >= 1 && !reduced) {
-        for (var pb = 0; pb < Math.min(4, units.canopy_spire); pb++) {
-          var pbx = Math.round(180 + pb * 76 + Math.sin(time * 1.6 + pb * 2.1) * 20);
+      if (state && state.bots && state.bots.canopy_glider && state.bots.canopy_glider.built && state.bots.canopy_glider.active !== false && !reduced) {
+        for (var pb = 0; pb < 3; pb++) {
+          var pbx = Math.round(180 + pb * 86 + Math.sin(time * 1.6 + pb * 2.1) * 20);
           var pby = Math.round(114 + Math.cos(time * 2.2 + pb * 1.4) * 8);
           ctx.fillStyle = '#ffe89c'; ctx.fillRect(pbx, pby, 4, 4);
           ctx.fillStyle = 'rgba(255,255,240,0.6)'; ctx.fillRect(pbx - 2, pby - 2, 2, 2);
@@ -922,7 +922,7 @@
         ctx.fillRect(96, 18, 448, 192);
       }
       if (state && state.introComplete) {
-        var gClarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
+        var gClarity = (state.lumenTier || 0) >= 4 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
         if (gClarity < 85) {
           var sootA = ((100 - gClarity) / 100) * 0.16;
           ctx.fillStyle = 'rgba(92, 82, 66, ' + sootA.toFixed(3) + ')';
@@ -1104,7 +1104,7 @@
 
     function drawLadderCue(state, reduced) {
       if (!state || !state.introComplete) return;
-      var clarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
+      var clarity = (state.lumenTier || 0) >= 4 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 20, 0, 100);
       var isWiping = Boolean(state.activeChore && state.activeChore.type === 'wipe_panels');
       if (isWiping) {
         var wp = clamp(state.activeChore.elapsed / Math.max(0.1, state.activeChore.duration), 0, 1);
@@ -1113,7 +1113,7 @@
         ctx.fillStyle = '#fffef0'; ctx.fillRect(570 + Math.round(48 * wp), 39, 3, 7);
         return;
       }
-      if (clarity < 55 && (state.lumenTier || 0) < 3) {
+      if (clarity < 55 && (state.lumenTier || 0) < 4) {
         var bob = reduced ? 0 : Math.round(Math.sin(time * 3.8) * 1.8);
         var ax = 595, ay = 40 + bob;
         ctx.fillStyle = '#2f2117'; ctx.fillRect(ax - 11, ay - 9, 22, 18);
@@ -1649,13 +1649,13 @@
           }
         }
       } else {
-        if (state && state.introComplete && (state.lumenTier || 0) >= 1) {
+        if (state && state.introComplete && (state.lumenTier || 0) >= 2) {
           drawWiredBusConduit(time, reduced);
         }
         drawSolarDeckRover(LUMEN_POS.x, LUMEN_POS.y, time, p, state, reduced, ecoActiveNow);
       }
 
-      if (state && state.units && (state.units.lumen_sensor || 0) >= 1) {
+      if (state && state.bots && ((state.bots.greenhouse_tender && state.bots.greenhouse_tender.built) || (state.bots.soil_scout && state.bots.soil_scout.built))) {
         drawTenderMiniBot(TENDER_POS.x, TENDER_POS.y, time, reduced);
       }
       if (state && state.printerUnlocked) {
@@ -1701,9 +1701,9 @@
         };
 
         var activeChoreNow = state.activeChore || null;
-        var autoWaterOn = Boolean((state.lumenTier || 0) >= 1 && state.autoWaterEnabled !== false && !state.lumenNapping && !ecoActiveNow);
-        var autoHarvestOn = Boolean((state.lumenTier || 0) >= 2 && state.autoHarvestEnabled !== false && !state.lumenNapping && !ecoActiveNow);
-        var hasMagSorter = Boolean(state.printedCounts && state.printedCounts.magnetic_sorter >= 1 && state.autoSortEnabled !== false && !ecoActiveNow);
+        var autoWaterOn = Boolean((state.lumenTier || 0) >= 2 && state.autoWaterEnabled !== false && !state.lumenNapping && !ecoActiveNow);
+        var autoHarvestOn = Boolean((state.lumenTier || 0) >= 3 && state.autoHarvestEnabled !== false && !state.lumenNapping && !ecoActiveNow);
+        var hasMagSorter = Boolean(state.bots && state.bots.scrap_sorter && state.bots.scrap_sorter.built && state.bots.scrap_sorter.active !== false && state.autoSortEnabled !== false && !ecoActiveNow);
 
         // Bay attention pins (ripe harvest or thirsty water)
         var maxSun = state.planterCount || 2;
@@ -1727,7 +1727,7 @@
         }
 
         // Roof hatch/ladder pin when glass is dusty (<75%)
-        if ((state.lumenTier || 0) < 3 && (state.panelClarity != null ? state.panelClarity : 100) < 75 && !(activeChoreNow && activeChoreNow.type === 'wipe_panels')) {
+        if ((state.lumenTier || 0) < 4 && (state.panelClarity != null ? state.panelClarity : 100) < 75 && !(activeChoreNow && activeChoreNow.type === 'wipe_panels')) {
           drawDiegeticPin(595, 44, '🧹', '#fff8e2', '#7a5c28');
         }
         // Scrap crate glint when pile is plentiful & Stage >= 1

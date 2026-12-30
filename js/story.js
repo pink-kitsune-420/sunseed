@@ -40,12 +40,15 @@
     var tier = st.lumenTier || 0;
     var units = st.units || {};
     var coops = st.completedCoopIds || {};
+    var bots = st.bots || {};
+    var hasAnyBot = Object.keys(bots).some(function (k) { return Boolean(bots[k] && bots[k].built); });
     return LUMEN_CHATS.filter(function (c) {
       if (c.biome !== 'any' && c.biome !== biomeId) return false;
       if (c.reqTier && tier < c.reqTier) return false;
       if (c.reqUnit && (units[c.reqUnit] || 0) < 1) return false;
       if (c.reqCoop && !coops[c.reqCoop]) return false;
       if (c.reqPrinter && !st.printerUnlocked) return false;
+      if (c.reqAnyBot && !hasAnyBot) return false;
       return true;
     });
   }
@@ -155,6 +158,7 @@
       if (c.reqUnit) trig.push('Unit: ' + c.reqUnit);
       if (c.reqCoop) trig.push('Project: ' + c.reqCoop);
       if (c.reqPrinter) trig.push('3D Printer Refurbished');
+      if (c.reqAnyBot) trig.push('First Workshop Bot Assembled');
       if (c.priority) trig.push('Priority');
       trig.push(BIOME_NAMES[c.biome] || c.biome || 'Universal');
       scenes.push({

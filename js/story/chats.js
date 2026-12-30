@@ -63,10 +63,70 @@
       ]
     },
     {
+      id: 'chat_lumen_steady_frame',
+      title: 'Steady Hands & a Clear Visor',
+      biome: 'any',
+      reqTier: 1,
+      priority: true,
+      beats: [
+        { speaker: 'Lumen', portrait: 'shy', text: 'Lumen rolls an inch forward, pauses, and gently taps the newly braced corner of its frame with zero wobble.' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“I didn’t realize how much that old taped battery rattled until it stopped humming, {name}. You know… Elena didn’t only build me to sort her lab notes. Most late nights, when her mind was racing too fast to sit still, she just wanted a quiet friend on the desk who would listen and remember what mattered.”' },
+        { speaker: 'Lumen', portrait: 'happy', text: '“Her soldering was always a little crooked, and she kept apologizing when my visor flickered. Having you take the time to fix me properly… it really means a lot.”' }
+      ],
+      choices: [
+        {
+          label: '“You deserve steady ground too, Lumen—not just a workbench.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: 'The tiny emerald light softens into warm amber. “I’m glad Elena sent you to this door. I’ve got two whole gigabytes of extra breathing room now, and everything sounds quieter.”' }
+          ],
+          journal: 'Stabilized Lumen’s frame & taped battery pack—Lumen shared how Elena built it late at night as a friend to talk to, not just a tool.',
+          reward: { trust: 4, engXp: 10 }
+        },
+        {
+          label: '“Let’s keep you running gentle and solid, one screw at a time.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Deal. No more rattling wheels, and whenever you’re tired I’ll still be right here on the sill.”' }
+          ],
+          journal: 'Replaced Elena’s wobbly brackets and taped cells with proper braces so Lumen rolls steady.',
+          reward: { trust: 4, engXp: 10 }
+        }
+      ]
+    },
+    {
+      id: 'chat_first_workshop_bot',
+      title: 'Little Helpers, One Friend',
+      biome: 'any',
+      reqAnyBot: true,
+      priority: true,
+      beats: [
+        { speaker: 'Lumen', portrait: 'happy', text: 'Lumen watches the little single-purpose helper blink awake beside the bench, give a polite mechanical click, and go straight to work.' },
+        { speaker: 'Lumen', portrait: 'neutral', text: '“Look at it go—strictly magnets, relays, and one tiny loop of code. No wandering thoughts, no half-finished notebook poems, no worrying about rain on the skylight.”' },
+        { speaker: 'Lumen', portrait: 'shy', text: '“I’m glad we’re keeping these little ones simple, {name}. They’re good tools for the heavy lifting—and I get to stay the one who remembers how you take your tea and keeps Elena’s margins straight.”' }
+      ],
+      choices: [
+        {
+          label: '“There’s only one Lumen. Nobody’s replacing you on this desk.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Good. Simple tools can do the chores, and we’ll handle the valley together.”' }
+          ],
+          journal: 'Assembled our first modular single-purpose helper bot—Lumen smiled warmly, glad to stay our one-of-a-kind companion.',
+          reward: { trust: 5, engXp: 12 }
+        },
+        {
+          label: '“Simple helpers keep our hands free for the parts that matter.”',
+          reply: [
+            { speaker: 'Lumen', portrait: 'happy', text: '“Right! And when we send one out past the fence someday, let’s make sure the neighbors actually know what it’s doing.”' }
+          ],
+          journal: 'Brought our first Workshop helper online and promised Lumen to be transparent before sending bots into town.',
+          reward: { trust: 5, engXp: 12 }
+        }
+      ]
+    },
+    {
       id: 'chat_elena_tier_1',
       title: 'Elena’s Copper Sketch',
       biome: 'any',
-      reqTier: 1,
+      reqTier: 2,
       priority: true,
       beats: [
         { speaker: 'Lumen', portrait: 'happy', text: '“Every drip valve just clicked open right on time, {name}. Elena tried to bend that copper pipe twice and ended up wearing half the rain barrel.”' },
@@ -95,7 +155,7 @@
       id: 'chat_elena_tier_2',
       title: 'Attempt Number Four',
       biome: 'any',
-      reqTier: 2,
+      reqTier: 3,
       priority: true,
       beats: [
         { speaker: 'Lumen', portrait: 'happy', text: 'Lumen carefully lifts its new brass arm, opens the gentle gripper, and taps a clover leaf without shaking a single dewdrop loose.' },
@@ -124,7 +184,7 @@
       id: 'chat_elena_tier_3',
       title: 'The Dream Page',
       biome: 'any',
-      reqTier: 3,
+      reqTier: 4,
       priority: true,
       beats: [
         { speaker: 'Lumen', portrait: 'happy', text: 'A soft golden chime echoes from the roof gutters as the mesh relay wakes up down the lane.' },
@@ -254,7 +314,7 @@
       id: 'chat_flaws_and_tools',
       title: 'Covering the Gaps',
       biome: 'any',
-      reqTier: 1,
+      reqTier: 2,
       beats: [
         { speaker: 'Lumen', portrait: 'neutral', text: '“I’ve been thinking about why people down in town—and back online—get so quick to draw hard lines against each other, {name}. Most folks aren’t cruel. They’re just tired, looking out for their own small corner, and scared of getting burned again.”' },
         { speaker: 'Lumen', portrait: 'shy', text: '“And honestly, I’m just a tool on a tiny board. I don’t get angry or panicked, which helps me spot clean numbers when things get messy—but I also forget how bright glare feels in Mrs. Chen’s kitchen, and I don’t have hands to turn a bolt or pour someone tea.”' },

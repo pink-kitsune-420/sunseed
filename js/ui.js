@@ -452,6 +452,7 @@
       stepTier1: document.getElementById('step-tier-1'),
       stepTier2: document.getElementById('step-tier-2'),
       stepTier3: document.getElementById('step-tier-3'),
+      stepTier4: document.getElementById('step-tier-4'),
       lumenTierCard: document.getElementById('lumen-tier-card'),
       lumenTierName: document.getElementById('lumen-tier-name'),
       lumenTierEff: document.getElementById('lumen-tier-eff'),
@@ -479,6 +480,7 @@
       buildQueueList: document.getElementById('build-queue-list'),
       buildBadge: document.getElementById('build-badge'),
       unitsList: document.getElementById('units-list'),
+      botWorkshopSection: document.getElementById('bot-workshop-section'),
       upgradesBadge: document.getElementById('upgrades-badge'),
       upgradesSummary: document.getElementById('upgrades-summary'),
       toggleShowBought: document.getElementById('toggle-show-bought'),
@@ -1045,9 +1047,9 @@
           }
         } else if (target === 'ladder') {
           var skSt = engine.getState();
-          var skClarity = Math.round(skSt.lumenTier >= 3 ? 100 : skSt.panelClarity);
+          var skClarity = Math.round(skSt.lumenTier >= 4 ? 100 : skSt.panelClarity);
           el.hoverHint.hidden = false;
-          el.hoverHint.textContent = skSt.lumenTier >= 3
+          el.hoverHint.textContent = skSt.lumenTier >= 4
             ? '✨ Roof & glass auto-rinsed (100%)'
             : ('🪜 Climb ladder to rinse roof & glass (' + skClarity + '%)');
         } else if (target === 'rain_barrel') {
@@ -1140,7 +1142,7 @@
       },
       onLadderClick: function () {
         var stS = engine.getState();
-        if (stS.lumenTier >= 3) {
+        if (stS.lumenTier >= 4) {
           if (horizon) horizon.spawnFloatingText(595, 54, '✨ Auto-Rinse Active!', '#9ef5cb');
           return;
         }
@@ -1548,6 +1550,9 @@
     var upgradeNodeMap = {};
     var perkNodeMap = {};
     var lastUnitsSig = '';
+    var lastBotWorkshopSig = '';
+    var botUneasyConfirmId = null;
+    var botWorkshopRefs = {};
     var lastUpgradesSig = '';
     var lastBayGuideSig = '';
     var lastCoopListSig = '';
@@ -1720,8 +1725,7 @@
       var lmStBuild = engine.getValleyLandmarksStatus();
       var groups = [
         { zone: 'greenhouse', title: '🏠 Greenhouse & Power', sub: 'Installed on or inside Elena’s hilltop glasshouse' },
-        { zone: 'valley', title: '🌿 Deployed in Valley', sub: 'Sites opened: ' + openedSites + '/' + lmStBuild.totalCount + ' · Each analyzed Valley site adds room for more outdoor scrubbers' },
-        { zone: 'bot', title: '🤖 Invited Outdoor Bots', sub: 'Rugged outdoor helpers printed & welcomed by neighbors' }
+        { zone: 'valley', title: '🌿 Deployed in Valley', sub: 'Sites opened: ' + openedSites + '/' + lmStBuild.totalCount + ' · Each analyzed Valley site adds room for more outdoor scrubbers' }
       ];
 
       groups.forEach(function (grp) {
@@ -1823,6 +1827,411 @@
 
         unitNodeMap[u.id] = { card: card, count: cnt, costs: costs, btn: btn, gateNote: gateNote, welcomed: welcomed };
         });
+      });
+    }
+
+    function findQueuedBotBuild(st, botId) {
+      var q = (st && st.buildQueue) || [];
+      for (var i = 0; i < q.length; i++) {
+        if (q[i].kind === 'bot_build' && q[i].targetId === botId) return q[i];
+      }
+      return null;
+    }
+
+    function findQueuedBotModule(st, botId, slotId) {
+      var q = (st && st.buildQueue) || [];
+      var key = botId + ':' + slotId;
+      for (var i = 0; i < q.length; i++) {
+        if (q[i].kind === 'bot_module' && q[i].targetId === key) return q[i];
+      }
+      return null;
+    }
+
+    function renderBotWorkshop() {
+      if (!el.botWorkshopSection) return;
+      var st = engine.getState();
+      var ws = engine.getBotWorkshopStatus();
+      var uStage = engine.getUnlockStage();
+      var roster = Sunseed.BOT_ROSTER || [];
+      var slotsDef = Sunseed.BOT_MODULE_SLOTS || [];
+      var ramNow = engine.getClusterRamStatus();
+      var buildSpd = engine.getBuildSpeedMult();
+
+      if (!ws.unlocked && uStage < 2) {
+        el.botWorkshopSection.hidden = true;
+        return;
+      }
+      el.botWorkshopSection.hidden = false;
+
+      var sigParts = [ws.unlocked ? 'U' : 'L', ws.hasPrinter ? 1 : 0, ws.hasArmTier ? 1 : 0, ws.restoredSites, botUneasyConfirmId || ''];
+      roster.forEach(function (b) {
+        var bs = engine.getBotStats(b.id);
+        var qB = findQueuedBotBuild(st, b.id);
+        sigParts.push(
+          b.id + ':' + (bs.built ? 1 : 0) + (bs.active ? 1 : 0) + (bs.welcomed ? 1 : 0) + (bs.pausedByNightEco ? 1 : 0) +
+          (qB ? 1 : 0) + ':' + bs.modules.chassis + bs.modules.battery + bs.modules.compute + bs.modules.sensor + bs.modules.screen +
+          ':' + slotsDef.map(function (sl) { return findQueuedBotModule(st, b.id, sl.id) ? 1 : 0; }).join('')
+        );
+      });
+      var sig = sigParts.join('|');
+
+      if (sig !== lastBotWorkshopSig) {
+        lastBotWorkshopSig = sig;
+        botWorkshopRefs = { bots: {} };
+        el.botWorkshopSection.innerHTML = '';
+
+        var hdr = document.createElement('div');
+        hdr.className = 'build-section-head';
+        var tEl = document.createElement('span');
+        tEl.className = 'build-section-title';
+        tEl.textContent = '🤖 Modular Bot Workshop';
+        var sEl = document.createElement('span');
+        sEl.className = 'build-section-sub';
+        sEl.textContent = ws.unlocked
+          ? 'Simple single-purpose helpers (Lumen stays one-of-a-kind) · Hot-swap 5 hardware modules anytime'
+          : 'Repair Lumen & restore your first site to unlock custom modular bot assembly';
+        hdr.appendChild(tEl);
+        hdr.appendChild(sEl);
+        el.botWorkshopSection.appendChild(hdr);
+
+        if (!ws.unlocked) {
+          var lockCard = document.createElement('div');
+          lockCard.className = 'bot-locked-card';
+          var lockText = document.createElement('div');
+          lockText.className = 'item-desc';
+          lockText.textContent = 'Elena’s helper bots require three real workshop milestones before assembling your first rover:';
+          var chips = document.createElement('div');
+          chips.className = 'bot-req-chips';
+          [
+            { ok: ws.hasArmTier, label: '🔧 Lumen Stage 3: Arm & Camera (' + ws.tier + '/3)' },
+            { ok: ws.hasPrinter, label: '🖨 Refurbish 3D Printer' },
+            { ok: ws.hasRestoredSite, label: '🗺 Restore 1 Valley Site (' + ws.restoredSites + '/1)' }
+          ].forEach(function (req) {
+            var ch = document.createElement('span');
+            ch.className = 'cost-pill ' + (req.ok ? 'met' : 'missing');
+            ch.textContent = (req.ok ? '✓ ' : '') + req.label;
+            chips.appendChild(ch);
+          });
+          lockCard.appendChild(lockText);
+          lockCard.appendChild(chips);
+          el.botWorkshopSection.appendChild(lockCard);
+          return;
+        }
+
+        [
+          { scope: 'workshop', title: '🏠 Workshop & Greenhouse Bots', sub: 'Stay on Elena’s property · zero neighbor friction' },
+          { scope: 'community', title: '🏘 Community & Valley Bots', sub: 'Deployable early, but wary neighbors push back (−♡) until welcomed or fitted w/ Warm E-Ink Face' }
+        ].forEach(function (grp) {
+          var subHdr = document.createElement('div');
+          subHdr.className = 'build-section-head';
+          var stEl = document.createElement('span');
+          stEl.className = 'build-section-title';
+          stEl.textContent = grp.title;
+          var ssEl = document.createElement('span');
+          ssEl.className = 'build-section-sub';
+          ssEl.textContent = grp.sub;
+          subHdr.appendChild(stEl);
+          subHdr.appendChild(ssEl);
+          el.botWorkshopSection.appendChild(subHdr);
+
+          roster.filter(function (b) { return b.scope === grp.scope; }).forEach(function (def) {
+            var bSt = engine.getBotStats(def.id);
+            var qBuild = findQueuedBotBuild(st, def.id);
+            var card = document.createElement('div');
+            card.className = 'bot-card' + (bSt.built && !bSt.active ? ' docked' : '') + (bSt.uneasy ? ' uneasy' : '');
+
+            var head = document.createElement('div');
+            head.className = 'bot-card-head';
+            var titleCol = document.createElement('div');
+            var titleRow = document.createElement('div');
+            titleRow.className = 'bot-card-title-row';
+            var nm = document.createElement('span');
+            nm.className = 'bot-card-name';
+            nm.textContent = def.icon + ' ' + def.name;
+            var scopeTag = document.createElement('span');
+            scopeTag.className = 'bot-scope-tag' + (def.scope === 'community' ? ' community' : '');
+            scopeTag.textContent = def.scope === 'community' ? 'Valley' : 'Indoors';
+            titleRow.appendChild(nm);
+            titleRow.appendChild(scopeTag);
+            var desc = document.createElement('div');
+            desc.className = 'item-desc';
+            desc.textContent = def.desc;
+            titleCol.appendChild(titleRow);
+            titleCol.appendChild(desc);
+
+            var statusPill = document.createElement('span');
+            statusPill.className = 'bot-status-pill';
+            if (!bSt.built) {
+              statusPill.classList.add('docked');
+              statusPill.textContent = qBuild ? 'Assembling…' : (def.scope === 'community' && !bSt.welcomed ? ('♡ ' + bSt.effectiveTrustGate + ' to welcome') : 'Unbuilt');
+            } else if (!bSt.active) {
+              statusPill.classList.add('docked');
+              statusPill.textContent = def.scope === 'community' ? '⏸ Docked' : '⏸ Off';
+            } else if (bSt.pausedByNightEco) {
+              statusPill.classList.add('paused');
+              statusPill.textContent = bSt.pausedByEco ? '🌙 Eco Sleep' : '🔋 Night Sleep';
+            } else if (bSt.uneasy) {
+              statusPill.classList.add('uneasy');
+              statusPill.textContent = '⚠ Uneasy (−' + (bSt.pushbackPerSec * 60).toFixed(1) + '♡/m)';
+            } else if (def.scope === 'community') {
+              statusPill.classList.add('welcomed');
+              statusPill.textContent = '✓ Welcomed';
+            } else {
+              statusPill.classList.add('active');
+              statusPill.textContent = '✓ Active';
+            }
+            head.appendChild(titleCol);
+            head.appendChild(statusPill);
+            card.appendChild(head);
+
+            var effLine = document.createElement('div');
+            effLine.className = 'item-effect';
+            effLine.textContent = def.effectSummary + ' · −' + bSt.powerW.toFixed(2) + 'W' + (bSt.ramGb > 0 ? (' · ' + bSt.ramGb + ' GB RAM') : '');
+            card.appendChild(effLine);
+
+            if (bSt.built && bSt.screenText) {
+              var quote = document.createElement('div');
+              quote.className = 'bot-screen-quote';
+              quote.textContent = '🖥 E-Ink: ' + bSt.screenText;
+              card.appendChild(quote);
+            }
+
+            var ref = { card: card, statusPill: statusPill, buildBtn: null, buildCosts: null, buildProgText: null, buildProgFill: null, modRefs: {} };
+
+            if (!bSt.built) {
+              if (qBuild) {
+                var pWrap = document.createElement('div');
+                pWrap.className = 'coop-progress-wrap';
+                var pRow = document.createElement('div');
+                pRow.className = 'scrap-pile-row';
+                var pLbl = document.createElement('span');
+                pLbl.textContent = 'Assembling…';
+                var pPct = document.createElement('span');
+                pPct.textContent = '0%';
+                pRow.appendChild(pLbl);
+                pRow.appendChild(pPct);
+                var pTrack = document.createElement('div');
+                pTrack.className = 'meter-track';
+                var pFill = document.createElement('div');
+                pFill.className = 'meter-fill build';
+                pTrack.appendChild(pFill);
+                pWrap.appendChild(pRow);
+                pWrap.appendChild(pTrack);
+                card.appendChild(pWrap);
+                ref.buildProgText = pPct;
+                ref.buildProgFill = pFill;
+              } else {
+                var actRow = document.createElement('div');
+                actRow.className = 'bot-action-row';
+                var costsDiv = document.createElement('div');
+                costsDiv.className = 'cost-pills';
+                var bBtn = document.createElement('button');
+                bBtn.type = 'button';
+                bBtn.className = 'buy-btn';
+                var needsSites = def.reqRestored && ws.restoredSites < def.reqRestored;
+                bBtn.textContent = needsSites
+                  ? ('Restore ' + def.reqRestored + ' Sites')
+                  : ('🔧 Assemble (~' + fmtDuration(Math.ceil((def.buildSec || 40) / buildSpd)) + ')');
+                bBtn.disabled = Boolean(needsSites) || !engine.canAfford(def.buildCost || {});
+                bBtn.addEventListener('click', function () {
+                  var res = engine.queueBuildBot(def.id);
+                  if (res && res.ok) {
+                    Sunseed.audio.playBuy();
+                    showToast('🔧 Queued ' + def.name + ' (~' + fmtDuration(Math.ceil(res.duration / engine.getBuildSpeedMult())) + ')');
+                    lastBotWorkshopSig = '';
+                    updateNumbers();
+                  }
+                });
+                actRow.appendChild(costsDiv);
+                actRow.appendChild(bBtn);
+                card.appendChild(actRow);
+                ref.buildBtn = bBtn;
+                ref.buildCosts = costsDiv;
+                updateCostPills(costsDiv, def.buildCost || {}, st);
+              }
+            } else {
+              var toggleRow = document.createElement('div');
+              toggleRow.className = 'bot-action-row';
+              var infoSpan = document.createElement('span');
+              infoSpan.className = 'station-sub';
+              if (def.scope === 'community' && !bSt.welcomed) {
+                infoSpan.textContent = 'Neighbors warm up at ♡ ' + bSt.effectiveTrustGate + ' (have ' + Math.floor(st.resources.trust || 0) + ') · Warm E-Ink Face lowers gate';
+              } else {
+                infoSpan.textContent = 'Speed ×' + bSt.speedMult.toFixed(2) + ' · Output ×' + bSt.outputMult.toFixed(2);
+              }
+              var tBtn = document.createElement('button');
+              tBtn.type = 'button';
+              tBtn.className = bSt.active ? 'btn btn-ghost btn-sm' : 'buy-btn';
+              tBtn.textContent = bSt.active
+                ? (def.scope === 'community' ? '↩ Recall to Yard' : '⏸ Pause Bot')
+                : (def.scope === 'community' ? (bSt.welcomed ? '▶ Deploy to Valley' : '⚠ Deploy to Valley') : '▶ Start Bot');
+              tBtn.addEventListener('click', function () {
+                if (!bSt.active && def.scope === 'community' && !bSt.welcomed) {
+                  botUneasyConfirmId = def.id;
+                  lastBotWorkshopSig = '';
+                  renderBotWorkshop();
+                  return;
+                }
+                botUneasyConfirmId = null;
+                engine.setBotActive(def.id, !bSt.active);
+                Sunseed.audio.playBuy();
+                lastBotWorkshopSig = '';
+                updateNumbers();
+              });
+              toggleRow.appendChild(infoSpan);
+              toggleRow.appendChild(tBtn);
+              card.appendChild(toggleRow);
+
+              if (botUneasyConfirmId === def.id && !bSt.active && def.scope === 'community' && !bSt.welcomed) {
+                var warnBox = document.createElement('div');
+                warnBox.className = 'bot-uneasy-confirm';
+                var warnMsg = document.createElement('div');
+                warnMsg.textContent = 'Lumen: “Neighbors aren’t quite sure about roaming bots yet (need ♡ ' + bSt.effectiveTrustGate + ' — upgrading Screen to Warm E-Ink Face lowers this & cuts pushback). Deploy anyway?”';
+                var btnWrap = document.createElement('div');
+                btnWrap.className = 'bot-uneasy-btns';
+                var goBtn = document.createElement('button');
+                goBtn.type = 'button';
+                goBtn.className = 'buy-btn';
+                goBtn.textContent = 'Deploy Anyway (⚠ Uneasy)';
+                goBtn.addEventListener('click', function () {
+                  botUneasyConfirmId = null;
+                  engine.setBotActive(def.id, true);
+                  showToast('⚠ ' + def.name + ' deployed early — watch Standing (♡)!');
+                  lastBotWorkshopSig = '';
+                  updateNumbers();
+                });
+                var cancelBtn = document.createElement('button');
+                cancelBtn.type = 'button';
+                cancelBtn.className = 'btn btn-ghost btn-sm';
+                cancelBtn.textContent = 'Keep Docked';
+                cancelBtn.addEventListener('click', function () {
+                  botUneasyConfirmId = null;
+                  lastBotWorkshopSig = '';
+                  renderBotWorkshop();
+                });
+                btnWrap.appendChild(goBtn);
+                btnWrap.appendChild(cancelBtn);
+                warnBox.appendChild(warnMsg);
+                warnBox.appendChild(btnWrap);
+                card.appendChild(warnBox);
+              }
+
+              var modGrid = document.createElement('div');
+              modGrid.className = 'bot-modules-grid';
+              slotsDef.forEach(function (sl) {
+                var curT = bSt.modules[sl.id] || 1;
+                var curDef = Sunseed.getBotModuleTier(sl.id, curT);
+                var nextDef = curT < 3 ? Sunseed.getBotModuleTier(sl.id, curT + 1) : null;
+                var qMod = findQueuedBotModule(st, def.id, sl.id);
+
+                var mBox = document.createElement('div');
+                mBox.className = 'bot-mod-slot';
+                var mTop = document.createElement('div');
+                mTop.className = 'bot-mod-top';
+                var mLabel = document.createElement('span');
+                mLabel.textContent = sl.icon + ' ' + sl.name;
+                var mTier = document.createElement('span');
+                mTier.className = 'bot-mod-tier';
+                mTier.textContent = 'T' + curT + '/3';
+                mTop.appendChild(mLabel);
+                mTop.appendChild(mTier);
+                var mName = document.createElement('div');
+                mName.className = 'bot-mod-name';
+                mName.textContent = curDef ? curDef.short : '';
+                var mPerk = document.createElement('div');
+                mPerk.className = 'bot-mod-perk';
+                mPerk.textContent = curDef ? curDef.perk : '';
+                mBox.appendChild(mTop);
+                mBox.appendChild(mName);
+                mBox.appendChild(mPerk);
+
+                if (qMod) {
+                  var qLbl = document.createElement('div');
+                  qLbl.className = 'bot-mod-max';
+                  qLbl.textContent = '🔧 Upgrading → T' + qMod.nextTier + '…';
+                  mBox.appendChild(qLbl);
+                  ref.modRefs[sl.id] = { qLbl: qLbl, slot: sl, qMod: qMod };
+                } else if (nextDef) {
+                  var mCosts = document.createElement('div');
+                  mCosts.className = 'bot-mod-costs';
+                  updateCostPills(mCosts, nextDef.cost || {}, st);
+                  var deltaRam = sl.id === 'compute' ? ((nextDef.ramGb || 0) - ((curDef && curDef.ramGb) || 0)) : 0;
+                  var needRamBlock = sl.id === 'compute' && bSt.active && deltaRam > 0 && ramNow.freeGb < deltaRam;
+                  var mBtn = document.createElement('button');
+                  mBtn.type = 'button';
+                  mBtn.className = 'bot-mod-btn';
+                  mBtn.textContent = needRamBlock
+                    ? ('Need ' + deltaRam + ' GB RAM')
+                    : ('↑ T' + nextDef.tier + ' ' + nextDef.short + ' (~' + Math.ceil((nextDef.buildSec || 16) / buildSpd) + 's)');
+                  mBtn.disabled = needRamBlock || !engine.canAfford(nextDef.cost || {});
+                  mBtn.addEventListener('click', function () {
+                    var res = engine.queueUpgradeBotModule(def.id, sl.id);
+                    if (res && res.ok) {
+                      Sunseed.audio.playBuy();
+                      showToast('🔧 Queued ' + def.name + ' ' + sl.name + ' → T' + res.tier.tier);
+                      lastBotWorkshopSig = '';
+                      updateNumbers();
+                    } else if (res && res.reason === 'ram') {
+                      showToast('Need ' + res.needGb + ' GB free Cluster RAM (have ' + res.freeGb + ' GB).');
+                    }
+                  });
+                  mBox.appendChild(mCosts);
+                  mBox.appendChild(mBtn);
+                  ref.modRefs[sl.id] = { costs: mCosts, btn: mBtn, nextDef: nextDef, curDef: curDef, slot: sl, bSt: bSt };
+                } else {
+                  var maxLbl = document.createElement('div');
+                  maxLbl.className = 'bot-mod-max';
+                  maxLbl.textContent = '✓ Max T3';
+                  mBox.appendChild(maxLbl);
+                }
+                modGrid.appendChild(mBox);
+              });
+              card.appendChild(modGrid);
+            }
+
+            el.botWorkshopSection.appendChild(card);
+            botWorkshopRefs.bots[def.id] = ref;
+          });
+        });
+        return;
+      }
+
+      // Live tick updates (no DOM thrash!)
+      if (!ws.unlocked) return;
+      roster.forEach(function (def) {
+        var ref = botWorkshopRefs.bots && botWorkshopRefs.bots[def.id];
+        if (!ref) return;
+        var bSt = engine.getBotStats(def.id);
+        var qBuild = findQueuedBotBuild(st, def.id);
+        if (qBuild && ref.buildProgFill && ref.buildProgText) {
+          var pct = Math.min(100, Math.round(((qBuild.elapsed || 0) / Math.max(1, qBuild.duration || 1)) * 100));
+          ref.buildProgFill.style.width = pct + '%';
+          ref.buildProgText.textContent = pct + '%';
+        } else if (ref.buildBtn && ref.buildCosts) {
+          var needsSites = def.reqRestored && ws.restoredSites < def.reqRestored;
+          ref.buildBtn.disabled = Boolean(needsSites) || !engine.canAfford(def.buildCost || {});
+          updateCostPills(ref.buildCosts, def.buildCost || {}, st);
+        }
+        if (ref.modRefs) {
+          Object.keys(ref.modRefs).forEach(function (slId) {
+            var mr = ref.modRefs[slId];
+            if (mr.qLbl && mr.qMod) {
+              var qLive = findQueuedBotModule(st, def.id, slId);
+              if (qLive) {
+                var qPct = Math.min(100, Math.round(((qLive.elapsed || 0) / Math.max(1, qLive.duration || 1)) * 100));
+                mr.qLbl.textContent = '🔧 Upgrading → T' + qLive.nextTier + ' (' + qPct + '%)';
+              }
+            } else if (mr.btn && mr.nextDef) {
+              var deltaRam = slId === 'compute' ? ((mr.nextDef.ramGb || 0) - ((mr.curDef && mr.curDef.ramGb) || 0)) : 0;
+              var needRamBlock = slId === 'compute' && bSt.active && deltaRam > 0 && ramNow.freeGb < deltaRam;
+              mr.btn.disabled = needRamBlock || !engine.canAfford(mr.nextDef.cost || {});
+              mr.btn.textContent = needRamBlock
+                ? ('Need ' + deltaRam + ' GB RAM')
+                : ('↑ T' + mr.nextDef.tier + ' ' + mr.nextDef.short + ' (~' + Math.ceil((mr.nextDef.buildSec || 16) / buildSpd) + 's)');
+              updateCostPills(mr.costs, mr.nextDef.cost || {}, st);
+            }
+          });
+        }
       });
     }
 
@@ -2587,7 +2996,7 @@
       el.btnBarterBiochar.disabled = biVal < 1;
       el.pantryCreditsChip.hidden = !showBarter;
       el.pantryCreditsVal.textContent = fmtNum(credVal);
-      el.pantryAutoWrap.hidden = (st.lumenTier || 0) < 1;
+      el.pantryAutoWrap.hidden = (st.lumenTier || 0) < 2;
       if (el.toggleAutoProcess.checked !== Boolean(st.autoProcessCrops)) {
         el.toggleAutoProcess.checked = Boolean(st.autoProcessCrops);
       }
@@ -2746,8 +3155,8 @@
 
       var manualRipeCount = 0;
       var manualThirstyCount = 0;
-      var autoWaterOn = Boolean(st.lumenTier >= 1 && st.autoWaterEnabled !== false && !st.lumenNapping && !rates.ecoActive);
-      var autoHarvestOn = Boolean(st.lumenTier >= 2 && st.autoHarvestEnabled !== false && !st.lumenNapping && !rates.ecoActive);
+      var autoWaterOn = Boolean(st.lumenTier >= 2 && st.autoWaterEnabled !== false && !st.lumenNapping && !rates.ecoActive);
+      var autoHarvestOn = Boolean(st.lumenTier >= 3 && st.autoHarvestEnabled !== false && !st.lumenNapping && !rates.ecoActive);
 
       for (var pi = 0; pi < planterNodes.length; pi++) {
         var pn = planterNodes[pi];
@@ -2820,7 +3229,7 @@
       }
 
       // Solar & Battery + Salvage chore cards
-      var clarity = st.lumenTier >= 3 ? 100 : st.panelClarity;
+      var clarity = st.lumenTier >= 4 ? 100 : st.panelClarity;
       var sootMin = engine.getSootRatePerMin();
       var weather = rates.weather || engine.getWeatherInfo();
       el.clarityPctChip.textContent = Math.round(clarity) + '%';
@@ -2829,7 +3238,7 @@
       el.batteryWhLabel.textContent = curWh + '/' + maxWh + ' Wh';
       el.batteryBankFill.style.width = Math.round(rates.batteryPct || 0) + '%';
       el.batteryBankFill.classList.toggle('low', (rates.batteryPct || 0) <= 20 || rates.gridThrottle < 0.99);
-      el.claritySub.textContent = 'Solar ×' + engine.getClarityMult().toFixed(2) + ' · Glass ×' + engine.getGlassSunMult().toFixed(2) + ' · ' + (st.lumenTier >= 3 ? 'Auto-rinse ✓' : (weather.rainWashPerMin > 0 ? ('Rain wash +' + weather.rainWashPerMin + '%/m') : ('Soot -' + sootMin.toFixed(0) + '%/m')));
+      el.claritySub.textContent = 'Solar ×' + engine.getClarityMult().toFixed(2) + ' · Glass ×' + engine.getGlassSunMult().toFixed(2) + ' · ' + (st.lumenTier >= 4 ? 'Auto-rinse ✓' : (weather.rainWashPerMin > 0 ? ('Rain wash +' + weather.rainWashPerMin + '%/m') : ('Soot -' + sootMin.toFixed(0) + '%/m')));
       if (el.weatherForecastLine && weather.tomorrow) {
         el.weatherForecastLine.textContent = 'Tomorrow (Day ' + (weather.dayNumber + 1) + '): ' + weather.tomorrow.icon + ' ' + weather.tomorrow.label + ' (in ' + fmtDuration(weather.nextDayInSec || 0) + ')';
       }
@@ -2895,7 +3304,7 @@
       var waterPct = Math.round((curWater / Math.max(1, maxWater)) * 100);
       el.waterCapChip.textContent = curWater + '/' + maxWater + ' L';
       el.waterCapChip.classList.toggle('soot-warn', curWater < waterCost);
-      el.waterCostSub.textContent = 'Bay tend: ' + waterCost + ' L' + (st.lumenTier >= 1 ? ' (Smart Drip −35%)' : '');
+      el.waterCostSub.textContent = 'Bay tend: ' + waterCost + ' L' + (st.lumenTier >= 2 ? ' (Smart Drip −35%)' : '');
       var rainNote = weather.isRainy ? '🌧 Rain ' : (weather.rainPerMin > 0 ? '💧 Mist/Dew ' : (waterRateMin > 0.05 ? '🌿 Basins ' : '☀ Dry '));
       el.waterRefillRate.textContent = rainNote + '+' + waterRateMin.toFixed(1) + ' L/m';
       el.waterCisternFill.style.width = waterPct + '%';
@@ -3001,7 +3410,7 @@
       var dynamoBusy = chore && chore.type === 'crank_dynamo';
       var waterBusy = chore && chore.type === 'filter_water';
       var salvBusy = chore && chore.type === 'salvage';
-      var glassAuto = st.lumenTier >= 3;
+      var glassAuto = st.lumenTier >= 4;
       var glassClean = glassAuto || clarity >= 99;
       var waterFull = curWater >= maxWater;
       var chorePct = chore ? Math.min(100, Math.round((chore.elapsed / Math.max(0.1, chore.duration)) * 100)) : 0;
@@ -3416,12 +3825,14 @@
         el.ramUsageFill.classList.toggle('full', ramInfo.freeGb <= 0);
       }
       if (el.ramCapSub) {
-        var boardGb = (Sunseed.CLUSTER_RAM_CONFIG ? Sunseed.CLUSTER_RAM_CONFIG.baseRamGb : 8) + ramInfo.tier * (Sunseed.CLUSTER_RAM_CONFIG ? Sunseed.CLUSTER_RAM_CONFIG.ramPerLumenTier : 4);
+        var tierRam = ramInfo.tier >= 4 ? 14 : (ramInfo.tier === 3 ? 10 : (ramInfo.tier === 2 ? 6 : (ramInfo.tier === 1 ? 2 : 0)));
+        var boardGb = (Sunseed.CLUSTER_RAM_CONFIG ? Sunseed.CLUSTER_RAM_CONFIG.baseRamGb : 8) + tierRam;
         var nodePart = ramInfo.nodes > 0 ? (' + ' + ramInfo.nodes + ' Node' + (ramInfo.nodes > 1 ? 's' : '') + ' (' + (ramInfo.nodes * 8) + ' GB)') : '';
+        var botPart = (ramInfo.botsGb || 0) > 0 ? (' · ' + ramInfo.botsGb + ' GB Bots') : '';
         var wNote = ramInfo.ecoParked
           ? ' · Models parked 0W (Eco)'
           : (ramInfo.standbyW > 0.01 ? (' · Standby ' + ramInfo.standbyW.toFixed(2) + 'W') : '');
-        el.ramCapSub.textContent = 'Lumen ' + boardGb + ' GB' + nodePart + ' · ' + ramInfo.osGb + ' GB OS · ' + ramInfo.freeGb + ' GB Free' + wNote;
+        el.ramCapSub.textContent = 'Lumen ' + boardGb + ' GB' + nodePart + ' · ' + ramInfo.osGb + ' GB OS' + botPart + ' · ' + ramInfo.freeGb + ' GB Free' + wNote;
       }
       if (el.clusterWorkersList) {
         var workers = ramInfo.installedWorkers || [];
@@ -3642,7 +4053,7 @@
       }
       var hasMiniUnlock = swCat.shippedCount > 0
         || tuningStatus.solvedCount > 0
-        || (st.lumenTier || 0) >= 1
+        || (st.lumenTier || 0) >= 2
         || Boolean(st.activeTraining)
         || Boolean(st.miniModels && ((st.miniModels.vision && (st.miniModels.vision.lv > 0 || st.miniModels.vision.xp > 0))
           || (st.miniModels.botany && (st.miniModels.botany.lv > 0 || st.miniModels.botany.xp > 0))
@@ -3777,10 +4188,14 @@
           ? (fmtNum(standing.trust) + ' / ' + standing.nextTier.minTrust + ' ♡ to ' + standing.nextTier.name + ' · Never spent')
           : (fmtNum(standing.trust) + ' ♡ · Max Standing · Never spent');
         el.standingPerksLine.textContent = standing.tier.perkSummary;
-        var b1 = (st.welcomedUnits && st.welcomedUnits.lumen_sensor) ? '✓ Tender' : '♡50 Tender';
-        var b2 = (st.welcomedUnits && st.welcomedUnits.wind_loom) ? '✓ Wind' : '♡100 Wind';
-        var b3 = (st.welcomedUnits && st.welcomedUnits.canopy_spire) ? '✓ Canopy' : '♡180 Canopy';
-        el.standingBotsLine.textContent = 'Bot invites (needs 3D Printer): ' + b1 + ' · ' + b2 + ' · ' + b3;
+        var pcSt = engine.getBotStats('porch_courier');
+        var ssSt = engine.getBotStats('soil_scout');
+        var cgSt = engine.getBotStats('canopy_glider');
+        var b1 = (pcSt && pcSt.welcomed) ? '✓ Cart' : ('♡' + (pcSt ? pcSt.effectiveTrustGate : 50) + ' Cart');
+        var b2 = (ssSt && ssSt.welcomed) ? '✓ Scout' : ('♡' + (ssSt ? ssSt.effectiveTrustGate : 90) + ' Scout');
+        var b3 = (st.welcomedUnits && st.welcomedUnits.wind_loom) ? '✓ Wind' : '♡100 Wind';
+        var b4 = (cgSt && cgSt.welcomed) ? '✓ Glider' : ('♡' + (cgSt ? cgSt.effectiveTrustGate : 160) + ' Glider');
+        el.standingBotsLine.textContent = 'Community welcome: ' + b1 + ' · ' + b2 + ' · ' + b3 + ' · ' + b4;
         el.btnShareBasket.disabled = !basketInfo.ready;
         el.btnShareBasket.textContent = basketBtnLabel;
       }
@@ -4039,10 +4454,11 @@
         });
       }
 
-      // Card 3: Upgrade Lumen (visual 1→2→3 stepper + agency toggles)
-      el.lumenTierChip.textContent = st.lumenTier + '/3';
-      var stepEls = [el.stepTier1, el.stepTier2, el.stepTier3];
+      // Card 3: Repair & Upgrade Lumen (visual 1→2→3→4 stepper + agency toggles)
+      el.lumenTierChip.textContent = st.lumenTier + '/4';
+      var stepEls = [el.stepTier1, el.stepTier2, el.stepTier3, el.stepTier4];
       for (var si = 0; si < stepEls.length; si++) {
+        if (!stepEls[si]) continue;
         var tierDef = Sunseed.LUMEN_TIERS[si];
         var isDoneStep = st.lumenTier >= si + 1;
         var isCurStep = st.lumenTier === si;
@@ -4054,9 +4470,9 @@
       var queuedTier = engine.isBuildKindQueued('lumen_tier');
       if (!nextTier) {
         el.lumenTierCard.classList.add('done');
-        el.lumenTierName.textContent = '✓ Lumen Fully Upgraded';
-        el.lumenTierEff.textContent = 'Auto-Water + Brass Arm + Auto-Wash';
-        el.lumenTierDesc.textContent = 'Auto-waters & auto-harvests bays, auto-washes roof panels, and boosts invited valley bots.';
+        el.lumenTierName.textContent = '✓ Lumen Fully Restored & Upgraded';
+        el.lumenTierEff.textContent = 'Chassis + Bus + Brass Arm + Mesh Radio';
+        el.lumenTierDesc.textContent = 'Steady frame, auto-waters & auto-harvests bays, auto-washes roof glass, and boosts helper bots & Standing.';
         if (el.lumenTierSketch) el.lumenTierSketch.hidden = true;
         el.lumenTierProgressWrap.hidden = true;
         el.lumenTierCosts.innerHTML = '';
@@ -4064,7 +4480,7 @@
         el.btnLumenTier.textContent = 'Maxed';
       } else {
         el.lumenTierCard.classList.remove('done');
-        el.lumenTierName.textContent = 'Next: ' + nextTier.name;
+        el.lumenTierName.textContent = 'Stage ' + nextTier.tier + ': ' + nextTier.name;
         el.lumenTierEff.textContent = nextTier.effectLabel;
         el.lumenTierDesc.textContent = nextTier.desc;
         if (el.lumenTierSketch) {
@@ -4077,6 +4493,9 @@
         }
         var reqLv = nextTier.reqEngLevel || 1;
         var meetsLv = engLv >= reqLv;
+        var reqSites = nextTier.reqRestoredSites || 0;
+        var curSites = engine.getTotalRestoredLandmarks();
+        var meetsSites = curSites >= reqSites;
         if (queuedTier) {
           var isHeadTier = st.buildQueue && st.buildQueue[0] === queuedTier;
           var tPct = Math.min(100, Math.round((queuedTier.elapsed / Math.max(1, queuedTier.duration)) * 100));
@@ -4090,10 +4509,12 @@
           el.btnLumenTier.textContent = isHeadTier ? ('🔧 ' + fmtDuration(tLeft)) : 'Queued…';
         } else {
           el.lumenTierProgressWrap.hidden = true;
-          var canBuyTier = meetsLv && engine.canAfford(nextTier.cost);
+          var canBuyTier = meetsLv && meetsSites && engine.canAfford(nextTier.cost);
           el.btnLumenTier.disabled = !canBuyTier;
           var estTierSec = Math.ceil((nextTier.buildSec || 25) / buildSpd);
-          el.btnLumenTier.textContent = meetsLv ? ('🔧 Install (~' + fmtDuration(estTierSec) + ')') : ('Needs Eng Lv.' + reqLv);
+          el.btnLumenTier.textContent = !meetsLv
+            ? ('Needs Eng Lv.' + reqLv)
+            : (!meetsSites ? ('Restore ' + reqSites + ' Site') : ('🔧 Repair (~' + fmtDuration(estTierSec) + ')'));
           updateCostPills(el.lumenTierCosts, nextTier.cost, st);
           if (reqLv > 1) {
             var lvPill = document.createElement('span');
@@ -4101,13 +4522,19 @@
             lvPill.textContent = '🛠 Eng Lv.' + reqLv;
             el.lumenTierCosts.appendChild(lvPill);
           }
+          if (reqSites > 0) {
+            var sPill = document.createElement('span');
+            sPill.className = 'cost-pill ' + (meetsSites ? 'met' : 'missing');
+            sPill.textContent = '🗺 ' + curSites + '/' + reqSites + ' Site Restored';
+            el.lumenTierCosts.appendChild(sPill);
+          }
         }
       }
-      el.lumenTogglesRow.hidden = (st.lumenTier || 0) < 1;
+      el.lumenTogglesRow.hidden = (st.lumenTier || 0) < 2;
       if (el.toggleAutoWater.checked !== (st.autoWaterEnabled !== false)) {
         el.toggleAutoWater.checked = st.autoWaterEnabled !== false;
       }
-      el.toggleAutoHarvestWrap.hidden = (st.lumenTier || 0) < 2;
+      el.toggleAutoHarvestWrap.hidden = (st.lumenTier || 0) < 3;
       if (el.toggleAutoHarvest.checked !== (st.autoHarvestEnabled !== false)) {
         el.toggleAutoHarvest.checked = st.autoHarvestEnabled !== false;
       }
@@ -4138,7 +4565,7 @@
         : ('5W LOCAL · TASKS ' + activeTasks + '/' + maxTasks);
 
       // Supplies Alert Dot & Persistent Matte-Black Bottom Nav Bar
-      var supplyNeedsAttention = (st.lumenTier < 3 && clarity < 50) || (rates.gridThrottle < 0.99) || curWater < waterCost;
+      var supplyNeedsAttention = (st.lumenTier < 4 && clarity < 50) || (rates.gridThrottle < 0.99) || curWater < waterCost;
       if (el.supplyAlertDot) el.supplyAlertDot.hidden = !supplyNeedsAttention;
       if (el.dockDotSupply) {
         el.dockDotSupply.hidden = !supplyNeedsAttention;
@@ -4231,8 +4658,9 @@
         }
       }
 
-      // Build list
+      // Build list & Modular Bot Workshop
       rebuildUnitsList();
+      renderBotWorkshop();
       var newlyLockedCount = 0;
       Object.keys(unitNodeMap).forEach(function (uid) {
         var u = Sunseed.UNITS.find(function (x) { return x.id === uid; });
@@ -5132,12 +5560,15 @@
       },
       onBuildComplete: function (completedList) {
         lastBuildQueueSig = '';
+        lastBotWorkshopSig = '';
         var hasTier = false;
+        var hasBot = false;
         var lastItem = completedList[completedList.length - 1];
         for (var ci = 0; ci < completedList.length; ci++) {
           if (completedList[ci].kind === 'lumen_tier') hasTier = true;
+          if (completedList[ci].kind === 'bot_build') hasBot = true;
         }
-        if (hasTier) {
+        if (hasTier || hasBot) {
           Sunseed.audio.playComplete();
           if (horizon) horizon.triggerUpgradeFx();
         } else {
@@ -5148,11 +5579,25 @@
         updateNumbers();
         if (lastItem) {
           if (lastItem.kind === 'lumen_tier') {
-            showToast('✨ Installed ' + lastItem.label + ' — Lumen wants to talk about Elena’s sketch!');
+            showToast('✨ Completed ' + lastItem.label + ' — Lumen wants to talk!');
+          } else if (lastItem.kind === 'bot_build') {
+            showToast(lastItem.scope === 'community'
+              ? ('🤖 Assembled ' + lastItem.label + ' — docked on porch until you deploy!')
+              : ('🤖 Assembled ' + lastItem.label + ' — online in the workshop!'));
+          } else if (lastItem.kind === 'bot_module') {
+            showToast('🔧 Installed ' + lastItem.label + '!');
           } else {
             showToast('✅ Built ' + lastItem.label + '!');
           }
         }
+      },
+      onBotWelcomed: function (bot) {
+        lastBotWorkshopSig = '';
+        Sunseed.audio.playMilestone();
+        showToast('🎉 Neighbors welcomed ' + bot.icon + ' ' + bot.name + '!');
+      },
+      onBotUneasy: function (line) {
+        showToast('⚠ ' + line);
       },
       onAutoTend: function (kind) {
         if (horizon && kind === 'harvest') horizon.triggerArmMistFx();
