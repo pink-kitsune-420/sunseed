@@ -3347,13 +3347,32 @@ body.reduced-motion .tut-pulse { animation: none; }
   .bench-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
-  .cabinet { padding: 5px 6px 6px; gap: 5px; height: 100dvh; overflow: hidden; }
+  .cabinet { padding: 0; gap: 0; height: 100dvh; overflow: hidden; }
   .top-bar {
     position: static;
-    padding: 5px 7px;
+    padding: max(5px, env(safe-area-inset-top, 0px)) 8px 5px;
     gap: 5px 6px;
-    border-radius: 10px;
-    border-width: 2.5px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    border-bottom: 2px solid var(--border);
+    box-shadow: none;
+  }
+  .toast-box {
+    top: calc(env(safe-area-inset-top, 0px) + 74px);
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    align-items: center;
+  }
+  .toast {
+    max-width: 100%;
+    padding: 6px 10px;
+    font-size: 0.71rem;
+    text-align: center;
+    border-radius: 8px;
+    transform: translateY(-6px);
   }
   .app-footer { display: none; }
   .brand-group { order: 1; gap: 6px; }
@@ -3383,8 +3402,8 @@ body.reduced-motion .tut-pulse { animation: none; }
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 6px;
-    padding-bottom: 0;
+    gap: 5px;
+    padding: 6px 6px 6px;
   }
   .cabinet:not(.mode-dialogue) .screen-frame {
     border-width: 2.5px;
@@ -3404,6 +3423,7 @@ body.reduced-motion .tut-pulse { animation: none; }
     display: flex;
     flex-direction: column;
     gap: 6px;
+    padding: 6px;
   }
   .cabinet.mode-identity .screen-frame {
     flex: 0 0 auto;
@@ -3467,20 +3487,23 @@ body.reduced-motion .tut-pulse { animation: none; }
     box-shadow: 3px 3px 0 rgba(20, 26, 28, 0.35);
   }
 
-  /* Crisp uncropped 16:9 interactive greenhouse anchored flush at top */
+  /* Crisp full-bleed 16:9 interactive greenhouse anchored flush at top */
   .cabinet:not(.mode-dialogue) .canvas-wrap {
+    position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
     height: auto;
-    max-height: 31dvh;
-    display: grid;
-    place-items: center;
+    max-height: 35dvh;
+    display: block;
     background: #2f2117;
+    overflow: hidden;
   }
   .cabinet:not(.mode-dialogue) #horizon-canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: fill;
   }
 
   /* Clean compact mobile Smog bezel (keeps 💬 Lumen & glowing ✉ Elena visible on both devices) */
@@ -3528,7 +3551,7 @@ body.reduced-motion .tut-pulse { animation: none; }
     gap: 3px;
   }
   .quick-care-btn {
-    min-height: 32px;
+    min-height: 36px;
     font-size: 0.63rem;
     padding: 3px 2px;
   }
@@ -3539,45 +3562,57 @@ body.reduced-motion .tut-pulse { animation: none; }
   }
   .quick-btn-inline > span { font-size: 0.63rem; }
   .quick-btn-inline small { font-size: 0.54rem; }
-  .room-bottom-overlays .lumen-guide-strip { max-width: 100%; }
+  .act-pill { height: 25px; font-size: 0.62rem; }
+  .room-bottom-overlays { left: 5px; right: 5px; bottom: 5px; gap: 4px; }
+  .room-bottom-overlays .lumen-guide-strip {
+    max-width: 100%;
+    padding: 3px 6px;
+    gap: 5px;
+    font-size: 0.65rem;
+    line-height: 1.25;
+  }
+  .room-bottom-overlays .tut-lumen-avatar { width: 20px; height: 20px; }
   .room-alert-pill { font-size: 0.6rem; padding: 3px 7px; }
 
-  /* Persistent Matte-Black Bottom App Nav Bar (always visible & tappable!) */
+  /* Persistent Matte-Black Edge-to-Edge Bottom App Nav Bar */
   .cabinet:not(.mode-dialogue):not(.mode-prologue) .mobile-tablet-dock {
     display: flex;
     flex-direction: column;
     flex: 0 0 auto;
+    width: 100%;
     position: relative;
     z-index: 40;
     background: linear-gradient(180deg, #222629 0%, #131618 100%);
-    border: 2px solid #0b0d0e;
-    border-radius: 12px 12px 9px 9px;
-    padding: 5px 6px;
-    box-shadow: 0 -2px 10px rgba(15, 24, 20, 0.22);
+    border: 0;
+    border-top: 2px solid #0b0d0e;
+    border-radius: 0;
+    padding: 5px 6px max(7px, env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -2px 10px rgba(12, 20, 16, 0.28);
   }
   .mobile-dock-tabs {
     display: flex;
+    width: 100%;
     gap: 4px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow-x: hidden;
   }
   .dock-tab-btn {
     position: relative;
-    flex: 1 0 auto;
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 36px;
-    padding: 4px 7px;
+    padding: 4px 3px;
     border: 1.5px solid #394044;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #272c30;
     color: #eef3ef;
     font-family: ui-monospace, SFMono-Regular, monospace;
-    font-size: 0.71rem;
+    font-size: 0.67rem;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     white-space: nowrap;
   }
   .dock-tab-btn.active {
@@ -3601,15 +3636,16 @@ body.reduced-motion .tut-pulse { animation: none; }
   }
   .dock-badge[hidden] { display: none; }
 
-  /* Clean Field Tablet Sheet anchored strictly BETWEEN Top Bar & Bottom Nav Bar (never blurs resources!) */
+  /* Clean Field Tablet Sheet anchored seamlessly BETWEEN Top Bar & Bottom Nav Bar */
   .cabinet:not(.mode-dialogue) .bottom-deck.terminal-chassis {
     position: absolute;
     inset: 0;
     z-index: 25;
-    border: 2px solid #0b0d0e;
-    border-radius: 12px;
+    border: 0;
+    border-top: 2px solid #0b0d0e;
+    border-radius: 14px 14px 0 0;
     padding: 0;
-    box-shadow: 0 -4px 18px rgba(10, 18, 15, 0.34);
+    box-shadow: 0 -6px 20px rgba(10, 18, 15, 0.42);
     transform: translateY(105%);
     pointer-events: none;
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -3697,18 +3733,22 @@ body.reduced-motion .tut-pulse { animation: none; }
     white-space: nowrap;
   }
 
-  /* Adaptive 2-up Greenhouse Bay cards on phones (fills 100% width with zero vertical 1-by-1 stacking!) */
-  .planter-grid { gap: 6px; }
-  .planter-card,
-  .planter-grid[data-count="4"] .planter-card {
-    flex: 1 1 calc(50% - 6px);
-    min-width: 138px;
-    padding: 6px;
-    gap: 4px;
+  /* Compact 2-column Mini-Bays matching desktop 2-row dock */
+  .planter-grid.is-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
   }
-  .planter-visual { height: 28px; font-size: 1.1rem; }
-  .planter-act-btn { min-height: 32px; padding: 4px 6px; font-size: 0.7rem; }
-  .crop-pill { min-height: 26px; font-size: 0.65rem; padding: 2px 5px; }
+  .planter-grid.is-compact .planter-card {
+    min-width: 0;
+    padding: 5px 6px;
+    gap: 3px;
+  }
+  .planter-grid.is-compact .planter-act-btn {
+    min-height: 26px;
+    padding: 3px 5px;
+    font-size: 0.66rem;
+  }
+  .crop-pill { min-height: 24px; font-size: 0.64rem; padding: 2px 5px; }
 
   /* Full-width spacious Solar & Recycling cards on phones (no 165px squished columns!) */
   .station-row { grid-template-columns: 1fr; gap: 7px; }
@@ -3722,7 +3762,7 @@ body.reduced-motion .tut-pulse { animation: none; }
   .item-desc { font-size: 0.74rem; line-height: 1.35; }
   .build-queue-card { padding: 7px 8px; margin-bottom: 7px; }
 
-  .chore-btn, .buy-btn, .mode-btn { min-height: 36px; }
+  .station-card .chore-btn, .item-card .buy-btn, .mode-btn { min-height: 34px; }
   .dlg-choice-btn { padding: 10px 12px; }
   .dlg-next-btn, .dlg-skip-btn { min-height: 34px; padding: 5px 10px; }
   .lumen-unlock-banner { flex-wrap: wrap; padding: 7px 8px; }

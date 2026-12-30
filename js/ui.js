@@ -784,7 +784,7 @@
         return;
       }
       var names = {
-        bench: 'SUPPLIES',
+        bench: 'MARKET',
         lumen: 'LUMEN',
         build: 'BUILD',
         upgrades: 'UPGRADES',
