@@ -1920,7 +1920,10 @@
       el.stageLabel.textContent = biome.stages[stageIdx];
       if (activeLm) {
         el.biomeTitleText.textContent = activeLm.landmark.icon + ' ' + activeLm.landmark.name;
-        if (!activeLm.setupComplete) {
+        if (!activeLm.scanned) {
+          el.pollutionCounter.textContent = 'Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ' · Needs sample analysis (Open Valley)';
+          el.restorationPct.textContent = 'Analyze';
+        } else if (!activeLm.setupComplete) {
           el.pollutionCounter.textContent = 'Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ' · Setup ' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' (Open Valley to prep)';
           el.restorationPct.textContent = 'Setup ' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount;
         } else {
@@ -2049,25 +2052,28 @@
           var scanDrawW = (Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.scanPowerDrawW) || 1.0;
           el.hotspotActiveBox.classList.toggle('is-ready', activeLm.readyToRestore);
           el.hotspotActiveName.textContent = lm.icon + ' ' + lm.name + ' (Site ' + (activeLm.index + 1) + '/' + lmStatus.totalCount + ')';
-          el.hotspotSynergyChip.textContent = !activeLm.setupComplete
-            ? ('Setup ' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount)
-            : (activeLm.scanned
-              ? (activeLm.synergyMult >= 1.79 ? '✨ ×1.8 Full Match!' : '✨ ×1.4 Analyzed')
-              : 'Healing · 1.0×');
+          el.hotspotSynergyChip.textContent = !activeLm.scanned
+            ? 'Step 1 · Analyze'
+            : (!activeLm.setupComplete
+              ? ('Step 2 · Setup ' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount)
+              : (activeLm.synergyMult >= 1.79 ? '✨ ×1.8 Full Match!' : '✨ ×1.4 Healing'));
           el.hotspotActiveDesc.textContent = lm.pollutionNote;
-          el.hotspotProgressText.textContent = !activeLm.setupComplete
-            ? ('Install both physical steps below to start cleaning (' + fmtNum(activeLm.siteGoal) + ' goal)')
-            : (fmtNum(activeLm.siteDone) + ' / ' + fmtNum(activeLm.siteGoal) + ' cleared · +' + fmtNum(rates.scrub) + '/s');
+          el.hotspotProgressText.textContent = !activeLm.scanned
+            ? ('Analyze a sample with Lumen first to plan this site’s remediation (' + fmtNum(activeLm.siteGoal) + ' goal)')
+            : (!activeLm.setupComplete
+              ? ('Install both physical steps below to start cleaning (' + fmtNum(activeLm.siteGoal) + ' goal)')
+              : (fmtNum(activeLm.siteDone) + ' / ' + fmtNum(activeLm.siteGoal) + ' cleared · +' + fmtNum(rates.scrub) + '/s'));
           el.hotspotProgressPct.textContent = Math.round(activeLm.pct) + '%';
           el.hotspotProgressFill.style.width = activeLm.pct.toFixed(1) + '%';
 
-          // 2-Step Real-World Physical Site Setup checklist
+          // 2-Step Real-World Physical Site Setup checklist (revealed AFTER Lumen analyzes the sample!)
           if (el.hotspotSetupWrap && el.hotspotSetupList) {
-            el.hotspotSetupWrap.hidden = activeLm.readyToRestore;
+            el.hotspotSetupWrap.hidden = !activeLm.scanned || activeLm.readyToRestore;
+            el.hotspotSetupList.hidden = activeLm.setupComplete;
             if (el.hotspotSetupHead) {
               el.hotspotSetupHead.textContent = activeLm.setupComplete
                 ? ('✓ Site Setup Complete (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' — nature & outdoor gear are clearing this site!)')
-                : ('Physical Site Setup (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' — required to begin cleanup)');
+                : ('Remediation Plan (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' installed — required to begin cleanup)');
             }
             var activeInst = st.activeSiteInstall;
             var buildSpdNow = engine.getBuildSpeedMult();
@@ -2169,8 +2175,8 @@
             var canScan = !activeScan && engine.canPowerAiLabDraw(scanDrawW);
             if (el.hotspotScanHint) {
               el.hotspotScanHint.textContent = isJarMode
-                ? 'Bring a soil/water sample jar up to Lumen’s bench to unlock up to ×1.8 cleanup synergy:'
-                : 'Read valley radio sensor & neighbor logs on Lumen’s bench for up to ×1.8 cleanup synergy:';
+                ? 'Step 1: Bring a soil/water sample jar up to Lumen’s bench to diagnose the pollutant and plan what to build:'
+                : 'Step 1: Read valley radio sensor & neighbor logs on Lumen’s bench to plan this site’s retrofit:';
             }
             el.btnScanHotspot.disabled = !canScan;
             el.btnScanHotspot.textContent = rates.ecoActive

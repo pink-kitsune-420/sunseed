@@ -379,9 +379,10 @@
       cursor = endAt;
 
       var restored = Boolean(restoredMap[lm.id]);
-      var scanned = Boolean(scannedMap[lm.id]);
       var rawSteps = lm.setupSteps || [];
       var activeInst = state && state.activeSiteInstall;
+      var anyStepInstalled = rawSteps.some(function (stDef) { return Boolean(installedSteps[lm.id + ':' + stDef.id]); });
+      var scanned = Boolean(scannedMap[lm.id] || anyStepInstalled || restored);
       var setupSteps = rawSteps.map(function (stDef) {
         var k = lm.id + ':' + stDef.id;
         var isDone = restored || Boolean(installedSteps[k]);
@@ -392,7 +393,7 @@
           done: isDone,
           installing: isInstalling,
           buildSec: baseDur,
-          canAfford: !isDone && !activeInst && canAfford(state, stDef.cost || {})
+          canAfford: scanned && !isDone && !activeInst && canAfford(state, stDef.cost || {})
         };
       });
       var setupDoneCount = setupSteps.filter(function (s) { return s.done; }).length;
@@ -1553,7 +1554,9 @@
     if (site1 && !site1.restored && !site1.setupComplete) {
       return {
         num: 5, total: 7, id: 'valley_setup',
-        text: '“See that ash-choked ridge ditch right outside? Open Valley (or tap the site bar) to install the Silt Trap & Sunflower Root Mats—once both are in place, the yard starts healing!”'
+        text: !site1.scanned
+          ? '“See that ash-choked ridge ditch right outside? Open Valley so I can analyze a soil sample jar—then we’ll know exactly what to build and plant to start healing it!”'
+          : '“We’ve got our plan from the sample jar! Open Valley and install the Silt Trap & Sunflower Root Mats—once both are in place, the yard starts healing!”'
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
@@ -4092,7 +4095,7 @@
       var target = landmarkId
         ? status.items.find(function (it) { return it.landmark.id === landmarkId; })
         : status.active;
-      if (!target || target.restored) return null;
+      if (!target || target.restored || !target.scanned) return null;
       var found = (target.setupSteps || []).find(function (s) { return s.step.id === stepId; });
       if (!found || found.done || !found.canAfford) return null;
       var costCopy = Object.assign({}, found.step.cost || {});
