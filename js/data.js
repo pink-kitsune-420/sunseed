@@ -1793,6 +1793,32 @@
       effectPerLevel: { botPct: 0.15, powerCutPct: 0.04 }
     },
     {
+      id: 'magnetic_sorter',
+      name: 'Magnetic Scrap Sorter',
+      icon: '🧲',
+      maxPrints: 1,
+      minTier: 1,
+      printSec: 55,
+      baseCost: { parts: 20, electronics: 4 },
+      costScale: 1.0,
+      engXp: 28,
+      effectLabel: 'Auto-Sorts scrap pile when ≥45% full (−0.5W active · toggleable)',
+      desc: 'A quiet tabletop magnet & optical belt that separates salvaged wood, hardware, and rare parts automatically so your hands stay free.'
+    },
+    {
+      id: 'field_builder_bot',
+      name: 'Field Assembly Bot',
+      icon: '🦾',
+      maxPrints: 2,
+      minTier: 1,
+      printSec: 75,
+      baseCost: { parts: 30, electronics: 8, circuits: 2, cells: 3 },
+      costScale: 1.75,
+      engXp: 42,
+      effectLabel: '+1 autonomous Build / Valley Setup slot (−1.2W while building)',
+      desc: 'A sturdy solar-charged assembly rover that builds queued greenhouse rigs & Valley site steps on its own—never interrupted when you tend chores.'
+    },
+    {
       id: 'neighbor_spares',
       name: 'Neighbor Replacement Parts',
       icon: '🔧',

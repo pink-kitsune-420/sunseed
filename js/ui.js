@@ -145,6 +145,17 @@
       lumenGuideSpeaker: document.getElementById('lumen-guide-speaker'),
       lumenGuideText: document.getElementById('lumen-guide-text'),
       btnSkipTut: document.getElementById('btn-skip-tut'),
+      workshopActivityBar: document.getElementById('workshop-activity-bar'),
+      actPillHands: document.getElementById('act-pill-hands'),
+      actPillBuilders: document.getElementById('act-pill-builders'),
+      actPillAi: document.getElementById('act-pill-ai'),
+      actPillAuto: document.getElementById('act-pill-auto'),
+      workshopActivityDrawer: document.getElementById('workshop-activity-drawer'),
+      activityDrawerTitle: document.getElementById('activity-drawer-title'),
+      activityDrawerBody: document.getElementById('activity-drawer-body'),
+      btnCloseActivityDrawer: document.getElementById('btn-close-activity-drawer'),
+      autoSortToggleWrap: document.getElementById('auto-sort-toggle-wrap'),
+      toggleAutoSort: document.getElementById('toggle-auto-sort'),
       quickCareActions: document.getElementById('quick-care-actions'),
       btnQuickWipe: document.getElementById('btn-quick-wipe'),
       quickWipeFill: document.getElementById('quick-wipe-fill'),
@@ -677,6 +688,8 @@
     var lastLandmarksSig = '';
     var lastMatchChipsSig = '';
     var lastSetupStepsSig = '';
+    var activityDrawerOpen = false;
+    var lastActivityDrawerSig = '';
     function rebuildMiniModelsList() {
       if (!el.modelsList) return;
       modelRowMap = {};
@@ -966,22 +979,17 @@
             updateNumbers();
           }
         } else if (slot.growth >= 100) {
-          var resB = engine.harvestPlanter(slotIdx);
-          if (resB) {
-            Sunseed.audio.playSunbeam();
-            if (horizon) horizon.spawnBayFeedback(slotIdx, '+' + resB.cropAmount + ' ' + resB.crop.icon, '#ffe384');
-            var partsB = ['+' + (resB.cropAmount || 0) + ' ' + resB.crop.icon];
-            if (resB.trust > 0) partsB.push('+' + fmtNum(resB.trust) + '♡');
-            if (resB.scrub > 0) partsB.push('-' + fmtNum(resB.scrub) + ' CO₂');
-            showToast('Harvested ' + resB.crop.name + ': ' + partsB.join(' '));
+          if (engine.startChore('harvest_bay', { slotIdx: slotIdx })) {
+            Sunseed.audio.playScrub();
+            if (horizon) horizon.spawnBayFeedback(slotIdx, '🌿 Harvesting…', '#ffe384');
             updateNumbers();
           }
         } else if (slot.moisture < 99) {
           var cB = Sunseed.getCrop(slot.cropId);
-          if (engine.waterPlanter(slotIdx)) {
+          if (engine.startChore('water_bay', { slotIdx: slotIdx })) {
             Sunseed.audio.playScrub();
             if (horizon) {
-              var verbTxt = cB.id === 'algae' ? '⚖ Balanced!' : (cB.id === 'mycelium' ? '💧 Misted!' : '💧 Watered!');
+              var verbTxt = cB.id === 'algae' ? '⚖ Balancing…' : (cB.id === 'mycelium' ? '💧 Misting…' : '💧 Watering…');
               horizon.spawnBayFeedback(slotIdx, verbTxt, '#8ceee2');
             }
             updateNumbers();
@@ -1477,19 +1485,14 @@
           engine.plantCrop(slotIdx, isShade ? 'mycelium' : 'clover');
           if (horizon) horizon.spawnBayFeedback(slotIdx, '🌱 Planted!', '#9cf0b4');
         } else if (cur.growth >= 100) {
-          var res = engine.harvestPlanter(slotIdx);
-          if (res) {
-            Sunseed.audio.playSunbeam();
-            if (horizon) horizon.spawnBayFeedback(slotIdx, '+' + (res.cropAmount || 0) + ' ' + res.crop.icon, '#ffe384');
-            var parts = ['+' + (res.cropAmount || 0) + ' ' + res.crop.icon];
-            if (res.trust > 0) parts.push('+' + fmtNum(res.trust) + '♡');
-            if (res.scrub > 0) parts.push('-' + fmtNum(res.scrub) + ' CO₂');
-            showToast('Harvested ' + res.crop.name + ': ' + parts.join(' '));
+          if (engine.startChore('harvest_bay', { slotIdx: slotIdx })) {
+            Sunseed.audio.playScrub();
+            if (horizon) horizon.spawnBayFeedback(slotIdx, '🌿 Harvesting…', '#ffe384');
           }
         } else if (cur.moisture < 99) {
-          if (engine.waterPlanter(slotIdx)) {
+          if (engine.startChore('water_bay', { slotIdx: slotIdx })) {
             Sunseed.audio.playScrub();
-            if (horizon) horizon.spawnBayFeedback(slotIdx, isShade ? '💧 Misted!' : '💧 Watered!', '#8ceee2');
+            if (horizon) horizon.spawnBayFeedback(slotIdx, isShade ? '💧 Misting…' : '💧 Watering…', '#8ceee2');
           } else if ((engine.getState().resources.water || 0) < engine.getWaterCostPerTend()) {
             if (engine.startChore('filter_water')) {
               Sunseed.audio.playScrub();
@@ -2075,15 +2078,19 @@
                 ? ('✓ Site Setup Complete (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' — nature & outdoor gear are clearing this site!)')
                 : ('Remediation Plan (' + activeLm.setupDoneCount + '/' + activeLm.setupTotalCount + ' installed — required to begin cleanup)');
             }
-            var activeInst = st.activeSiteInstall;
             var buildSpdNow = engine.getBuildSpeedMult();
-            var instPctBucket = activeInst ? Math.floor((activeInst.elapsed / Math.max(1, activeInst.duration)) * 20) : -1;
-            var sSig = lm.id + ':' + activeLm.setupSteps.map(function (s) { return s.step.id + ':' + (s.done ? '1' : (s.installing ? 'i' : '0')) + ':' + (s.canAfford ? 'a' : 'n'); }).join('|') + ':' + instPctBucket;
+            var botSlotsNow = engine.getBuilderBotCount();
+            var choreActiveNow = Boolean(st.activeChore);
+            var sSig = lm.id + ':' + (choreActiveNow ? 1 : 0) + ':' + (rates.ecoActive ? 1 : 0) + ':' + activeLm.setupSteps.map(function (s) {
+              var pb = s.job ? Math.floor(((s.job.elapsed || 0) / Math.max(1, s.job.duration || 1)) * 20) : -1;
+              return s.step.id + ':' + (s.done ? '1' : (s.installing ? ('q' + s.queueIndex + '_' + pb) : '0')) + ':' + (s.canAfford ? 'a' : 'n');
+            }).join('|') + ':' + (st.buildQueue ? st.buildQueue.length : 0);
             if (sSig !== lastSetupStepsSig) {
               lastSetupStepsSig = sSig;
               el.hotspotSetupList.innerHTML = '';
               activeLm.setupSteps.forEach(function (stItem) {
                 var sd = stItem.step;
+                var qJob = stItem.job;
                 var row = document.createElement('div');
                 row.className = 'site-step-row' + (stItem.done ? ' is-done' : (stItem.installing ? ' is-training' : ''));
                 var top = document.createElement('div');
@@ -2094,7 +2101,15 @@
                 var stTag = document.createElement('span');
                 stTag.className = 'tiny-chip';
                 var estInstSec = Math.max(1, Math.ceil((stItem.buildSec || 10) / buildSpdNow));
-                stTag.textContent = stItem.done ? 'Installed ✓' : (stItem.installing ? 'Installing…' : ('~' + estInstSec + 's'));
+                if (stItem.done) {
+                  stTag.textContent = 'Installed ✓';
+                } else if (stItem.installing) {
+                  stTag.textContent = stItem.queueIndex === 0
+                    ? (choreActiveNow ? '⏸ Paused' : '🧑‍🔧 Hands')
+                    : (stItem.isActiveNow ? '🦾 Bot' : ('Queued #' + (stItem.queueIndex + 1)));
+                } else {
+                  stTag.textContent = '~' + estInstSec + 's';
+                }
                 top.appendChild(nm);
                 top.appendChild(stTag);
                 row.appendChild(top);
@@ -2104,9 +2119,9 @@
                 ds.textContent = sd.desc;
                 row.appendChild(ds);
 
-                if (stItem.installing && activeInst) {
-                  var iPct = Math.min(100, Math.round((activeInst.elapsed / Math.max(1, activeInst.duration)) * 100));
-                  var iLeft = Math.max(0, Math.ceil((activeInst.duration - activeInst.elapsed) / buildSpdNow));
+                if (stItem.installing && qJob) {
+                  var iPct = Math.min(100, Math.round(((qJob.elapsed || 0) / Math.max(1, qJob.duration || 1)) * 100));
+                  var iLeft = Math.max(1, Math.ceil(((qJob.duration || 1) - (qJob.elapsed || 0)) / buildSpdNow));
                   var trk = document.createElement('div');
                   trk.className = 'meter-track';
                   var fl = document.createElement('div');
@@ -2119,21 +2134,53 @@
                   ftRun.className = 'sim-foot-row';
                   var lblRun = document.createElement('span');
                   lblRun.className = 'station-sub';
-                  lblRun.textContent = '🛠 Installing on site… ' + iPct + '% (' + iLeft + 's)';
+                  if (stItem.queueIndex === 0) {
+                    lblRun.textContent = choreActiveNow
+                      ? ('⏸ Paused while doing chore (' + iPct + '% — auto-resumes!)')
+                      : ('🧑‍🔧 Installing on site… ' + iPct + '% (' + iLeft + 's)');
+                  } else if (stItem.isActiveNow) {
+                    lblRun.textContent = rates.ecoActive
+                      ? ('🌙 Assembly Bot paused in Eco Mode (' + iPct + '%)')
+                      : ('🦾 Assembly Bot installing… ' + iPct + '% (' + iLeft + 's)');
+                  } else {
+                    lblRun.textContent = 'Queued #' + (stItem.queueIndex + 1) + ' (' + iPct + '% done)';
+                  }
+                  var actWrap = document.createElement('span');
+                  actWrap.className = 'act-drawer-actions';
+                  if (stItem.queueIndex > 0) {
+                    var swBtn = document.createElement('button');
+                    swBtn.type = 'button';
+                    swBtn.className = 'act-mini-btn is-primary';
+                    swBtn.textContent = '⬆ Do Now';
+                    swBtn.title = 'Pause current Hands build and work on this immediately';
+                    swBtn.addEventListener('click', function () {
+                      var swRes = engine.prioritizeBuildQueueItem(stItem.queueIndex);
+                      if (swRes) {
+                        lastSetupStepsSig = '';
+                        lastBuildQueueSig = '';
+                        Sunseed.audio.playScrub();
+                        showToast('Switched Hands to ' + swRes.label + (swRes.pausedLabel ? (' (paused ' + swRes.pausedLabel + ')') : '') + '.');
+                        updateNumbers();
+                      }
+                    });
+                    actWrap.appendChild(swBtn);
+                  }
                   var cBtn = document.createElement('button');
                   cBtn.type = 'button';
                   cBtn.className = 'tut-skip-btn';
                   cBtn.textContent = '✕ Cancel';
                   cBtn.addEventListener('click', function () {
-                    if (engine.cancelSiteInstall()) {
+                    if (engine.cancelSiteInstall(lm.id, sd.id)) {
                       lastSetupStepsSig = '';
+                      lastBuildQueueSig = '';
                       Sunseed.audio.playScrub();
                       showToast('Canceled install (materials refunded).');
                       updateNumbers();
                     }
                   });
+                  actWrap.appendChild(cBtn);
                   ftRun.appendChild(lblRun);
-                  ftRun.appendChild(cBtn);
+                  ftRun.appendChild(actWrap);
                   row.appendChild(ftRun);
                 } else if (!stItem.done) {
                   var ft = document.createElement('div');
@@ -2145,13 +2192,18 @@
                   btn.type = 'button';
                   btn.className = 'buy-btn';
                   btn.disabled = !stItem.canAfford;
-                  btn.textContent = activeInst ? 'Busy…' : ('🛠 Install (~' + estInstSec + 's)');
+                  var bqLenNow = (st.buildQueue || []).length;
+                  var willQueue = bqLenNow >= (1 + botSlotsNow);
+                  btn.textContent = willQueue ? ('➕ Queue (~' + estInstSec + 's)') : ('🛠 Install (~' + estInstSec + 's)');
                   btn.addEventListener('click', function () {
                     var res = engine.installSiteSetupStep(lm.id, sd.id);
                     if (res) {
                       lastSetupStepsSig = '';
+                      lastBuildQueueSig = '';
                       Sunseed.audio.playScrub();
-                      showToast('🛠 Installing ' + sd.label + ' at ' + lm.name + ' (~' + Math.max(1, Math.ceil(res.duration / engine.getBuildSpeedMult())) + 's)…');
+                      showToast(res.queuedBehind
+                        ? ('➕ Queued ' + sd.label + ' (tap ⬆ Do Now anytime to pause current build & switch!)')
+                        : ('🛠 Installing ' + sd.label + ' at ' + lm.name + ' (~' + Math.max(1, Math.ceil(res.duration / engine.getBuildSpeedMult())) + 's)…'));
                       updateNumbers();
                     }
                   });
@@ -2172,7 +2224,8 @@
           if (!activeLm.scanned && !isScanningThis && el.btnScanHotspot) {
             var scanSpd = engine.getCodingSpeedMult();
             var scanEst = Math.max(1, Math.ceil(((Sunseed.HOTSPOT_SCAN_CONFIG && Sunseed.HOTSPOT_SCAN_CONFIG.scanSec) || 12) / scanSpd));
-            var canScan = !activeScan && engine.canPowerAiLabDraw(scanDrawW);
+            var aiHasSlotScan = engine.hasFreeLumenTaskSlot();
+            var canScan = !activeScan && aiHasSlotScan && engine.canPowerAiLabDraw(scanDrawW);
             if (el.hotspotScanHint) {
               el.hotspotScanHint.textContent = isJarMode
                 ? 'Step 1: Bring a soil/water sample jar up to Lumen’s bench to diagnose the pollutant and plan what to build:'
@@ -2181,7 +2234,9 @@
             el.btnScanHotspot.disabled = !canScan;
             el.btnScanHotspot.textContent = rates.ecoActive
               ? '🌙 Eco Standby'
-              : ((isJarMode ? '🧪 Analyze Sample Jar' : '📡 Read Valley Sensors') + ' (−' + scanDrawW.toFixed(1) + 'W · ~' + scanEst + 's)');
+              : (!aiHasSlotScan
+                ? ('🧠 Lumen Busy (' + engine.getLumenActiveTaskCount() + '/' + engine.getLumenTaskCapacity() + ')')
+                : ((isJarMode ? '🧪 Analyze Sample Jar' : '📡 Read Valley Sensors') + ' (−' + scanDrawW.toFixed(1) + 'W · ~' + scanEst + 's)'));
           }
           if (isScanningThis) {
             var scPct = Math.min(100, Math.round((activeScan.elapsed / Math.max(1, activeScan.duration)) * 100));
@@ -2523,13 +2578,26 @@
         pn.gFill.style.width = Math.round(p ? p.growth : 0) + '%';
         pn.gPct.textContent = Math.round(p ? p.growth : 0) + '%';
 
+        var bayChoreNow = st.activeChore;
+        var isThisWatering = Boolean(bayChoreNow && ((bayChoreNow.type === 'water_bay' && bayChoreNow.slotIdx === pn.slotIdx) || (bayChoreNow.type === 'water_all' && Array.isArray(bayChoreNow.slots) && bayChoreNow.slots.indexOf(pn.slotIdx) >= (bayChoreNow.doneCount || 0))));
+        var isThisHarvesting = Boolean(bayChoreNow && ((bayChoreNow.type === 'harvest_bay' && bayChoreNow.slotIdx === pn.slotIdx) || (bayChoreNow.type === 'harvest_all' && Array.isArray(bayChoreNow.slots) && bayChoreNow.slots.indexOf(pn.slotIdx) >= (bayChoreNow.doneCount || 0))));
+        var bayChorePct = bayChoreNow ? Math.min(100, Math.round(((bayChoreNow.elapsed || 0) / Math.max(0.1, bayChoreNow.duration || 1)) * 100)) : 0;
+
         pn.actBtn.classList.remove('water', 'ripe', 'is-status', 'is-auto');
         if (!crop) {
           pn.actBtn.disabled = false;
           pn.actBtn.textContent = pn.zone === 'shade' ? '🍄 Plant Biochar' : '🌱 Plant Sprouts';
+        } else if (isThisHarvesting) {
+          pn.actBtn.disabled = true;
+          pn.actBtn.classList.add('ripe');
+          pn.actBtn.textContent = '🌿 Harvesting… ' + bayChorePct + '%';
+        } else if (isThisWatering) {
+          pn.actBtn.disabled = true;
+          pn.actBtn.classList.add('water');
+          pn.actBtn.textContent = '💧 Watering… ' + bayChorePct + '%';
         } else if (isRipe) {
           manualRipeCount += 1;
-          pn.actBtn.disabled = false;
+          pn.actBtn.disabled = Boolean(bayChoreNow);
           pn.actBtn.classList.add('ripe');
           pn.actBtn.textContent = '🌿 Harvest';
         } else if (autoWaterOn && p.moisture <= 55 && curWater >= waterCost) {
@@ -2538,7 +2606,7 @@
           pn.actBtn.textContent = '🤖 Lumen Drip';
         } else if (p.moisture <= 60) {
           if (curWater >= waterCost) manualThirstyCount += 1;
-          pn.actBtn.disabled = false;
+          pn.actBtn.disabled = Boolean(bayChoreNow);
           pn.actBtn.classList.add('water');
           pn.actBtn.textContent = curWater < waterCost ? '💧 Refill Water' : ((crop.actionVerb || '💧 Water') + ' (−' + waterCost + 'L)');
         } else if (autoHarvestOn) {
@@ -2743,7 +2811,173 @@
 
       el.btnSalvage.disabled = Boolean(chore) || !haul.canSort;
       el.btnSalvage.classList.toggle('is-running', Boolean(salvBusy));
-      el.btnSalvage.classList.toggle('is-auto', Boolean(!haul.canSort && !salvBusy && (rates.parts > 0 || rates.timber > 0)));
+      el.btnSalvage.classList.toggle('is-auto', Boolean(!haul.canSort && !salvBusy && (rates.parts > 0 || rates.timber > 0 || engine.hasMagneticSorter())));
+      if (el.autoSortToggleWrap && el.toggleAutoSort) {
+        var hasMagSorter = engine.hasMagneticSorter();
+        el.autoSortToggleWrap.hidden = !hasMagSorter;
+        if (hasMagSorter) el.toggleAutoSort.checked = st.autoSortEnabled !== false;
+      }
+
+      // Live Workshop Activity Bar (Your Hands · Field Assembly Bots · Lumen AI · Auto-Chores)
+      var act = engine.getWorkshopActivityStatus();
+      if (el.actPillHands) {
+        var hChore = act.hands.chore;
+        var hJob = act.hands.job;
+        var hText = '🧑‍🔧 Hands: Idle';
+        if (hChore && hJob) {
+          hText = hChore.icon + ' ' + hChore.label + ' (' + hChore.pct + '%) · ⏸ ' + hJob.job.label;
+        } else if (hChore) {
+          hText = hChore.icon + ' ' + hChore.label + ' · ' + hChore.pct + '%';
+        } else if (hJob) {
+          hText = '🧑‍🔧 ' + hJob.job.label + ' · ' + hJob.pct + '% (' + hJob.leftSec + 's)';
+        }
+        el.actPillHands.textContent = hText;
+        el.actPillHands.classList.toggle('is-busy', Boolean(hChore || hJob));
+        el.actPillHands.classList.toggle('is-diverted', Boolean(hChore && hJob));
+      }
+      if (el.actPillBuilders) {
+        el.actPillBuilders.hidden = act.builders.capacity <= 0;
+        if (act.builders.capacity > 0) {
+          if (act.builders.activeCount > 0) {
+            var bNames = act.builders.jobs.map(function (b) { return b.job.label; }).join(', ');
+            el.actPillBuilders.textContent = act.builders.paused
+              ? ('🌙 Bots ' + act.builders.activeCount + '/' + act.builders.capacity + ' (Eco)')
+              : ('🦾 Bots ' + act.builders.activeCount + '/' + act.builders.capacity + ': ' + bNames);
+          } else {
+            el.actPillBuilders.textContent = '🦾 Bots 0/' + act.builders.capacity + ': Idle';
+          }
+          el.actPillBuilders.classList.toggle('is-busy', act.builders.activeCount > 0 && !act.builders.paused);
+        }
+      }
+      if (el.actPillAi) {
+        if (act.ai.activeCount > 0) {
+          var aiSummary = act.ai.tasks.map(function (t) { return t.icon + ' ' + t.label + ' ' + t.pct + '%'; }).join(' · ');
+          el.actPillAi.textContent = '🧠 AI ' + act.ai.activeCount + '/' + act.ai.capacity + ': ' + aiSummary;
+        } else {
+          el.actPillAi.textContent = act.ai.ecoActive
+            ? ('🌙 AI 0/' + act.ai.capacity + ' (Eco)')
+            : ('🧠 AI 0/' + act.ai.capacity + ': Idle');
+        }
+        el.actPillAi.classList.toggle('is-busy', act.ai.activeCount > 0);
+        el.actPillAi.classList.toggle('is-full', act.ai.activeCount >= act.ai.capacity);
+      }
+      if (el.actPillAuto) {
+        el.actPillAuto.hidden = uStage < 1;
+        if (uStage >= 1) {
+          el.actPillAuto.textContent = (act.autoChores.activeCount >= 4 ? '✓ ' : '⚙ ') + 'Auto ' + act.autoChores.activeCount + '/4';
+          el.actPillAuto.classList.toggle('is-all', act.autoChores.activeCount >= 4);
+        }
+      }
+      if (el.workshopActivityDrawer) {
+        el.workshopActivityDrawer.hidden = !activityDrawerOpen;
+        if (activityDrawerOpen && el.activityDrawerBody) {
+          var dSig = JSON.stringify({
+            hc: act.hands.chore ? [act.hands.chore.type, Math.floor(act.hands.chore.pct / 10)] : null,
+            hj: act.hands.job ? [act.hands.job.job.id, Math.floor(act.hands.job.pct / 5), act.hands.job.pausedByChore] : null,
+            bj: act.builders.jobs.map(function (b) { return [b.job.id, Math.floor(b.pct / 5), b.paused]; }),
+            wj: act.hands.waitingJobs.map(function (w) { return [w.job.id, w.queueIndex]; }),
+            ai: act.ai.tasks.map(function (t) { return [t.kind, t.id, Math.floor(t.pct / 5), t.pausedReason]; }),
+            au: act.autoChores.items.map(function (a) { return [a.id, a.unlocked, a.active]; }),
+            pr: act.printer ? [act.printer.design && act.printer.design.id, Math.floor(act.printer.pct / 10)] : null
+          });
+          if (dSig !== lastActivityDrawerSig) {
+            lastActivityDrawerSig = dSig;
+            el.activityDrawerBody.innerHTML = '';
+            var addDrawerRow = function (cls, text, buttons) {
+              var r = document.createElement('div');
+              r.className = 'act-drawer-row' + (cls ? (' ' + cls) : '');
+              var sp = document.createElement('span');
+              sp.textContent = text;
+              r.appendChild(sp);
+              if (buttons && buttons.length) {
+                var acts = document.createElement('span');
+                acts.className = 'act-drawer-actions';
+                buttons.forEach(function (b) { acts.appendChild(b); });
+                r.appendChild(acts);
+              }
+              el.activityDrawerBody.appendChild(r);
+            };
+            var mkMiniBtn = function (txt, cls, fn) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'act-mini-btn' + (cls ? (' ' + cls) : '');
+              b.textContent = txt;
+              b.addEventListener('click', fn);
+              return b;
+            };
+
+            // Hands active chore
+            if (act.hands.chore) {
+              addDrawerRow('', '🧑‍🔧 Hands: ' + act.hands.chore.icon + ' ' + act.hands.chore.label + ' (' + act.hands.chore.pct + '%)', [
+                mkMiniBtn('✕ Stop', '', function () { engine.cancelChore(); lastActivityDrawerSig = ''; updateNumbers(); })
+              ]);
+            }
+            // Hands active build
+            if (act.hands.job) {
+              var hj = act.hands.job;
+              addDrawerRow(
+                hj.pausedByChore ? 'is-paused' : '',
+                (hj.pausedByChore ? '⏸ Hands (Paused for chore): ' : '🧑‍🔧 Hands Building: ') + hj.job.label + ' · ' + hj.pct + '% (' + hj.leftSec + 's)',
+                [mkMiniBtn('✕ Cancel', '', function () {
+                  var cRes = engine.cancelBuildQueueItem(0);
+                  if (cRes) { lastActivityDrawerSig = ''; lastBuildQueueSig = ''; lastSetupStepsSig = ''; showToast('Cancelled ' + cRes.label + ' (refunded).'); updateNumbers(); }
+                })]
+              );
+            } else if (!act.hands.chore) {
+              addDrawerRow('', '🧑‍🔧 Hands: Idle — ready for greenhouse chores, builds, or Valley site installs.', []);
+            }
+            // Field Assembly Bots
+            act.builders.jobs.forEach(function (bj) {
+              addDrawerRow('is-bot', (bj.paused ? '🌙 Bot (Eco): ' : '🦾 Assembly Bot: ') + bj.job.label + ' · ' + bj.pct + '% (' + bj.leftSec + 's)', [
+                mkMiniBtn('✕', '', function () {
+                  var cRes = engine.cancelBuildQueueItem(bj.queueIndex);
+                  if (cRes) { lastActivityDrawerSig = ''; lastBuildQueueSig = ''; lastSetupStepsSig = ''; showToast('Cancelled ' + cRes.label + ' (refunded).'); updateNumbers(); }
+                })
+              ]);
+            });
+            // Waiting physical queue items
+            act.hands.waitingJobs.forEach(function (wj) {
+              addDrawerRow('', '⏳ Queued #' + (wj.queueIndex + 1) + ': ' + wj.job.label + (wj.pct > 0 ? (' (' + wj.pct + '% saved)') : ''), [
+                mkMiniBtn('⬆ Do Now', 'is-primary', function () {
+                  var sw = engine.prioritizeBuildQueueItem(wj.queueIndex);
+                  if (sw) { lastActivityDrawerSig = ''; lastBuildQueueSig = ''; lastSetupStepsSig = ''; showToast('Switched Hands to ' + sw.label + '.'); updateNumbers(); }
+                }),
+                mkMiniBtn('✕', '', function () {
+                  var cRes = engine.cancelBuildQueueItem(wj.queueIndex);
+                  if (cRes) { lastActivityDrawerSig = ''; lastBuildQueueSig = ''; lastSetupStepsSig = ''; showToast('Cancelled ' + cRes.label + ' (refunded).'); updateNumbers(); }
+                })
+              ]);
+            });
+            // Lumen AI tasks
+            if (act.ai.tasks.length > 0) {
+              act.ai.tasks.forEach(function (t) {
+                addDrawerRow('is-ai', '🧠 Lumen AI: ' + t.icon + ' ' + t.label + ' · ' + t.pct + '%' + (t.pausedReason ? (' (' + t.pausedReason + ')') : (' (' + t.leftSec + 's)')), [
+                  mkMiniBtn('Open', '', function () {
+                    switchTab(t.tab || 'lumen');
+                    if (isMobileViewport()) setMobileTabletOpen(true);
+                  }),
+                  mkMiniBtn(t.kind === 'research' ? '⏸ Pause' : '⏹ Stop', '', function () {
+                    engine.cancelAiTask(t.kind, t.id);
+                    lastActivityDrawerSig = '';
+                    lastCodingSpecsSig = '';
+                    updateNumbers();
+                  })
+                ]);
+              });
+            } else {
+              addDrawerRow('is-ai', '🧠 Lumen AI (' + act.ai.activeCount + '/' + act.ai.capacity + '): Idle — free for Sample Analysis, Coding, Training, Tuning, or Research.', []);
+            }
+            // Auto-Chores summary
+            var autoBits = act.autoChores.items.map(function (a) {
+              return a.icon + ' ' + a.label + ': ' + (a.active ? 'AUTO ✓' : (a.unlocked ? 'Paused' : 'Manual'));
+            }).join(' · ');
+            addDrawerRow('', '⚙ Automated Chores (' + act.autoChores.activeCount + '/4): ' + autoBits, []);
+            if (act.printer && act.printer.design) {
+              addDrawerRow('', '🖨 3D Printer (Unattended): ' + act.printer.design.name + ' · ' + act.printer.pct + '% (' + act.printer.leftSec + 's)', []);
+            }
+          }
+        }
+      }
 
       el.wipeBtnFill.style.width = wipeBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
       el.waterBtnFill.style.width = waterBusy ? ((chore.elapsed / chore.duration) * 100).toFixed(1) + '%' : '0%';
@@ -2810,7 +3044,8 @@
         }
       }
       var hasTuningTarget = Boolean(tuningStatus.nextUnsolved || tuningStatus.nextRetune);
-      var csReady = Boolean(uStage >= 1 && cs.phase === 'idle' && hasTuningTarget && engine.canPowerAiLabDraw(csDrawW));
+      var aiSlotFreeNow = engine.hasFreeLumenTaskSlot();
+      var csReady = Boolean(uStage >= 1 && cs.phase === 'idle' && hasTuningTarget && aiSlotFreeNow && engine.canPowerAiLabDraw(csDrawW));
       if (el.labReadyDot) {
         var codingReviewReady = Boolean(st.activeCoding && st.activeCoding.phase === 'review');
         el.labReadyDot.hidden = !(codingReviewReady || cs.phase === 'review' || (cs.phase === 'idle' && Boolean(tuningStatus.nextUnsolved) && engine.canPowerAiLabDraw(csDrawW)));
@@ -2846,11 +3081,15 @@
           }
         }
 
-        el.btnStewardHarvestAll.hidden = !showHarvestAll;
-        if (showHarvestAll) el.btnStewardHarvestAll.textContent = '🌿 Harvest All (' + manualRipeCount + ')';
+        var harvestAllBusy = Boolean(chore && chore.type === 'harvest_all');
+        var waterAllBusy = Boolean(chore && chore.type === 'water_all');
+        el.btnStewardHarvestAll.hidden = !(showHarvestAll || harvestAllBusy);
+        el.btnStewardHarvestAll.disabled = Boolean(chore);
+        if (showHarvestAll || harvestAllBusy) el.btnStewardHarvestAll.textContent = harvestAllBusy ? ('🌿 Harvesting… ' + chorePct + '%') : ('🌿 Harvest All (' + manualRipeCount + ')');
 
-        el.btnStewardWaterAll.hidden = !showWaterAll;
-        if (showWaterAll) el.btnStewardWaterAll.textContent = '💧 Water All (' + manualThirstyCount + ')';
+        el.btnStewardWaterAll.hidden = !(showWaterAll || waterAllBusy);
+        el.btnStewardWaterAll.disabled = Boolean(chore);
+        if (showWaterAll || waterAllBusy) el.btnStewardWaterAll.textContent = waterAllBusy ? ('💧 Watering… ' + chorePct + '%') : ('💧 Water All (' + manualThirstyCount + ')');
 
         el.btnStewardTuning.hidden = !showTuningShortcut;
         if (showTuningShortcut) el.btnStewardTuning.textContent = cs.phase === 'review' ? '🧪 Pick Tuning Approach!' : '🧪 Field Tuning Ready';
@@ -2887,6 +3126,8 @@
           el.btnStartCodesign.textContent = lockedMore > 0
             ? ('All ' + tuningStatus.eligibleCount + '/' + tuningStatus.eligibleCount + ' Mastered ✨ (Build new gear for more)')
             : ('All ' + tuningStatus.totalCount + '/' + tuningStatus.totalCount + ' Field Tunings Mastered ✨');
+        } else if (!aiSlotFreeNow) {
+          el.btnStartCodesign.textContent = '🧠 Lumen Busy (' + engine.getLumenActiveTaskCount() + '/' + engine.getLumenTaskCapacity() + ')';
         } else if (!engine.canPowerAiLabDraw(csDrawW)) {
           el.btnStartCodesign.textContent = 'Needs Battery Power (−' + csDrawW.toFixed(1) + 'W)';
         } else if (tuningStatus.nextUnsolved) {
@@ -3099,6 +3340,8 @@
                     showToast('🔧 Workaround snagged — Lumen is tracing the root bug (~' + estPatch + 's)…');
                   }
                   updateNumbers();
+                } else if (!engine.hasFreeLumenTaskSlot()) {
+                  showToast('🧠 Lumen AI slots are full (' + engine.getLumenActiveTaskCount() + '/' + engine.getLumenTaskCapacity() + ') — finish or pause a task to run this patch.');
                 }
               });
               el.codingChoices.appendChild(cb);
@@ -3110,7 +3353,7 @@
       }
       if (el.codingSpecsList) {
         var specsSig = swCat.items.map(function (it) {
-          return it.spec.id + ':' + (it.unlocked ? 1 : 0) + ':' + (it.shipped ? 1 : 0) + ':' + (it.canStart ? 1 : 0) + ':' + (it.hasRam ? 1 : 0);
+          return it.spec.id + ':' + (it.unlocked ? 1 : 0) + ':' + (it.shipped ? 1 : 0) + ':' + (it.canStart ? 1 : 0) + ':' + (it.hasRam ? 1 : 0) + ':' + (it.hasAiSlot ? 1 : 0);
         }).join('|') + '::' + (ac ? ac.specId + ':' + ac.phase : 'idle') + '::' + (rates.ecoActive ? 1 : 0) + '::' + Math.round(codeSpd * 10);
         if (specsSig !== lastCodingSpecsSig) {
           lastCodingSpecsSig = specsSig;
@@ -3162,6 +3405,8 @@
               btn.disabled = !it.canStart;
               if (rates.ecoActive) {
                 btn.textContent = '🌙 Eco Standby';
+              } else if (!it.hasAiSlot) {
+                btn.textContent = '🧠 Lumen Busy (' + engine.getLumenActiveTaskCount() + '/' + engine.getLumenTaskCapacity() + ')';
               } else if (!it.hasRam) {
                 btn.textContent = 'Need ' + sp.codeRamGb + ' GB RAM';
               } else {
@@ -3268,9 +3513,15 @@
         } else {
           mr.fl.style.width = Math.min(100, Math.round((slot.xp / Math.max(1, needXp)) * 100)) + '%';
           mr.sub.textContent = def.effectPerLv + (slot.xp > 0 ? (' · XP ' + Math.floor(slot.xp) + '/' + needXp) : '');
-          var canTr = !activeTr && engine.canPowerAiLabDraw(trDrawW);
+          var canTr = !activeTr && aiSlotFreeNow && engine.canPowerAiLabDraw(trDrawW);
           mr.btn.disabled = !canTr;
-          mr.btn.textContent = activeTr ? 'Busy' : (rates.ecoActive ? '🌙 Eco' : ('⚡ Train (~' + estSec + 's)'));
+          mr.btn.textContent = activeTr
+            ? 'Busy'
+            : (rates.ecoActive
+              ? '🌙 Eco'
+              : (!aiSlotFreeNow
+                ? ('🧠 Busy ' + engine.getLumenActiveTaskCount() + '/' + engine.getLumenTaskCapacity())
+                : ('⚡ Train (~' + estSec + 's)')));
         }
       });
 
@@ -3712,30 +3963,51 @@
       el.dockDotHarmony.textContent = valleyAlert ? '!' : '';
       el.dockDotHarmony.textContent = ready ? '✿' : '';
 
-      // Active Build Queue Card (Build tab)
+      // Active Build Queue Card (Build tab — unified Hands [0] + Field Assembly Bots [1..N] + Pause & Switch!)
       var bq = st.buildQueue || [];
       if (bq.length > 0) {
         var headJob = bq[0];
+        var botCapBq = engine.getBuilderBotCount();
         var totalQueuedItems = 0;
         for (var qi = 0; qi < bq.length; qi++) totalQueuedItems += (bq[qi].remaining || 1);
         var hPct = Math.min(100, Math.round((headJob.elapsed / Math.max(1, headJob.duration)) * 100));
         var hLeft = Math.max(1, Math.ceil((headJob.duration - headJob.elapsed) / buildSpd));
         el.buildQueueCard.hidden = false;
-        el.buildQueueCount.textContent = totalQueuedItems + ' in queue';
-        el.buildActiveLabel.textContent = headJob.label + (headJob.remaining > 1 ? (' (×' + headJob.remaining + ' left)') : '') + ' · ' + fmtDuration(hLeft);
+        el.buildQueueCount.textContent = totalQueuedItems + ' in queue' + (botCapBq > 0 ? (' · ' + Math.min(botCapBq, Math.max(0, bq.length - 1)) + '/' + botCapBq + ' 🦾') : '');
+        el.buildActiveLabel.textContent = (st.activeChore ? '⏸ Paused (chore) · ' : '🧑‍🔧 ') + headJob.label + (headJob.remaining > 1 ? (' (×' + headJob.remaining + ' left)') : '') + ' · ' + fmtDuration(hLeft);
         el.buildActivePct.textContent = hPct + '%';
         el.buildProgressFill.style.width = hPct + '%';
 
-        var tailSig = bq.slice(1).map(function (j) { return j.id + ':' + j.remaining; }).join(',');
+        var tailSig = botCapBq + '|' + bq.slice(1).map(function (j) { return j.id + ':' + j.remaining + ':' + Math.floor(((j.elapsed || 0) / Math.max(1, j.duration || 1)) * 10); }).join(',');
         if (tailSig !== lastBuildQueueSig) {
           lastBuildQueueSig = tailSig;
           el.buildQueueList.innerHTML = '';
           el.buildQueueList.hidden = bq.length <= 1;
           for (var ti = 1; ti < bq.length; ti++) {
             (function (idx, job) {
+              var isBotSlot = idx <= botCapBq;
+              var jPct = Math.min(100, Math.round(((job.elapsed || 0) / Math.max(1, job.duration || 1)) * 100));
               var chip = document.createElement('span');
               chip.className = 'build-queue-chip';
-              chip.textContent = job.label + (job.remaining > 1 ? (' ×' + job.remaining) : '');
+              chip.textContent = (isBotSlot ? '🦾 ' : '') + job.label + (job.remaining > 1 ? (' ×' + job.remaining) : '') + (jPct > 0 ? (' ' + jPct + '%') : '');
+              if (!isBotSlot) {
+                var upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'build-chip-up';
+                upBtn.title = 'Pause current Hands build & switch to this immediately';
+                upBtn.textContent = '⬆';
+                upBtn.addEventListener('click', function () {
+                  var sw = engine.prioritizeBuildQueueItem(idx);
+                  if (sw && sw.ok) {
+                    Sunseed.audio.playScrub();
+                    lastBuildQueueSig = '';
+                    lastSetupStepsSig = '';
+                    showToast('Switched Hands to ' + sw.label + (sw.pausedLabel ? (' (paused ' + sw.pausedLabel + ')') : '') + '.');
+                    updateNumbers();
+                  }
+                });
+                chip.appendChild(upBtn);
+              }
               var xBtn = document.createElement('button');
               xBtn.type = 'button';
               xBtn.className = 'build-chip-x';
@@ -3746,6 +4018,7 @@
                 if (cRes && cRes.ok) {
                   Sunseed.audio.playScrub();
                   lastBuildQueueSig = '';
+                  lastSetupStepsSig = '';
                   showToast('Cancelled ' + cRes.label + ' — materials refunded.');
                   updateNumbers();
                 }
@@ -4119,42 +4392,35 @@
         updateNumbers();
       }
     });
+    var toggleActivityDrawer = function () {
+      activityDrawerOpen = !activityDrawerOpen;
+      lastActivityDrawerSig = '';
+      Sunseed.audio.playScrub();
+      updateNumbers();
+    };
+    if (el.actPillHands) el.actPillHands.addEventListener('click', toggleActivityDrawer);
+    if (el.actPillBuilders) el.actPillBuilders.addEventListener('click', toggleActivityDrawer);
+    if (el.actPillAi) el.actPillAi.addEventListener('click', toggleActivityDrawer);
+    if (el.actPillAuto) el.actPillAuto.addEventListener('click', toggleActivityDrawer);
+    if (el.btnCloseActivityDrawer) el.btnCloseActivityDrawer.addEventListener('click', function () {
+      activityDrawerOpen = false;
+      updateNumbers();
+    });
+    if (el.toggleAutoSort) el.toggleAutoSort.addEventListener('change', function () {
+      engine.setAutoSortEnabled(el.toggleAutoSort.checked);
+      Sunseed.audio.playScrub();
+      showToast(el.toggleAutoSort.checked ? '🧲 Magnetic Auto-Sort enabled.' : '🧲 Magnetic Auto-Sort paused.');
+      updateNumbers();
+    });
     if (el.btnStewardHarvestAll) el.btnStewardHarvestAll.addEventListener('click', function () {
-      var count = 0;
-      for (var i = 0; i < Sunseed.MAX_PLANTERS; i++) {
-        if (!engine.isBayUnlocked(i)) continue;
-        var bp = engine.getState().planters[i];
-        if (bp && bp.cropId && bp.growth >= 100) {
-          var r = engine.harvestPlanter(i);
-          if (r) {
-            count += 1;
-            if (horizon) horizon.spawnBayFeedback(i, '+' + (r.cropAmount || 0) + ' ' + r.crop.icon, '#ffe384');
-          }
-        }
-      }
-      if (count > 0) {
-        Sunseed.audio.playSunbeam();
-        showToast('🌿 Harvested ' + count + ' ripe bays!');
+      if (engine.startChore('harvest_all')) {
+        Sunseed.audio.playScrub();
         updateNumbers();
       }
     });
     if (el.btnStewardWaterAll) el.btnStewardWaterAll.addEventListener('click', function () {
-      var count = 0;
-      for (var i = 0; i < Sunseed.MAX_PLANTERS; i++) {
-        if (!engine.isBayUnlocked(i)) continue;
-        var bp = engine.getState().planters[i];
-        if (bp && bp.cropId && bp.growth < 100 && bp.moisture <= 60) {
-          if (engine.waterPlanter(i)) {
-            count += 1;
-            if (horizon) horizon.spawnBayFeedback(i, '💧 Watered!', '#8ceee2');
-          } else {
-            break;
-          }
-        }
-      }
-      if (count > 0) {
+      if (engine.startChore('water_all')) {
         Sunseed.audio.playScrub();
-        showToast('💧 Watered ' + count + ' thirsty bays!');
         updateNumbers();
       }
     });
@@ -4544,6 +4810,19 @@
           } else {
             showToast('Sorted ' + baseBits.join(' ') + (res.waste ? (' · -' + res.waste + ' waste') : '') + '!');
           }
+        } else if (res.type === 'water_bay' && res.ok) {
+          if (horizon) horizon.spawnBayFeedback(res.slotIdx, '💧 Watered!', '#8ceee2');
+        } else if (res.type === 'harvest_bay' && res.result) {
+          var hr = res.result;
+          if (horizon) horizon.spawnBayFeedback(res.slotIdx, '+' + (hr.cropAmount || 0) + ' ' + hr.crop.icon, '#ffe384');
+          var hParts = ['+' + (hr.cropAmount || 0) + ' ' + hr.crop.icon];
+          if (hr.trust > 0) hParts.push('+' + fmtNum(hr.trust) + '♡');
+          if (hr.scrub > 0) hParts.push('-' + fmtNum(hr.scrub) + ' CO₂');
+          showToast('Harvested ' + hr.crop.name + ': ' + hParts.join(' '));
+        } else if (res.type === 'water_all' && res.count > 0) {
+          showToast('💧 Watered ' + res.count + ' thirsty bays!');
+        } else if (res.type === 'harvest_all' && res.count > 0) {
+          showToast('🌿 Harvested ' + res.count + ' ripe bays!');
         }
         updateNumbers();
       },
