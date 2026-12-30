@@ -2498,8 +2498,8 @@
   var UPGRADES = [
     {
       id: 'clean_glass',
-      name: 'Rainwater Deck Polish',
-      desc: 'Wipe baked soot off Lumen’s top solar panel and polish roof glass edges.',
+      name: 'Low-Iron Diffusing Skylight Glazing',
+      desc: 'Fit salvaged low-iron glass panes and sealed roof trim so diffuse daylight reaches both rooftop panels and sunlit bays evenly.',
       effectLabel: '×1.5 ⚡ Solar & +25% Bay speed',
       researchSec: 45,
       cost: { glass: 5, parts: 5 },
@@ -2508,8 +2508,8 @@
     },
     {
       id: 'tilt_brackets',
-      name: 'MPPT Sun-Angle Firmware',
-      desc: 'Tiny open algorithm angles roof panels toward cloud gaps to raise power input.',
+      name: 'Seasonal Solar Tilt Mounts',
+      desc: 'Calibrated roof mounts and light-tracking relays angle your panels cleanly toward morning and afternoon sun.',
       effectLabel: '×1.8 Roof Solar output · −10% ⚡ draw',
       researchSec: 60,
       cost: { bio: 25, parts: 12, electronics: 2 },
@@ -2538,8 +2538,8 @@
     },
     {
       id: 'sunbeam_lens',
-      name: '8-Bit Quantized Soil Model',
-      desc: 'Distills frontier ecological models down to compact 8-bit local weights—faster bay growth & cleanup on tiny watts.',
+      name: 'Passive Thermal Louvers & Airflow',
+      desc: 'Lumen charts greenhouse heat updrafts and automates roof vent louvers—helping bays thrive while cutting fan & heater watts.',
       effectLabel: '+30% Bay speed · +20% Smog clear · −18% ⚡ draw',
       researchSec: 110,
       cost: { bio: 160, parts: 26, electronics: 6, circuits: 2 },
@@ -2578,8 +2578,8 @@
     },
     {
       id: 'copper_reclaim',
-      name: 'Optical E-Waste Sorting Net',
-      desc: 'Distilled local vision model spots copper, glass & reusable boards in scrap piles—boosting automated recycling & parts.',
+      name: 'Closed-Loop E-Waste Reclamation Jig',
+      desc: 'Adds a copper separator and solar-cell testing rig to community repair benches—stretching salvaged panels, cultures, and hardware.',
       effectLabel: '×1.6 ⚡ Solar, 🌱 Bio & ⚙ Recycling',
       researchSec: 150,
       cost: { bio: 1100, parts: 90, electronics: 20, circuits: 6, credits: 30 },
