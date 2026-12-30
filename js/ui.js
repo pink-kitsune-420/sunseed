@@ -1598,15 +1598,17 @@
     function rebuildUnitsList() {
       var st = engine.getState();
       var visible = Sunseed.UNITS.filter(function (u) { return engine.isUnitPreviewVisible(u); });
-      var sig = visible.map(function (u) { return u.id + (engine.isUnitWelcomed(u) ? '+' : '?'); }).join(',');
+      var openedSites = engine.getOpenedValleySiteCount();
+      var sig = visible.map(function (u) { return u.id + (engine.isUnitWelcomed(u) ? '+' : '?'); }).join(',') + '|os:' + openedSites;
       if (sig === lastUnitsSig) return;
       lastUnitsSig = sig;
       unitNodeMap = {};
       el.unitsList.innerHTML = '';
 
+      var lmStBuild = engine.getValleyLandmarksStatus();
       var groups = [
         { zone: 'greenhouse', title: '🏠 Greenhouse & Power', sub: 'Installed on or inside Elena’s hilltop glasshouse' },
-        { zone: 'valley', title: '🌿 Deployed in Valley', sub: 'Carried down the path & planted at polluted valley sites' },
+        { zone: 'valley', title: '🌿 Deployed in Valley', sub: 'Sites opened: ' + openedSites + '/' + lmStBuild.totalCount + ' · Each analyzed Valley site adds room for more outdoor scrubbers' },
         { zone: 'bot', title: '🤖 Invited Outdoor Bots', sub: 'Rugged outdoor helpers printed & welcomed by neighbors' }
       ];
 
@@ -1615,7 +1617,7 @@
           var z = u.zone || (u.category === 'bot' ? 'bot' : (u.scrubPerSec > 0 ? 'valley' : 'greenhouse'));
           return z === grp.zone;
         });
-        if (list.length === 0) return;
+        if (list.length === 0 && grp.zone !== 'valley') return;
         var hdr = document.createElement('div');
         hdr.className = 'build-section-head';
         var tEl = document.createElement('span');
@@ -1627,6 +1629,16 @@
         hdr.appendChild(tEl);
         hdr.appendChild(sEl);
         el.unitsList.appendChild(hdr);
+        if (list.length === 0 && grp.zone === 'valley') {
+          var emptyHint = document.createElement('div');
+          emptyHint.className = 'item-card';
+          var emptyTxt = document.createElement('div');
+          emptyTxt.className = 'item-desc';
+          emptyTxt.textContent = '🧪 Analyze a soil sample in the Valley tab first — Lumen will diagnose the pollutant and unlock outdoor remediation recipes here.';
+          emptyHint.appendChild(emptyTxt);
+          el.unitsList.appendChild(emptyHint);
+          return;
+        }
 
         list.forEach(function (u) {
         var welcomed = engine.isUnitWelcomed(u);
@@ -4077,7 +4089,7 @@
         var refs = unitNodeMap[uid];
         var ownedU = st.units[uid] || 0;
         var queuedU = engine.getQueuedUnitCount(uid);
-        var maxCap = u.maxCount > 0 ? u.maxCount : 0;
+        var maxCap = engine.getUnitMaxCap(u);
         refs.count.textContent = maxCap > 0
           ? (ownedU + '/' + maxCap + (queuedU > 0 ? (' (+' + queuedU + ')') : ''))
           : (queuedU > 0 ? (String(ownedU) + ' (+' + queuedU + ')') : String(ownedU));
@@ -4094,8 +4106,16 @@
         if (maxCap > 0 && ownedU + queuedU >= maxCap) {
           refs.card.classList.remove('affordable');
           refs.btn.disabled = true;
-          refs.btn.textContent = 'Maxed ✓';
-          refs.costs.innerHTML = '';
+          if (u.regionCapPerSite > 0) {
+            var lmNowU = engine.getValleyLandmarksStatus();
+            var openNowU = engine.getOpenedValleySiteCount();
+            var hasMoreSites = openNowU < (lmNowU.totalCount || 5);
+            refs.btn.textContent = hasMoreSites ? 'Region Full · Next Site' : 'Valley Full ✓';
+            refs.costs.innerHTML = hasMoreSites ? ('<span class="station-sub">Restore &amp; analyze next Valley site for +' + u.regionCapPerSite + ' plots</span>') : '';
+          } else {
+            refs.btn.textContent = 'Maxed ✓';
+            refs.costs.innerHTML = '';
+          }
           return;
         }
         var capLeft = maxCap > 0 ? Math.max(1, maxCap - (ownedU + queuedU)) : 1000;
@@ -4521,6 +4541,7 @@
     var handleRestoreHotspot = function () {
       var res = engine.restoreLandmark();
       if (res) {
+        lastUnitsSig = '';
         lastBezelPipsSig = '';
         lastLandmarksSig = '';
         lastMissionSig = '';
@@ -4901,9 +4922,15 @@
       },
       onHotspotScanned: function (lm) {
         if (!lm) return;
+        lastUnitsSig = '';
         lastMatchChipsSig = '';
         Sunseed.audio.playSunbeam();
-        showToast('🧪 Bench analysis done for ' + lm.name + ' (+40% cleanup · match ' + lm.matchModelLabel + ' for ×1.8)!');
+        if (lm.order === 1 && (engine.getState().units.mycelium_filter || 0) === 0) {
+          unseenTabs.build = true;
+        }
+        showToast(lm.order === 1
+          ? '🧪 Sample analyzed! Unlocked 🌻 Clover & Sunflower Bio-Strip in Build + site remediation plan!'
+          : ('🧪 Bench analysis done for ' + lm.name + ' (+40% cleanup · match ' + lm.matchModelLabel + ' for ×1.8)!'));
         renderJournal();
         updateNumbers();
       },

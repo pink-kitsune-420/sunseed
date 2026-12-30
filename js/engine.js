@@ -1624,10 +1624,24 @@
     }
   }
 
+  function getOpenedValleySiteCount(state) {
+    var lmStatus = getValleyLandmarksStatus(state);
+    if (!lmStatus) return 0;
+    return Math.min(lmStatus.totalCount || 5, (lmStatus.restoredCount || 0) + (lmStatus.active && lmStatus.active.scanned ? 1 : 0));
+  }
+
+  function getUnitMaxCap(state, unit) {
+    if (!unit) return 0;
+    if (unit.maxCount > 0) return unit.maxCount;
+    if (unit.regionCapPerSite > 0) return Math.max(1, getOpenedValleySiteCount(state)) * unit.regionCapPerSite;
+    return 0;
+  }
+
   function getMaxAffordable(state, unitId) {
     var u = Sunseed.UNITS.find(function (x) { return x.id === unitId; });
     if (!u) return 0;
-    var cap = u.maxCount > 0 ? Math.max(0, u.maxCount - ((state.units[unitId] || 0) + getQueuedUnitCount(state, unitId))) : 1000;
+    var effMax = getUnitMaxCap(state, u);
+    var cap = effMax > 0 ? Math.max(0, effMax - ((state.units[unitId] || 0) + getQueuedUnitCount(state, unitId))) : 1000;
     if (cap <= 0) return 0;
     var low = 0;
     var high = Math.min(100, cap);
@@ -1684,6 +1698,12 @@
     if (cond.cropId != null) {
       hasCond = true;
       if (!isCropUnlocked(state, cond.cropId)) return false;
+    }
+    if (cond.anySiteScanned) {
+      hasCond = true;
+      var lmSt = getValleyLandmarksStatus(state);
+      var anyScanned = Boolean(lmSt && lmSt.items && lmSt.items.some(function (it) { return it.scanned || it.restored; }));
+      if (!anyScanned) return false;
     }
     if (cond.scrubbed != null) {
       hasCond = true;
@@ -1760,8 +1780,8 @@
       return {
         num: 5, total: 7, id: 'valley_setup',
         text: !site1.scanned
-          ? '“See that ash-choked ridge ditch right outside? Open Valley so I can analyze a soil sample jar—then we’ll know exactly what to build and plant to start healing it!”'
-          : '“We’ve got our plan from the sample jar! Open Valley and install the Silt Trap & Sunflower Root Mats—once both are in place, the yard starts healing!”'
+          ? '“See that ash-choked ridge ditch right outside? Open Valley so I can analyze a soil sample jar—we’ll design a Clover & Sunflower Bio-Strip recipe and plan what to build!”'
+          : '“That sample jar gave us our Clover & Sunflower Bio-Strip recipe! Install the Silt Trap & Root Mats in Valley to start healing the yard.”'
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
@@ -4397,7 +4417,8 @@
       var u = Sunseed.UNITS.find(function (x) { return x.id === unitId; });
       if (!u || !isUnitUnlocked(state, u)) return { ok: false, qty: 0 };
 
-      var cap = u.maxCount > 0 ? Math.max(0, u.maxCount - ((state.units[unitId] || 0) + getQueuedUnitCount(state, unitId))) : Infinity;
+      var effMax = getUnitMaxCap(state, u);
+      var cap = effMax > 0 ? Math.max(0, effMax - ((state.units[unitId] || 0) + getQueuedUnitCount(state, unitId))) : Infinity;
       if (cap <= 0) return { ok: false, qty: 0 };
 
       var qty = 1;
@@ -4946,6 +4967,11 @@
       getCodingSpeedMult: function () { return getCodingSpeedMult(state); },
       getClusterRamStatus: function () { return getClusterRamStatus(state); },
       getValleyLandmarksStatus: function () { return getValleyLandmarksStatus(state); },
+      getOpenedValleySiteCount: function () { return getOpenedValleySiteCount(state); },
+      getUnitMaxCap: function (unitOrId) {
+        var u = typeof unitOrId === 'string' ? Sunseed.UNITS.find(function (x) { return x.id === unitOrId; }) : unitOrId;
+        return getUnitMaxCap(state, u);
+      },
       getValleyWhoIsHelping: function () { return getValleyWhoIsHelping(state); },
       getElenaMissionStatus: function () { return getElenaMissionStatus(state); },
       startHotspotScan: startHotspotScan,

@@ -2335,6 +2335,7 @@
       desc: 'Hardy outdoor clover & sunflower strips seeded from your bench sprouts to pull soot and heavy metals out of valley soil.',
       flavor: 'Bright yellow heads turn toward the breaks in the haze.',
       buildSec: 14,
+      regionCapPerSite: 3,
       baseCost: { sprouts: 18, timber: 5 },
       costScale: 1.24,
       solarPerSec: 0,
@@ -2344,7 +2345,7 @@
       partsPerSec: 0,
       trustPerSec: 0,
       scrubPerSec: 1.6,
-      unlockAt: { scrubbed: 0 }
+      unlockAt: { anySiteScanned: true }
     },
     {
       id: 'reed_bed',
@@ -2354,6 +2355,7 @@
       desc: 'Sunlit outdoor algae ponds and gravel reed beds filtering heavy runoff, catching clean rainwater (+25 L cistern) & capturing CO₂.',
       flavor: 'Neighbors stop to listen once the tree frogs move in.',
       buildSec: 20,
+      regionCapPerSite: 3,
       baseCost: { algae: 18, timber: 6, glass: 6, parts: 6, electronics: 3 },
       costScale: 1.24,
       waterCap: 25,
@@ -2375,6 +2377,7 @@
       desc: 'Solar-powered outdoor scrubber pulling heavy valley smog & CO₂ through bench-grown biochar & oyster-mycelium cartridges.',
       flavor: 'Smells pleasantly like wet cedar after rain.',
       buildSec: 24,
+      regionCapPerSite: 3,
       baseCost: { biochar: 18, timber: 10, parts: 16, electronics: 6, circuits: 2 },
       costScale: 1.24,
       solarPerSec: 0,
@@ -2420,6 +2423,7 @@
       desc: 'Neighbors bring broken electronics, wood, glass & lamps to sort together—passively producing all workshop materials & ♡ Standing.',
       flavor: 'Two cups of herbal tea usually sit beside the soldering iron.',
       buildSec: 32,
+      regionCapPerSite: 2,
       baseCost: { bio: 240, timber: 24, glass: 12, parts: 42, electronics: 14, circuits: 4, credits: 20 },
       costScale: 1.25,
       solarPerSec: 0,
