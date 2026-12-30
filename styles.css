@@ -1672,6 +1672,12 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   background: #fff9e3;
   border-color: #c9923d;
   color: #4f3309;
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.08s ease;
+}
+.lumen-guide-strip.is-tutorial:hover {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
 }
 .lumen-guide-strip[hidden] { display: none; }
 /* Floating Bottom-Corner Room Overlays (Lumen Guide + Ready Shortcuts — zero layout push!) */

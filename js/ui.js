@@ -323,6 +323,7 @@
       cropUnlockCosts: document.getElementById('crop-unlock-costs'),
       btnUnlockCrop: document.getElementById('btn-unlock-crop'),
       plantersGrid: document.getElementById('planters-grid'),
+      pantryBar: document.getElementById('pantry-bar'),
       shadeRackSection: document.getElementById('shade-rack-section'),
       shadeCountLabel: document.getElementById('shade-count-label'),
       btnAddShadeBay: document.getElementById('btn-add-shade-bay'),
@@ -815,6 +816,55 @@
       el.dockBtnJournal.classList.toggle('active', showActive && activeTab === 'journal');
     }
 
+    function scrollElementIntoView(targetEl) {
+      if (!targetEl || typeof targetEl.scrollIntoView !== 'function') return;
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function focusTutorialTarget(tutStep, openTabIfNeeded) {
+      if (!tutStep) return;
+      var runScroll = function (fn) {
+        if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+          window.requestAnimationFrame(fn);
+        } else {
+          fn();
+        }
+      };
+      if (tutStep.id === 'valley_setup') {
+        if (openTabIfNeeded) {
+          switchTab('harmony');
+          if (isMobileViewport()) setMobileTabletOpen(true);
+        }
+        runScroll(function () {
+          scrollElementIntoView(tutStep.subPhase === 'scan' ? el.btnScanHotspot : el.hotspotSetupWrap);
+        });
+      } else if (tutStep.id === 'build' && tutStep.ready) {
+        if (openTabIfNeeded) {
+          switchTab('build');
+          if (isMobileViewport()) setMobileTabletOpen(true);
+        }
+        runScroll(function () {
+          rebuildUnitsList();
+          var targetRef = unitNodeMap[tutStep.focusUnitId || 'mycelium_filter'];
+          scrollElementIntoView(targetRef && targetRef.card);
+        });
+      } else if (tutStep.id === 'build' && !tutStep.ready) {
+        if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
+        runScroll(function () {
+          scrollElementIntoView(tutStep.needTimber > 0 ? el.quickCareActions : el.plantersGrid);
+        });
+      } else if (tutStep.id === 'rinse' || tutStep.id === 'sort') {
+        if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
+        runScroll(function () { scrollElementIntoView(el.quickCareActions); });
+      } else if (tutStep.id === 'harvest' || tutStep.id === 'water') {
+        if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
+        runScroll(function () { scrollElementIntoView(el.plantersGrid); });
+      } else if (tutStep.id === 'pantry') {
+        if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
+        runScroll(function () { scrollElementIntoView(el.pantryBar); });
+      }
+    }
+
     function switchTab(tabName) {
       activeTab = tabName;
       unseenTabs[tabName] = false;
@@ -836,6 +886,12 @@
       syncDockActiveStates();
       if (activeTab === 'harmony') renderAtlas();
       updateNumbers();
+      var curTut = engine.getTutorialStep();
+      if (tabName === 'build' && curTut && curTut.id === 'build' && curTut.ready) {
+        focusTutorialTarget(curTut, false);
+      } else if (tabName === 'harmony' && curTut && curTut.id === 'valley_setup') {
+        focusTutorialTarget(curTut, false);
+      }
     }
 
     function syncDialoguePresentation(open, activeQueue) {
@@ -2374,7 +2430,9 @@
       }
       var showGuideBar = Boolean(tutStep || urgentAlert);
       var guideText = tutStep ? tutStep.text : (urgentAlert || '');
-      var speakerText = tutStep ? ('LUMEN · ' + tutStep.num + '/' + tutStep.total) : 'LUMEN';
+      var speakerText = tutStep
+        ? ('LUMEN · ' + tutStep.num + '/' + tutStep.total + (tutStep.targetTab ? ' · Tap to open ▸' : ''))
+        : 'LUMEN';
       if (el.lumenGuideSpeaker) el.lumenGuideSpeaker.textContent = speakerText;
       if (el.lumenGuideText) el.lumenGuideText.textContent = guideText;
       if (el.lumenGuideStrip) {
@@ -2385,17 +2443,30 @@
 
       // Gentle non-blocking golden pulse on the exact single target tutorial action
       var tid = tutStep ? tutStep.id : '';
+      var buildReady = Boolean(tid === 'build' && tutStep && tutStep.ready);
+      var buildNeedTimber = Boolean(tid === 'build' && tutStep && !tutStep.ready && tutStep.needTimber > 0);
+      var buildNeedSprouts = Boolean(tid === 'build' && tutStep && !tutStep.ready && tutStep.needSprouts > 0);
       if (el.btnQuickWipe) el.btnQuickWipe.classList.toggle('tut-pulse', tid === 'rinse');
-      if (el.btnQuickSalvage) el.btnQuickSalvage.classList.toggle('tut-pulse', tid === 'sort');
-      el.tabBtnBuild.classList.toggle('tut-pulse', tid === 'build' && activeTab !== 'build');
-      el.dockBtnBuild.classList.toggle('tut-pulse', tid === 'build' && !mobileTabletOpen);
+      if (el.btnQuickSalvage) el.btnQuickSalvage.classList.toggle('tut-pulse', tid === 'sort' || (buildNeedTimber && !el.btnQuickSalvage.disabled));
+      if (el.tabBtnHarmony) el.tabBtnHarmony.classList.toggle('tut-pulse', tid === 'valley_setup' && activeTab !== 'harmony');
+      if (el.dockBtnHarmony) el.dockBtnHarmony.classList.toggle('tut-pulse', tid === 'valley_setup' && !mobileTabletOpen);
+      if (el.btnScanHotspot) el.btnScanHotspot.classList.toggle('tut-pulse', tid === 'valley_setup' && tutStep.subPhase === 'scan' && !el.btnScanHotspot.disabled);
+      if (el.hotspotSetupWrap) el.hotspotSetupWrap.classList.toggle('tut-pulse', tid === 'valley_setup' && tutStep.subPhase === 'setup');
+      el.tabBtnBuild.classList.toggle('tut-pulse', buildReady && activeTab !== 'build');
+      el.dockBtnBuild.classList.toggle('tut-pulse', buildReady && !mobileTabletOpen);
       el.btnProcSprouts.classList.toggle('tut-pulse', tid === 'pantry' && !el.btnProcSprouts.disabled);
       el.btnBarterSprouts.classList.toggle('tut-pulse', tid === 'pantry' && !el.btnBarterSprouts.disabled);
       el.btnChatLumen.classList.toggle('tut-pulse', tid === 'chat');
-      if (planterNodes[0] && planterNodes[0].actBtn) {
-        var b0Slot = st.planters && st.planters[0];
-        var pulseBay0 = (tid === 'water' && b0Slot && b0Slot.moisture <= 60) || (tid === 'harvest' && b0Slot && b0Slot.growth >= 100);
-        planterNodes[0].actBtn.classList.toggle('tut-pulse', Boolean(pulseBay0));
+      if (el.btnStewardHarvestAll) {
+        el.btnStewardHarvestAll.classList.toggle('tut-pulse', buildNeedSprouts && !el.btnStewardHarvestAll.disabled);
+      }
+      for (var tpi = 0; tpi < planterNodes.length; tpi++) {
+        var tpn = planterNodes[tpi];
+        if (!tpn || !tpn.actBtn) continue;
+        var tpSlot = st.planters && st.planters[tpn.slotIdx];
+        var pulseThisBay = (tid === 'water' && tpn.slotIdx === 0 && tpSlot && tpSlot.moisture <= 60)
+          || ((tid === 'harvest' && tpn.slotIdx === 0 || buildNeedSprouts) && tpSlot && tpSlot.growth >= 100);
+        tpn.actBtn.classList.toggle('tut-pulse', Boolean(pulseThisBay));
       }
 
       // Greenhouse Bays: decluttered Bay Guide (only shown once multiple crops are unlocked) & no-death hint (hidden after 1st harvest)
@@ -4090,6 +4161,9 @@
         var ownedU = st.units[uid] || 0;
         var queuedU = engine.getQueuedUnitCount(uid);
         var maxCap = engine.getUnitMaxCap(u);
+        var isTutUnit = Boolean(buildReady && uid === (tutStep.focusUnitId || 'mycelium_filter'));
+        if (refs.card) refs.card.classList.toggle('tut-pulse', isTutUnit);
+        if (refs.btn) refs.btn.classList.toggle('tut-pulse', isTutUnit);
         refs.count.textContent = maxCap > 0
           ? (ownedU + '/' + maxCap + (queuedU > 0 ? (' (+' + queuedU + ')') : ''))
           : (queuedU > 0 ? (String(ownedU) + ' (+' + queuedU + ')') : String(ownedU));
@@ -4415,13 +4489,21 @@
     });
     el.btnCareMoment.addEventListener('click', handleCareMomentTrigger);
     el.btnElenaLetter.addEventListener('click', openElenaLetter);
-    var handleSkipTutorial = function () {
+    var handleSkipTutorial = function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
       engine.skipTutorial();
       Sunseed.audio.playScrub();
       showToast('First-Day Guide hidden — you’ve got this!');
       updateNumbers();
     };
     if (el.btnSkipTut) el.btnSkipTut.addEventListener('click', handleSkipTutorial);
+    if (el.lumenGuideStrip) el.lumenGuideStrip.addEventListener('click', function (ev) {
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-skip-tut')) return;
+      var curTut = engine.getTutorialStep();
+      if (!curTut) return;
+      Sunseed.audio.playScrub();
+      focusTutorialTarget(curTut, true);
+    });
     if (el.btnLumenSubLab) el.btnLumenSubLab.addEventListener('click', function () { setLumenSub('lab'); });
     if (el.btnLumenSubGear) el.btnLumenSubGear.addEventListener('click', function () { setLumenSub('gear'); });
     if (el.btnQuickWipe) el.btnQuickWipe.addEventListener('click', function () {

@@ -1779,21 +1779,41 @@
     if (site1 && !site1.restored && !site1.setupComplete) {
       return {
         num: 5, total: 7, id: 'valley_setup',
+        targetTab: 'harmony',
+        subPhase: site1.scanned ? 'setup' : 'scan',
         text: !site1.scanned
           ? '“See that ash-choked ridge ditch right outside? Open Valley so I can analyze a soil sample jar—we’ll design a Clover & Sunflower Bio-Strip recipe and plan what to build!”'
           : '“That sample jar gave us our Clover & Sunflower Bio-Strip recipe! Install the Silt Trap & Root Mats in Valley to start healing the yard.”'
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
+      var bioCost = getUnitBulkCost(state, 'mycelium_filter', 1);
+      var canAffordBio = canAfford(state, bioCost);
+      var needSprouts = Math.max(0, Math.ceil((bioCost.sprouts || 0) - (res.sprouts || 0)));
+      var needTimber = Math.max(0, Math.ceil((bioCost.timber || 0) - (res.timber || 0)));
+      if (!canAffordBio) {
+        var missParts = [];
+        if (needSprouts > 0) missParts.push(needSprouts + ' ☘ Sprouts');
+        if (needTimber > 0) missParts.push(needTimber + ' 🪵 Wood');
+        return {
+          num: 6, total: 7, id: 'build', ready: false,
+          needSprouts: needSprouts, needTimber: needTimber,
+          text: '“The yard is healing on its own! Gather ' + missParts.join(' & ') + ' (harvest bays / sort scrap) so we can deploy our first Clover & Sunflower Bio-Strip.”'
+        };
+      }
       return {
-        num: 6, total: 7, id: 'build',
-        text: '“The yard is healing on its own now! Open Build and deploy a Clover & Sunflower Bio-Strip to speed up valley cleanup even further.”'
+        num: 6, total: 7, id: 'build', ready: true,
+        targetTab: 'build', focusUnitId: 'mycelium_filter',
+        text: '“We have the supplies! Tap here or open Build to deploy a Clover & Sunflower Bio-Strip and speed up valley cleanup.”'
       };
     }
     if ((res.bio || 0) < 1 && (res.credits || 0) < 1) {
+      var hasAnyCrop = (res.sprouts || 0) >= 1 || (res.algae || 0) >= 1 || (res.biochar || 0) >= 1;
       return {
-        num: 7, total: 7, id: 'pantry',
-        text: '“Extra crops never go to waste here—in the Pantry, →🌱 brews 🌱 Bio-Cultures, and →🪙 trades for 🪙 Credits you can spend in Supplies.”'
+        num: 7, total: 7, id: 'pantry', ready: hasAnyCrop,
+        text: hasAnyCrop
+          ? '“Extra crops never go to waste here—in the Pantry, +🌱 brews 🌱 Bio-Cultures, and +🪙 trades for 🪙 Credits you can spend in Market.”'
+          : '“Almost done! Harvest a bay of ☘ Sprouts, then tap +🌱 Bio or +🪙 Co-Op in your pantry to stock up.”'
       };
     }
     if (Object.keys(state.seenChats || {}).length < 1 && (state.engLevel || 1) < 2) {
