@@ -1647,19 +1647,24 @@
           netW: rates.solar, batteryPct: battPct
         };
       }
+      var sunContext = weather.isNight
+        ? ('After dark (' + (weather.phaseLabel || 'Cozy Night') + ')')
+        : ((weather.phase === 'dusk' || weather.phase === 'morning') && !weather.isRainy && weather.weatherId === 'sunny'
+          ? ('Low-angle sun (' + weather.phaseLabel + ')')
+          : ('Low sun (' + weather.label + ')'));
       var windU = Sunseed.UNITS.find(function (u) { return u.id === 'wind_turbine'; });
       var windOpen = Boolean(windU && isUnitUnlocked(state, windU));
       if (windOpen) {
         return {
           severity: severity, code: 'weather_deficit', shouldBanner: true,
-          message: '“Low sun (' + weather.label + ') puts us at −' + Math.abs(rates.solar).toFixed(1) + 'W. A Small Rooftop Wind Turbine generates power at night & in rain!”',
+          message: '“' + sunContext + ' puts us at −' + Math.abs(rates.solar).toFixed(1) + 'W. A Small Rooftop Wind Turbine generates power at night & in rain!”',
           topLoad: topLoad, actionKind: 'build_unit', actionLabel: '🌬 Build Wind', targetUnitId: 'wind_turbine',
           netW: rates.solar, batteryPct: battPct
         };
       }
       return {
         severity: severity, code: 'weather_deficit', shouldBanner: true,
-        message: '“Low sun (' + weather.label + ') puts us at −' + Math.abs(rates.solar).toFixed(1) + 'W. A Salvaged Battery Bank stores daytime surplus for dark hours.”',
+        message: '“' + sunContext + ' puts us at −' + Math.abs(rates.solar).toFixed(1) + 'W. A Salvaged Battery Bank stores daytime surplus for dark hours.”',
         topLoad: topLoad, actionKind: 'build_unit', actionLabel: '🔋 Build Battery', targetUnitId: 'battery_bank',
         netW: rates.solar, batteryPct: battPct
       };
