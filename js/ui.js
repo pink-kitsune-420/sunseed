@@ -336,6 +336,9 @@
       weatherForecastLine: document.getElementById('weather-forecast-line'),
       powerBalanceLine: document.getElementById('power-balance-line'),
       powerLoadsLine: document.getElementById('power-loads-line'),
+      powerDiagBox: document.getElementById('power-diag-box'),
+      powerDiagText: document.getElementById('power-diag-text'),
+      btnPowerDiagFix: document.getElementById('btn-power-diag-fix'),
       btnEcoMode: document.getElementById('btn-eco-mode'),
       toggleAutoEcoNight: document.getElementById('toggle-auto-eco-night'),
       waterCapChip: document.getElementById('water-cap-chip'),
@@ -690,6 +693,9 @@
     var lastSetupStepsSig = '';
     var activityDrawerOpen = false;
     var lastActivityDrawerSig = '';
+    var dismissedDiagCode = null;
+    var highlightedUnitId = null;
+    var highlightedUnitUntil = 0;
     function rebuildMiniModelsList() {
       if (!el.modelsList) return;
       modelRowMap = {};
@@ -862,6 +868,56 @@
       } else if (tutStep.id === 'pantry') {
         if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
         runScroll(function () { scrollElementIntoView(el.pantryBar); });
+      }
+    }
+
+    function applyPowerDiagnosisAction(diag, fromModal) {
+      if (!diag || !diag.actionKind) return;
+      if (el.modalPower) el.modalPower.hidden = true;
+      var runScroll = function (fn) {
+        if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+          window.requestAnimationFrame(fn);
+        } else {
+          fn();
+        }
+      };
+      if (diag.actionKind === 'rinse') {
+        if (fromModal && engine.startChore('wipe_panels')) {
+          showToast('🧹 Rinsing roof & glass…');
+          updateNumbers();
+        } else {
+          if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
+          runScroll(function () { scrollElementIntoView(el.quickCareActions); });
+        }
+      } else if (diag.actionKind === 'crank') {
+        if (fromModal && engine.startChore('crank_dynamo')) {
+          showToast('⚡ Cranking backup dynamo (+15 Wh)…');
+          updateNumbers();
+        } else {
+          if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
+          runScroll(function () { scrollElementIntoView(el.quickCareActions); });
+        }
+      } else if (diag.actionKind === 'auto_eco') {
+        engine.setAutoEcoNight(true);
+        Sunseed.audio.playSunbeam();
+        showToast('🌙 Auto-Eco at Night enabled!');
+        updateNumbers();
+      } else if (diag.actionKind === 'build_unit' && diag.targetUnitId) {
+        highlightedUnitId = diag.targetUnitId;
+        highlightedUnitUntil = Date.now() + 4000;
+        switchTab('build');
+        if (isMobileViewport()) setMobileTabletOpen(true);
+        runScroll(function () {
+          rebuildUnitsList();
+          var targetRef = unitNodeMap[diag.targetUnitId];
+          scrollElementIntoView(targetRef && targetRef.card);
+        });
+      } else if (diag.actionKind === 'activity_drawer') {
+        if (isMobileViewport() && mobileTabletOpen) setMobileTabletOpen(false);
+        activityDrawerOpen = true;
+        lastActivityDrawerSig = '';
+        updateNumbers();
+        runScroll(function () { scrollElementIntoView(el.workshopActivityDrawer); });
       }
     }
 
@@ -2413,13 +2469,29 @@
       el.lumenNewDot.hidden = !unseenTabs.lumen;
       el.upgradesNewDot.hidden = !unseenTabs.upgrades;
 
-      // Lumen's 6-step First-Day Guide (hides cleanly when done/skipped, only resurfacing for urgent Era/Power/Water alerts)
+      // Lumen's 7-step First-Day Guide + Smart Power Diagnostics Advisor (non-nagging, clickable!)
       var tutStep = engine.getTutorialStep();
+      var powerDiag = engine.getPowerDiagnosis();
+      if (powerDiag.code === 'healthy') dismissedDiagCode = null;
+      if (el.pillSolar) el.pillSolar.classList.toggle('is-deficit', powerDiag.severity !== 'ok');
+      if (el.powerDiagBox) {
+        el.powerDiagBox.classList.toggle('is-warn', powerDiag.severity === 'warn');
+        el.powerDiagBox.classList.toggle('is-critical', powerDiag.severity === 'critical');
+      }
+      if (el.powerDiagText) el.powerDiagText.textContent = '🤖 Lumen: ' + powerDiag.message;
+      if (el.btnPowerDiagFix) {
+        el.btnPowerDiagFix.hidden = !powerDiag.actionKind;
+        if (powerDiag.actionKind) el.btnPowerDiagFix.textContent = powerDiag.actionLabel;
+      }
+
       var urgentAlert = null;
+      var activeDiagAlert = null;
       if (!tutStep) {
         if (ready) urgentAlert = '“Era restored to 0% smog! Open Harmony or click Advance Era ✿ whenever you’re ready.”';
-        else if (rates.gridThrottle < 0.99) urgentAlert = '“Battery is drained—rinse the glass or add a Roof Solar Panel / Battery Bank for full speed.”';
-        else if (curWater < waterCost) {
+        else if (powerDiag.shouldBanner && dismissedDiagCode !== powerDiag.code) {
+          activeDiagAlert = powerDiag;
+          urgentAlert = powerDiag.message;
+        } else if (curWater < waterCost) {
           for (var wi = 0; wi < Sunseed.MAX_PLANTERS; wi++) {
             if (engine.isBayUnlocked(wi) && st.planters[wi] && st.planters[wi].cropId && st.planters[wi].moisture <= 10) {
               urgentAlert = '“Our rain barrel is low (' + curWater + ' L)—tap 💧 Water to pump the yard well so thirsty bays can drink!”';
@@ -2432,21 +2504,28 @@
       var guideText = tutStep ? tutStep.text : (urgentAlert || '');
       var speakerText = tutStep
         ? ('LUMEN · ' + tutStep.num + '/' + tutStep.total + (tutStep.targetTab ? ' · Tap to open ▸' : ''))
-        : 'LUMEN';
+        : (activeDiagAlert
+          ? ('LUMEN · ⚡ GRID · ' + (activeDiagAlert.actionLabel ? (activeDiagAlert.actionLabel + ' ▸') : 'Check Power'))
+          : 'LUMEN');
       if (el.lumenGuideSpeaker) el.lumenGuideSpeaker.textContent = speakerText;
       if (el.lumenGuideText) el.lumenGuideText.textContent = guideText;
       if (el.lumenGuideStrip) {
         el.lumenGuideStrip.hidden = !showGuideBar;
         el.lumenGuideStrip.classList.toggle('is-tutorial', Boolean(tutStep));
+        el.lumenGuideStrip.classList.toggle('is-alert', Boolean(!tutStep && activeDiagAlert));
       }
-      if (el.btnSkipTut) el.btnSkipTut.hidden = !tutStep;
+      if (el.btnSkipTut) {
+        el.btnSkipTut.hidden = !(tutStep || activeDiagAlert);
+        el.btnSkipTut.textContent = tutStep ? 'Skip' : 'Dismiss';
+      }
 
-      // Gentle non-blocking golden pulse on the exact single target tutorial action
+      // Gentle non-blocking golden pulse on the exact single target tutorial/diagnostic action
       var tid = tutStep ? tutStep.id : '';
       var buildReady = Boolean(tid === 'build' && tutStep && tutStep.ready);
       var buildNeedTimber = Boolean(tid === 'build' && tutStep && !tutStep.ready && tutStep.needTimber > 0);
       var buildNeedSprouts = Boolean(tid === 'build' && tutStep && !tutStep.ready && tutStep.needSprouts > 0);
-      if (el.btnQuickWipe) el.btnQuickWipe.classList.toggle('tut-pulse', tid === 'rinse');
+      if (el.btnQuickWipe) el.btnQuickWipe.classList.toggle('tut-pulse', tid === 'rinse' || Boolean(activeDiagAlert && activeDiagAlert.actionKind === 'rinse'));
+      if (el.btnQuickDynamo) el.btnQuickDynamo.classList.toggle('tut-pulse', Boolean(activeDiagAlert && activeDiagAlert.actionKind === 'crank' && !el.btnQuickDynamo.disabled));
       if (el.btnQuickSalvage) el.btnQuickSalvage.classList.toggle('tut-pulse', tid === 'sort' || (buildNeedTimber && !el.btnQuickSalvage.disabled));
       if (el.tabBtnHarmony) el.tabBtnHarmony.classList.toggle('tut-pulse', tid === 'valley_setup' && activeTab !== 'harmony');
       if (el.dockBtnHarmony) el.dockBtnHarmony.classList.toggle('tut-pulse', tid === 'valley_setup' && !mobileTabletOpen);
@@ -4162,8 +4241,9 @@
         var queuedU = engine.getQueuedUnitCount(uid);
         var maxCap = engine.getUnitMaxCap(u);
         var isTutUnit = Boolean(buildReady && uid === (tutStep.focusUnitId || 'mycelium_filter'));
-        if (refs.card) refs.card.classList.toggle('tut-pulse', isTutUnit);
-        if (refs.btn) refs.btn.classList.toggle('tut-pulse', isTutUnit);
+        var isDiagUnit = Boolean(highlightedUnitId === uid && Date.now() < highlightedUnitUntil);
+        if (refs.card) refs.card.classList.toggle('tut-pulse', isTutUnit || isDiagUnit);
+        if (refs.btn) refs.btn.classList.toggle('tut-pulse', isTutUnit || isDiagUnit);
         refs.count.textContent = maxCap > 0
           ? (ownedU + '/' + maxCap + (queuedU > 0 ? (' (+' + queuedU + ')') : ''))
           : (queuedU > 0 ? (String(ownedU) + ' (+' + queuedU + ')') : String(ownedU));
@@ -4491,18 +4571,41 @@
     el.btnElenaLetter.addEventListener('click', openElenaLetter);
     var handleSkipTutorial = function (ev) {
       if (ev && ev.stopPropagation) ev.stopPropagation();
-      engine.skipTutorial();
-      Sunseed.audio.playScrub();
-      showToast('First-Day Guide hidden — you’ve got this!');
-      updateNumbers();
+      if (engine.getTutorialStep()) {
+        engine.skipTutorial();
+        Sunseed.audio.playScrub();
+        showToast('First-Day Guide hidden — you’ve got this!');
+        updateNumbers();
+        return;
+      }
+      var curDiag = engine.getPowerDiagnosis();
+      if (curDiag && curDiag.shouldBanner) {
+        dismissedDiagCode = curDiag.code;
+        Sunseed.audio.playScrub();
+        updateNumbers();
+      }
     };
     if (el.btnSkipTut) el.btnSkipTut.addEventListener('click', handleSkipTutorial);
     if (el.lumenGuideStrip) el.lumenGuideStrip.addEventListener('click', function (ev) {
       if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-skip-tut')) return;
       var curTut = engine.getTutorialStep();
-      if (!curTut) return;
-      Sunseed.audio.playScrub();
-      focusTutorialTarget(curTut, true);
+      if (curTut) {
+        Sunseed.audio.playScrub();
+        focusTutorialTarget(curTut, true);
+        return;
+      }
+      var d = engine.getPowerDiagnosis();
+      if (d && d.shouldBanner) {
+        Sunseed.audio.playScrub();
+        applyPowerDiagnosisAction(d, false);
+      }
+    });
+    if (el.btnPowerDiagFix) el.btnPowerDiagFix.addEventListener('click', function () {
+      var d = engine.getPowerDiagnosis();
+      if (d && d.actionKind) {
+        Sunseed.audio.playScrub();
+        applyPowerDiagnosisAction(d, true);
+      }
     });
     if (el.btnLumenSubLab) el.btnLumenSubLab.addEventListener('click', function () { setLumenSub('lab'); });
     if (el.btnLumenSubGear) el.btnLumenSubGear.addEventListener('click', function () { setLumenSub('gear'); });

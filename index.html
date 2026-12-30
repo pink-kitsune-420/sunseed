@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229az">
+  <link rel="stylesheet" href="styles.css?v=20261229ba">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -960,6 +960,10 @@
       <div id="weather-forecast-line" class="station-sub weather-forecast-line">Tomorrow: ⛅ Partly Cloudy</div>
       <div id="power-balance-line" class="station-sub power-balance-line">Charging +0.4W · Gen +0.4 / Load −0.0W</div>
       <div id="power-loads-line" class="station-sub power-loads-line">Loads: Greenhouse 0.45W</div>
+      <div id="power-diag-box" class="power-diag-box">
+        <div id="power-diag-text" class="power-diag-text">🤖 Lumen: Grid looks healthy!</div>
+        <button id="btn-power-diag-fix" class="buy-btn" type="button" hidden>Fix →</button>
+      </div>
       <div class="eco-mode-row">
         <button id="btn-modal-eco" class="eco-toggle-btn" type="button">🌙 Eco Mode: OFF</button>
         <label class="inline-check eco-auto-check" title="Automatically switch into Low-Power Eco Mode during Cozy Night">
@@ -1123,17 +1127,17 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229az"></script>
-  <script defer src="js/data.js?v=20261229az"></script>
-  <script defer src="js/story/prologue.js?v=20261229az"></script>
-  <script defer src="js/story/chats.js?v=20261229az"></script>
-  <script defer src="js/story/milestones.js?v=20261229az"></script>
-  <script defer src="js/story/letters.js?v=20261229az"></script>
-  <script defer src="js/story.js?v=20261229az"></script>
-  <script defer src="js/dialogue.js?v=20261229az"></script>
-  <script defer src="js/audio.js?v=20261229az"></script>
-  <script defer src="js/engine.js?v=20261229az"></script>
-  <script defer src="js/horizon.js?v=20261229az"></script>
-  <script defer src="js/ui.js?v=20261229az"></script>
+  <script defer src="js/pronouns.js?v=20261229ba"></script>
+  <script defer src="js/data.js?v=20261229ba"></script>
+  <script defer src="js/story/prologue.js?v=20261229ba"></script>
+  <script defer src="js/story/chats.js?v=20261229ba"></script>
+  <script defer src="js/story/milestones.js?v=20261229ba"></script>
+  <script defer src="js/story/letters.js?v=20261229ba"></script>
+  <script defer src="js/story.js?v=20261229ba"></script>
+  <script defer src="js/dialogue.js?v=20261229ba"></script>
+  <script defer src="js/audio.js?v=20261229ba"></script>
+  <script defer src="js/engine.js?v=20261229ba"></script>
+  <script defer src="js/horizon.js?v=20261229ba"></script>
+  <script defer src="js/ui.js?v=20261229ba"></script>
 </body>
 </html>

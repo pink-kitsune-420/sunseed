@@ -1579,6 +1579,109 @@
     };
   }
 
+  function getPowerDiagnosis(state) {
+    if (!state || !state.introComplete) {
+      return {
+        severity: 'ok', code: 'healthy', shouldBanner: false,
+        message: 'Grid standing by.', topLoad: null,
+        actionKind: null, actionLabel: '', targetUnitId: null,
+        netW: 0, batteryPct: 100
+      };
+    }
+    var rates = computeRates(state);
+    var lb = rates.loadBreakdown || {};
+    var weather = rates.weather || getWeatherInfo(state);
+    var battPct = rates.batteryPct || 0;
+    var clarity = (state.lumenTier || 0) >= 3 ? 100 : clamp(state.panelClarity != null ? state.panelClarity : 100, 0, 100);
+    var loads = [
+      { key: 'aiLab', label: 'AI Lab', watts: lb.aiLab || 0 },
+      { key: 'rigs', label: 'Outdoor Rigs', watts: lb.rigs || 0 },
+      { key: 'research', label: 'Research', watts: lb.research || 0 },
+      { key: 'printer', label: '3D Printer', watts: lb.printer || 0 },
+      { key: 'coop', label: 'Team Project', watts: lb.coop || 0 },
+      { key: 'models', label: 'Loaded Models', watts: lb.models || 0 },
+      { key: 'night', label: 'Night Heat/Lamp', watts: lb.night || 0 },
+      { key: 'base', label: 'Greenhouse Base', watts: lb.base || 0 }
+    ];
+    loads.sort(function (a, b) { return b.watts - a.watts; });
+    var topLoad = loads[0] || null;
+    var isCritical = Boolean(rates.gridThrottle < 0.99 || state.lowBattEco || (rates.solar < -0.15 && battPct <= 25));
+    var isWarn = Boolean(!isCritical && rates.solar < -0.15 && battPct < 65);
+    var severity = isCritical ? 'critical' : (isWarn ? 'warn' : 'ok');
+
+    if (severity === 'ok') {
+      return {
+        severity: 'ok', code: 'healthy', shouldBanner: false,
+        message: rates.solar >= -0.01
+          ? ('“Grid is healthy! Generating +' + rates.solarGen.toFixed(1) + 'W vs −' + rates.solarUse.toFixed(1) + 'W load.”')
+          : ('“Light dip (−' + Math.abs(rates.solar).toFixed(1) + 'W), plenty of battery reserve (' + Math.round(battPct) + '%).”'),
+        topLoad: topLoad, actionKind: null, actionLabel: '', targetUnitId: null,
+        netW: rates.solar, batteryPct: battPct
+      };
+    }
+
+    if (!weather.isNight && (state.lumenTier || 0) < 3 && clarity < 65) {
+      return {
+        severity: severity, code: 'dirty_glass', shouldBanner: true,
+        message: '“Soot on the roof glass (' + Math.round(clarity) + '%) is cutting solar output (−' + Math.abs(rates.solar).toFixed(1) + 'W net). Rinse 🧹 Glass to bounce back!”',
+        topLoad: topLoad, actionKind: 'rinse', actionLabel: '🧹 Rinse Glass', targetUnitId: null,
+        netW: rates.solar, batteryPct: battPct
+      };
+    }
+
+    if (battPct <= 25 && (rates.solar < -0.05 || rates.gridThrottle < 0.99 || state.lowBattEco)) {
+      return {
+        severity: severity, code: 'low_battery', shouldBanner: true,
+        message: '“Battery is down to ' + Math.round(battPct) + '% (' + (topLoad && topLoad.watts > 0.05 ? ('top draw: ' + topLoad.label + ' ' + topLoad.watts.toFixed(1) + 'W') : ('−' + Math.abs(rates.solar).toFixed(1) + 'W')) + '). Crank ⚡ Dynamo (+15 Wh) or add power/storage.”',
+        topLoad: topLoad, actionKind: 'crank', actionLabel: '⚡ Crank Dynamo', targetUnitId: null,
+        netW: rates.solar, batteryPct: battPct
+      };
+    }
+
+    if (weather.isNight || weather.isRainy || (weather.sunMult || 1) <= 0.65) {
+      if (weather.isNight && !state.autoEcoNight && !rates.ecoActive) {
+        return {
+          severity: severity, code: 'weather_deficit', shouldBanner: true,
+          message: '“Cozy Night is draining −' + Math.abs(rates.solar).toFixed(1) + 'W (top draw: ' + (topLoad ? topLoad.label : 'Greenhouse') + '). Enable Auto-Eco at Night or add a Wind Turbine / Battery Bank.”',
+          topLoad: topLoad, actionKind: 'auto_eco', actionLabel: '🌙 Auto-Eco Night', targetUnitId: null,
+          netW: rates.solar, batteryPct: battPct
+        };
+      }
+      var windU = Sunseed.UNITS.find(function (u) { return u.id === 'wind_turbine'; });
+      var windOpen = Boolean(windU && isUnitUnlocked(state, windU));
+      if (windOpen) {
+        return {
+          severity: severity, code: 'weather_deficit', shouldBanner: true,
+          message: '“Low sun (' + weather.label + ') puts us at −' + Math.abs(rates.solar).toFixed(1) + 'W. A Small Rooftop Wind Turbine generates power at night & in rain!”',
+          topLoad: topLoad, actionKind: 'build_unit', actionLabel: '🌬 Build Wind', targetUnitId: 'wind_turbine',
+          netW: rates.solar, batteryPct: battPct
+        };
+      }
+      return {
+        severity: severity, code: 'weather_deficit', shouldBanner: true,
+        message: '“Low sun (' + weather.label + ') puts us at −' + Math.abs(rates.solar).toFixed(1) + 'W. A Salvaged Battery Bank stores daytime surplus for dark hours.”',
+        topLoad: topLoad, actionKind: 'build_unit', actionLabel: '🔋 Build Battery', targetUnitId: 'battery_bank',
+        netW: rates.solar, batteryPct: battPct
+      };
+    }
+
+    var canAffordSolar = canAfford(state, getUnitBulkCost(state, 'solar_panel', 1));
+    if (topLoad && (topLoad.key === 'aiLab' || topLoad.key === 'research' || topLoad.key === 'coop') && !canAffordSolar) {
+      return {
+        severity: severity, code: 'heavy_load', shouldBanner: true,
+        message: '“' + topLoad.label + ' (−' + topLoad.watts.toFixed(1) + 'W) exceeds our solar output (−' + Math.abs(rates.solar).toFixed(1) + 'W net). Tap to pause an AI job or build Roof Solar.”',
+        topLoad: topLoad, actionKind: 'activity_drawer', actionLabel: '🧠 Manage AI', targetUnitId: null,
+        netW: rates.solar, batteryPct: battPct
+      };
+    }
+    return {
+      severity: severity, code: 'heavy_load', shouldBanner: true,
+      message: '“' + (topLoad && topLoad.watts > 0.05 ? (topLoad.label + ' (−' + topLoad.watts.toFixed(1) + 'W)') : 'Our workshop') + ' is drawing more than our roof makes (−' + Math.abs(rates.solar).toFixed(1) + 'W). Build a Roof Solar Panel!”',
+      topLoad: topLoad, actionKind: 'build_unit', actionLabel: '☀ Build Solar', targetUnitId: 'solar_panel',
+      netW: rates.solar, batteryPct: battPct
+    };
+  }
+
   function getUnitBulkCostBreakdown(state, unitId, qty) {
     var u = Sunseed.UNITS.find(function (x) { return x.id === unitId; });
     if (!u || qty <= 0) return { total: {}, unitCosts: [] };
@@ -4970,6 +5073,7 @@
       cancelCoopAnalyze: cancelCoopAnalyze,
       setAutoSortEnabled: setAutoSortEnabled,
       getLumenBatteryRates: function () { return getLumenBatteryRates(state); },
+      getPowerDiagnosis: function () { return getPowerDiagnosis(state); },
       getLumenTaskCapacity: function () { return getLumenTaskCapacity(state); },
       getLumenActiveTaskCount: function () { return getLumenActiveTaskCount(state); },
       getIdleWorkerCount: function () { return getIdleWorkerCount(state); },
