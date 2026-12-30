@@ -3998,6 +3998,7 @@
         if (r.parts) state.resources.parts += r.parts;
         if (r.credits) state.resources.credits = (state.resources.credits || 0) + r.credits;
         if (r.trust) state.resources.trust += r.trust;
+        if (r.engXp) addEngXp(state, r.engXp, callbacks);
       }
       if (choiceObj && choiceObj.journal) {
         addJournal(state, 'Workbench Chat', 'lumen', choiceObj.journal);

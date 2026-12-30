@@ -1189,6 +1189,7 @@
           if (choiceObj.reward.bio) parts.push('+' + choiceObj.reward.bio + '🌱');
           if (choiceObj.reward.parts) parts.push('+' + choiceObj.reward.parts + '⚙');
           if (choiceObj.reward.credits) parts.push('+' + choiceObj.reward.credits + '🪙');
+          if (choiceObj.reward.engXp) parts.push('+' + choiceObj.reward.engXp + ' 🛠 XP');
           if (choiceObj.reward.trust) parts.push('+' + choiceObj.reward.trust + '♡');
           if (parts.length > 0) showToast('Warm moment · ' + parts.join(' '));
         }

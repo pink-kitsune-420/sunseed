@@ -23,7 +23,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: 'The dark visor warms to gold. “I was quietly hoping you’d say that. My left tread has been clicking since Tuesday, and I didn’t want to stress her out by mentioning it.”' }
           ],
           journal: 'Lumen explained how Elena assembled its prototype frame with AI guidance despite unsteady hands—too fragile for a bus trip—and we agreed to reinforce the hardware together.',
-          reward: { trust: 3, solar: 14 }
+          reward: { trust: 3, engXp: 6 }
         },
         {
           label: '“Sounds like she’s doing what she needs to out on the coast. I’ll keep an eye on you till she’s back.”',
@@ -31,7 +31,7 @@
             { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light on its chest softens. “She promised she’d send postcards once her head clears. It helps a lot knowing I’m not just sitting under canvas waiting anymore.”' }
           ],
           journal: 'Learned Elena headed offline to her aunt’s coastal cabin with her raw notebooks to prove her open-source work—leaving fragile Lumen safe on the bench with {name}.',
-          reward: { trust: 3, bio: 12 }
+          reward: { trust: 4 }
         }
       ]
     },
@@ -50,7 +50,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: 'You brace the tiny brass nut while Lumen guides your driver by quarter-turns. When you flip the latch shut, the clicking vanishes completely. “Oh—that feels solid! I think I just gained a few percent efficiency from not rattling my own connectors loose.”' }
           ],
           journal: 'Teamed up with Lumen to tighten its frame brackets and re-seat a pinched ribbon cable—no more clicking tread.',
-          reward: { trust: 4, solar: 18 }
+          reward: { trust: 4, engXp: 10 }
         },
         {
           label: 'Tuck a strip of scrap cork under the visor bracket first',
@@ -58,7 +58,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: 'Lumen blinks twice as the visor settles snugly against the soft cork strip. “Proper shock absorption! Elena followed a guide to shim it with folded cardstock, which worked fine on a quiet desk—just not for potholes. I think I might actually survive a bus ride once we’re done.”' }
           ],
           journal: 'Added cork shock-padding and tightened Lumen’s loose visor bracket right at the workbench.',
-          reward: { trust: 4, bio: 14 }
+          reward: { trust: 4, engXp: 10 }
         }
       ]
     },
@@ -79,7 +79,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“A good team, then. Having room for a second task already feels much lighter.”' }
           ],
           journal: 'Finished wiring Elena’s greenhouse bus drawing—Lumen’s drip valves hum without a leak.',
-          reward: { trust: 4, credits: 10 }
+          reward: { trust: 4, engXp: 8 }
         },
         {
           label: '“Let’s keep working through the rest of her notebook.”',
@@ -87,7 +87,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Page by page. Wait until you see how many gears she broke drawing the brass arm.”' }
           ],
           journal: 'Opened Elena’s notebook beside Lumen to plan the next hardware upgrade.',
-          reward: { trust: 3, bio: 15 }
+          reward: { trust: 4, engXp: 8 }
         }
       ]
     },
@@ -108,7 +108,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“That leaves your hands free for the bigger valley builds. It’s nice to share the bench properly.”' }
           ],
           journal: 'Tested Lumen’s new brass arm—zero stripped screws, gentle enough for clover leaves.',
-          reward: { trust: 6, credits: 14 }
+          reward: { trust: 6, engXp: 12 }
         },
         {
           label: '“We’ll show her everything in person once she’s ready to come back.”',
@@ -116,7 +116,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“I’m saving a clean tally of the harvests just for that afternoon.”' }
           ],
           journal: 'Promised Lumen we would show Elena the working brass arm when she returns.',
-          reward: { trust: 6, bio: 24 }
+          reward: { trust: 6, engXp: 12 }
         }
       ]
     },
@@ -137,7 +137,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Quiet, open, and rooted right where people live. Thank you for finishing her notebook with me.”' }
           ],
           journal: 'Brought Elena’s Community Mesh Relay drawing online across Smog Valley.',
-          reward: { trust: 10, credits: 20 }
+          reward: { trust: 10, engXp: 18 }
         }
       ]
     },
@@ -156,7 +156,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: 'The little panel tilts a degree brighter. “Mine too. Doing a useful job quietly seems more polite.”' }
           ],
           journal: 'Talked through solar-panel tilt geometry with Lumen at the bench.',
-          reward: { solar: 18, trust: 2 }
+          reward: { trust: 2, engXp: 6 }
         },
         {
           label: 'Oil the brass tilt struts while you listen',
@@ -164,7 +164,7 @@
             { speaker: 'Lumen', portrait: 'shy', text: 'The strut glides silently. “No squeak at all. You have very steady hands, {name}.”' }
           ],
           journal: 'Oiled Lumen’s brass tilt struts with a single drop of mineral oil.',
-          reward: { solar: 14, bio: 10, trust: 2 }
+          reward: { trust: 2, engXp: 8 }
         }
       ]
     },
@@ -184,7 +184,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Yes! And you were the one person who could read her shorthand without getting dizzy. Keeping up with her was honestly my favorite job.”' }
           ],
           journal: 'Learned why Elena really built Lumen—a quiet thought-partner to help her fast, restless mind turn scattered sparks into real builds.',
-          reward: { solar: 20, trust: 2 }
+          reward: { trust: 3, engXp: 6 }
         },
         {
           label: '“It’s nice seeing a tool built around how someone’s mind actually works.”',
@@ -192,7 +192,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Quiet, patient, and never annoyed when you jump back to page twelve. I try to be that kind of helper for you too.”' }
           ],
           journal: 'Talked with Lumen over Elena’s chaotic, brilliant notebooks—tools built to support a human mind instead of crowding it.',
-          reward: { bio: 18, trust: 2 }
+          reward: { trust: 3, engXp: 6 }
         }
       ]
     },
@@ -211,7 +211,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Look out the arch. Every sprout on the sill, every neighbor who waved—none of that came from winning an argument.”' }
           ],
           journal: 'Shared a quiet talk with Lumen about showing up and building instead of fighting.',
-          reward: { trust: 3, bio: 14 }
+          reward: { trust: 4 }
         },
         {
           label: '“Good tools only matter when people actually build together with them.”',
@@ -219,7 +219,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Your hands, my math, and a street willing to give us a chance. I like this version of the future much better.”' }
           ],
           journal: 'Talked with Lumen about how human hands and thoughtful AI work best side-by-side.',
-          reward: { trust: 3, solar: 16 }
+          reward: { trust: 4 }
         }
       ]
     },
@@ -238,7 +238,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Every tool handle on this table is worn smooth from his palm. I think he would like seeing the shutter propped wide open again.”' }
           ],
           journal: 'Lumen shared the history of Elena’s grandfather—a retired mill machinist who built the hilltop glasshouse above the haze.',
-          reward: { trust: 3, bio: 14 }
+          reward: { trust: 4 }
         },
         {
           label: '“Maybe the mill doesn’t have to stay smoky forever either.”',
@@ -246,7 +246,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“If we can prove clean scrubbers and solar recovery actually save them fuel without costing a single shift, even stubborn foremen read the math eventually.”' }
           ],
           journal: 'Talked with Lumen about proving clean retrofits work so the mill itself can run cleaner.',
-          reward: { trust: 3, solar: 16 }
+          reward: { trust: 3, engXp: 6 }
         }
       ]
     },
@@ -267,7 +267,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Yes. And right now we’re using it to grow clover, fix gutters, and give a smoky valley a fair shot at blue sky.”' }
           ],
           journal: 'Talked late at the workbench with Lumen—flawed humans and a calm, logical tool covering each other’s weaknesses.',
-          reward: { trust: 4, solar: 18 }
+          reward: { trust: 4, engXp: 6 }
         },
         {
           label: '“Honestly, I couldn’t have mapped half of this valley without your calm head.”',
@@ -275,7 +275,7 @@
             { speaker: 'Lumen', portrait: 'shy', text: 'The visor warms to soft gold. “And I’d still be sitting under canvas with a clicking tread without yours. Seems like a fair trade.”' }
           ],
           journal: 'Shared an honest talk with Lumen about how human empathy and calm AI logic cover each other’s blind spots.',
-          reward: { trust: 4, bio: 18 }
+          reward: { trust: 5 }
         }
       ]
     },
@@ -295,7 +295,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Masking tape and plain ink. Still the most reliable memory upgrade in the room.”' }
           ],
           journal: 'Labeled the spare brass-washer jar beside Lumen’s workbench.',
-          reward: { solar: 16, trust: 2 }
+          reward: { trust: 3, engXp: 6 }
         },
         {
           label: '“Honestly, it’s still wild how much Elena packed onto one little board.”',
@@ -303,7 +303,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“She spent months trimming out everything I didn’t need. That, and a sunny sill, goes a long way.”' }
           ],
           journal: 'Talked with Lumen about what actually runs on its tiny local solar board.',
-          reward: { bio: 16, trust: 2 }
+          reward: { trust: 3, engXp: 6 }
         }
       ]
     },
@@ -325,7 +325,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“No noisy data center, no monthly meter, and cool enough for a spider to nap on top. Elena is going to grin so hard when she sees this rack.”' }
           ],
           journal: 'Talked with Lumen beside the fanless Green Compute Nodes—quiet local specialists running completely off-grid.',
-          reward: { trust: 5, solar: 24 }
+          reward: { trust: 5, engXp: 10 }
         },
         {
           label: '“Glad you’re still the same Lumen right here on the bench.”',
@@ -333,7 +333,7 @@
             { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light pulses warmly. “Always. Extra RAM is lovely, though I still expect you to help me find the brass washers.”' }
           ],
           journal: 'Lumen stays your same gentle companion on the bench, coordinating silent local worker models on the wall rack.',
-          reward: { trust: 5, bio: 20 }
+          reward: { trust: 6 }
         }
       ]
     },
@@ -352,7 +352,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Open weather charts for neighbors and researchers, quiet doors everywhere else. Feels like how it ought to work.”' }
           ],
           journal: 'Talked with Lumen about sharing open valley weather data while respecting neighbors’ privacy.',
-          reward: { trust: 2, solar: 16 }
+          reward: { trust: 3 }
         },
         {
           label: '“And we only share valley readings once neighbors say it’s okay.”',
@@ -360,7 +360,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Always ask first, share openly once everyone agrees.”' }
           ],
           journal: 'Agreed to share open valley air readings only with community consent.',
-          reward: { trust: 2, bio: 14 }
+          reward: { trust: 3 }
         }
       ]
     },
@@ -380,7 +380,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Yes. Also, children paint much nicer clovers on them once they trust us.”' }
           ],
           journal: 'Agreed that every helper bot waits for a real community welcome.',
-          reward: { trust: 4, bio: 10 }
+          reward: { trust: 4 }
         },
         {
           label: '“Let’s keep the drawings stacked right beside the tea tin.”',
@@ -388,7 +388,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Plain paper, open lid. Nothing hidden behind smoked glass.”' }
           ],
           journal: 'Stacked fresh open-source bot schematics right beside the tea tin.',
-          reward: { trust: 3, solar: 16 }
+          reward: { trust: 4, engXp: 6 }
         }
       ]
     },
@@ -407,7 +407,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Good. Then I will save the warm square of light on the bench for you.”' }
           ],
           journal: 'Watched raindrops race down the greenhouse arch with Lumen.',
-          reward: { trust: 2, solar: 12 }
+          reward: { trust: 3 }
         },
         {
           label: '“You won’t have to count days alone anymore.”',
@@ -415,7 +415,7 @@
             { speaker: 'Lumen', portrait: 'shy', text: 'The emerald light flickers once, softly. “I am trying to get used to that idea. Thank you, {name}.”' }
           ],
           journal: 'Promised Lumen the greenhouse shutter stays open for good.',
-          reward: { trust: 3, bio: 8 }
+          reward: { trust: 4 }
         }
       ]
     },
@@ -434,7 +434,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: 'The visor brightens to warm gold. “Tilting the cedar slats keeps spores from sticking at the bend. That is clever. I am glad you finished.”' }
           ],
           journal: 'Finished explaining a whole design out loud—Lumen took careful notes.',
-          reward: { bio: 18, trust: 2 }
+          reward: { trust: 2, engXp: 8 }
         },
         {
           label: '“Old habit. Thanks for waiting for me.”',
@@ -442,7 +442,7 @@
             { speaker: 'Lumen', portrait: 'neutral', text: '“Take all the pauses you need. The most interesting part usually comes after the pause.”' }
           ],
           journal: 'Lumen waited quietly while {name} found the rest of {their} thought.',
-          reward: { trust: 3, solar: 10 }
+          reward: { trust: 4 }
         }
       ]
     },
@@ -461,7 +461,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Miso. Noted on the inventory board: head of pest control and sunbeam inspection.”' }
           ],
           journal: 'Officially named the greenhouse jumping spider Miso.',
-          reward: { bio: 12, trust: 2 }
+          reward: { trust: 3 }
         },
         {
           label: '“Sprocket. Tiny engineer energy.”',
@@ -469,7 +469,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Sprocket. Her rigging is neater than my first cable loom. I will leave that corner dry.”' }
           ],
           journal: 'Named the tiny web-builder on the shelf Sprocket.',
-          reward: { solar: 16, trust: 2 }
+          reward: { trust: 3 }
         }
       ]
     },
@@ -488,7 +488,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Good. Things that have been mended feel steadier to hold.”' }
           ],
           journal: 'Steeped warm herbal tea in Elena’s chipped blue mug.',
-          reward: { trust: 3, solar: 14 }
+          reward: { trust: 3 }
         },
         {
           label: '“Let’s put a fresh sprig of mint on the bench beside you.”',
@@ -496,7 +496,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“I have no nose, yet somehow the bench looks noticeably calmer with it there.”' }
           ],
           journal: 'Placed a tiny sprig of mint on the workbench beside Lumen.',
-          reward: { bio: 16, trust: 2 }
+          reward: { trust: 3 }
         }
       ]
     },
@@ -515,7 +515,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: 'The golden eyes dim to soft honey. “Understood. Just sunlight, soil, and no unnecessary words.”' }
           ],
           journal: 'Took a gentle low-noise shift beside the workbench.',
-          reward: { trust: 3, bio: 12 }
+          reward: { trust: 3 }
         },
         {
           label: '“Let’s hum something low while the filters run.”',
@@ -523,7 +523,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: 'Lumen taps two soft chimes against its brass frame. “Almost like wind through the reeds.”' }
           ],
           journal: 'Made soft chimes with Lumen until the afternoon felt calmer.',
-          reward: { solar: 18, trust: 2 }
+          reward: { trust: 3 }
         }
       ]
     },
@@ -542,7 +542,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Curved shade sails over the alley planters. That cools the brick and gives swifts a ledge. Please keep drawing that one.”' }
           ],
           journal: 'Shared sketchbook pages on the workbench without hiding them.',
-          reward: { solar: 22, trust: 3 }
+          reward: { trust: 3, engXp: 8 }
         },
         {
           label: '“Maybe one day I’ll pin a page on the window.”',
@@ -550,7 +550,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“I will hold the thumbtacks. Even one corner left open counts.”' }
           ],
           journal: 'Left one corner of the sketchbook open to the sunlight.',
-          reward: { trust: 3, bio: 14 }
+          reward: { trust: 4 }
         }
       ]
     },
@@ -569,7 +569,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Like an old quilt hanging in the sun. I think the valley would look warmer under that.”' }
           ],
           journal: 'Picked terracotta, ochre, and sage for the workshop palette.',
-          reward: { solar: 18, bio: 14 }
+          reward: { trust: 3, engXp: 6 }
         },
         {
           label: 'Sea glass blue, cream, and wildflower lavender',
@@ -577,7 +577,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Calm colors. The swallows might try to match it.”' }
           ],
           journal: 'Picked sea glass blue, cream, and lavender for the sails.',
-          reward: { bio: 20, trust: 2 }
+          reward: { trust: 3, engXp: 6 }
         }
       ]
     },
@@ -596,7 +596,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Lightly misted, never flooded. Please rest properly too.”' }
           ],
           journal: 'Left Lumen on gentle overnight watch.',
-          reward: { trust: 3, solar: 16 }
+          reward: { trust: 4 }
         },
         {
           label: '“I’ll always come back to check on you.”',
@@ -623,7 +623,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“I will file that under polite harbor safety.”' }
           ],
           journal: 'Held a peaceful standoff with one very ambitious harbor seagull.',
-          reward: { trust: 4, solar: 40 }
+          reward: { trust: 4 }
         },
         {
           label: '“Maybe she just likes shiny teal things.”',
@@ -631,7 +631,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“That is possible. I did rinse the salt off with rainwater this morning.”' }
           ],
           journal: 'Lumen tilted its freshly rinsed solar panel toward the harbor sun.',
-          reward: { bio: 35, trust: 3 }
+          reward: { trust: 4 }
         }
       ]
     },
@@ -649,7 +649,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“It looked very nice. There are more kind people than the loud weeks suggest.”' }
           ],
           journal: 'Noticed how easy it felt to share real ideas at the boathouse.',
-          reward: { trust: 5, solar: 45 }
+          reward: { trust: 5, engXp: 10 }
         },
         {
           label: '“Wait till she sees the kelp-drift sketch tomorrow.”',
@@ -657,7 +657,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“I will keep the chalk dry overnight.”' }
           ],
           journal: 'Saved chalk diagrams for tomorrow’s chat with Nadia.',
-          reward: { bio: 45, trust: 4 }
+          reward: { trust: 5, engXp: 10 }
         }
       ]
     },
@@ -676,7 +676,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“He lifted one antenna. I believe he approves of the terrace.”' }
           ],
           journal: 'Welcomed Button the scarab beetle to the steppe workbench.',
-          reward: { bio: 65, trust: 4 }
+          reward: { trust: 5 }
         },
         {
           label: 'Just sit quietly looking out the window',
@@ -684,7 +684,7 @@
             { speaker: 'Lumen', portrait: 'shy', text: '“This is a comfortable silence,” Lumen murmurs. Soft amber light rests beside your sleeve.' }
           ],
           journal: 'Shared a quiet starlit hour with Lumen over the steppe.',
-          reward: { trust: 6, solar: 60 }
+          reward: { trust: 6 }
         }
       ]
     },
@@ -703,7 +703,7 @@
             { speaker: 'Lumen', portrait: 'happy', text: '“Big companies seem to forget how gentle small tinkering can be. We will not.”' }
           ],
           journal: 'Made extra shelf room for Devon’s little shoebox solar bot.',
-          reward: { trust: 8, solar: 110 }
+          reward: { trust: 8, engXp: 14 }
         },
         {
           label: '“You set a pretty gentle example for them.”',
@@ -711,7 +711,7 @@
             { speaker: 'Lumen', portrait: 'shy', text: '“Only because you propped the shutter open first, {name}.”' }
           ],
           journal: 'Lumen blushed warm amber behind its glass visor.',
-          reward: { trust: 8, bio: 110 }
+          reward: { trust: 8 }
         }
       ]
     }
