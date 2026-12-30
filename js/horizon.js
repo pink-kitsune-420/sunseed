@@ -1726,9 +1726,9 @@
           }
         }
 
-        // Glass arch pin when dusty (<75%)
+        // Roof hatch/ladder pin when glass is dusty (<75%)
         if ((state.lumenTier || 0) < 3 && (state.panelClarity != null ? state.panelClarity : 100) < 75 && !(activeChoreNow && activeChoreNow.type === 'wipe_panels')) {
-          drawDiegeticPin(320, 62, '🧹', '#fff8e2', '#7a5c28');
+          drawDiegeticPin(595, 44, '🧹', '#fff8e2', '#7a5c28');
         }
         // Scrap crate glint when pile is plentiful & Stage >= 1
         var stageDone = Boolean((state.stats && ((state.stats.wipes || 0) >= 1 || (state.stats.harvests || 0) >= 1)) || (state.engLevel || 1) >= 2);
@@ -1751,7 +1751,7 @@
         if (activeChoreNow) {
           var cFrac = clamp((activeChoreNow.elapsed || 0) / Math.max(0.1, activeChoreNow.duration || 1), 0, 1);
           if (activeChoreNow.type === 'wipe_panels') {
-            drawStationProgress(320, 74, cFrac, '#f0be4a', '🧹');
+            drawStationProgress(595, 46, cFrac, '#f0be4a', '🧹');
           } else if (activeChoreNow.type === 'salvage') {
             drawStationProgress(140, 278, cFrac, '#c9883c', '♻️');
           } else if (activeChoreNow.type === 'filter_water') {
@@ -1928,8 +1928,8 @@
       } else if (hit === 'lumen') {
         spawnBurst(LUMEN_POS.x, LUMEN_POS.y - 16, '#ffe89c', 8);
         if (opts.onLumenClick) opts.onLumenClick();
-      } else if (hit === 'ladder' || hit === 'window') {
-        spawnBurst(hit === 'ladder' ? 595 : 320, hit === 'ladder' ? 54 : 74, '#ffe89c', 8);
+      } else if (hit === 'ladder') {
+        spawnBurst(595, 54, '#ffe89c', 8);
         if (opts.onLadderClick) opts.onLadderClick();
       } else if (hit === 'tools') {
         spawnBurst(140, 290, '#e8d09c', 8);

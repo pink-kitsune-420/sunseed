@@ -947,12 +947,12 @@
           var maxWhB = Math.round(engine.getMaxBattery());
           var banksB = (stBat.units && stBat.units.battery_bank) || 0;
           el.hoverHint.hidden = false;
-          el.hoverHint.textContent = banksB > 0
-            ? ('🔋 Wall Power Panel · ' + curWhB + '/' + maxWhB + ' Wh (' + banksB + ' Bank' + (banksB === 1 ? '' : 's') + ')')
-            : ('⚡ Solar Charge Controller · ' + curWhB + '/' + maxWhB + ' Wh (Build)');
+          el.hoverHint.textContent = curWhB < maxWhB - 1
+            ? ('⚡ Wall Power Panel · ' + curWhB + '/' + maxWhB + ' Wh (Click to Crank +15 Wh)')
+            : ('🔋 Wall Power Panel · ' + curWhB + '/' + maxWhB + ' Wh (Click for Power Details)');
         } else if (target === 'tools') {
           el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '🛠 Build & Salvage';
+          el.hoverHint.textContent = '♻️ Scrap Crate · Click to Sort Scrap';
         } else if (target === 'shelf_upg') {
           el.hoverHint.hidden = false;
           el.hoverHint.textContent = '🔬 Research & Blueprints';
@@ -961,7 +961,7 @@
           el.hoverHint.textContent = '🖨 Solar 3D Printer';
         } else if (target === 'window') {
           el.hoverHint.hidden = false;
-          el.hoverHint.textContent = '☀ Peek at Sky & Valley';
+          el.hoverHint.textContent = '🌄 Look out at Smog Valley (Open Valley)';
         } else {
           el.hoverHint.hidden = true;
         }
@@ -1023,17 +1023,17 @@
       onLadderClick: function () {
         var stS = engine.getState();
         if (stS.lumenTier >= 3) {
-          if (horizon) horizon.spawnFloatingText(320, 72, '✨ Auto-Rinse Active!', '#9ef5cb');
+          if (horizon) horizon.spawnFloatingText(595, 54, '✨ Auto-Rinse Active!', '#9ef5cb');
           return;
         }
         if (engine.startChore('wipe_panels')) {
           Sunseed.audio.playScrub();
-          if (horizon) horizon.spawnFloatingText(320, 72, '🧹 Rinsing roof & glass…', '#ffe89c');
+          if (horizon) horizon.spawnFloatingText(595, 54, '🪜 Rinsing roof & glass…', '#ffe89c');
           updateNumbers();
         } else if (stS.activeChore && stS.activeChore.type === 'wipe_panels') {
-          if (horizon) horizon.spawnFloatingText(320, 72, 'Rinsing glass…', '#fff8dc');
+          if (horizon) horizon.spawnFloatingText(595, 54, 'Rinsing glass…', '#fff8dc');
         } else if ((stS.panelClarity || 0) >= 99) {
-          if (horizon) horizon.spawnFloatingText(320, 72, '✨ Glass Already Clean!', '#9ef5cb');
+          if (horizon) horizon.spawnFloatingText(595, 54, '✨ Glass Already Clean!', '#9ef5cb');
         }
       },
       onScrapClick: function () {
@@ -1081,12 +1081,16 @@
             el.printerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         } else if (spotId === 'window') {
-          var stW = engine.getState();
-          var bW = Sunseed.getBiome(stW.biomeIndex);
-          var wW = engine.getWeatherInfo();
-          var goalW = Sunseed.getBiomeGoal(stW.biomeIndex, stW.season);
-          var smogW = Math.max(0, 100 - (stW.scrubbed / goalW) * 100);
-          showToast('Day ' + wW.dayNumber + ' · ' + wW.phaseIcon + ' ' + wW.phaseLabel + ' · ' + wW.weatherIcon + ' ' + wW.label + ' (Tomorrow: ' + wW.tomorrow.icon + ' ' + wW.tomorrow.label + ') · ' + smogW.toFixed(1) + '% Smog');
+          if (engine.getUnlockStage() >= 1) {
+            switchTab('harmony');
+            if (isMobileViewport()) setMobileTabletOpen(true);
+          } else {
+            var stW = engine.getState();
+            var wW = engine.getWeatherInfo();
+            var goalW = Sunseed.getBiomeGoal(stW.biomeIndex, stW.season);
+            var smogW = Math.max(0, 100 - (stW.scrubbed / goalW) * 100);
+            showToast('Day ' + wW.dayNumber + ' · ' + wW.phaseIcon + ' ' + wW.phaseLabel + ' · ' + wW.weatherIcon + ' ' + wW.label + ' · ' + smogW.toFixed(1) + '% Smog');
+          }
         }
       },
       isSpotInspected: function (spotId) {
