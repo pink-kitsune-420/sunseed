@@ -721,8 +721,8 @@
       baseSec: 15,
       secStep: 2,
       trainSec: 15,
-      effectPerLv: '+12% rare scrap chance',
-      desc: 'Spots intact glass panes, healthy solar cells, battery cells & circuit boards inside mill scrap.'
+      effectPerLv: '+6% Valley scan speed · +12% auto-salvage rares',
+      desc: 'Desk: speeds Valley sample/sensor scans & matches salvage sites. Linked (Magnetic Sorter / Salvage Gear): spots intact rare components on automated sorting only.'
     },
     {
       id: 'botany',
@@ -734,21 +734,21 @@
       baseSec: 15,
       secStep: 2,
       trainSec: 15,
-      effectPerLv: '+6% bay speed & +5% yield',
-      desc: 'Refines sprout, algae & mushroom micro-climate curves for faster, richer greenhouse harvests.'
+      effectPerLv: '+4% bio-gear · +6% auto-bay speed (T1) & yield (T2)',
+      desc: 'Desk: tunes outdoor bio-strips & matches soil sites. Wired Bus (T1): dials automated drip bay speed. Brass Arm (T2): boosts automated harvest yield.'
     },
     {
       id: 'grid',
       icon: '⚡',
       name: 'Grid Sense',
       ramGb: 2,
-      idlePowerW: 0.25,
+      idlePowerW: 0,
       maxLevel: 10,
       baseSec: 15,
       secStep: 2,
       trainSec: 15,
-      effectPerLv: '−3% draw & +12 Wh cap',
-      desc: 'Balances solar, wind, hydro & night loads cleanly while stretching battery cell health.'
+      effectPerLv: '−3% AI draw · +4% solar/wind MPPT & −3% grid draw (T1)',
+      desc: 'Desk: trims Lumen’s own AI compute draw & matches power sites. Wired Bus (T1): optimizes Solar/Wind/Hydro MPPT & trims wired greenhouse rig draw.'
     }
   ];
 

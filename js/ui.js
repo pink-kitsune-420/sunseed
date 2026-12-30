@@ -701,13 +701,19 @@
 
         var left = document.createElement('div');
         left.className = 'model-compact-left';
+        var titleRow = document.createElement('div');
+        titleRow.className = 'model-title-row';
         var nm = document.createElement('strong');
         nm.className = 'coop-title';
         nm.textContent = def.icon + ' ' + def.name;
+        var hwChip = document.createElement('span');
+        hwChip.className = 'hw-link-chip';
+        titleRow.appendChild(nm);
+        titleRow.appendChild(hwChip);
         var sub = document.createElement('span');
         sub.className = 'station-sub';
         sub.title = def.desc;
-        left.appendChild(nm);
+        left.appendChild(titleRow);
         left.appendChild(sub);
 
         var actions = document.createElement('div');
@@ -763,7 +769,7 @@
         row.appendChild(trk);
 
         el.modelsList.appendChild(row);
-        modelRowMap[def.id] = { row: row, chip: chip, ramBtn: ramBtn, trk: trk, fl: fl, sub: sub, btn: btn, def: def };
+        modelRowMap[def.id] = { row: row, chip: chip, hwChip: hwChip, ramBtn: ramBtn, trk: trk, fl: fl, sub: sub, btn: btn, def: def };
       });
     }
 
@@ -3484,9 +3490,11 @@
 
       var activeTr = st.activeTraining;
       var loadedMapUi = st.loadedModels || {};
+      var mmHwUi = engine.getMiniModelHardwareStatus();
       Object.keys(modelRowMap).forEach(function (mid) {
         var mr = modelRowMap[mid];
         var def = mr.def;
+        var hw = mmHwUi && mmHwUi[mid];
         var slot = (st.miniModels && st.miniModels[mid]) || { lv: 0, xp: 0 };
         var needXp = engine.getMiniModelXpNeeded(slot.lv);
         var maxed = slot.lv >= def.maxLevel;
@@ -3496,6 +3504,11 @@
         mr.row.classList.toggle('is-training', isThisTr);
         mr.row.classList.toggle('is-maxed', maxed);
         mr.chip.textContent = 'Lv.' + slot.lv + '/' + def.maxLevel;
+        if (mr.hwChip && hw) {
+          mr.hwChip.textContent = hw.badge;
+          mr.hwChip.className = 'hw-link-chip' + (hw.linked ? ' is-linked' : '');
+          mr.hwChip.title = hw.nextHook || def.desc;
+        }
         if (mr.ramBtn) {
           var mRamGb = def.ramGb || 2;
           if (slot.lv < 1) {
@@ -3508,6 +3521,11 @@
             mr.ramBtn.disabled = !mLoaded && ramInfo.freeGb < mRamGb;
           }
         }
+        var effectLine = (slot.lv >= 1 && mLoaded && hw)
+          ? hw.liveSummary
+          : (slot.lv >= 1 && !mLoaded
+            ? ('Unloaded (0W · load ' + (def.ramGb || 2) + ' GB RAM to run)')
+            : def.effectPerLv);
         if (mr.trk) mr.trk.hidden = !isThisTr && slot.xp <= 0 && !maxed;
         if (isThisTr) {
           var trPct = Math.min(100, Math.round((activeTr.elapsed / Math.max(1, activeTr.duration)) * 100));
@@ -3522,12 +3540,12 @@
           mr.btn.textContent = '⏹ Stop';
         } else if (maxed) {
           mr.fl.style.width = '100%';
-          mr.sub.textContent = def.effectPerLv + ' · Maxed ✓';
+          mr.sub.textContent = effectLine + ' · Maxed ✓';
           mr.btn.disabled = true;
           mr.btn.textContent = 'Max ✓';
         } else {
           mr.fl.style.width = Math.min(100, Math.round((slot.xp / Math.max(1, needXp)) * 100)) + '%';
-          mr.sub.textContent = def.effectPerLv + (slot.xp > 0 ? (' · XP ' + Math.floor(slot.xp) + '/' + needXp) : '');
+          mr.sub.textContent = effectLine + (slot.xp > 0 ? (' · XP ' + Math.floor(slot.xp) + '/' + needXp) : '');
           var canTr = !activeTr && aiSlotFreeNow && engine.canPowerAiLabDraw(trDrawW);
           mr.btn.disabled = !canTr;
           mr.btn.textContent = activeTr

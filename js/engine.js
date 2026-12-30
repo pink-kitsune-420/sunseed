@@ -632,7 +632,6 @@
       }
     }
     maxWh += getPerkLevel(state || {}, 'memory_core') * 60;
-    maxWh += (((state && state.miniModels && state.miniModels.grid && state.miniModels.grid.lv) || 0) * 12);
     return Math.max(BASE_BATTERY_CAP, maxWh);
   }
 
@@ -653,7 +652,7 @@
     return factoryTrickle + benchDropoff;
   }
 
-  function getScrapHaulInfo(state) {
+  function getScrapHaulInfo(state, isAutoSort) {
     var pool = clamp(state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL, 0, MAX_SCRAP_POOL);
     if (pool < 1) {
       return {
@@ -692,7 +691,8 @@
     var scale = 0.8 + 0.2 * rates.mods.salvageMult;
     var timberGain = baseTimber > 0 ? Math.max(1, Math.round(baseTimber * scale)) : 0;
     var partsGain = Math.max(1, Math.round((baseParts + rates.parts * 0.5) * scale));
-    var luckBoost = (0.90 + 0.10 * rates.mods.salvageMult) * (rates.mods.rareScrapMult || 1);
+    var visionAutoBoost = isAutoSort ? (rates.mods.autoScrapRareMult || 1) : 1;
+    var luckBoost = (0.90 + 0.10 * rates.mods.salvageMult) * (rates.mods.rareScrapMult || 1) * visionAutoBoost;
     var glassChance = clamp(baseGlassChance * luckBoost, 0, 0.85);
     var solarCellChance = clamp(baseSolarChance * luckBoost, 0, 0.65);
     var cellChance = (stage >= 2 || eng >= 2) ? clamp(baseCellChance * luckBoost, 0, 0.70) : 0;
@@ -866,6 +866,58 @@
     return Math.max(0.45, scale);
   }
 
+  function hasAutoSalvageHardware(state) {
+    if (!state) return false;
+    if (hasMagneticSorter(state)) return true;
+    var u = state.units || {};
+    return (u.repair_bench || 0) > 0 || (u.lumen_sensor || 0) > 0 || (u.wind_loom || 0) > 0 || (u.canopy_spire || 0) > 0;
+  }
+
+  function getMiniModelHardwareStatus(state) {
+    var tier = (state && state.lumenTier) || 0;
+    var mm = (state && state.miniModels) || {};
+    var loaded = (state && state.loadedModels) || {};
+    var vLv = (loaded.vision !== false && mm.vision && mm.vision.lv) || 0;
+    var bLv = (loaded.botany !== false && mm.botany && mm.botany.lv) || 0;
+    var gLv = (loaded.grid !== false && mm.grid && mm.grid.lv) || 0;
+    var autoSalv = hasAutoSalvageHardware(state);
+    var wiredBus = tier >= 1;
+    var brassArm = tier >= 2;
+    return {
+      vision: {
+        activeLv: vLv,
+        linked: autoSalv,
+        badge: autoSalv ? '🧲 Linked: Salvage ✓' : '🧪 Desk · Scans',
+        liveSummary: autoSalv
+          ? ('+' + (vLv * 6) + '% Valley scans · +' + (vLv * 12) + '% auto-salvage rares')
+          : ('+' + (vLv * 6) + '% Valley scans · Print Magnetic Sorter / salvage gear to link sorting'),
+        nextHook: autoSalv ? '' : 'Print Magnetic Sorter or build Salvage Gear to boost automated sorting'
+      },
+      botany: {
+        activeLv: bLv,
+        linked: wiredBus,
+        hasBus: wiredBus,
+        hasArm: brassArm,
+        badge: brassArm ? '🦾 Bus + Arm ✓' : (wiredBus ? '🔌 Wired Bus' : '🧪 Desk · Bio-Gear'),
+        liveSummary: brassArm
+          ? ('+' + (bLv * 4) + '% bio-gear · +' + (bLv * 6) + '% auto-bay speed & harvest yield')
+          : (wiredBus
+            ? ('+' + (bLv * 4) + '% bio-gear · +' + (bLv * 6) + '% auto-drip speed (Tier 2 Arm adds yield)')
+            : ('+' + (bLv * 4) + '% bio-gear · Wire Lumen Tier 1 Bus to control bay growth')),
+        nextHook: !wiredBus ? 'Install Lumen Tier 1 Wired Bus to guide automated drip bays' : (!brassArm ? 'Install Lumen Tier 2 Brass Arm to boost automated harvest yield' : '')
+      },
+      grid: {
+        activeLv: gLv,
+        linked: wiredBus,
+        badge: wiredBus ? '🔌 Wired Grid ✓' : '🧠 Lumen AI',
+        liveSummary: wiredBus
+          ? ('−' + (gLv * 3) + '% AI & grid draw · +' + (gLv * 4) + '% Solar/Wind/Hydro MPPT')
+          : ('−' + (gLv * 3) + '% Lumen AI draw · Wire Lumen Tier 1 Bus for MPPT & grid savings'),
+        nextHook: wiredBus ? '' : 'Install Lumen Tier 1 Wired Bus to optimize Solar/Wind MPPT & rig draw'
+      }
+    };
+  }
+
   function getLumenTaskCapacity(state) {
     var base = ((state && state.lumenTier) || 0) >= 1 ? 2 : 1;
     var nodes = (state && state.units && state.units.compute_node) || 0;
@@ -919,7 +971,7 @@
       var isLoaded = lv >= 1 && loadedMap[def.id] !== false;
       if (isLoaded) {
         var rGb = def.ramGb || 2;
-        var wIdle = (def.idlePowerW || 0.25) * quantMult;
+        var wIdle = (def.idlePowerW != null ? def.idlePowerW : 0.25) * quantMult;
         modelsGb += rGb;
         rawStandbyW += wIdle;
         loadedItems.push({ id: def.id, name: def.name, icon: def.icon, ramGb: rGb, idleW: wIdle, kind: 'mini' });
@@ -1255,19 +1307,28 @@
     }
     m.idleWorkers = idleWorkers;
 
-    // Local Mini-Models (Scrap Vision, Soil Botany, Grid Sense — active when Lv.1+ & loaded in RAM)
-    var mm = state.miniModels || {};
-    var loadedMap = state.loadedModels || {};
-    var visionLv = (loadedMap.vision !== false && mm.vision && mm.vision.lv) || 0;
-    var botanyLv = (loadedMap.botany !== false && mm.botany && mm.botany.lv) || 0;
-    var gridLv = (loadedMap.grid !== false && mm.grid && mm.grid.lv) || 0;
-    m.rareScrapMult = 1 + 0.12 * visionLv;
-    if (botanyLv > 0) {
-      m.planterSpeedMult *= (1 + 0.06 * botanyLv);
-      m.planterYieldMult *= (1 + 0.05 * botanyLv);
-    }
-    if (gridLv > 0) {
+    // Hardware-Wired Local Mini-Models (Pure Automation & AI Scaling — never magically scales bare-handed human work!)
+    var mmHw = getMiniModelHardwareStatus(state);
+    var visionLv = mmHw.vision.activeLv;
+    var botanyLv = mmHw.botany.activeLv;
+    var gridLv = mmHw.grid.activeLv;
+
+    // 1. Scrap Vision: Desk = Valley scan speed (+6%/lv) & +40% site match; Linked Salvage Hardware = +12%/lv auto-sort rares & +8%/lv passive salvage output
+    m.rareScrapMult = 1.0; // Manual hand-sorting stays strictly driven by Engineering & Field Tunings!
+    m.visionScanSpeedMult = 1 + 0.06 * visionLv;
+    m.autoScrapRareMult = (mmHw.vision.linked && visionLv > 0) ? (1 + 0.12 * visionLv) : 1.0;
+    m.autoSalvageUnitMult = (mmHw.vision.linked && visionLv > 0) ? (1 + 0.08 * visionLv) : 1.0;
+
+    // 2. Soil Botany: Desk = +4%/lv outdoor bio-gear; Tier 1 Wired Bus = +6%/lv auto-drip bay speed; Tier 2 Brass Arm = +6%/lv auto-harvest yield
+    m.bioGearMult = 1 + 0.04 * botanyLv;
+    m.autoBaySpeedMult = (mmHw.botany.hasBus && botanyLv > 0) ? (1 + 0.06 * botanyLv) : 1.0;
+    m.autoHarvestYieldMult = (mmHw.botany.hasArm && botanyLv > 0) ? (1 + 0.06 * botanyLv) : 1.0;
+
+    // 3. Grid Sense: Desk = -3%/lv Lumen AI compute draw; Tier 1 Wired Bus = -3%/lv wired rig draw + +4%/lv Solar/Wind/Hydro MPPT
+    m.aiComputePowerMult = gridLv > 0 ? Math.max(0.55, 1 - 0.03 * gridLv) : 1.0;
+    if (mmHw.grid.linked && gridLv > 0) {
       m.powerUseMult *= Math.max(0.55, 1 - 0.03 * gridLv);
+      m.solarMult *= (1 + 0.04 * gridLv);
     }
 
     // Elena's Shipped Firmware Patches (0 GB / permanent) & Loaded Local Worker Models (full strength, zero FOMO!)
@@ -1414,13 +1475,15 @@
         }
       }
     }
-    var rawSolarUse = rawBaseLoad + rawNightLoad + rawRigLoad + rawPrinterLoad + rawCoopLoad + rawResearchLoad + rawAiLabLoad + rawModelsLoad;
+    var rawAiOnlyLoad = (rawCoopLoad + rawResearchLoad + rawAiLabLoad + rawModelsLoad) * (m.aiComputePowerMult || 1.0);
+    var rawNonAiLoad = rawBaseLoad + rawNightLoad + rawRigLoad + rawPrinterLoad;
+    var rawSolarUse = rawNonAiLoad + rawAiOnlyLoad;
 
     var sunGen = rawSunGen * m.solarMult * m.clarityMult * weather.sunMult * m.journeyBonus;
     var windGen = rawWindGen * m.solarMult * (weather.windMult || 1.0) * m.journeyBonus;
     var hydroGen = rawHydroGen * m.solarMult * m.journeyBonus;
     var solarGen = sunGen + windGen + hydroGen;
-    var solarUse = rawSolarUse * m.powerUseMult;
+    var solarUse = rawNonAiLoad * m.powerUseMult + rawAiOnlyLoad * Math.min(1, m.powerUseMult / (m.aiComputePowerMult || 1.0));
     var aiLabPowerPaused = Boolean(ecoActive || ((state.resources.solar || 0) <= 0.5 && solarGen < solarUse));
     var gridThrottle = 1.0;
     if (solarUse > 0 && solarGen < solarUse && (state.resources.solar || 0) <= 0.5) {
@@ -1433,19 +1496,21 @@
       if (cnt <= 0) continue;
       var ukMult = (m.unitMult[uk.id] || 1) * (uk.category === 'bot' ? m.botMult : 1);
       var unitThrottle = (uk.powerUse > 0 || uk.category === 'bot') ? (gridThrottle * ecoOutputMult) : 1.0;
+      var salvVisionMult = (uk.partsPerSec > 0 || uk.glassPerSec > 0 || uk.solarCellsPerSec > 0 || uk.cellsPerSec > 0 || uk.electronicsPerSec > 0 || uk.circuitsPerSec > 0) ? (m.autoSalvageUnitMult || 1) : 1;
+      var bioBotanyMult = (uk.id === 'mycelium_filter' || uk.id === 'reed_bed' || uk.id === 'biochar_scrubber') ? (m.bioGearMult || 1) : 1;
       bio += (uk.bioPerSec || 0) * cnt * ukMult * unitThrottle;
       sprouts += (uk.sproutsPerSec || 0) * cnt * ukMult * unitThrottle;
       algae += (uk.algaePerSec || 0) * cnt * ukMult * unitThrottle;
       biochar += (uk.biocharPerSec || 0) * cnt * ukMult * unitThrottle;
-      timber += (uk.timberPerSec || 0) * cnt * ukMult * unitThrottle;
-      glass += (uk.glassPerSec || 0) * cnt * ukMult * unitThrottle;
-      parts += (uk.partsPerSec || 0) * cnt * ukMult * unitThrottle;
-      solarCells += (uk.solarCellsPerSec || 0) * cnt * ukMult * unitThrottle;
-      cells += (uk.cellsPerSec || 0) * cnt * ukMult * unitThrottle;
-      electronics += (uk.electronicsPerSec || 0) * cnt * ukMult * unitThrottle;
-      circuits += (uk.circuitsPerSec || 0) * cnt * ukMult * unitThrottle;
+      timber += (uk.timberPerSec || 0) * cnt * ukMult * unitThrottle * salvVisionMult;
+      glass += (uk.glassPerSec || 0) * cnt * ukMult * unitThrottle * salvVisionMult;
+      parts += (uk.partsPerSec || 0) * cnt * ukMult * unitThrottle * salvVisionMult;
+      solarCells += (uk.solarCellsPerSec || 0) * cnt * ukMult * unitThrottle * salvVisionMult;
+      cells += (uk.cellsPerSec || 0) * cnt * ukMult * unitThrottle * salvVisionMult;
+      electronics += (uk.electronicsPerSec || 0) * cnt * ukMult * unitThrottle * salvVisionMult;
+      circuits += (uk.circuitsPerSec || 0) * cnt * ukMult * unitThrottle * salvVisionMult;
       trust += (uk.trustPerSec || 0) * cnt * ukMult * unitThrottle;
-      scrub += (uk.scrubPerSec || 0) * cnt * ukMult * unitThrottle;
+      scrub += (uk.scrubPerSec || 0) * cnt * ukMult * unitThrottle * bioBotanyMult;
     }
 
     // Live CO2 scrubbing from active Algae Photobioreactor tubes on the bench
@@ -1898,7 +1963,8 @@
     var m = rates.mods;
     var cropKey = crop.cropKey || 'sprouts';
     var baseAmt = (crop.yield && (crop.yield[cropKey] || crop.yield.bio)) || 0;
-    var cropAmount = Math.max(1, Math.round(baseAmt * m.planterYieldMult * m.bioMult * 0.65 + baseAmt * 0.35 * m.planterYieldMult));
+    var autoYieldBonus = isAuto ? (m.autoHarvestYieldMult || 1) : 1;
+    var cropAmount = Math.max(1, Math.round((baseAmt * m.planterYieldMult * m.bioMult * 0.65 + baseAmt * 0.35 * m.planterYieldMult) * autoYieldBonus));
     var gainedTrust = (crop.yield.trust || 0) * m.trustMult;
     var gainedScrub = (crop.yield.scrub || 0) * m.scrubMult;
     state.resources[cropKey] = (state.resources[cropKey] || 0) + cropAmount;
@@ -2778,7 +2844,7 @@
 
     function performScrapSort(isAuto) {
       var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
-      var haul = getScrapHaulInfo(state);
+      var haul = getScrapHaulInfo(state, Boolean(isAuto));
       if (!haul.canSort) return null;
       state.scrapPool = clamp((state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) - haul.poolCost, 0, MAX_SCRAP_POOL);
       var timberGain = haul.timberGain || (Math.random() < 0.45 ? 1 : 0);
@@ -3040,7 +3106,9 @@
         }
         if (p.moisture > 0 && p.growth < 100) {
           var sunLightFactor = getBayZone(i) === 'sun' ? (rates.mods.glassSunMult || 1) : 1;
-          p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * sunLightFactor * dt);
+          var wiredAutoDripActive = Boolean((state.lumenTier || 0) >= 1 && state.autoWaterEnabled !== false && !state.lumenNapping && !rates.ecoActive);
+          var botanyBaySpeed = wiredAutoDripActive ? (rates.mods.autoBaySpeedMult || 1) : 1;
+          p.growth = Math.min(100, p.growth + (100 / crop.growSec) * rates.mods.planterSpeedMult * botanyBaySpeed * sunLightFactor * dt);
           p.moisture = Math.max(0, p.moisture - crop.drainPerSec * dt);
         }
         if ((state.lumenTier || 0) >= 2 && state.autoHarvestEnabled !== false && !state.lumenNapping && !rates.ecoActive && p.growth >= 100) {
@@ -3168,9 +3236,10 @@
         }
       }
 
-      // Valley Hotspot local scan (−1.0W live draw, pauses cleanly in Eco Mode)
+      // Valley Hotspot local scan (−1.0W live draw, sped up by Compute Nodes + Scrap Vision, pauses cleanly in Eco Mode)
       if (state.activeHotspotScan && !state.lumenNapping && !rates.aiLabPowerPaused) {
-        state.activeHotspotScan.elapsed += dt * getCodingSpeedMult(state);
+        var scanSpeedMult = getCodingSpeedMult(state) * (rates.mods.visionScanSpeedMult || 1);
+        state.activeHotspotScan.elapsed += dt * scanSpeedMult;
         if (state.activeHotspotScan.elapsed >= state.activeHotspotScan.duration) {
           var doneLmId = state.activeHotspotScan.landmarkId;
           state.activeHotspotScan = null;
@@ -4872,6 +4941,7 @@
       setIdleWorkerPolicy: setIdleWorkerPolicy,
       getMiniModelXpNeeded: getMiniModelXpNeeded,
       getMiniModelTrainSec: getMiniModelTrainSec,
+      getMiniModelHardwareStatus: function () { return getMiniModelHardwareStatus(state); },
       getTrainingSpeedMult: function () { return getTrainingSpeedMult(state); },
       getCodingSpeedMult: function () { return getCodingSpeedMult(state); },
       getClusterRamStatus: function () { return getClusterRamStatus(state); },
