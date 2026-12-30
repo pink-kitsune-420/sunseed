@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sunseed — A cozy 16-bit solarpunk greenhouse game about healing Smog Valley alongside Lumen, a compact tabletop solar rover.">
   <title>Sunseed — Cozy Solarpunk Greenhouse</title>
-  <link rel="stylesheet" href="styles.css?v=20261229ap">
+  <link rel="stylesheet" href="styles.css?v=20261229aq">
 </head>
 <body>
   <div id="cabinet-root" class="cabinet mode-prologue">
@@ -124,10 +124,8 @@
           </div>
         </div>
         <div id="workshop-activity-bar" class="activity-bar" aria-label="Hands and AI workshop activity">
-          <button id="act-pill-hands" class="act-pill is-hands" type="button" title="Your Hands: 1 physical task at a time (tap for details)">🧑‍🔧 Hands: Idle</button>
-          <button id="act-pill-builders" class="act-pill is-builders" type="button" hidden title="Printed Field Assembly Bots building in parallel">🦾 Bots 0/0</button>
-          <button id="act-pill-ai" class="act-pill is-ai" type="button" title="Lumen AI Compute tasks (tap to view or manage)">🧠 AI 0/1: Idle</button>
-          <button id="act-pill-auto" class="act-pill is-auto" type="button" hidden title="Automated greenhouse chores (Water, Harvest, Sort, Glass)">⚙ Auto 0/4</button>
+          <button id="act-pill-hands" class="act-pill is-hands" type="button" title="Your Hands &amp; Assembly Bots (tap to open Active Jobs)">🧑‍🔧 Hands: Idle</button>
+          <button id="act-pill-ai" class="act-pill is-ai" type="button" title="Lumen AI Compute &amp; Auto-Chores (tap to open Active Jobs)">🧠 AI 0/1: Idle</button>
         </div>
         <div id="workshop-activity-drawer" class="activity-drawer" hidden aria-live="polite">
           <div class="activity-drawer-head">
@@ -136,7 +134,7 @@
           </div>
           <div id="activity-drawer-body" class="activity-drawer-body"></div>
         </div>
-        <div id="quick-care-actions" class="quick-care-actions two-col" aria-label="Greenhouse care switchboard">
+        <div id="quick-care-actions" class="quick-care-actions" aria-label="Fixed greenhouse care switchboard">
           <button id="btn-quick-wipe" class="chore-btn quick-care-btn" type="button">
             <span id="quick-wipe-fill" class="chore-fill" style="width: 0%;"></span>
             <span class="chore-label quick-btn-stack">
@@ -144,35 +142,48 @@
               <small id="quick-wipe-sub">20% · Rinse</small>
             </span>
           </button>
-          <button id="btn-quick-salvage" class="chore-btn chore-salvage quick-care-btn" type="button" hidden>
+          <button id="btn-quick-salvage" class="chore-btn chore-salvage quick-care-btn" type="button">
             <span id="quick-salvage-fill" class="chore-fill" style="width: 0%;"></span>
             <span class="chore-label quick-btn-stack">
               <span id="quick-salvage-label">♻️ Sort</span>
-              <small id="quick-salvage-sub">100% · +1🪵 +2⚙</small>
+              <small id="quick-salvage-sub">Stage 1</small>
             </span>
           </button>
           <button id="btn-quick-water" class="chore-btn chore-water quick-care-btn" type="button">
             <span id="quick-water-fill" class="chore-fill" style="width: 0%;"></span>
             <span class="chore-label quick-btn-stack">
-              <span id="quick-water-label">💧 Water</span>
-              <small id="quick-water-sub">80/100 L · Pump</small>
+              <span id="quick-water-label">💧 Pump</span>
+              <small id="quick-water-sub">80/100 L</small>
+            </span>
+          </button>
+          <button id="btn-quick-dynamo" class="chore-btn chore-dynamo quick-care-btn" type="button">
+            <span id="quick-dynamo-fill" class="chore-fill" style="width: 0%;"></span>
+            <span class="chore-label quick-btn-stack">
+              <span id="quick-dynamo-label">⚡ Crank</span>
+              <small id="quick-dynamo-sub">+15 Wh</small>
+            </span>
+          </button>
+          <button id="btn-quick-eco" class="chore-btn chore-eco quick-care-btn" type="button" title="Toggle Low-Power Eco Mode (−60%W)">
+            <span class="chore-label quick-btn-stack">
+              <span id="quick-eco-label">🌙 Eco</span>
+              <small id="quick-eco-sub">OFF</small>
             </span>
           </button>
         </div>
-        <div id="steward-strip" class="steward-strip" hidden aria-label="Steward and batch shortcuts">
-          <button id="btn-steward-eco" class="steward-pill is-eco" type="button" hidden>🌙 Eco Mode</button>
-          <button id="btn-steward-dynamo" class="steward-pill is-solar" type="button" hidden>⚡ Crank Dynamo (+15 Wh)</button>
-          <button id="btn-steward-harvest-all" class="steward-pill is-grow" type="button" hidden>🌿 Harvest All</button>
-          <button id="btn-steward-water-all" class="steward-pill is-water" type="button" hidden>💧 Water All</button>
-          <button id="btn-steward-tuning" class="steward-pill is-lab" type="button" hidden>🧪 Field Tuning Ready</button>
-          <button id="btn-steward-basket" class="steward-pill is-trust" type="button" hidden>🎁 Share Basket (+3 ♡)</button>
-          <button id="btn-steward-coop" class="steward-pill is-craft" type="button" hidden>🤝 Team Project Ready</button>
+        <div id="steward-strip" class="steward-strip" hidden aria-label="Fixed workshop shortcuts">
+          <button id="btn-steward-tuning" class="steward-pill is-lab is-idle" type="button">🧪 Tuning</button>
+          <button id="btn-steward-basket" class="steward-pill is-trust is-idle" type="button">🎁 Basket</button>
+          <button id="btn-steward-coop" class="steward-pill is-craft is-idle" type="button">🤝 Project</button>
         </div>
         <!-- Greenhouse Bays (Sunlit Sill 0..5 + Dedicated Shaded Mushroom Rack 6..11) -->
         <div id="bench-bays-col" class="bench-col bench-planters-col">
           <div class="ai-head">
             <span class="bench-label">☀ Sunlit Bays (<span id="planter-count-label">2/6</span>)</span>
             <button id="btn-add-planter" class="buy-btn" type="button" hidden>+ Add Sun Bay (⚙ 10)</button>
+          </div>
+          <div class="bay-batch-bar" aria-label="Fixed greenhouse bay batch controls">
+            <button id="btn-steward-harvest-all" class="steward-pill is-grow is-idle" type="button">🌿 Harvest All (0)</button>
+            <button id="btn-steward-water-all" class="steward-pill is-water is-idle" type="button">💧 Water All (0)</button>
           </div>
           <div id="bay-guide-bar" class="bay-guide-bar" aria-label="Unlocked greenhouse bay guide"></div>
           <div id="pantry-bar" class="pantry-bar" aria-label="Crop pantry, bio-processor and co-op barter">
@@ -1104,17 +1115,17 @@
   </div>
 
   <!-- Ordered classic scripts (zero-build, GitHub Pages & file:// ready) -->
-  <script defer src="js/pronouns.js?v=20261229ap"></script>
-  <script defer src="js/data.js?v=20261229ap"></script>
-  <script defer src="js/story/prologue.js?v=20261229ap"></script>
-  <script defer src="js/story/chats.js?v=20261229ap"></script>
-  <script defer src="js/story/milestones.js?v=20261229ap"></script>
-  <script defer src="js/story/letters.js?v=20261229ap"></script>
-  <script defer src="js/story.js?v=20261229ap"></script>
-  <script defer src="js/dialogue.js?v=20261229ap"></script>
-  <script defer src="js/audio.js?v=20261229ap"></script>
-  <script defer src="js/engine.js?v=20261229ap"></script>
-  <script defer src="js/horizon.js?v=20261229ap"></script>
-  <script defer src="js/ui.js?v=20261229ap"></script>
+  <script defer src="js/pronouns.js?v=20261229aq"></script>
+  <script defer src="js/data.js?v=20261229aq"></script>
+  <script defer src="js/story/prologue.js?v=20261229aq"></script>
+  <script defer src="js/story/chats.js?v=20261229aq"></script>
+  <script defer src="js/story/milestones.js?v=20261229aq"></script>
+  <script defer src="js/story/letters.js?v=20261229aq"></script>
+  <script defer src="js/story.js?v=20261229aq"></script>
+  <script defer src="js/dialogue.js?v=20261229aq"></script>
+  <script defer src="js/audio.js?v=20261229aq"></script>
+  <script defer src="js/engine.js?v=20261229aq"></script>
+  <script defer src="js/horizon.js?v=20261229aq"></script>
+  <script defer src="js/ui.js?v=20261229aq"></script>
 </body>
 </html>

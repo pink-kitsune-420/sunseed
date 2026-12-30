@@ -1677,18 +1677,15 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .lumen-guide-strip[hidden] { display: none; }
 .quick-care-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
   flex: 0 0 auto;
 }
-.quick-care-actions.two-col {
-  grid-template-columns: 1fr 1fr;
-}
 .quick-care-btn {
-  min-height: 44px;
-  padding: 5px 6px;
+  min-height: 42px;
+  padding: 4px 5px;
   border-radius: 8px;
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   justify-content: center;
   text-align: center;
   white-space: nowrap;
@@ -1696,6 +1693,24 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
   text-overflow: ellipsis;
 }
 .quick-care-btn[hidden] { display: none; }
+.chore-btn.chore-dynamo {
+  background: linear-gradient(180deg, #fff6d6 0%, #f5dfa2 100%);
+  border-color: #9e6c1c;
+  color: #573607;
+}
+.chore-btn.chore-dynamo .quick-btn-stack small { color: #6e460b; }
+.chore-btn.chore-eco {
+  background: linear-gradient(180deg, #e7f1f5 0%, #d1e3ec 100%);
+  border-color: #36697d;
+  color: #164050;
+}
+.chore-btn.chore-eco .quick-btn-stack small { color: #255567; }
+.chore-btn.chore-eco.is-on {
+  background: linear-gradient(180deg, #2b687e 0%, #1d4c5d 100%);
+  border-color: #11313d;
+  color: #fffef5;
+}
+.chore-btn.chore-eco.is-on .quick-btn-stack small { color: #cfeef7; }
 .quick-btn-stack {
   display: flex;
   flex-direction: column;
@@ -1725,40 +1740,45 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .chore-btn.is-auto .quick-btn-stack small,
 .chore-btn.is-clean .quick-btn-stack small { color: #1f5c3c; font-weight: 800; }
 
-/* Slim Contextual Steward & Batch Action Strip (only visible when shortcuts are ready) */
+/* Fixed 3-Slot Workshop Shortcuts & 2-Slot Bay Batch Bar (zero layout shift!) */
 .steward-strip {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.bay-batch-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
   flex: 0 0 auto;
 }
 .activity-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 5px;
   align-items: center;
   flex: 0 0 auto;
 }
 .act-pill {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 3px 8px;
+  width: 100%;
+  min-width: 0;
+  display: block;
+  height: 26px;
+  line-height: 20px;
+  padding: 2px 8px;
   border-radius: 6px;
   border: 1.5px solid #9ab4a2;
   background: #f5f0e1;
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.66rem;
+  font-size: 0.65rem;
   font-weight: 800;
   cursor: pointer;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
   transition: filter 0.12s ease, border-color 0.12s ease;
 }
 .act-pill[hidden] { display: none; }
@@ -1839,23 +1859,40 @@ body.reduced-motion .toast { animation: none; opacity: 1; transform: none; }
 .build-chip-up:hover { background: #c5ebd5; }
 .steward-strip[hidden] { display: none; }
 .steward-pill {
-  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 30px;
-  padding: 4px 9px;
+  min-height: 27px;
+  padding: 3px 7px;
   border-radius: 7px;
-  border: 2px solid var(--border);
+  border: 1.5px solid var(--border);
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.69rem;
+  font-size: 0.66rem;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 rgba(28, 46, 38, 0.22);
-  transition: transform 0.08s ease, filter 0.12s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1.5px 0 rgba(28, 46, 38, 0.18);
+  transition: transform 0.08s ease, filter 0.12s ease, opacity 0.12s ease;
 }
+.steward-pill.is-idle {
+  background: #f4efe0;
+  color: #6b685c;
+  border-color: #c5bea9;
+  box-shadow: none;
+  opacity: 0.85;
+}
+.steward-pill.is-auto {
+  background: #e3f4ea;
+  color: #1c5b3a;
+  border-color: #7eb897;
+  box-shadow: none;
+}
+.steward-pill:disabled { cursor: default; }
 .steward-pill[hidden] { display: none; }
 .steward-pill:hover { filter: brightness(1.04); }
 .steward-pill:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(28, 46, 38, 0.2); }
@@ -3301,14 +3338,23 @@ body.reduced-motion .tut-pulse { animation: none; }
     border-radius: 11px;
     padding: 7px 8px 9px;
   }
+  .quick-care-actions {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .quick-care-actions > :nth-child(1),
+  .quick-care-actions > :nth-child(2),
+  .quick-care-actions > :nth-child(3) { grid-column: span 2; }
+  .quick-care-actions > :nth-child(4),
+  .quick-care-actions > :nth-child(5) { grid-column: span 3; }
   .quick-care-btn {
-    min-height: 44px;
-    font-size: 0.69rem;
+    min-height: 40px;
+    font-size: 0.68rem;
     padding: 4px 4px;
   }
-  .quick-btn-stack > span { font-size: 0.7rem; }
-  .quick-btn-stack small { font-size: 0.57rem; }
-  .steward-pill { font-size: 0.66rem; padding: 4px 7px; min-height: 30px; }
+  .quick-btn-stack > span { font-size: 0.68rem; }
+  .quick-btn-stack small { font-size: 0.56rem; }
+  .steward-pill { font-size: 0.63rem; padding: 3px 5px; min-height: 27px; }
 
   /* Persistent Matte-Black Bottom App Nav Bar (always visible & tappable!) */
   .cabinet:not(.mode-dialogue):not(.mode-prologue) .mobile-tablet-dock {
