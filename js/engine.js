@@ -2150,10 +2150,10 @@
         targetTab: 'harmony',
         subPhase: site1.scanned ? 'setup' : 'scan',
         text: site1.scanned
-          ? '“That sample jar gave us our Clover & Sunflower Bio-Strip recipe! Install the Silt Trap & Root Mats in Valley to start healing the yard.”'
+          ? '“Got it—the ditch is full of heavy mill ash. If we set up a gravel silt trap and root mats out there, clover and sunflowers can start pulling the soil clean.”'
           : (scanningSite1
-            ? '“Analyzing that ridge ditch soil sample now—give me just a few seconds to diagnose what’s choking the soil so we can plan what to build!”'
-            : '“See that ash-choked ridge ditch right outside? Click the arched window glass (or open Valley) so I can analyze a soil sample jar and figure out what’s choking the soil—then we’ll plan what to build!”')
+            ? '“Testing that soil sample from the ridge ditch now—give me just a moment to see what’s choking the roots.”'
+            : '“See that ash-choked ridge ditch outside? Click the arched window glass (or open Valley) and bring up a soil sample—I’ll check what’s in it so we know how to help.”')
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
@@ -2168,13 +2168,13 @@
         return {
           num: 6, total: 7, id: 'build', ready: false,
           needSprouts: needSprouts, needTimber: needTimber,
-          text: '“The yard is healing on its own! Gather ' + missParts.join(' & ') + ' (harvest bays / sort scrap) so we can deploy our first Clover & Sunflower Bio-Strip.”'
+          text: '“The yard’s already starting to clear! Once we gather ' + missParts.join(' & ') + ', we can lay down a Clover & Sunflower Bio-Strip to help it along.”'
         };
       }
       return {
         num: 6, total: 7, id: 'build', ready: true,
         targetTab: 'build', focusUnitId: 'mycelium_filter',
-        text: '“We have the supplies! Tap here or open Build to deploy a Clover & Sunflower Bio-Strip and speed up valley cleanup.”'
+        text: '“We’ve got enough sprouts and wood now—head over to Build when you’re ready to lay down our first Clover & Sunflower Bio-Strip.”'
       };
     }
     if ((res.bio || 0) < 1 && (res.credits || 0) < 1) {
