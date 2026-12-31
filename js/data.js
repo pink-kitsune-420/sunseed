@@ -532,7 +532,7 @@
       journal: 'Chapter I Complete (Open the Shutter): Sunflowers and clover line the ridge ditch—Elena’s glasshouse is awake again.',
       objectives: [
         { id: 'care', label: 'Rinse the roof glass & harvest your first sprouts' },
-        { id: 'strip', label: 'Build a Clover & Sunflower Bio-Strip (Build tab)' },
+        { id: 'strip', label: 'Analyze the yard soil & deploy your first remediation plot (Build tab)' },
         { id: 'site1', label: 'Restore Site #1: Glasshouse Yard & Ridge Ditch' }
       ]
     },

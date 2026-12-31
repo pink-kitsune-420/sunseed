@@ -2144,13 +2144,16 @@
     var lmStatus = getValleyLandmarksStatus(state);
     var site1 = lmStatus.items && lmStatus.items[0];
     if (site1 && !site1.restored && !site1.setupComplete) {
+      var scanningSite1 = Boolean(state.activeHotspotScan && state.activeHotspotScan.landmarkId === site1.landmark.id);
       return {
         num: 5, total: 7, id: 'valley_setup',
         targetTab: 'harmony',
         subPhase: site1.scanned ? 'setup' : 'scan',
-        text: !site1.scanned
-          ? '“See that ash-choked ridge ditch right outside? Click the arched window glass (or open Valley) so I can analyze a soil sample jar and figure out what’s choking the soil—then we’ll plan what to build!”'
-          : '“That sample jar gave us our Clover & Sunflower Bio-Strip recipe! Install the Silt Trap & Root Mats in Valley to start healing the yard.”'
+        text: site1.scanned
+          ? '“That sample jar gave us our Clover & Sunflower Bio-Strip recipe! Install the Silt Trap & Root Mats in Valley to start healing the yard.”'
+          : (scanningSite1
+            ? '“Analyzing that ridge ditch soil sample now—give me just a few seconds to diagnose what’s choking the soil so we can plan what to build!”'
+            : '“See that ash-choked ridge ditch right outside? Click the arched window glass (or open Valley) so I can analyze a soil sample jar and figure out what’s choking the soil—then we’ll plan what to build!”')
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
@@ -2239,6 +2242,11 @@
       return 'Pick a system in your empty greenhouse bays to grow crops and scrub CO₂.';
     }
     if ((state.units.mycelium_filter || 0) === 0 && getOutdoorUnitCount(state) === 0) {
+      var hintLm = getValleyLandmarksStatus(state);
+      var hintSite1 = hintLm.items && hintLm.items[0];
+      if (hintSite1 && !hintSite1.scanned && !hintSite1.restored) {
+        return 'Click the arched window glass (or open Valley) to analyze a soil sample jar with Lumen first.';
+      }
       return 'Grow ☘ Sprouts & sort scrap into ⚙ Parts, then open Build to deploy your first Clover & Sunflower Bio-Strip.';
     }
     var nextCrop = getNextCropUnlock(state);
