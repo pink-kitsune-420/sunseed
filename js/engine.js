@@ -2145,15 +2145,25 @@
     var site1 = lmStatus.items && lmStatus.items[0];
     if (site1 && !site1.restored && !site1.setupComplete) {
       var scanningSite1 = Boolean(state.activeHotspotScan && state.activeHotspotScan.landmarkId === site1.landmark.id);
+      var siltDone = Boolean(site1.setupSteps && site1.setupSteps.some(function (s) { return s.step && s.step.id === 'silt_trap' && s.done; }));
+      var rootsDone = Boolean(site1.setupSteps && site1.setupSteps.some(function (s) { return s.step && s.step.id === 'root_mats' && s.done; }));
+      var step5Text;
+      if (!site1.scanned) {
+        step5Text = scanningSite1
+          ? '“Testing that soil sample from the ridge ditch now—give me just a moment to see what’s choking the roots.”'
+          : '“See that ash-choked ridge ditch outside? Click the arched window glass (or open Valley) and bring up a soil sample—I’ll check what’s in it so we know how to help.”';
+      } else if (siltDone && !rootsDone) {
+        step5Text = '“That silt trap is already catching the worst of the runoff! Next, let’s plant the sunflower and clover root mats so they can start pulling the heavy metals out.”';
+      } else if (rootsDone && !siltDone) {
+        step5Text = '“Those clover and sunflower roots are in the soil! Let’s build the gravel silt trap next so fresh mill ash stops washing over them.”';
+      } else {
+        step5Text = '“Got it—the ditch is full of heavy mill ash. Let’s build a gravel silt trap out there first to stop fresh runoff, then get sunflower and clover roots in the soil.”';
+      }
       return {
         num: 5, total: 7, id: 'valley_setup',
         targetTab: 'harmony',
         subPhase: site1.scanned ? 'setup' : 'scan',
-        text: site1.scanned
-          ? '“Got it—the ditch is full of heavy mill ash. If we set up a gravel silt trap and root mats out there, clover and sunflowers can start pulling the soil clean.”'
-          : (scanningSite1
-            ? '“Testing that soil sample from the ridge ditch now—give me just a moment to see what’s choking the roots.”'
-            : '“See that ash-choked ridge ditch outside? Click the arched window glass (or open Valley) and bring up a soil sample—I’ll check what’s in it so we know how to help.”')
+        text: step5Text
       };
     }
     if (((state.units && state.units.mycelium_filter) || 0) < 1 && getQueuedUnitCount(state, 'mycelium_filter') < 1) {
