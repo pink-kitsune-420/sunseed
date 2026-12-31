@@ -1372,7 +1372,7 @@
       sunMult: 0.30,
       windMult: 1.10,
       rainPerMin: 28,
-      rainWashPerMin: 4,
+      rainWashPerMin: 10,
       scrubMult: 1.05,
       tip: 'Fills your rain barrel fast & gently rinses roof soot, while dimming solar.'
     },

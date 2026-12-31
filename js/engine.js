@@ -816,12 +816,12 @@
   function getSootRatePerSec(state) {
     if ((state.lumenTier || 0) >= 4) return 0; // Stage 4 Mesh Radio rainwater self-wash
     var lmPerks = getLandmarkPerks(state);
-    return 0.033333 * getRemainingPollution(state) * (lmPerks.sootMult || 1);
+    return 0.133333 * getRemainingPollution(state) * (lmPerks.sootMult || 1); // ~8%/min at 100% smog
   }
 
   function getScrapRefillPerSec(state) {
-    var factoryTrickle = (2.0 + 3.5 * getRemainingPollution(state)) / 60; // ~5.5/m at 100% smog -> ~2.0/m clear
-    var benchDropoff = ((state.units && state.units.repair_bench) || 0) * (3.0 / 60); // +3.0/m per Repair Bench
+    var factoryTrickle = (4.0 + 6.0 * getRemainingPollution(state)) / 60; // ~10%/min at 100% smog -> ~4%/min clear
+    var benchDropoff = ((state.units && state.units.repair_bench) || 0) * (4.5 / 60); // +4.5%/min per Repair Bench
     return factoryTrickle + benchDropoff;
   }
 
@@ -2934,8 +2934,39 @@
       var dCells = (rates.cells || 0) * clamped * eff;
       var dElec = (rates.electronics || 0) * clamped * eff;
       var dCirc = (rates.circuits || 0) * clamped * eff;
+      var dCredits = (rates.credits || 0) * clamped * eff;
       var dTrust = rates.trust * clamped * eff;
       var dScrub = rates.scrub * clamped * eff;
+
+      // Natural offline scrap accumulation (100% rate) + deterministic Magnetic Scrap Sorter catch-up
+      var prevScrap = state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL;
+      var rawScrapAdded = getScrapRefillPerSec(state) * clamped;
+      var usedByAuto = 0;
+      if (hasMagneticSorter(state) && state.autoSortEnabled !== false) {
+        var offSorterSt = getBotStats(state, 'scrap_sorter');
+        if (offSorterSt && !offSorterSt.pausedByEco) {
+          var availForAuto = Math.max(0, (prevScrap + rawScrapAdded) - 45);
+          var autoHaulOff = getScrapHaulInfo(Object.assign({}, state, { scrapPool: Math.min(MAX_SCRAP_POOL, prevScrap + rawScrapAdded) }), true);
+          var unitCostOff = Math.max(6, autoHaulOff.poolCost || 8);
+          var maxSortsByScrap = Math.floor(availForAuto / unitCostOff);
+          var cooldownOff = Math.max(2, 4.5 / (offSorterSt.speedMult || 1));
+          var maxSortsByTime = Math.floor((clamped * eff) / cooldownOff);
+          var sorts = Math.min(maxSortsByScrap, maxSortsByTime);
+          if (sorts > 0 && autoHaulOff.canSort) {
+            var bQtyOff = autoHaulOff.bonusQty || 1;
+            dTimber += ((autoHaulOff.timberGain || 0) + 0.45) * sorts;
+            dParts += (autoHaulOff.partsGain || 0) * sorts;
+            dGlass += (autoHaulOff.glassChance || 0) * bQtyOff * sorts;
+            dSolarCells += (autoHaulOff.solarCellChance || 0) * bQtyOff * sorts;
+            dCells += (autoHaulOff.cellChance || 0) * bQtyOff * sorts;
+            dElec += (autoHaulOff.electronicsChance || 0) * bQtyOff * sorts;
+            dCirc += (autoHaulOff.circuitChance || 0) * bQtyOff * sorts;
+            usedByAuto = sorts * unitCostOff;
+          }
+        }
+      }
+      var nextScrap = clamp(prevScrap + rawScrapAdded - usedByAuto, 0, MAX_SCRAP_POOL);
+      var scrapPoolAdded = Math.max(0, nextScrap - prevScrap);
 
       // If Lumen has the Articulated Brass Tending Arm (Stage 3+), planters auto-harvest while away!
       if ((state.lumenTier || 0) >= 3) {
@@ -2954,7 +2985,7 @@
         }
       }
 
-      if (Math.abs(dSolar) + dBio + dSprouts + dAlgae + dBiochar + dTimber + dParts + dElec + dCirc + dTrust + dScrub <= 0 && !(state.buildQueue && state.buildQueue.length > 0)) return null;
+      if (Math.abs(dSolar) + dBio + dSprouts + dAlgae + dBiochar + dTimber + dParts + dElec + dCirc + dCredits + dTrust + dScrub + scrapPoolAdded <= 0.5 && !(state.buildQueue && state.buildQueue.length > 0)) return null;
 
       var goal = Sunseed.getBiomeGoal(state.biomeIndex, state.season);
       var totalDayT = (state.weatherTime || 0) + clamped;
@@ -2974,6 +3005,7 @@
       state.resources.cells = (state.resources.cells || 0) + dCells;
       state.resources.electronics = (state.resources.electronics || 0) + dElec;
       state.resources.circuits = (state.resources.circuits || 0) + dCirc;
+      state.resources.credits = (state.resources.credits || 0) + dCredits;
       state.resources.water = clamp((state.resources.water || 0) + getWaterRefillPerSec(state) * clamped * eff, 0, getMaxWater(state));
       state.resources.trust += dTrust;
       state.scrubbed = Math.min(goal, state.scrubbed + dScrub);
@@ -2981,9 +3013,10 @@
       state.lumenBattery = Math.min(100, (state.lumenBattery != null ? state.lumenBattery : 100) + 15);
       if (state.lumenBattery >= 45) state.lumenNapping = false;
       if ((state.lumenTier || 0) < 4) {
-        state.panelClarity = Math.max(0, state.panelClarity - getSootRatePerSec(state) * clamped * 0.4);
+        var sootFloor = Math.min(state.panelClarity, 25);
+        state.panelClarity = Math.max(sootFloor, state.panelClarity - getSootRatePerSec(state) * clamped * 0.25);
       }
-      state.scrapPool = Math.min(MAX_SCRAP_POOL, (state.scrapPool != null ? state.scrapPool : MAX_SCRAP_POOL) + getScrapRefillPerSec(state) * clamped * 0.6);
+      state.scrapPool = nextScrap;
       var researchCompleted = [];
       var rListOff = getActiveResearchList(state);
       var rSpdOff = getLumenResearchSpeedMult(state);
@@ -3014,6 +3047,8 @@
         cells: dCells,
         electronics: dElec,
         circuits: dCirc,
+        credits: dCredits,
+        scrapPoolAdded: scrapPoolAdded,
         trust: dTrust,
         scrub: dScrub,
         researchCompleted: researchCompleted,

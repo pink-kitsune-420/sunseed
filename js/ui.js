@@ -5774,6 +5774,12 @@
         if (off.circuits > 0.05) {
           offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.circuits) + '</strong><span>💾 Circuits</span></div>';
         }
+        if (off.credits > 0.05) {
+          offChips += '<div class="offline-gain-chip"><strong>+' + fmtNum(off.credits) + '</strong><span>🪙 Credits</span></div>';
+        }
+        if (off.scrapPoolAdded >= 1) {
+          offChips += '<div class="offline-gain-chip"><strong>+' + Math.round(off.scrapPoolAdded) + '%</strong><span>♻️ Scrap Pile</span></div>';
+        }
         offChips +=
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.trust) + '</strong><span>♡ Trust</span></div>' +
           '<div class="offline-gain-chip"><strong>+' + fmtNum(off.scrub) + '</strong><span>Smog Cleared</span></div>';
